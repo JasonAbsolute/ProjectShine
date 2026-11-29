@@ -16428,3 +16428,37 @@ Hillside, ReturnWithShine and FadeInFrom spent; A -> the Level Select with the h
 floor through TakeDamage (8 hits), the card's "Continue | Return to Title Screen", A on Continue -> the Player Select, Lives -1, FadeInFrom spent;
 by inspection RematchArena's KingBoo.ShineExitLevel on, KingBooArena's BossTelesa.Rematch on, the eleven courses' Shines ExitLevel on with no
 ExitScene line. Shots in `flow266/shots/`.
+
+### 267 -- the demo's freezes: every effect's shaders compiled at boot under a Loading cover, not at its first appearance (feature/warmup-267 off main, code `42b1430`)
+
+**Jaysonn, after the demo** (it went well): "it seemed to freeze a couple times when loading things like bubbles, getting hit, rematch king boo getting hit."
+
+**Measured first** (`stall267/stalldrive267.gd`: a frame-time recorder on process_frame tagging every frame with its phase -- menus, the fight's load,
+intro, slot, the bubbles (ForceResult = Mixed), two hurts, the arena's load, intro, two Bomb Boo bursts on King Boo -- with Godot's
+`PIPELINE_COMPILATIONS_*` counters and the resource count across each). On Jaysonn's PC (RTX 3070 Ti, Vulkan; `run_stall267.bat` through schtasks)
+with the user shader cache and the pipeline cache moved aside -- a fresh machine's first run, the demo laptop's situation: Mario's first hurt
+**216 + 1380 ms** frames (the second hurt 24 ms); the first hit on the Rematch boss **163 + 1906 ms** (the second 23 ms); the first bubbles 54 ms; the
+rematch intro 225 ms; the fight's load 3.6 s and the arena's 0.7 s under their fades. Caches warm, the same points: 43, 85 + 52, 29 ms. So: Godot
+compiles an effect's shaders the first time a material using them is created and drawn -- synchronously, hundreds of milliseconds each on Windows /
+Vulkan, several per particle effect -- and on a laptop that had never run the game every effect's first appearance was mid-play. `draw +0` on every
+phase: the ubershader path kept the *pipelines* off the draw; the shader compiles themselves are the stall. On the Mac (Metal) the same compiles
+are tens of milliseconds -- it could not show this; the PC could.
+
+**The fix** -- `assets/Sms/SmsWarmup.cs`, an autoload (after SmsGcAdapter): the loading screen's job for the effects. On the game's first frames,
+under a black cover with "Loading..." in Delfino (the Player Select loads beneath it), it loads every effect scene under `assets/Sms/Fx`,
+`assets/Sms/Enemy/Fx131`, `assets/Sms/Gate/fx` and a list of others (the hot-spring bubbles, the confetti, the bomb bursts, the red coin puff,
+the Shine-get and GO! popups) and every `.gdshader` under `assets` (118: a quad for a spatial one, a rect for a canvas one, a particle system for
+a particles one; sky and fog left to their scenes), instantiates them into a 256 x 256 off-screen viewport of its own (the canvas ones under the
+cover), starts their particles and Play()s the SmsFxBursts, DRAWS them for 3 frames -- the compiles happen then -- frees the instances, and KEEPS
+the PackedScenes and Shaders referenced for the run so the compiled shaders stay resident. The Master bus is muted meanwhile (five of the effects
+carry a sound). Headless runs and the editor skip it. Knobs: Enabled, DrawFrames, CoverFadeSeconds, LoadingText, SceneDirs, ExtraScenes,
+SkipScenes, ShaderDirs, DebugPrint. Readouts: Done, ScenesWarmed, ShadersWarmed, Skipped, Seconds, Report (with the timing split).
+
+**Measured again**, the same drive on the PC with the caches moved aside: the first hurt **27 ms**, the first Rematch hit **21 ms**, the rematch intro
+44 ms, the bubbles 48 ms, the fight's load 1.3 s, the arena's 0.6 s -- nothing over 48 ms in play. The boot took it instead: the cover stood 9.4 s
+on that cold run (loads + instantiation 2.9 s, the first draw frame 4.8 s of compiles) and 4.1 s on the warm run after it (2.2 s + 0.2 s). On the
+Mac: 1.5-2.9 s warm, the first hurt 23 ms and the first Rematch hit 22 ms (from 34 and 106-483 on the runs before). 78 scenes and 118 shaders,
+nothing skipped, on both machines. Logs and tables in `stall267/`.
+
+**Left as is:** the loads themselves (the fight 1.1-1.3 s, the arena 0.5-0.6 s, the Player Select 1.7 s on the PC) are single frames under fades;
+the warm boot's 2-4 s of "Loading..." could come down with threaded loading of the scenes (about half of it is the loads) if it bothers anyone.
