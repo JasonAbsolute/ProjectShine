@@ -2123,13 +2123,13 @@ tree falls behind the branch.
 - 254's water: press the editor's Build once before exporting so the exported assembly is current (the export builds too, but the editor's preview of the
   scenes is what you see while you set the preset up).
 
-### #20 -- queued 2026-11-29 14:48 PST (Kiro) -- PUSH + PR pending (SMS 267) -- the demo's freezes
+### #20 -- queued 2026-11-29 14:48 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/18 (SMS 267) -- the demo's freezes
 SMS 267: Jaysonn, after the demo: "it seemed to freeze a couple times when loading things like bubbles, getting hit, rematch king boo getting hit."
 Measured on his PC with the shader caches emptied (a fresh laptop's first run): Mario's first hurt 1.4 s, the first hit on the Rematch boss 1.9 s
 -- Godot's first-use shader compiles. Fixed by the SmsWarmup autoload (new assets/Sms/SmsWarmup.cs; project.godot's autoload line): every effect
 scene and shader loaded and drawn once at boot under a "Loading..." cover, the compiled shaders kept for the run. Measured again: 27 ms and 21 ms.
 - Branch `feature/warmup-267` off `main` (2aa7aff, PR #17's squash) -- code tip `42b1430` ("SMS 267: the demo's FREEZES -- every effect's shaders compiled at boot under a Loading cover ..."; assets/Sms/SmsWarmup.cs (+ .uid), project.godot), then this file's own commit.
-- PR: pending -> main. Squash-merge as the others were.
+- PR: https://github.com/JasonAbsolute/ProjectShine/pull/18 -> main. Squash-merge as the others were.
 - To try 267: press the editor's Build first (C# changed). F5: a black "Loading..." screen first -- several seconds the FIRST time on a machine (every
   effect's shaders compiling, once), a couple of seconds after -- then the Player Select. Then play: Mario's first hurt, the first bubbles, the first
   hit on the Rematch boss no longer freeze (the PC: 1.4 s and 1.9 s before, under 50 ms now). Knobs on the SmsWarmup autoload (Enabled, LoadingText,
