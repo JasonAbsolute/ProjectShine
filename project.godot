@@ -25,6 +25,7 @@ config/icon="uid://d3enyfqepubhr"
 
 GameData="*res://assets/GameData.cs"
 SmsGcAdapter="*res://assets/Sms/Input/SmsGcAdapter.cs"
+SmsWarmup="*res://assets/Sms/SmsWarmup.cs"
 
 [display]
 
