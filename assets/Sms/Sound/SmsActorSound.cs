@@ -101,6 +101,9 @@ public partial class SmsActorSound : Node3D
 
     /// <summary>For the drives: every play, newest last ("tick actor/clip fN what").</summary>
     public static readonly List<string> PlayLog = new();
+    /// <summary>271: the global play count and the log's tail as instance readouts (a drive reads the node; statics are not reachable through Node.get).</summary>
+    public int PlayCountNow => PlayCount;
+    public string PlayLogTail => PlayLog.Count == 0 ? "" : string.Join(" | ", PlayLog.GetRange(Math.Max(0, PlayLog.Count - 6), Math.Min(6, PlayLog.Count)));
     public static int PlayCount;
     public static readonly List<SmsActorSound> All = new();
 
@@ -141,6 +144,8 @@ public partial class SmsActorSound : Node3D
         ["SmsBoolossus"] = "boolossus", ["SmsIceBlock"] = "iceblock", ["SmsBooCircle"] = "boocircle", ["SmsBooVolley"] = "volley",
         ["ShineSprite"] = "shine",                                            // 220: the Shine -- its appear (the chime and the fanfare), its hum while it is out, the chime at the touch
         ["Nail"] = "nail",                                                   // 248: the ground-poundable nail -- Play(se) by name (MSD_SE_OBJ_KUGI_IMPACT at each hit); no slot table
+        ["SmsBossPakkun"] = "bosspakkun",                                     // 271: Petey Piranha -- his bas tables (bosspaku_*) and the script's slots
+        ["SmsStayPakkun"] = "pakkun",                                         // 271: the fixed piranha -- pakkun's bas tables (pakun_*) and the script's slots
     };
     /// <summary>The script's sound slots and the game sound each stands for (the slot names are the species' own exports).</summary>
     private static readonly Dictionary<string, (string slot, string se)[]> Fill = new()
@@ -165,6 +170,17 @@ public partial class SmsActorSound : Node3D
         // 220: the Shine's appear fanfare (TShine::appearWithTime / appearSimple: MSBgm::startBGM(0x8001002D) = mSound.asn's MSD_BGM_SHINE_APPEAR, t_shine_appear.com,
         // 4.6 s) -- its own BGM track (2); startBGM cuts no music for it (only the miss's, the game over's and the shine get's). The chime and the hum are Play / Loop.
         ["shine"] = new[] { ("AppearSound", "MSD_BGM_SHINE_APPEAR") },
+        ["bosspakkun"] = new[]
+        {
+            ("FallSound", "MSD_SE_BS_BSPAKU_FALL"),               // the fall-in (TNerveBPFall: the stage-0x37 entrance; the game's BSPAKU_FALL is the flying fall's)
+            ("DownSound", "MSD_SE_BS_BSPAKU_DOWN"),               // gotHipDropDamage at 0 HP (PreDie)
+            ("DamageSound", "MSD_SE_BS_BSPAKU_DAMAGE"),           // gotHipDropDamage with HP left
+        },
+        ["pakkun"] = new[]
+        {
+            ("SeedSinkSound", "MSD_SE_EN_PAKKUN_SEED_SINK"),      // TPakkunSeed::rebirth for a stay piranha: the seed sinks
+            ("RipSound", "MSD_SE_EN_PAKKUN_RIP"),                 // TStayPakkun::setBehavior at 1 HP (not reached: it never dies here)
+        },
         ["telesa"] = new[]
         {
             ("FixSound", "MSD_SE_EN_TELESA_FIX"),               // changeByJuice: the box Boo into its block
