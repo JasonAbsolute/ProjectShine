@@ -2135,7 +2135,7 @@ scene and shader loaded and drawn once at boot under a "Loading..." cover, the c
   hit on the Rematch boss no longer freeze (the PC: 1.4 s and 1.9 s before, under 50 ms now). Knobs on the SmsWarmup autoload (Enabled, LoadingText,
   the lists). Skipped in headless runs. The PC (192.168.1.222) is on this branch, built.
 
-### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268 + 269 + 270) -- Petey Piranha, passes one to three (270 part one; 271 for the rest)
+### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-271) -- Petey Piranha, passes one to four
 SMS 268: Jaysonn: "lets start the next boss battle of petey piranha". His room (the game's biancoBoss: the inside of the big windmill -- map, collision,
 sky) and Petey in it, ripped from the disc with MeltyTool on the PC: the fall-in, the wait with his head homing on Mario, the pivot, the bite (Mario
 thrown), the vomit's clips with the mouth weak point read out. A sixth Level Select poster, "Petey Piranha". New: assets/Sms/Enemy/SmsBossPakkun.cs,
@@ -2149,8 +2149,13 @@ SMS 270 (a / b / c, same branch): the room's POLLUTION LAYER over the whole floo
 (the game's white stamp model skinned in code), FLUDD cleaning it; the three FIXED PIRANHAS (TStayPakkun) that rise where goop lies on their spot
 and spit seeds, duck and clean their spot under FLUDD; Petey's TOON LOOK from his bmd's TEV. New: assets/Sms/Enemy/SmsStayPakkun.cs,
 assets/Sms/Enemy/StayPakkun/, assets/Sms/Enemy/BossPakkun/Petey*.tres, models/Eniemes/StayPakkun/, models/Eniemes/BossPakkun/bosspakupollut*.glb,
-models/Sms/BiancoBoss/biancoboss_goopfloor.res + h_ma_rak.png. Next: 271 the particles, the sounds, the Goobles, the light shafts, the seagulls.
-- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` (270a the goop) / `c1d791d` (270b the piranhas) / `51afdaf` (270c the toon), then this file's own commit.
+models/Sms/BiancoBoss/biancoboss_goopfloor.res + h_ma_rak.png.
+SMS 271 (a-d, same branch): GOOBLES pop out of the goop near Mario (the conductor's generateEnemy with scene.bin's appear cylinder, 20 pooled, killed at
+Petey's death); his tumble's DUST ring and the struggle's puffs from the archive's jpa, a water mark per counted hit; the SOUNDS -- 36 waves baked from
+AudioRes and the bas clip tables of Petey (20 clips) and the piranha (6) through SmsActorSound; his BREATH during pollut_end blows FLUDD's water.
+New: assets/Sms/Enemy/Spawn/SmsPollutionSpawner.cs, assets/Sms/Enemy/BossPakkun/Fx/, assets/Sms/Sound/Enemy/*BSPAKU*/*PAKKUN* (+ HINO / WANWAN / DENNOKO /
+HANA waves). Still open: the light shafts, the seagulls, the end model's dissolve, the remaining particles.
+- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` / `c1d791d` / `51afdaf`, 271 code `56c553a` (271a the Goobles) / `45c3590` (271b the dust) / `1dbff32` (271c the sounds) / `84b89d0` (271d the breath), then this file's own commit.
 - PR: https://github.com/JasonAbsolute/ProjectShine/pull/19 -> main. Squash-merge as the others were.
 - To try 268 + 269: press the editor's Build first (C# changed). The Level Select's fifth poster, PETEY PIRANHA: you drop into the windmill 12 m in
   front of him as he crashes down; he gets up and waits, his head following you. Walk up to his face: the bite flings you. Stand behind him: he turns
@@ -2161,4 +2166,7 @@ models/Sms/BiancoBoss/biancoboss_goopfloor.res + h_ma_rak.png. Next: 271 the par
   ...). 270: his vomit now POURS GOOP onto the floor (5..18 m in front of him, 22 m wide) -- you slip on it, FLUDD cleans it; where it reaches one
   of the three spots ((-9.4, -9.4), (-1.3, 12.1), (12.1, -4.0) m) a PIRANHA PLANT rises when you come near and spits three seeds at you (they hurt);
   spray it from close (the standing stream points down: 2 m) or stomp it and it ducks, cleaning its spot, back once goop returns. He is in his toon
-  look now (the bmd's TEV). The PC (192.168.1.222) was used for the 268 / 270 rips only; it is on feature/warmup-267 still.
+  look now (the bmd's TEV). 271: GOOBLES come up out of the goop around you every few seconds (as in the game -- clean the goop and they stop); he
+  raises dust when he keels over and while he struggles; he and the piranhas have their SOUNDS (the game's, from the disc's banks: the gargle as he
+  gulps your water, the thuds and groans of the tumble, the slap as he gets up, the piranhas' spit); his breath after a vomit blows your water back.
+  The PC (192.168.1.222) was used for the 268 / 270 rips only; it is on feature/warmup-267 still.

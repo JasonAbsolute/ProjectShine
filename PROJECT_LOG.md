@@ -16622,3 +16622,48 @@ under the floor and invisible again. Shots `petey268/shots/p270_pour.png`, `p270
 Fx pipeline is a hand-authored scene per emitter from jpa_dump, as the small enemies' 125c / 131 were), the sounds (the BSPAKU_* and PAKKUN waves
 from AudioRes on the PC through the sound154 bake), the Namekuri manager's Goobles (the スポーン AreaCylinder in scene.bin, killSmallEnemies on PreDie),
 BiancoBossEffectLight (the light shafts), the seagulls, his breath blowing FLUDD's water during pollut_end, the end model's TEV dissolve.
+
+### 271 -- Petey Piranha's room, part two: the Goobles out of the goop, his dust and water marks, the sounds, his breath (feature/petey-268, code `56c553a` / `45c3590` / `1dbff32` / `84b89d0`)
+
+**Jaysonn:** "yeah do the rest" -- the rest of the plan's 270. Four commits; the light shafts, the seagulls and the end model's dissolve are still open (the end).
+
+**271a -- the Goobles.** How the room's Goobles come: not placed -- scene.bin has a NameKuriManager (capacity 20) and an **AreaCylinder** under
+ナメクリ出現エリアマネージャー (the Namekuri appear area: (21.5, -743, -15.6) u, radius 1500 u = 20 m, height 2500 u, rate 120 %), and
+**TConductor::generateEnemy** (conductor.cpp 268) does the rest: every mGenerateTime ticks (conductor.prm's defaults: 300 = 2.5 s) a point at a random
+200..1000 u from Mario, dropped onto the floor; if the floor there IS POLLUTED, with the probability of the cylinder it lies in (else GenerateProp
+0.01), a far-out body of the pollution-spawn manager is resetToPosition()ed there -- a Gooble pops up out of the goop into its Generate nerve. The
+port: `assets/Sms/Enemy/Spawn/SmsPollutionSpawner.cs` (the NamekuriArea node of `PeteyFight.tscn` at the cylinder's base, `Gooble.tscn` x 20 through
+SmsEnemyPool, SmsLaunch(point, 0, (0, 4, 0)) as TNameKuriLauncher does); Petey's PreDie calls killSmallEnemies -> KillChildren on the group
+sms_namekuri_manager. Knobs Capacity, GenerateTime, RadiusMin / MaxUnits, Prop, the cylinder, RecycleDistance; readouts Spawned, Picks, Alive, LastSpawn.
+
+**271b -- the dust and the water marks.** `petey268/gen_fx_petey271.py` writes two scenes from the archive's jpa (jpa_dump) the way the small
+enemies' puffs were made: **PeteyDown.tscn** (ms_bopa_down, TNerveBPTumbleIn tick 336 at jnt_Bbone3: a burst of 30 kemuball3 puffs off a circle r 150 u,
+50 u/f out with airResist 0.92 as a brake, life 60, 160 u scaled to 2.2, (26, 26, 2) -> (255, 255, 242), alpha to 0.875 then out from 41 %; an SmsFxBurst
+left where it fired) and **PeteyJita.tscn** (ms_bopa_jita, TNerveBPTumble every tick: 1.2 puffs a frame off a circle r 300 u, 73 u up, 20 u/f, life 35, a
+GPUParticles3D on him Emitting while he tumbles). The water: the ENM_WATHIT mark (SmsWaterHitMarks, the enemies' common one) at each counted hit on
+his mouth, standing in for ms_bopa_wathit / _w at jnt_head (the sweat ms_bopa_ase, the swing's ms_bopa_swing1 / 2: later). Knobs DownFx, WaterHitMarks;
+readouts DownBursts.
+
+**271c -- the sounds.** The archive's **bas tables** (JAIAnimeSoundData, read with `petey268/bas_dump271.py` as sound154/bas_dump.py reads Mario's): 20 of
+Petey's clips and 6 of the piranha's -- fall_start f0 BSPAKU_SHOOT + the FLY_NVOICE flaps; getup GETUP1 / GETUP2 + flaps; head f50 SWING, f119
+V_HEADEND; pollut_start f37 VO_KOMIAGE; pollut_end f7 VO_HAKU + HINO_APPEAR_IMI; water_hit f0 GARGLE held (0x1 / 0x2); down f17 SWALLOW, f87 DRUNK,
+f121 WANWAN_REBURN1, f160 FALL_END, f166 DOWN_END, f173 HINO_SQURT_IMI...; down_loop a DENNOKO_JITABATA every 14 frames; return f75 RETURN, f144
+V_RETURN_H; panpan SLAP x 2; jump_reaction HANA_BOYOYON; pakun_set SET x 2, pakun_shoot f26 SHOOT_VO, f63 SHOOT_IMI, crush_to_hide DOWN_VO / HIDE /
+SHOOT_IMI. The 36 waves baked from AudioRes with sms_audio.py (BSPAKU_DOWN is a 6-note, 6 s sequence) into `assets/Sms/Sound/Enemy/`; the tables as
+actors `bosspakkun` / `pakkun` in SmsActorSoundTable (gen_table154.py re-run; `rematch157/adopt271.py` merges the json and keeps 251b/c's five hand-added
+System sounds), the species registered in SmsActorSound (ActorOf + the slots FallSound / DownSound / DamageSound, SeedSinkSound / RipSound) -- the
+base's Attach hangs SmsSound under each and fires the frames as King Boo's do.
+
+**271d -- his breath.** TNerveBPVomit while pollut_end plays: gpModelWaterManager->wind(his facing) -- EVERY flying drop of FLUDD's pool gets 1 u a
+tick along his facing, each tick (ModelWaterManager.cpp 388): `SmsWaterDrops.Wind`, called from the nerve; knob BreathWind, readout WindBlown.
+
+**Verified** (`petey268/petey271.gd`, 30/30 headless; 23/23 windowed before the sound and breath parts): the spawner with its 20 dead pooled Goobles, the
+cylinder's reach, the group; six seconds on a clean floor: picks and no spawn; the pour, Mario on the goop: a Gooble out of the goop 3.2 m from him
+within 2.4 s, on goop, alive, in Generate with name_set; KillChildren -> none alive; the Jita emitter off then on while he tumbles; the hose held
+through pollut_end: WindBlown 298; 252 injected hits -> 252 water marks; TumbleIn -> Tumble with the dust ring fired once at tick 336 at his bone;
+Petey's SmsSound (bosspakkun, 3 slots) with 30 clip-table plays by the tumble (DRUNK, REBURN1, FALL_END, DOWN_END... at their frames), a piranha's
+(pakkun, 2 slots), the waves in place. Shots `petey268/shots/p271_gooble.png`, `p271_tumble_dust.png`.
+
+**Still open from the plan:** BiancoBossEffectLight (the light shafts: map/ms_wmlin_light.jpa), the seagulls (AnimalMew: the mew model is not ripped),
+the end model's TEV dissolve (bosspaku_end.brk), the remaining particles (wathit / _w at jnt_head as their own emitters, ase, swing1 / 2), the balloon
+hints as balloons, and the TNerveBPVomit 20 % bottle at tick 500.
