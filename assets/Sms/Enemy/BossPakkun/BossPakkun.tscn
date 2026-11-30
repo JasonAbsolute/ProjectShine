@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://d268bosspakkun"]
+[gd_scene load_steps=13 format=3 uid="uid://d268bosspakkun"]
 
 [ext_resource type="Script" path="res://assets/Sms/Enemy/SmsBossPakkun.cs" id="1_script"]
 [ext_resource type="PackedScene" path="res://models/Eniemes/BossPakkun/bosspaku_model.glb" id="2_model"]
@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://assets/Sms/Enemy/SmsBossPakkunHead.cs" id="4_head"]
 [ext_resource type="PackedScene" path="res://models/Eniemes/BossPakkun/bosspakupollut.glb" id="5_goop"]
 [ext_resource type="PackedScene" path="res://models/Eniemes/BossPakkun/bosspakupollut_white.glb" id="6_white"]
+[ext_resource type="Material" path="res://assets/Sms/Enemy/BossPakkun/PeteyBody.tres" id="7_body"]
+[ext_resource type="Material" path="res://assets/Sms/Enemy/BossPakkun/PeteyNavel.tres" id="8_navel"]
+[ext_resource type="Material" path="res://assets/Sms/Enemy/BossPakkun/PeteyPetals.tres" id="9_petals"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_feet"]
 radius = 1.4
@@ -26,6 +29,15 @@ metadata/_sms_note = "Pass 268 / 269: PETEY PIRANHA -- TBossPakkun (Enemy/bosspa
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
 transform = Transform3D(0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0)
+
+[node name="batch 0" parent="Model/Skeleton3D"]
+surface_material_override/0 = ExtResource("8_navel")
+
+[node name="batch 1" parent="Model/Skeleton3D"]
+surface_material_override/0 = ExtResource("7_body")
+
+[node name="batch 3" parent="Model/Skeleton3D"]
+surface_material_override/0 = ExtResource("9_petals")
 
 [node name="EndModel" parent="." instance=ExtResource("3_end")]
 transform = Transform3D(0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0)
@@ -65,3 +77,5 @@ metadata/_sms_note = "269: TBPHeadHit (300 x 500 at col_head): FLUDD's drops hit
 
 [node name="Shape" type="CollisionShape3D" parent="HeadPart"]
 shape = SubResource("CylinderShape3D_head")
+
+[editable path="Model"]

@@ -18,7 +18,7 @@ metadata/_sms_note = "Pass 270: THE FIXED PIRANHA -- TStayPakkun (Enemy/pakkun.c
 [node name="Model" parent="." instance=ExtResource("2_model")]
 transform = Transform3D(0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0)
 
-[node name="batch 0" parent="Model/Skeleton3D" index="0"]
+[node name="batch 0" parent="Model/Skeleton3D"]
 surface_material_override/0 = ExtResource("4_body")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
