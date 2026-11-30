@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/Sms/Sky/SmsSkyBiancoBoss.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "268: biancoBoss sky.bmd _03_sky -- the dome, its vertex colours"
+render_priority = -100
+shader = ExtResource("1_shader")
+shader_parameter/mode = 0

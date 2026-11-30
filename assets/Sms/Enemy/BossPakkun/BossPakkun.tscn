@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3 uid="uid://d268bosspakkun"]
+
+[ext_resource type="Script" path="res://assets/Sms/Enemy/SmsBossPakkun.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://models/Eniemes/BossPakkun/bosspaku_model.glb" id="2_model"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_body"]
+radius = 2.6
+height = 7.0
+
+[node name="BossPakkun" type="CharacterBody3D" groups=["sms_enemy"]]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_script")
+metadata/_sms_note = "Pass 268: PETEY PIRANHA -- TBossPakkun (Enemy/bosspakkun.cpp) on SmsSmallEnemy, bosspaku_model.bmd ripped with MeltyTool (24 bck clips) under Model at 1/74.44, the shipped bosspakkun.prm as his numbers. 268 is the ARENA pass: the Fall entrance (he drops in from where he is placed: fall_start / fall_loop / fall_end / getup), the Wait with his head homing on Mario, the Pivot, the Swing (the bite -- Mario in the head's 300 x 500 cylinder is flung up and aside) and the Vomit clips (pollut_start at 1.6x: the mouth OPEN on frames 25-165, WeakPointNow 2; then pollut_end). Water damage, the belly, the tumble and the navel's ground pounds, the death and the Shine: 269. The goop he pours, the room's piranhas, the effects and sounds: 270. The body cylinder is a stand-in for the game's col_body.col (Mario stands on his belly to pound the navel: 269). Knobs: StartFalling, HeadHoming, SwingThrows, Rumble, the two shakes, DebugPrint."
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+shape = SubResource("CylinderShape3D_body")

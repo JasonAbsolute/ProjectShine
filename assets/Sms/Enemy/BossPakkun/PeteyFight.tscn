@@ -1,0 +1,71 @@
+[gd_scene load_steps=12 format=3 uid="uid://d268peteyfight"]
+
+[ext_resource type="Script" uid="uid://3aw1w481iqnu" path="res://assets/Level.cs" id="1_level"]
+[ext_resource type="Script" uid="uid://bgx50vgdilhgc" path="res://assets/PlayerSpawner.cs" id="2_spawner"]
+[ext_resource type="PackedScene" uid="uid://d332ak3mwu1a1" path="res://assets/Mario.tscn" id="3_mario"]
+[ext_resource type="PackedScene" uid="uid://d268peteyarena" path="res://assets/Sms/Enemy/BossPakkun/PeteyArena.tscn" id="4_arena"]
+[ext_resource type="PackedScene" uid="uid://d268bosspakkun" path="res://assets/Sms/Enemy/BossPakkun/BossPakkun.tscn" id="5_boss"]
+[ext_resource type="Script" uid="uid://7apae2q1c8iq" path="res://assets/Sms/SmsDeathPlane.cs" id="6_death"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_fight"]
+sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+ground_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+
+[sub_resource type="Sky" id="Sky_fight"]
+sky_material = SubResource("ProceduralSkyMaterial_fight")
+
+[sub_resource type="Environment" id="Environment_fight"]
+background_mode = 2
+sky = SubResource("Sky_fight")
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.74, 0.78, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_death268"]
+size = Vector2(120, 120)
+
+[sub_resource type="StandardMaterial3D" id="Mat_death268"]
+resource_name = "268: the death plane's sheet -- the editor's only (hidden in play)"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.12, 0.08, 0.3)
+
+[node name="PeteyFight" type="Node3D"]
+script = ExtResource("1_level")
+MarioPath = NodePath("PlayerSpawner/Mario")
+ShowGoText = false
+StageName = "Bianco Hills"
+ScenarioName = "Down with Petey Piranha!"
+metadata/_sms_note = "Pass 268: PETEY PIRANHA'S FIGHT (the game's biancoBoss: Bianco Hills episode 2, Down with Petey Piranha!) as its own level scene, the King Boo fight's way (KingBooFight.tscn, 264). PeteyArena is the room (the map, its collision, the sky); BossPakkun stands where scene.bin places him, (9, 1953, 0) u = 26 m up, and FALLS in (StartFalling: the game's stage-0x37 entrance); the PlayerSpawner is the scene.bin Mario, (2, 1495, 900) u = 20 m up facing -Z, so he drops in too, 12 m in front of Petey. The level's own sky is the arena's mesh; the Environment here is the light and the tonemap. A death plane 30 m under the floor is a safety net (the room has none: the floor is sealed). No GO!: the game's boss rooms show none. 269: the fight; 270: the room's life and the Shine demo."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_fight")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866023, -0.433016, 0.250001, 0, 0.499998, 0.866027, -0.500003, 0.749999, -0.43301, 0, 0, 0)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="PeteyArena" parent="." instance=ExtResource("4_arena")]
+
+[node name="BossPakkun" parent="." instance=ExtResource("5_boss")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1209, 26.2359, 0)
+
+[node name="PlayerSpawner" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0251, 20.0779, 12.0902)
+script = ExtResource("2_spawner")
+FallbackCharacter = ExtResource("3_mario")
+
+[node name="DeathPlane" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -30, 0)
+script = ExtResource("6_death")
+MarioPath = NodePath("../PlayerSpawner/Mario")
+metadata/_sms_note = "Pass 268: a safety net under Petey's room -- the game's biancoBoss map.col has no death plane (the floor is sealed, the walls 60 m up)."
+
+[node name="Preview" type="MeshInstance3D" parent="DeathPlane"]
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_death268")
+surface_material_override/0 = SubResource("Mat_death268")
