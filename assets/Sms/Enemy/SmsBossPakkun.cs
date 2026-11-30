@@ -125,6 +125,9 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     [Export] public PackedScene DownFx;
     /// <summary>ms_bopa_wathit: the ENM_WATHIT mark (SmsWaterHitMarks) at each counted hit on his mouth.</summary>
     [Export] public bool WaterHitMarks = true;
+    /// <summary>TNerveBPVomit while pollut_end plays: gpModelWaterManager->wind(his facing) -- every flying drop of FLUDD's pool gets 1 u a tick along it: his breath blows the water away.</summary>
+    [Export] public bool BreathWind = true;
+    public int WindBlown { get; private set; }
     [ExportGroup("Sounds (empty = silent)")]
     /// <summary>MSD_SE_BS_BSPAKU_FALL (the flying fall), DOWN (the fatal hit), DAMAGE (a hit).</summary>
     [Export] public AudioStreamPlayer3D FallSound, DownSound, DamageSound;
@@ -431,6 +434,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
                     }
                     return false;
                 }
+                if (IsBck(BckPollutEnd) && BreathWind) { var pool = _mario?.GetNodeOrNull<SmsWaterDrops>("SmsWaterDrops"); if (pool != null) WindBlown += pool.Wind(new Vector3(MathF.Sin(Mathf.DegToRad(_yaw)), 0f, MathF.Cos(Mathf.DegToRad(_yaw)))); }   // his breath: gpModelWaterManager->wind along his facing, every tick of pollut_end
                 if (IsBck(BckPollutEnd) && BckEnded()) { Hint(0xE0000, "spray water into his mouth while it is open"); return true; }
                 return false;
             }
