@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://d268bosspakkun"]
+[gd_scene load_steps=17 format=3 uid="uid://d268bosspakkun"]
 
 [ext_resource type="Script" path="res://assets/Sms/Enemy/SmsBossPakkun.cs" id="1_script"]
 [ext_resource type="PackedScene" path="res://models/Eniemes/BossPakkun/bosspaku_model.glb" id="2_model"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://assets/Sms/Enemy/BossPakkun/Fx/PeteyJita.tscn" id="10_jita"]
 [ext_resource type="PackedScene" path="res://assets/Sms/Enemy/BossPakkun/Fx/PeteyWatHit.tscn" id="11_wathit"]
 [ext_resource type="PackedScene" path="res://assets/Sms/Enemy/BossPakkun/Fx/PeteyAse.tscn" id="12_ase"]
+[ext_resource type="PackedScene" path="res://assets/Sms/Enemy/BossPakkun/Fx/PeteyWatHitW.tscn" id="13_wathitw"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_feet"]
 radius = 1.4
@@ -64,6 +65,9 @@ visible = false
 top_level = true
 
 [node name="Ase" parent="." instance=ExtResource("12_ase")]
+top_level = true
+
+[node name="WatHitW" parent="." instance=ExtResource("13_wathitw")]
 top_level = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]

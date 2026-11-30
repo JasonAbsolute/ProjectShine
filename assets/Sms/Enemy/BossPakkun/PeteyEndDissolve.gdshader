@@ -31,7 +31,7 @@ void fragment() {
 	vec3 toon = texture(toon_tex, v_lit0.rg).rgb;
 	vec3 s0x = clamp(c0 + mix(toon, v_lit0, s0_k) - 0.5, 0.0, 1.0);
 	vec3 prev = clamp(tex + mix(s0x, v_spec, 0.5) - 0.5, 0.0, 1.0);
-	ALBEDO = to_linear(prev);
+	ALBEDO = damage_fog(to_linear(prev), VERTEX);   // 274: the hit's red fog (a no-op till the script moves it)
 	ALPHA = body_alpha * skin.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 }

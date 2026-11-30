@@ -42,6 +42,20 @@ vec3 to_linear(vec3 c) {
 	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
 }
 
+// 274: the DAMAGE FOG (MarioUtil/DrawUtil.cpp SMS_AddDamageFogEffect): while an enemy takes a hit the game moves every material's GX LINEAR fog
+// -- the bmd's own fog colour, Petey's (255, 31, 0) -- so it starts dmg_fog_start and is whole at dmg_fog_end along the view depth (metres here;
+// the game: the body's depth - 700 u to + 500 u, both swung +-300 u by sin(tick x 0x888): a 4 Hz pulse). The GX fogs the PIXEL after the TEV, in
+// display space: so is this mix. Off (every material's default): the start past anything drawn. Set per frame by the enemy's script.
+uniform float dmg_fog_start = 1.0e9;
+uniform float dmg_fog_end = 1.0e9;
+uniform vec3 dmg_fog_color = vec3(1.0, 0.122, 0.0);
+vec3 damage_fog(vec3 lin, vec3 view_pos) {
+	float f = clamp((-view_pos.z - dmg_fog_start) / max(dmg_fog_end - dmg_fog_start, 1.0e-4), 0.0, 1.0);
+	if (f <= 0.0) return lin;
+	vec3 disp = mix(lin * 12.92, 1.055 * pow(lin, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, lin));
+	return to_linear(mix(disp, dmg_fog_color, f));
+}
+
 // from vertex(): the view-space normal and the view-space direction toward the sun (the built-ins are only visible there, and a varying may
 // only be written there -- so the three come back as out parameters)
 void enemy_light(vec3 n, vec3 l, out vec3 lit0, out float lita, out vec3 spec_out) {

@@ -144,6 +144,27 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     [Export] public bool VomitBottle = true;
     public int Bottles { get; private set; }
     public int SwingBursts { get; private set; }
+    [ExportGroup("The music and the hit's flash (274)")]
+    /// <summary>The room's music -- the level's SmsStageMusic (biancoBoss is stage 55: its stageBgm is the BOSS theme, MSD_BGM_BOSS, MSoundMainSide.cpp 514); empty = the
+    /// first SmsStageMusic of the scene. TNerveBPPreDie's tick 0 calls MSBgm::stopTrackBGM(1, 10): the theme's child track 1 (a brass line, 223 notes of program 86)
+    /// stopped over 10 frames as he dies, the rest playing on -- the port's theme is one mixdown, so it DIPS the whole by DeathMusicDropDb over those 10 frames
+    /// (0 = untouched: a deviation either way). The Shine then appears with its fanfare, MSBgm::startBGM(SHINE_APPEAR), a BGM that replaces the theme: ShineStopsMusic
+    /// stops every music player as the Shine is made (SmsActorSound.StopAllMusic).</summary>
+    [Export] public AudioStreamPlayer StageMusic;
+    [Export(PropertyHint.Range, "-30,0,0.5")] public float DeathMusicDropDb = -5f;
+    [Export] public bool ShineStopsMusic = true;
+    public bool MusicDropped { get; private set; }
+    public int MusicStopped { get; private set; }
+    /// <summary>SMS_AddDamageFogEffect (MarioUtil/DrawUtil.cpp) while StompReact / PreDie (TBossPakkun::perform): every material's GX linear fog -- the bmd's fog colour,
+    /// (255, 31, 0) -- pulled onto him, from 700 u before his position to 500 u behind it along the view, both swung +-300 u by sin(tick x 0x888) (30 of the director's
+    /// 120 ticks: a 4 Hz pulse): the RED FLASH of a hit, a third to five sixths red at his centre. SMS_ResetDamageFogEffect otherwise (the fog at the far plane). On the
+    /// EnemyToon shaders' dmg_fog_* uniforms: the body, the navel, the petals (the mouth keeps its import material and stays unfogged).</summary>
+    [Export] public bool DamageFog = true;
+    [Export] public Color DamageFogColor = new(1f, 0.122f, 0f);
+    [Export(PropertyHint.Range, "0.5,10,0.5")] public float DamageFogHz = 4f;
+    /// <summary>The fog's share at his position this frame (0 = off), the frames it was drawn.</summary>
+    public float DamageFogNow { get; private set; }
+    public int DamageFogFrames { get; private set; }
     [ExportGroup("Sounds (empty = silent)")]
     /// <summary>MSD_SE_BS_BSPAKU_FALL (the flying fall), DOWN (the fatal hit), DAMAGE (a hit).</summary>
     [Export] public AudioStreamPlayer3D FallSound, DownSound, DamageSound;
@@ -253,6 +274,10 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         _watHit = GetNodeOrNull<GpuParticles3D>("WatHit"); _ase = GetNodeOrNull<GpuParticles3D>("Ase");
         if (_watHit != null) { _watHitLocal = _watHit.Transform; _watHit.Emitting = false; }
         if (_ase != null) { _aseLocal = _ase.Transform; _ase.Emitting = false; }
+        _watHitW = GetNodeOrNull<GpuParticles3D>("WatHitW");
+        if (_watHitW != null) { _watHitWLocal = _watHitW.Transform; _watHitW.Emitting = false; }
+        GatherFogMaterials();
+        StageMusic ??= FindStageMusic();
         if (_skel != null) { _uwaagoBone = _skel.FindBone("jnt_uwaago2"); _kosiBone = _skel.FindBone("jnt_kosi"); }
         ShineScene ??= ResourceLoader.Exists("res://shine_sprite.tscn") ? GD.Load<PackedScene>("res://shine_sprite.tscn") : null;
         ShakeLand ??= new SmsCameraShakeMode { TimeTicks = 80, AmpX = 150f, VelX = 4000 };
@@ -273,6 +298,9 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         if (_cur == NerveDieBP && !_dead) DissolveTick();
         if (_watHit != null) _watHit.Emitting = _cur == NerveSwallow && !_dead;                                      // ms_bopa_wathit: the water bursting on his mouth while he swallows
         if (_ase != null) _ase.Emitting = !_dead && (IsBck(BckDownLoop) || IsBck(BckWaterHit));                     // ms_bopa_ase: his sweat on down_loop / water_hit
+        if (_watHitW != null) _watHitW.Emitting = _cur == NerveSwallow && !_dead;                                    // 274: ms_bopa_wathit_w: the water riding the splash
+        DamageFogTick((float)delta);
+        MusicTick((float)delta);
     }
 
     /// <summary>TBossPakkunMtxCalc::calcBellyScale on hip (joint 4) and hara2 (36): the fill is mark / limit, or while a reset runs unk1B8 / 50 (the deflation);
@@ -313,6 +341,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         if (_headPart != null && _colHeadBone >= 0) _headPart.GlobalPosition = (_skel.GlobalTransform * _skel.GetBoneGlobalPose(_colHeadBone)).Origin;
         if (_watHit != null && _headBone >= 0) { Transform3D h = _skel.GlobalTransform * _skel.GetBoneGlobalPose(_headBone); _watHit.GlobalTransform = new Transform3D(h.Basis.Orthonormalized(), h.Origin) * _watHitLocal; }
         if (_ase != null && _uwaagoBone >= 0) { Transform3D j = _skel.GlobalTransform * _skel.GetBoneGlobalPose(_uwaagoBone); _ase.GlobalTransform = new Transform3D(j.Basis.Orthonormalized(), j.Origin) * _aseLocal; }
+        if (_watHitW != null && _headBone >= 0) { Transform3D h = _skel.GlobalTransform * _skel.GetBoneGlobalPose(_headBone); _watHitW.GlobalTransform = new Transform3D(h.Basis.Orthonormalized(), h.Origin) * _watHitWLocal; }
         if (_bodyCol != null && _colBodyBone >= 0 && !_dead)
         {
             Transform3D t = _skel.GlobalTransform * _skel.GetBoneGlobalPose(_colBodyBone);
@@ -523,7 +552,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
                 return BckEnded();
 
             case NervePreDie:                                    // TNerveBPPreDie
-                if (_time == 0) { ChangeBck(BckDownHit); _headHitOff = true; ResetWaterMark(); Weak = WeakPoint.None; KillSmallEnemies(); }
+                if (_time == 0) { ChangeBck(BckDownHit); _headHitOff = true; ResetWaterMark(); Weak = WeakPoint.None; KillSmallEnemies(); MusicDrop(); }   // 274: MSBgm::stopTrackBGM(1, 10)
                 if (BckEnded()) { PushAfterCurrent(NerveDieBP); return true; }
                 return false;
 
@@ -885,6 +914,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     {
         if (ShineSpawned || ShineScene == null) return;
         ShineSpawned = true;
+        if (ShineStopsMusic) MusicStopped += SmsActorSound.StopAllMusic(this, "the boss Shine's fanfare");   // 274: MSBgm::startBGM(SHINE_APPEAR) replaces the stage's BGM
         var node = ShineScene.Instantiate<Node3D>();
         (GetTree().CurrentScene ?? GetParent()).AddChild(node);
         Vector3 placed = GlobalPosition + Vector3.Up * 2.5f;
@@ -900,6 +930,67 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         }
         else node.GlobalPosition = placed;
         if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: the SHINE at {placed}");
+    }
+    // ------------------------------------------------------------------------------------------------------------------ 274: the music, the hit's flash
+    private GpuParticles3D _watHitW; private Transform3D _watHitWLocal = Transform3D.Identity;
+    private readonly System.Collections.Generic.List<ShaderMaterial> _fogMats = new(); private float _fogPhase, _musicDropT = -1f, _musicDb0;
+    /// <summary>The level's music player: the first SmsStageMusic under the current scene.</summary>
+    private AudioStreamPlayer FindStageMusic()
+    {
+        Node root = GetTree()?.CurrentScene ?? GetParent();
+        if (root == null) return null;
+        foreach (Node n in root.FindChildren("*", "AudioStreamPlayer", true, false)) if (n is SmsStageMusic m) return m;
+        return null;
+    }
+    /// <summary>TNerveBPPreDie tick 0: MSBgm::stopTrackBGM(1, 10) -- the dip over 10 frames (a third of a second) begins.</summary>
+    private void MusicDrop()
+    {
+        if (MusicDropped || DeathMusicDropDb >= 0f || StageMusic == null || !IsInstanceValid(StageMusic)) return;
+        MusicDropped = true; _musicDropT = 0f; _musicDb0 = StageMusic.VolumeDb;
+        if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: the music dips {DeathMusicDropDb:F1} dB (the game stops the theme's track 1)");
+    }
+    private void MusicTick(float dt)
+    {
+        if (_musicDropT < 0f || StageMusic == null || !IsInstanceValid(StageMusic)) return;
+        _musicDropT = Mathf.Min(_musicDropT + dt * 3f, 1f);
+        StageMusic.VolumeDb = _musicDb0 + DeathMusicDropDb * _musicDropT;
+        if (_musicDropT >= 1f) _musicDropT = -1f;
+    }
+    /// <summary>Every material of the model on a shader with the EnemyToon include's damage fog (dmg_fog_start): the body, the navel, the petals.</summary>
+    private void GatherFogMaterials()
+    {
+        _fogMats.Clear();
+        var model = GetNodeOrNull<Node3D>("Model"); if (model == null) return;
+        foreach (Node n in model.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            var mi = (MeshInstance3D)n;
+            for (int i = 0; i < mi.GetSurfaceOverrideMaterialCount(); i++)
+                if (mi.GetActiveMaterial(i) is ShaderMaterial sm && sm.Shader != null && !_fogMats.Contains(sm) && HasUniform(sm.Shader, "dmg_fog_start")) _fogMats.Add(sm);
+        }
+        if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: damage fog on {_fogMats.Count} materials");
+    }
+    private static bool HasUniform(Shader s, string name)
+    {
+        foreach (Variant v in s.GetShaderUniformList()) if (v.AsGodotDictionary()["name"].AsString() == name) return true;
+        return false;
+    }
+    /// <summary>SMS_AddDamageFogEffect while StompReact / PreDie, SMS_ResetDamageFogEffect otherwise -- each drawn frame, in the camera's view.</summary>
+    private void DamageFogTick(float dt)
+    {
+        bool on = DamageFog && !_dead && _fogMats.Count > 0 && (_cur == NerveStompReact || _cur == NervePreDie);
+        _fogPhase = (_fogPhase + dt * DamageFogHz * Mathf.Tau) % Mathf.Tau;
+        if (!on)
+        {
+            if (DamageFogNow > 0f) { foreach (var m in _fogMats) { m.SetShaderParameter("dmg_fog_start", 1.0e9f); m.SetShaderParameter("dmg_fog_end", 1.0e9f); } DamageFogNow = 0f; }
+            return;
+        }
+        var cam = GetViewport()?.GetCamera3D(); if (cam == null) return;
+        float depth = -(cam.GlobalTransform.AffineInverse() * GlobalPosition).Z;
+        float pulse = MathF.Sin(_fogPhase);
+        float start = depth + (-700f + 300f * pulse) / U, end = depth + (500f + 300f * pulse) / U;
+        var col = new Vector3(DamageFogColor.R, DamageFogColor.G, DamageFogColor.B);
+        foreach (var m in _fogMats) { m.SetShaderParameter("dmg_fog_start", start); m.SetShaderParameter("dmg_fog_end", end); m.SetShaderParameter("dmg_fog_color", col); }
+        DamageFogNow = Mathf.Clamp((depth - start) / Mathf.Max(end - start, 1e-4f), 0f, 1f); DamageFogFrames++;
     }
     /// <summary>TBossPakkun::killSmallEnemies: the Namekuri manager's killChildren -- the goop spawner(s) of the level (group sms_namekuri_manager).</summary>
     private void KillSmallEnemies() { foreach (Node n in GetTree().GetNodesInGroup("sms_namekuri_manager")) if (n is SmsPollutionSpawner s) s.KillChildren(); }

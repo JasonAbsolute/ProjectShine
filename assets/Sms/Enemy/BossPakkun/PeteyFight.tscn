@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://d268peteyfight"]
+[gd_scene load_steps=17 format=3 uid="uid://d268peteyfight"]
 
 [ext_resource type="Script" uid="uid://3aw1w481iqnu" path="res://assets/Level.cs" id="1_level"]
 [ext_resource type="Script" uid="uid://bgx50vgdilhgc" path="res://assets/PlayerSpawner.cs" id="2_spawner"]
@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://assets/Sms/Enemy/StayPakkun/StayPakkun.tscn" id="7_pakkun"]
 [ext_resource type="Script" path="res://assets/Sms/Enemy/Spawn/SmsPollutionSpawner.cs" id="8_spawner"]
 [ext_resource type="PackedScene" path="res://assets/Gooble.tscn" id="9_gooble"]
+[ext_resource type="AudioStreamWAV" path="res://assets/Sms/Sound/Music/MSD_BGM_BOSS.wav" id="10_bgm_boss"]
+[ext_resource type="Script" path="res://assets/Sms/Sound/SmsStageMusic.cs" id="11_stagemusic"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_fight"]
 sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
@@ -54,8 +56,14 @@ shadow_enabled = true
 
 [node name="PeteyArena" parent="." instance=ExtResource("4_arena")]
 
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_bgm_boss")
+script = ExtResource("11_stagemusic")
+metadata/_sms_note = "274: the room's music -- the game's biancoBoss (stage 55) plays the BOSS theme, MSD_BGM_BOSS (MSoundMainSide.cpp 514), from the load (SmsStageMusic: the Music bus at the game's level). Petey's death dips it (the game stops the theme's track 1), the Shine's fanfare cuts it."
+
 [node name="BossPakkun" parent="." instance=ExtResource("5_boss")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1209, 26.2359, 0)
+StageMusic = NodePath("../Music")
 
 [node name="StayPakkun1" parent="." instance=ExtResource("7_pakkun")]
 transform = Transform3D(-0.7071068, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, -0.7071068, -9.4035, 0, -9.4035)
