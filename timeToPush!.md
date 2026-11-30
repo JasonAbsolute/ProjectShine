@@ -2135,16 +2135,22 @@ scene and shader loaded and drawn once at boot under a "Loading..." cover, the c
   hit on the Rematch boss no longer freeze (the PC: 1.4 s and 1.9 s before, under 50 ms now). Knobs on the SmsWarmup autoload (Enabled, LoadingText,
   the lists). Skipped in headless runs. The PC (192.168.1.222) is on this branch, built.
 
-### #21 -- queued 2026-11-29 16:20 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268) -- Petey Piranha, pass one of three
+### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268 + 269) -- Petey Piranha, passes one and two of three
 SMS 268: Jaysonn: "lets start the next boss battle of petey piranha". His room (the game's biancoBoss: the inside of the big windmill -- map, collision,
 sky) and Petey in it, ripped from the disc with MeltyTool on the PC: the fall-in, the wait with his head homing on Mario, the pivot, the bite (Mario
 thrown), the vomit's clips with the mouth weak point read out. A sixth Level Select poster, "Petey Piranha". New: assets/Sms/Enemy/SmsBossPakkun.cs,
 assets/Sms/Enemy/BossPakkun/ (BossPakkun.tscn, PeteyArena.tscn, PeteyFight.tscn), assets/Sms/Sky/SmsSkyBiancoBoss.gdshader + two .tres,
 assets/levels/PeteyEntry.tres, models/Eniemes/BossPakkun/, models/Sms/BiancoBoss/, Font/LevelSelect/art_petey.png + name_petey.png; LevelSelect.tscn.
-Next: 269 the fight (water into the mouth -> the belly -> the tumble -> the navel's ground pounds, HP 3, the death and the Shine), 270 the room's life.
-- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- code tip `807c2da` ("SMS 268: PETEY PIRANHA -- his room (the game's biancoBoss) and Petey in it ..."), then this file's own commit.
+SMS 269 (same branch, same PR): the fight -- FLUDD into his open mouth (HeadPart, the spray-only layer 8) fills the water mark (250) and swells his belly
+(the game's overshooting Hermite on hip / hara2), he tumbles onto his back with the navel open (TumbleTime 1000 ticks), a ground pound on the navel is
+a hit (HP 3; he spits the 127 drops back out and deflates), three hits -> the melt on the end model bosspaku_end.glb (dressed in his skin) -> the
+Shine (ExitLevel). New: assets/Sms/Enemy/SmsBossPakkunHead.cs, models/Eniemes/BossPakkun/bosspaku_end.glb + B_RAK_choco2.png. Next: 270 the room's life.
+- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), then this file's own commit.
 - PR: https://github.com/JasonAbsolute/ProjectShine/pull/19 -> main. Squash-merge as the others were.
-- To try 268: press the editor's Build first (C# changed). The Level Select's fifth poster, PETEY PIRANHA: you drop into the windmill 12 m in front of
-  him as he crashes down; he gets up and waits, his head following you. Walk up to his face: the bite flings you. Stand behind him: he turns and
-  vomits (the goop itself is not poured yet). Spraying his open mouth does nothing yet (269). Knobs on the BossPakkun node (StartFalling, HeadHoming,
-  SwingThrows ...). The PC (192.168.1.222) was used for the rip only; it is on feature/warmup-267 still.
+- To try 268 + 269: press the editor's Build first (C# changed). The Level Select's fifth poster, PETEY PIRANHA: you drop into the windmill 12 m in
+  front of him as he crashes down; he gets up and waits, his head following you. Walk up to his face: the bite flings you. Stand behind him: he turns
+  and vomits (the goop itself is not poured yet, 270) -- while his mouth is open, spray into it from in front: he gulps (water_hit) and his belly
+  swells; keep it up (250 hits) and he keels over onto his back. Climb his belly and GROUND POUND the navel (the dimple on top): a hit (he spits the
+  water out and gets up); three hits and he melts into a goop puddle, then the Shine. Jumping off his belly makes him flinch; leave him 8 s and he
+  gets up by himself (the mark drains). Knobs on the BossPakkun node (WaterMarkLimit, TumbleTime, StartFalling, HeadHoming, SwingThrows, EndModelSkin
+  ...). The PC (192.168.1.222) was used for the 268 rip only; it is on feature/warmup-267 still.

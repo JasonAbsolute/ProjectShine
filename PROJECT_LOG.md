@@ -16512,3 +16512,60 @@ the head -30 then +30 degrees; Mario 5 m in front -> Swing with the head clip an
 behind -> Pivot (yaw 8 -> 56 in 30 frames) -> Vomit: the mouth open on frames 27..163 of pollut_start, closed before 25 -> pollut_end -> Wait; left
 alone: Pivot + Vomit within 25 s and no swing; the Level Select: six posters, Petey Piranha fifth, A loads the fight. Shots in `petey268/shots/`.
 The look: the rip's materials as Godot imports them (lit); the game's toon shading on him is for later, with the room's light shafts.
+
+### 269 -- Petey Piranha's fight: FLUDD into the open mouth, the belly, the tumble, the navel's ground pounds (HP 3), the melt on the end model, the Shine (feature/petey-268, code `67fd63c`)
+
+**Jaysonn:** "yeah keep going" -- pass two of three. The fight of `bosspakkun.cpp` on the 268 Petey; the goop he pours, the room's piranhas, the
+effects and sounds are 270's.
+
+**The water.** The game's head hit actor TBPHeadHit (300 x 500 at joint col_head) is **HeadPart**: an AnimatableBody3D with the new
+`assets/Sms/Enemy/SmsBossPakkunHead.cs` (an ISmsSprayTarget, like the gate keepers' and King Boo's hit bodies) on the spray-only layer 8 -- FLUDD's
+drops ray with Mario's mask plus the hidden coins' layer, so the drops find it and Mario walks through it -- moved to the bone every physics frame.
+A drop on it is spent whatever the state; in the MOUTH window (pollut_start frames 25..165, 268's WeakPointNow 2) with Mario within DamageAngle / 2
+(90 deg) of his facing it is **gotWaterDamage**: the water mark + 1 (to WaterMarkLimit, the prm's 250), the hit timer set to WaterHitTimer (20), the
+spine reset to **Swallow** (water_hit looping while hits keep coming: the timer feeds the pending count a tick; the mouth stays open through it); the
+mark at the limit -> TumbleIn, else back to Wait. **The belly** (TBossPakkunMtxCalc::calcBellyScale): the joints hip and hara2 scaled from their start
+(1 / 0.9 / 0.9 and 1 / 0.8 / 0.8) toward the goal (1.3 / 1.7 / 1.7 and 1.4 / 1.4 / 1.6) by the game's Hermite of the fill -- JMAHermiteInterpolation
+(fill, 0, 0, 10, 1, 1, 0) = 8 f^3 - 17 f^2 + 10 f, whose tangent of 10 at the start makes it OVERSHOOT (1.79 at 42 % full, back to 1 at full: the
+belly bulges past the goal and settles) -- on top of the clip's pose every frame, as the head homing is; the empty belly is the slimmer start scale.
+The pose scale is multiplied in from the clip's value (a bone the clip did not re-set this frame is scaled from the remembered base, not compounded).
+
+**The tumble.** TumbleIn (down, 275 f; the camera shake and rumble at tick 348) -> **Tumble**: down_loop, WEAK_POINT_NAVEL, the kept shake, a rumble
+every other 60 ticks; TumbleTime (the prm's 1000 ticks = 8.3 s) over -> **TumbleOut**: getup -> return (frames 140-160 resetWaterMark, past 35 the
+deflation; every third timeout the balloon 0xE0001) -> Wait. **JumpReact**: checkMarioRiding -- Mario standing on his body (**BodyCol**, the game's
+col_body.col as a ConcavePolygonShape3D following the col_body bone; a short ray under Mario's feet reads it: a standing Mario is snapped to his floor
+and leaves no slide collision) who then leaves it upward -> jump_reaction pushed on top of the Tumble, which restarts. His own binder ignores his body
+and his head (collision exceptions): the first run had him land on his own body 2.6 m up.
+
+**The navel.** TBPNavel (joint heso, 200 x 300 up from it): the base's hit-check pair every fourth tick -- Mario's attack cylinder on the navel's
+while he is in his ground-pound fall, or in the landing frames with the navel under him (the fall can cross the 300 u between two checks) -- once
+per pound -> **gotHipDropDamage**: HP - 1, the navel closed; HP left: the spine reset to Wait with GetUp and StompReact pushed on it -- **StompReact**
+(down_hit; tick 30 resetWaterMark, 50 the deflation; the head hit off meanwhile) -> **GetUp** (getup -> panpan) -> Wait; HP 0 -> **PreDie** (down_hit,
+resetWaterMark; the game also kills the small enemies and stops the BGM track: 270) -> **Die**. **resetWaterMark**: once per reset the mark drains at
+limit / 100 a tick until it is gone (the belly reads the 50-tick deflation clock meanwhile), and 127 drops (bosspakuwater.prm: power 23 +- 8 u a tick,
+size 100 +- 25 u, up +- 0.35) are spat from jnt_head + 250 u into FLUDD's own pool (Mario's SmsWaterDrops; positions in metres -- the first try
+passed units and the cull ate them).
+
+**The end.** TNerveBPDie swaps the MActor for `bosspaku_end.bmd`: **EndModel** (`models/Eniemes/BossPakkun/bosspaku_end.glb`, 119 joints, the one
+560-frame clip `bosspaku_end`; MeltyTool wrote it at 30 fps, played at 2x for the game's 60 bck frames a second), shown as the main model hides. The
+clip is his melt: he lies on his back, sinks into a spreading puddle of brown goop (the 34 splat decals on `B_RAK_choco2.png`, frames 200-330)
+which dries up by frame 540. The body's bmd materials are a TEV dissolve (the skin -> the choco texture by an animated threshold) that the glb kept
+only as a 13 % alpha and no texture (a white ghost): **EndModelSkin** dresses the end body in the main model's _body / _kuti / _nuki materials (the
+same textures; the toon of 270 will come along). At the clip's end: kill, and `makeShineAppearWithDemo` -> the Shine at his place with the boss shine
+camera's demo (ShineDemoTicks 600), ExitLevel on (266's way back). The head and body collisions go off with the swap: a Mario on his belly drops to
+the floor as he melts. The end model's shadow goes off at tick 680 (frame 340 of the 1120-tick clip: mid-melt, the game's LIVE_FLAG_NO_SHADOW). Not
+ported: the dissolve, BSPAKU_DOWN / DAMAGE (sound knobs, empty).
+
+**Knobs** on the BossPakkun node: WaterMarkLimit, TumbleTime, BellySwell, SpitsWater, ShineScene / ShineDemo / ShineDemoTicks, EndModelSkin, the two
+tumble shakes, FallSound / DownSound / DamageSound. **Readouts:** WaterHits, WaterMark, BellyNow, HipDrops, SpitDrops, Deflating, TumbleTimeouts,
+ShineSpawned, EndClipFrame, NavelPosMetres, BellyTopMetres, MarioOnBody(); HeadPart's Hits.
+
+**Verified** (`petey268/petey269.gd`, 54/54 headless and windowed): the parts (HeadPart with its script on layer 8 following col_head, BodyCol on
+layer 1, EndModel hidden), Petey on the floor at y 0; a ray with FLUDD's mask from above the head finds HeadPart and Mario's own mask does not; drops
+with the mouth shut are spent and not counted; Mario behind -> Pivot -> Vomit -> the mouth opens -> 252 hits (3 a tick) -> Swallow with water_hit,
+the mark 250, the belly's peak 1.79 -> TumbleIn -> Tumble with the navel open 4.6 m up; a real ground pound (A, over the navel, L) -> HipDrops 1, Hp
+2, StompReact with down_hit, Deflating, 127 drops spat (FLUDD's pool 0 -> 127), GetUp (getup -> panpan) -> Wait, the mark 0 and the belly empty;
+TumbleTime 240 -> no pound -> TumbleOut (getup -> return, the reset) -> Wait, no damage; Mario on his belly (MarioOnBody) + A -> JumpReact
+(jump_reaction) -> Tumble; two more pounds -> Hp 0 -> PreDie (down_hit) -> Die: the main model off, the end model on dressed (3 skinned surfaces, 34
+splats), the clip at 60 f/s (frame 5 -> 251 in 4.1 s) -> the Shine (ShineSpawned, a ShineSprite with ExitLevel), the end model gone, IsDead. Shots in
+`petey268/shots/p269_*.png`: the swollen belly on his back, the end model lying, the melt.
