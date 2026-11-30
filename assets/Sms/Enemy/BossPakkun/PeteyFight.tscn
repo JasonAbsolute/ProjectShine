@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://d268peteyfight"]
+[gd_scene load_steps=15 format=3 uid="uid://d268peteyfight"]
 
 [ext_resource type="Script" uid="uid://3aw1w481iqnu" path="res://assets/Level.cs" id="1_level"]
 [ext_resource type="Script" uid="uid://bgx50vgdilhgc" path="res://assets/PlayerSpawner.cs" id="2_spawner"]
@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://d268bosspakkun" path="res://assets/Sms/Enemy/BossPakkun/BossPakkun.tscn" id="5_boss"]
 [ext_resource type="Script" uid="uid://7apae2q1c8iq" path="res://assets/Sms/SmsDeathPlane.cs" id="6_death"]
 [ext_resource type="PackedScene" path="res://assets/Sms/Enemy/StayPakkun/StayPakkun.tscn" id="7_pakkun"]
+[ext_resource type="Script" path="res://assets/Sms/Enemy/Spawn/SmsPollutionSpawner.cs" id="8_spawner"]
+[ext_resource type="PackedScene" path="res://assets/Gooble.tscn" id="9_gooble"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_fight"]
 sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
@@ -64,6 +66,17 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.3434, 0, 12.0903)
 
 [node name="StayPakkun3" parent="." instance=ExtResource("7_pakkun")]
 transform = Transform3D(0.316228, 0, 0.948683, 0, 1, 0, -0.948683, 0, 0.316228, 12.0903, 0, -4.0301)
+
+[node name="NamekuriArea" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2893, -9.9816, -0.2092)
+script = ExtResource("8_spawner")
+EnemyScene = ExtResource("9_gooble")
+Capacity = 20
+GenerateTime = 300
+RadiusUnits = 1500.0
+HeightUnits = 2500.0
+Probability = 1.2
+metadata/_sms_note = "271: TConductor::generateEnemy with scene.bin's AreaCylinder (the Namekuri appear area: (21.5, -743, -15.6) u, radius 1500 u, height 2500 u, rate 120 %) and the Namekuri manager's 20 Goobles: every 300 ticks a point 200..1000 u from Mario that lies on goop pops a Gooble out of it; Petey's PreDie kills them (killSmallEnemies)."
 
 [node name="PlayerSpawner" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0251, 20.0779, 12.0902)

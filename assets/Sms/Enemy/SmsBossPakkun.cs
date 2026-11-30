@@ -481,7 +481,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
                 return BckEnded();
 
             case NervePreDie:                                    // TNerveBPPreDie
-                if (_time == 0) { ChangeBck(BckDownHit); _headHitOff = true; ResetWaterMark(); Weak = WeakPoint.None; }
+                if (_time == 0) { ChangeBck(BckDownHit); _headHitOff = true; ResetWaterMark(); Weak = WeakPoint.None; KillSmallEnemies(); }
                 if (BckEnded()) { PushAfterCurrent(NerveDieBP); return true; }
                 return false;
 
@@ -785,6 +785,8 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         else node.GlobalPosition = placed;
         if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: the SHINE at {placed}");
     }
+    /// <summary>TBossPakkun::killSmallEnemies: the Namekuri manager's killChildren -- the goop spawner(s) of the level (group sms_namekuri_manager).</summary>
+    private void KillSmallEnemies() { foreach (Node n in GetTree().GetNodesInGroup("sms_namekuri_manager")) if (n is SmsPollutionSpawner s) s.KillChildren(); }
     private void Hint(uint id, string text) { if (id == 0xE0000 && _hint0) return; if (id == 0xE0000) _hint0 = true; GD.Print($"[SMS bosspakkun] balloon {id:X}: {text}"); }
     private static void Play(AudioStreamPlayer3D p) { if (p != null && p.Stream != null) p.Play(); }
 
