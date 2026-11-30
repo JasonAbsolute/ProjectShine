@@ -2135,7 +2135,7 @@ scene and shader loaded and drawn once at boot under a "Loading..." cover, the c
   hit on the Rematch boss no longer freeze (the PC: 1.4 s and 1.9 s before, under 50 ms now). Knobs on the SmsWarmup autoload (Enabled, LoadingText,
   the lists). Skipped in headless runs. The PC (192.168.1.222) is on this branch, built.
 
-### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-274) -- Petey Piranha, passes one to six
+### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-275) -- Petey Piranha, passes one to seven
 SMS 268: Jaysonn: "lets start the next boss battle of petey piranha". His room (the game's biancoBoss: the inside of the big windmill -- map, collision,
 sky) and Petey in it, ripped from the disc with MeltyTool on the PC: the fall-in, the wait with his head homing on Mario, the pivot, the bite (Mario
 thrown), the vomit's clips with the mouth weak point read out. A sixth Level Select poster, "Petey Piranha". New: assets/Sms/Enemy/SmsBossPakkun.cs,
@@ -2162,8 +2162,12 @@ models/Eniemes/BossPakkun/M_mask.png.
 SMS 274 (same branch): the room's MUSIC (the boss theme, stage 55's BGM, dipped at his death as the game drops a track, cut by the Shine's fanfare),
 the hit's RED DAMAGE FOG (SMS_AddDamageFogEffect: the bmd's fog colour pulled onto him at 4 Hz through StompReact / PreDie, on the EnemyToon
 shaders' new dmg_fog_* uniforms -- a no-op for every other enemy), the water RIDING the mouth splash (ms_bopa_wathit_w). New:
-assets/Sms/Enemy/BossPakkun/Fx/PeteyWatHitW.tscn. Still open: the seagulls (not yet, per Jaysonn), the balloon hints as balloons.
-- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` / `c1d791d` / `51afdaf`, 271 code `56c553a` (271a the Goobles) / `45c3590` (271b the dust) / `1dbff32` (271c the sounds) / `84b89d0` (271d the breath), 274 code `3c5363b` (the music, the fog, the splash's water), 272 code `d2eab07` (the light, the effects, the dissolve), then this file's own commit.
+assets/Sms/Enemy/BossPakkun/Fx/PeteyWatHitW.tscn.
+SMS 275 (same branch): the room's BAKED LIGHT -- the map's vertex colours (the game's only lighting there) back on its materials, the black roof
+with the sky's hole, and the bmd's three light sheets (the sun's pool and its cone, the shadow ring, the blue band) as GX multiplies of the frame
+(SmsMapLightPool / SmsMapShadeSheet); the FLUDD's two HINT BALLOONS (balloon.bmg 0 / 1) on the HUD's balloon, which now wraps. New:
+assets/Sms/Map/SmsMapLightPool.gdshader, SmsMapShadeSheet.gdshader. Still open: the seagulls (not yet, per Jaysonn).
+- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` / `c1d791d` / `51afdaf`, 271 code `56c553a` (271a the Goobles) / `45c3590` (271b the dust) / `1dbff32` (271c the sounds) / `84b89d0` (271d the breath), 274 code `3c5363b` (the music, the fog, the splash's water), 275 code `6c76a77` (the light, the balloons), 272 code `d2eab07` (the light, the effects, the dissolve), then this file's own commit.
 - PR: https://github.com/JasonAbsolute/ProjectShine/pull/19 -> main. Squash-merge as the others were.
 - To try 268 + 269: press the editor's Build first (C# changed). The Level Select's fifth poster, PETEY PIRANHA: you drop into the windmill 12 m in
   front of him as he crashes down; he gets up and waits, his head following you. Walk up to his face: the bite flings you. Stand behind him: he turns
@@ -2180,4 +2184,7 @@ assets/Sms/Enemy/BossPakkun/Fx/PeteyWatHitW.tscn. Still open: the seagulls (not 
   272: faint SHAFTS OF LIGHT drift down through the windmill; his bite kicks up dust, your water bursts on his mouth as he gulps, he sweats on his back;
   when he dies his skin turns to goop before he sinks into the puddle. 274: the BOSS THEME plays in the room (it dips when he dies, the Shine's
   fanfare cuts it); a ground pound on his navel turns him RED, flickering, through his reaction and again as he dies; the water you spray in his
-  mouth splashes AND sprays back out in drops. The PC (192.168.1.222) was used for the 268 / 270 rips only; it is on feature/warmup-267 still.
+  mouth splashes AND sprays back out in drops. 275: the room is LIT as the game's -- dim teal walls, a cream pool of sun on the floor under the
+  roof's hole with the floor by the walls in blue shadow, a black roof when you look up; FLUDD's balloon tells you to spray the sludge after his
+  first pour and, if he gets up three times without a pound, to press L in the air. The PC (192.168.1.222) was used for the 268 / 270 rips and
+  the 275 bmg only; it is on feature/warmup-267 still.

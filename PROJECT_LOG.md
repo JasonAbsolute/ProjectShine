@@ -16781,3 +16781,66 @@ the theme on through the death clip; at the Shine MusicStopped 1 and the theme s
 (255, 31, 0)) and at the game's ramp at pulse 0 (the head and collar nearest the camera a little red, the body and legs behind red-brown).) Still
 open: the seagulls (parked), the balloon hints as the FLUDD console's balloons (TGCConsole2::startAppearBalloon 0xE0000 / 0xE0001: the text would come
 from the disc's bmg), episode 5's flying Petey.
+
+### 275 -- Petey's room, part five: the ROOM'S BAKED LIGHT and the FLUDD's HINT BALLOONS (code `6c76a77`, 2026-11-30 02:47 PST)
+
+**Jaysonn:** "Do the FLUDD balloon hints next. and can you fix tje lights? seems like its off in the fight".
+
+**The light -- what was wrong.** The game's `map.bmd` has no lights at all: every one of its nine materials reads the VERTEX colour on its one colour
+channel (chan0 matSrc VTX, lightMask 0, `bmd_mat_dump.py`) and its TEV is TEXC x RASC -- the windmill's lighting is BAKED into the vertex colours
+(the lower wall `_wall01` a mean (51, 84, 87), the upper `_wall02` (105, 149, 150), the floor `_wakka01` near white, the block details and Petey's roots
+in between: the dim teal room of the game's screenshots, Mario Wiki's Down_With_Petey_Piranha.png in `petey268/ref/`), and Godot's glTF import had
+left them OUT of the materials: MeltyTool writes KHR_materials_unlit, Godot makes an unshaded StandardMaterial3D of it with
+`vertex_color_use_as_albedo` OFF (`probe_mapmat275.gd`), so the room drew its raw cream brick and beige tiles -- which is what "off" looked like. The
+268 note had the four untextured `_ground_1` surfaces down as "the pollution's canvas" and hid them; they are the room's LIGHT: `box` (the black
+roof at 4500 u from 1317 u out -- the hole the sky shows through -- and black walls round the room, vertex colours (0, 0, 0)) and the three
+translucent (mode 4) sheets of the `LightingEffects` joint, all constant-colour (the TEV reads C0 alone) and all blended against what is already
+drawn: `white` (`_ground_1(2)`, C0 (200, 190, 160)) -- the SUN'S POOL, 100 triangles of an off-centre outline on the floor at y 3 u (r 750 u toward
++40 deg to 1480 u toward -144 deg, the centroid at (-284, -213) u) and 76 triangles of a CONE from that outline up to the roof's hole (r 957..1267 u
+at 4500), GX blend src SRCCLR dst ONE; `shadow` (`_ground_1(3)`, (0, 40, 70, 100)) -- the ring from the pool's outline out to the wall at r 1920,
+src SRCCLR dst SRCALPHA; `DeatailShadow` (`_ground_1(4)`, (141, 194, 226, 50)) -- a 62-triangle band inside the pool's far edge, the same blend.
+The GX reads the DESTINATION for a SRCCLR source factor (GX_BL_DSTCLR == GX_BL_SRCCLR in GXEnum.h, as goop_footprint found in pass 107), so these
+are MULTIPLIES of the frame: out = dst x (reg + dstFactor) -- the pool x (1.78, 1.75, 1.63) clamped by the 8-bit buffer (most tiles clip to cream,
+the grout stays; the walls behind the cone the same), the ring x (0.39, 0.55, 0.67) (dark, blue), the band x (0.75, 0.96, 1.08). The sheet's cone
+means that whatever lies behind the shaft -- the far wall, the far floor seen from inside -- is brightened too, and that is in the game's screenshots
+(the bright upper walls, the dark floor by the near wall). The game's goop lies UNDER these sheets (the goop on the pool a light orange-brown, the
+goop by the wall a dark brown in the same screenshot), so the pollution layer draws before them.
+
+**The port** (`PeteyArena.tscn`, `petey268/patch275_arena.py`): overrides on the Map's nine batches (editable children). The five textured ones:
+unshaded StandardMaterial3Ds with `vertex_color_use_as_albedo` + `vertex_color_is_srgb` (the bmd's bytes are display-space values, the 153 ceiling's
+way) and the glb's extracted textures (D_block01_IW, D_wall01_IW, D_wall00_IW, D_rootPaku). The box: the same, black. The sheets on two new shaders in
+`assets/Sms/Map/`: `SmsMapLightPool.gdshader` reads the OPAQUE pass (hint_screen_texture), multiplies by `reg + dst_factor` and CLAMPS in display
+space, converts back once and writes the pixel (ALPHA 1) -- blend_mul would do the multiply (goop_footprint's identity) but not the clamp, and an HDR
+x 1.8 floor under the room's glow would bloom; `render_priority` -50 so it draws FIRST among the blended things (the screen copy holds the opaque pass
+alone: a blended thing drawn before it would be written over). `SmsMapShadeSheet.gdshader` is blend_mul of `to_linear(min(reg + reg_a, 1))` (the linear
+multiply equals the GX's display-space one, (a b)^g = a^g b^g; the clamp because the band lies on the pool's clipped tiles), -49 / -48 -- it composes
+with the pool under it in the frame buffer, as the game's does. Both take `lift` (model units): the sheets sit at 3 u, the goop canvas (270) follows
+map.col up to 3 u on the outer ring and the layer is 1 cm over that, so the sheets are lifted 2 u to stay OVER the goop everywhere (without it the
+ring's goop stayed bright: the top-down probe). PeteyFight's sun and ambient now light Petey, Mario, the piranhas and the goop alone, as the game's
+object light does. Not done: the pool's cone brightens Mario's boots and the goop rim only where the sheet is in front of them (as the game); the
+cone's upper ring brightens the procedural sky where the dome is not in the opaque copy (a lighter rim round the roof's hole; the game brightens its
+dome's blue there).
+
+**The hints.** `TBossPakkun::showMessage` -> `TGCConsole2::startAppearBalloon(id, true)`: 0xE0000 as pollut_end ends (ONCE, unk1C0 bit 0 -- his first
+pour lies on the floor), 0xE0001 every third tumble he gets up from unpounded (unk1C4, TNerveBPTumbleOut as getup ends; its mask is 0, so every
+time), both in the first fight only (`is2ndFightNow`). Until now two GD.Prints. The texts from the disc: `/data/scene/common.szs` -> `2d/balloon.bmg`
+(gcm_tools.py on the PC; `bmg_dump.py`): entry 0 "Be careful of / that sludge! / Spray it!", entry 1 "Press < / while jumping / to pound the / ground!"
+-- the ids map straight onto the US bmg here (the nozzle box's 0xE0056 / 57 were three off); the '<' is the L button's glyph in the game's font, and
+the port's ground pound is L as well (Mario.cs: button_l in the air). `SmsBossPakkun` (`patch275_code.py`): knobs ShowHints, HintSludge, HintPound
+(the game's own line breaks: its narrow window's, 13 characters a line, which fit the port's balloon too); `Hint()` finds the HUD's `SmsHintBalloon`
+once (SmsBossTelesa's way; none in the tree = a print) and calls `Show(text, 1, true)`; readouts HintsShown, LastHint. `HintBalloon.tscn`'s Label gets
+`autowrap_mode` WORD_SMART: a line longer than the 164-px box ran straight off the window's right edge -- the first shot of the sludge line did, and
+SmsBossTelesa's three long lines always had.
+
+**Verified** (`petey268/petey275.gd`, 48/48 windowed): the nine batches' active materials (unshaded, the vertex colours as display-space albedo, the
+right textures; the box shown; the three sheets on their shaders at -50 / -49 / -48 with the bmd's registers and lift 2), the pollution layer at 1
+cm; from the game's angle (Mario 11 m out, the camera low behind him) the pool (253, 252, 224), the floor by the wall (59, 84, 101), the walls
+(193, 228, 203) and (53, 83, 85) -- green-teal, nothing blown; goop stamped on the pool against goop on the ring, seen from behind: (235, 179, 175)
+against (89, 102, 100); the HUD's balloon up with the sludge line as the first pour ends (HintsShown 1) and not again after a second pour;
+TumbleTime 120, three tumbles each drowned and left unpounded: no pound balloon after the first two getups, the pound line on the third
+(HintsShown 2). `petey269.gd` 58/58 and `petey274.gd` 39/39 headless again (the arena's new materials under the old drives). Shots in
+`petey268/shots275/`: `p275_light_game` / `light_goop` / `hint_sludge` / `hint_pound`, the probes' `light_game` / `light_up` (the black roof, the
+sky through the hole) / `light_top` (the pool, the ring, the band from above), `pool_cmp` / `frag_cmp` (the cone's footprint: batch 7's fragments
+cover the whole view from inside it), `compare_light.png` (the Wiki shot against the port's before). Mario put down on goop for a fill lost all his
+HP to it and the level reloaded the drive out from under itself: the drive now wipes the goop where it puts him and heals him. Still open: the
+seagulls (parked), episode 5's flying Petey.
