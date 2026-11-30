@@ -80,6 +80,8 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     /// clip's frames (140-160 the reset, 35 the deflation), the end clip's shadow-off tick (680), the deflation's length (50), the spit's height over jnt_head (250).</summary>
     public const int TumbleInFxTick = 336, TumbleInShakeTick = 348, StompResetTick = 30, StompDeflateTick = 50, DieShadowOffTick = 680, DeflateTicks = 50;
     public const float ReturnResetFrom = 140f, ReturnResetTo = 160f, ReturnDeflateFrame = 35f, SpitOverHeadUnits = 250f;
+    /// <summary>The bite's dust (ms_bopa_swing2 starts at frame 56 of the head clip, swing1 at 67) and the bottle's distance (700 u).</summary>
+    public const float SwingFxFrame = 56f, BottleFrontUnits = 700f;
     /// <summary>bosspakuwater.prm: the water he spits back out on a reset.</summary>
     public const int SpitNum = 127; public const float SpitPow = 23f, SpitPowTremble = 8f, SpitSize = 100f, SpitSizeTremble = 25f, SpitDirTremble = 0.35f;
 
@@ -114,6 +116,13 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     /// kept only as a 13 % alpha: on, the end body wears the main model's skin (its albedo textures, opaque) and the melt is the clip's -- the body sinks
     /// into the spreading puddle (the 34 splat decals, frames 200-330) which dries up by 540. The dissolve itself: later.</summary>
     [Export] public bool EndModelSkin = true;
+    /// <summary>272: the bmd's TEV dissolve itself (PeteyEndDissolve.gdshader: the skin -> the choco goop by M_mask against bosspaku_end.brk's konst0 alpha, 0 -> 255 over frames
+    /// 0..199; the body cut away by its konst2 alpha, 255 until 299 -> 0 at 329). Off = EndModelSkin's plain skin.</summary>
+    [Export] public bool EndDissolve = true;
+    /// <summary>The brk's keys: konst0.a reaches 255 at this frame; konst2.a leaves 255 at the next and reaches 0 at the last.</summary>
+    public const float DissolveEndFrame = 199f, CutFromFrame = 299f, CutToFrame = 329f;
+    public float DissolveNow { get; private set; }
+    public float BodyAlphaNow { get; private set; } = 1f;
     [ExportGroup("The goop (270)")]
     /// <summary>TBPVomit: at the end of pollut_start the goop model (bosspakupollut, 106 f) pours from his mouth and the white stamp model's triangles are
     /// stamped on the pollution layer every frame (gpPollution->stampModel). Off = the vomit is a pose only.</summary>
@@ -128,6 +137,13 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     /// <summary>TNerveBPVomit while pollut_end plays: gpModelWaterManager->wind(his facing) -- every flying drop of FLUDD's pool gets 1 u a tick along it: his breath blows the water away.</summary>
     [Export] public bool BreathWind = true;
     public int WindBlown { get; private set; }
+    /// <summary>ms_bopa_swing1 / 2: the bite's dust at the hip (jnt_kosi) from frame 56 of the head clip, an SmsFxBurst scene; empty = res://assets/Sms/Enemy/BossPakkun/Fx/PeteySwing.tscn.</summary>
+    [Export] public PackedScene SwingFx;
+    /// <summary>TNerveBPVomit: on pollut_end at tick 500 of the nerve, a 20 % chance of a large water bottle 700 u in front (makeObjAppear BOTTLE_LARGE) -- the game's line as it
+    /// stands (its vomit is over by tick 363 at the prm's 1.6 rate, so it never fires there either); the scene res://assets/Sms/Items/WaterBottle.tscn.</summary>
+    [Export] public bool VomitBottle = true;
+    public int Bottles { get; private set; }
+    public int SwingBursts { get; private set; }
     [ExportGroup("Sounds (empty = silent)")]
     /// <summary>MSD_SE_BS_BSPAKU_FALL (the flying fall), DOWN (the fatal hit), DAMAGE (a hit).</summary>
     [Export] public AudioStreamPlayer3D FallSound, DownSound, DamageSound;
@@ -199,6 +215,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     // 270: the pour
     private Node3D _vomit, _goop, _stamp; private AnimationPlayer _goopAnim, _stampAnim; private Skeleton3D _stampSkel; private bool _pouring, _stampDumped;
     private GpuParticles3D _jita;
+    private GpuParticles3D _watHit, _ase; private Transform3D _watHitLocal = Transform3D.Identity, _aseLocal = Transform3D.Identity; private int _uwaagoBone = -1, _kosiBone = -1; private bool _swingFired;
     private Vector3[] _stampVerts; private int[] _stampIdx, _stampBones; private float[] _stampWeights; private int _stampInfluences; private Transform3D[] _stampBinds; private int[] _stampBindBones;
     private static readonly Vector3 HipStart = new(1f, 0.9f, 0.9f), HipGoal = new(1.3f, 1.7f, 1.7f), Hara2Start = new(1f, 0.8f, 0.8f), Hara2Goal = new(1.4f, 1.4f, 1.6f);
 
@@ -229,9 +246,14 @@ public partial class SmsBossPakkun : SmsSmallEnemy
             _endModel.Visible = false;
             foreach (Node n in _endModel.FindChildren("*", "AnimationPlayer", true, false)) { _endAnim = n as AnimationPlayer; break; }
             if (EndModelSkin) DressEndModel();
+            if (EndDissolve) DressEndDissolve();
         }
         SetupPour();
         _jita = GetNodeOrNull<GpuParticles3D>("Jita");
+        _watHit = GetNodeOrNull<GpuParticles3D>("WatHit"); _ase = GetNodeOrNull<GpuParticles3D>("Ase");
+        if (_watHit != null) { _watHitLocal = _watHit.Transform; _watHit.Emitting = false; }
+        if (_ase != null) { _aseLocal = _ase.Transform; _ase.Emitting = false; }
+        if (_skel != null) { _uwaagoBone = _skel.FindBone("jnt_uwaago2"); _kosiBone = _skel.FindBone("jnt_kosi"); }
         ShineScene ??= ResourceLoader.Exists("res://shine_sprite.tscn") ? GD.Load<PackedScene>("res://shine_sprite.tscn") : null;
         ShakeLand ??= new SmsCameraShakeMode { TimeTicks = 80, AmpX = 150f, VelX = 4000 };
         ShakeGetUp ??= new SmsCameraShakeMode { TimeTicks = 150, AmpX = 400f, VelX = 4000, AmpY = 50f, VelY = 300, AmpZ = 600f, VelZ = 3000 };
@@ -248,6 +270,9 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         if (_headBone >= 0) HeadDir((float)delta);
         BellyScale();
         if (_jita != null) _jita.Emitting = _cur == NerveTumble && !_dead;        // ms_bopa_jita: the struggle's dust while he tumbles
+        if (_cur == NerveDieBP && !_dead) DissolveTick();
+        if (_watHit != null) _watHit.Emitting = _cur == NerveSwallow && !_dead;                                      // ms_bopa_wathit: the water bursting on his mouth while he swallows
+        if (_ase != null) _ase.Emitting = !_dead && (IsBck(BckDownLoop) || IsBck(BckWaterHit));                     // ms_bopa_ase: his sweat on down_loop / water_hit
     }
 
     /// <summary>TBossPakkunMtxCalc::calcBellyScale on hip (joint 4) and hara2 (36): the fill is mark / limit, or while a reset runs unk1B8 / 50 (the deflation);
@@ -286,6 +311,8 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     {
         if (_skel == null) return;
         if (_headPart != null && _colHeadBone >= 0) _headPart.GlobalPosition = (_skel.GlobalTransform * _skel.GetBoneGlobalPose(_colHeadBone)).Origin;
+        if (_watHit != null && _headBone >= 0) { Transform3D h = _skel.GlobalTransform * _skel.GetBoneGlobalPose(_headBone); _watHit.GlobalTransform = new Transform3D(h.Basis.Orthonormalized(), h.Origin) * _watHitLocal; }
+        if (_ase != null && _uwaagoBone >= 0) { Transform3D j = _skel.GlobalTransform * _skel.GetBoneGlobalPose(_uwaagoBone); _ase.GlobalTransform = new Transform3D(j.Basis.Orthonormalized(), j.Origin) * _aseLocal; }
         if (_bodyCol != null && _colBodyBone >= 0 && !_dead)
         {
             Transform3D t = _skel.GlobalTransform * _skel.GetBoneGlobalPose(_colBodyBone);
@@ -414,7 +441,8 @@ public partial class SmsBossPakkun : SmsSmallEnemy
             }
 
             case NerveSwing:                                     // TNerveBPSwing (+ TBPHeadHit::throwActor while the head clip plays)
-                if (_time == 0) SetBck(BckHead);
+                if (_time == 0) { SetBck(BckHead); _swingFired = false; }
+                if (!_swingFired && BckFrame() >= SwingFxFrame) { _swingFired = true; SwingBurst(); }
                 if (SwingThrows) ThrowCheck();
                 return BckEnded();
 
@@ -434,6 +462,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
                     }
                     return false;
                 }
+                if (IsBck(BckPollutEnd) && VomitBottle && _time == 500 && Rand() < 0.2f) SpawnBottle();
                 if (IsBck(BckPollutEnd) && BreathWind) { var pool = _mario?.GetNodeOrNull<SmsWaterDrops>("SmsWaterDrops"); if (pool != null) WindBlown += pool.Wind(new Vector3(MathF.Sin(Mathf.DegToRad(_yaw)), 0f, MathF.Cos(Mathf.DegToRad(_yaw)))); }   // his breath: gpModelWaterManager->wind along his facing, every tick of pollut_end
                 if (IsBck(BckPollutEnd) && BckEnded()) { Hint(0xE0000, "spray water into his mouth while it is open"); return true; }
                 return false;
@@ -721,6 +750,28 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         DownBursts++;
     }
     public int DownBursts { get; private set; }
+    /// <summary>ms_bopa_swing1 / 2 at jnt_kosi's frame (anm mtx 3), unbound where it fires.</summary>
+    private void SwingBurst()
+    {
+        SwingFx ??= ResourceLoader.Exists("res://assets/Sms/Enemy/BossPakkun/Fx/PeteySwing.tscn") ? GD.Load<PackedScene>("res://assets/Sms/Enemy/BossPakkun/Fx/PeteySwing.tscn") : null;
+        if (SwingFx == null) return;
+        Transform3D at = new Transform3D(Basis.FromEuler(new Vector3(0f, Mathf.DegToRad(_yaw), 0f)), GlobalPosition);
+        if (_skel != null && _kosiBone >= 0) { Transform3D k = _skel.GlobalTransform * _skel.GetBoneGlobalPose(_kosiBone); at = new Transform3D(k.Basis.Orthonormalized(), k.Origin); }
+        var fx = SwingFx.Instantiate<Node3D>();
+        (GetTree().CurrentScene ?? GetParent()).AddChild(fx);
+        if (fx is SmsFxBurst burst) burst.Play(at); else fx.GlobalTransform = at;
+        SwingBursts++;
+    }
+    /// <summary>gpItemManager->makeObjAppear(BOTTLE_LARGE) 700 u in front, 1 u up.</summary>
+    private void SpawnBottle()
+    {
+        if (!ResourceLoader.Exists("res://assets/Sms/Items/WaterBottle.tscn")) return;
+        var b = GD.Load<PackedScene>("res://assets/Sms/Items/WaterBottle.tscn").Instantiate<Node3D>();
+        (GetTree().CurrentScene ?? GetParent()).AddChild(b);
+        b.GlobalPosition = GlobalPosition + new Vector3(MathF.Sin(Mathf.DegToRad(_yaw)), 0f, MathF.Cos(Mathf.DegToRad(_yaw))) * (BottleFrontUnits / U) + Vector3.Up * (1f / U);
+        Bottles++;
+        if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: a large bottle 700 u in front");
+    }
     private void EndPour()
     {
         _pouring = false;
@@ -782,6 +833,44 @@ public partial class SmsBossPakkun : SmsSmallEnemy
             }
         }
         if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: the end model dressed in the skin ({dressed} surfaces; main materials {string.Join(",", byPrefix.Keys)})");
+    }
+    /// <summary>272: the dissolve materials on the end body (PeteyEndBody for _body / _kuti, PeteyEndPetals for _nuki), each surface its own copy so the
+    /// threshold can be driven; the splat decals stay.</summary>
+    private readonly System.Collections.Generic.List<ShaderMaterial> _dissolve = new();
+    private void DressEndDissolve()
+    {
+        _dissolve.Clear();
+        if (_endModel == null || !ResourceLoader.Exists("res://assets/Sms/Enemy/BossPakkun/PeteyEndBody.tres")) return;
+        var body = GD.Load<Material>("res://assets/Sms/Enemy/BossPakkun/PeteyEndBody.tres") as ShaderMaterial;
+        var petals = ResourceLoader.Exists("res://assets/Sms/Enemy/BossPakkun/PeteyEndPetals.tres") ? GD.Load<Material>("res://assets/Sms/Enemy/BossPakkun/PeteyEndPetals.tres") as ShaderMaterial : body;
+        if (body == null) return;
+        foreach (Node n in _endModel.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            var mi = (MeshInstance3D)n;
+            for (int k = 0; k < mi.GetSurfaceOverrideMaterialCount(); k++)
+            {
+                string key = Prefix((mi.Mesh.SurfaceGetMaterial(k) ?? mi.GetActiveMaterial(k))?.ResourceName);
+                if (key != "_body" && key != "_kuti" && key != "_nuki") continue;
+                var m2 = (ShaderMaterial)(key == "_nuki" ? petals : body).Duplicate();
+                mi.SetSurfaceOverrideMaterial(k, m2); _dissolve.Add(m2);
+            }
+        }
+        SetDissolve(0f, 1f);
+        if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: the end model wears the dissolve ({_dissolve.Count} surfaces)");
+    }
+    private void SetDissolve(float threshold, float alpha)
+    {
+        DissolveNow = threshold; BodyAlphaNow = alpha;
+        foreach (var m in _dissolve) { m.SetShaderParameter("threshold", threshold); m.SetShaderParameter("body_alpha", alpha); }
+    }
+    /// <summary>bosspaku_end.brk at the clip's frame: konst0.a 0 -> 255 over 0..199 (linear: the key's tangent is 1 / frame), konst2.a 255 until 299, 0 at 329.</summary>
+    private void DissolveTick()
+    {
+        if (_dissolve.Count == 0) return;
+        float f = EndClipFrame; if (f < 0f) return;
+        float t = Mathf.Clamp(f / DissolveEndFrame, 0f, 1f);
+        float a = f <= CutFromFrame ? 1f : f >= CutToFrame ? 0f : 1f - (f - CutFromFrame) / (CutToFrame - CutFromFrame);
+        SetDissolve(t, a);
     }
     /// <summary>"_body1" / "_body2" -> "_body": the bmd material names less their model's digit.</summary>
     private static string Prefix(string name)

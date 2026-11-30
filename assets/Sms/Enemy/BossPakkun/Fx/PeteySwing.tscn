@@ -1,0 +1,124 @@
+[gd_scene load_steps=14 format=3 uid="uid://d272peteyswing"]
+
+[ext_resource type="Script" path="res://assets/Sms/Fx/SmsFxBurst.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/Sms/Fx/tex/kemuball3.png" id="2_smoke"]
+
+[sub_resource type="Image" id="Image_swing2_points"]
+data = {
+"data": PackedByteArray(245, 38, 28, 62, 235, 118, 5, 191, 221, 112, 24, 191, 117, 3, 193, 62, 42, 152, 9, 191, 197, 104, 239, 62, 5, 10, 161, 61, 128, 245, 60, 63, 27, 205, 160, 62, 209, 81, 67, 191, 153, 30, 222, 61, 232, 205, 113, 190, 81, 120, 128, 61, 84, 102, 138, 62, 255, 184, 65, 63, 18, 65, 141, 190, 163, 244, 19, 188, 253, 219, 65, 63, 199, 127, 27, 191, 46, 243, 238, 62, 190, 98, 128, 62, 75, 203, 37, 191, 14, 230, 193, 190, 205, 214, 150, 62, 3, 237, 244, 61, 112, 180, 0, 191, 249, 87, 30, 191, 96, 33, 242, 62, 6, 101, 177, 189, 4, 156, 37, 63, 70, 102, 198, 62, 212, 107, 208, 61, 119, 10, 51, 63, 199, 72, 173, 62, 20, 63, 59, 191, 137, 13, 40, 188, 92, 113, 206, 189, 167, 254, 158, 190, 171, 166, 60, 63, 30, 59, 19, 191, 22, 58, 40, 62, 253, 78, 10, 63, 232, 167, 199, 62, 105, 128, 20, 63, 170, 125, 205, 62, 60, 162, 10, 191, 119, 235, 143, 190, 222, 210, 6, 63, 5, 58, 13, 62, 73, 55, 197, 190, 17, 199, 49, 63, 112, 66, 165, 62, 254, 112, 9, 191, 202, 213, 1, 191, 63, 49, 54, 189, 211, 111, 75, 190, 116, 165, 71, 191, 63, 44, 13, 190, 79, 107, 145, 62, 93, 217, 61, 63, 169, 229, 63, 191, 228, 191, 140, 190, 132, 248, 225, 189, 191, 183, 173, 190, 206, 107, 33, 62, 19, 195, 54, 63, 225, 65, 255, 190, 62, 216, 244, 188, 215, 242, 33, 63, 138, 147, 71, 190, 254, 51, 72, 191, 72, 55, 4, 60, 68, 125, 139, 190, 128, 160, 188, 190, 107, 192, 41, 63, 115, 175, 188, 190, 171, 85, 53, 63, 26, 42, 225, 189, 186, 77, 216, 189, 115, 72, 1, 63, 30, 134, 30, 191, 178, 66, 255, 190, 12, 238, 33, 63, 172, 51, 0, 61, 100, 180, 163, 62, 27, 34, 61, 191, 131, 0, 35, 189, 74, 90, 220, 190, 121, 226, 64, 62, 182, 169, 39, 63, 98, 23, 40, 189, 142, 120, 65, 190, 10, 80, 72, 63, 236, 30, 54, 63, 135, 86, 191, 189, 36, 253, 187, 190, 173, 139, 54, 62, 154, 39, 60, 63, 151, 176, 142, 62, 60, 158, 5, 191, 122, 58, 29, 191, 5, 82, 32, 187, 48, 22, 74, 191, 151, 247, 161, 189, 226, 168, 17, 190, 253, 246, 177, 189, 181, 147, 56, 63, 102, 3, 179, 190, 49, 68, 54, 191, 216, 122, 174, 190, 213, 0, 39, 62, 98, 204, 138, 189, 187, 4, 66, 63, 132, 25, 136, 190, 195, 111, 5, 63, 65, 41, 242, 61, 3, 114, 26, 63, 181, 62, 110, 62, 229, 195, 182, 61, 107, 58, 68, 191, 89, 95, 4, 63, 82, 91, 215, 62, 33, 4, 232, 62, 19, 114, 220, 62, 168, 43, 25, 191, 209, 232, 166, 62, 87, 139, 248, 62, 236, 3, 225, 62, 114, 156, 240, 190, 115, 135, 192, 190, 179, 211, 13, 191, 54, 185, 229, 190, 47, 240, 122, 62, 51, 154, 197, 62, 47, 239, 41, 191, 185, 219, 187, 61, 49, 53, 0, 63, 13, 245, 31, 63, 161, 169, 171, 62, 88, 180, 24, 63, 125, 19, 218, 190, 190, 125, 59, 191, 20, 239, 127, 189, 107, 78, 169, 190, 252, 67, 185, 61, 100, 122, 244, 62, 7, 156, 36, 191, 83, 241, 73, 62, 120, 43, 48, 63, 149, 162, 189, 62, 192, 186, 192, 62, 178, 209, 139, 62, 254, 134, 40, 191, 3, 220, 49, 190, 40, 253, 9, 191, 158, 210, 18, 63, 70, 247, 17, 191, 237, 35, 254, 62, 58, 35, 143, 62, 254, 241, 75, 63, 174, 78, 248, 189, 70, 106, 135, 188, 132, 235, 23, 63, 253, 80, 190, 190, 204, 90, 204, 62, 9, 208, 157, 190, 63, 190, 5, 191, 139, 223, 7, 63, 244, 233, 221, 190, 113, 245, 155, 62, 13, 130, 27, 191, 23, 27, 167, 60, 55, 222, 70, 62, 144, 48, 72, 191, 77, 214, 64, 191, 246, 99, 42, 62, 245, 35, 111, 62, 96, 194, 164, 62, 138, 93, 208, 190, 30, 232, 29, 63, 11, 204, 39, 63, 189, 25, 120, 189, 3, 38, 238, 190, 141, 82, 29, 63, 16, 75, 105, 190, 13, 49, 240, 190, 143, 41, 13, 191, 136, 17, 128, 190, 179, 48, 8, 63, 99, 31, 54, 63, 70, 204, 4, 190, 253, 64, 182, 62),
+"format": "RGBFloat",
+"height": 1,
+"mipmaps": false,
+"width": 64
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_swing2_points"]
+image = SubResource("Image_swing2_points")
+
+[sub_resource type="Image" id="Image_swing2_normals"]
+data = {
+"data": PackedByteArray(122, 188, 65, 62, 129, 150, 37, 191, 181, 33, 61, 191, 59, 120, 239, 62, 56, 182, 42, 191, 36, 132, 20, 63, 168, 204, 199, 61, 116, 112, 106, 63, 20, 129, 199, 62, 175, 84, 114, 191, 100, 202, 9, 62, 127, 0, 150, 190, 41, 100, 159, 61, 2, 182, 171, 62, 120, 89, 112, 63, 161, 64, 175, 190, 29, 145, 55, 188, 225, 132, 112, 63, 14, 237, 64, 191, 50, 59, 20, 63, 100, 73, 159, 62, 234, 178, 77, 191, 95, 145, 240, 190, 242, 36, 187, 62, 55, 240, 23, 62, 192, 174, 31, 191, 134, 116, 68, 191, 70, 52, 22, 63, 109, 23, 220, 189, 66, 120, 77, 63, 234, 38, 246, 62, 252, 74, 1, 62, 77, 34, 94, 63, 234, 253, 214, 62, 129, 80, 104, 191, 84, 128, 80, 188, 205, 16, 0, 190, 82, 67, 197, 190, 166, 14, 106, 63, 240, 170, 54, 191, 155, 183, 80, 62, 12, 153, 43, 63, 246, 181, 247, 62, 135, 62, 56, 63, 63, 243, 254, 62, 84, 0, 44, 191, 68, 143, 178, 190, 52, 70, 39, 63, 226, 55, 47, 62, 0, 175, 244, 190, 16, 145, 92, 63, 29, 9, 205, 62, 159, 133, 42, 191, 191, 21, 33, 191, 68, 11, 98, 189, 216, 102, 124, 190, 235, 178, 119, 191, 202, 38, 47, 190, 127, 107, 180, 62, 41, 139, 107, 63, 166, 21, 110, 191, 92, 160, 174, 190, 255, 45, 12, 190, 151, 135, 215, 190, 249, 69, 72, 62, 49, 192, 98, 63, 242, 88, 30, 191, 85, 227, 23, 189, 131, 237, 72, 63, 177, 156, 119, 190, 196, 99, 120, 191, 240, 9, 36, 60, 20, 16, 173, 190, 254, 6, 234, 190, 227, 155, 82, 63, 139, 25, 234, 190, 215, 250, 96, 63, 243, 173, 11, 190, 198, 46, 6, 190, 99, 102, 32, 63, 197, 173, 68, 191, 115, 89, 30, 191, 144, 231, 72, 63, 254, 14, 31, 61, 67, 27, 203, 62, 203, 167, 106, 191, 23, 60, 74, 189, 205, 177, 8, 191, 79, 79, 111, 62, 123, 4, 80, 63, 140, 140, 80, 189, 132, 9, 112, 190, 144, 134, 120, 63, 136, 244, 97, 63, 16, 100, 237, 189, 81, 60, 233, 190, 118, 123, 98, 62, 255, 112, 105, 63, 155, 8, 177, 62, 73, 199, 37, 191, 79, 18, 67, 191, 94, 232, 70, 187, 5, 186, 122, 191, 103, 243, 200, 189, 228, 183, 52, 190, 133, 204, 220, 189, 168, 0, 101, 63, 136, 25, 222, 190, 197, 34, 98, 191, 165, 121, 216, 190, 244, 50, 79, 62, 160, 52, 172, 189, 110, 183, 112, 63, 120, 219, 168, 190, 161, 141, 37, 63, 42, 57, 22, 62, 92, 158, 63, 63, 61, 203, 147, 62, 54, 193, 226, 61, 69, 117, 115, 191, 166, 59, 36, 63, 103, 152, 5, 63, 13, 238, 15, 63, 143, 192, 8, 63, 117, 9, 62, 191, 40, 21, 207, 62, 220, 46, 26, 63, 68, 150, 11, 63, 1, 67, 21, 191, 96, 222, 238, 190, 141, 246, 47, 191, 245, 129, 14, 191, 8, 171, 155, 62, 185, 41, 245, 62, 232, 213, 82, 191, 219, 18, 233, 61, 225, 16, 31, 63, 6, 117, 70, 63, 216, 250, 212, 62, 109, 117, 61, 63, 68, 72, 7, 191, 65, 158, 104, 191, 99, 196, 158, 189, 114, 14, 210, 190, 92, 219, 229, 61, 29, 169, 23, 63, 167, 58, 76, 191, 73, 140, 122, 62, 102, 146, 90, 63, 50, 71, 235, 62, 6, 30, 239, 62, 213, 120, 173, 62, 5, 23, 81, 191, 13, 171, 92, 190, 133, 51, 43, 191, 73, 41, 54, 63, 39, 25, 53, 191, 142, 167, 29, 63, 213, 150, 177, 62, 88, 8, 125, 63, 58, 9, 26, 190, 13, 2, 168, 188, 67, 124, 60, 63, 147, 31, 236, 190, 95, 138, 253, 62, 221, 203, 195, 190, 1, 239, 37, 191, 139, 147, 40, 63, 187, 169, 9, 191, 10, 127, 193, 62, 225, 239, 64, 191, 136, 83, 207, 60, 185, 187, 118, 62, 131, 95, 120, 191, 53, 64, 111, 191, 202, 102, 83, 62, 116, 89, 148, 62, 59, 106, 204, 62, 31, 66, 1, 191, 191, 233, 67, 63, 19, 47, 80, 63, 99, 232, 153, 189, 235, 187, 19, 191, 45, 48, 67, 63, 221, 184, 144, 190, 98, 0, 21, 191, 117, 35, 47, 191, 163, 228, 158, 190, 60, 248, 40, 63, 28, 245, 97, 63, 202, 194, 36, 190, 203, 30, 226, 62),
+"format": "RGBFloat",
+"height": 1,
+"mipmaps": false,
+"width": 64
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_swing2_normals"]
+image = SubResource("Image_swing2_normals")
+
+[sub_resource type="Curve" id="Curve_one"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(1, 1), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_one"]
+curve = SubResource("Curve_one")
+
+[sub_resource type="Gradient" id="Gradient_swing"]
+resource_name = "alpha 1 -> 0 over the last 25 %"
+offsets = PackedFloat32Array(0, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_swing"]
+gradient = SubResource("Gradient_swing")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_swing1"]
+resource_name = "ms_bopa_swing1: 26 puffs from the point, 60 u/f along +Z x (1 +- 0.25), airResist 0.93 as a brake (11.5 m), the Gravity field 0.05 u/f^2 UP"
+lifetime_randomness = 0.5
+emission_shape = 0
+direction = Vector3(0, 0, 1)
+spread = 0.0
+initial_velocity_min = 36.2702
+initial_velocity_max = 60.4503
+gravity = Vector3(0, 2.418, 0)
+damping_min = 42.604
+damping_max = 42.604
+scale_min = 1
+scale_max = 1
+scale_curve = SubResource("CurveTexture_one")
+color_ramp = SubResource("GradientTexture1D_swing")
+turbulence_enabled = true
+turbulence_noise_strength = 2.0
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.03
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_swing2"]
+resource_name = "ms_bopa_swing2: 24 puffs off a sphere r 60 u, 70 u/f along +X x (1 +- 0.25), airResist 0.94 as a brake (15.6 m), gravity 0.03 UP"
+lifetime_randomness = 0.5
+emission_shape = 5
+emission_point_texture = SubResource("ImageTexture_swing2_points")
+emission_normal_texture = SubResource("ImageTexture_swing2_normals")
+emission_point_count = 64
+direction = Vector3(1, 0, 0)
+spread = 0.0
+initial_velocity_min = 42.3152
+initial_velocity_max = 70.5254
+gravity = Vector3(0, 1.4508, 0)
+damping_min = 56.443
+damping_max = 56.443
+scale_min = 1
+scale_max = 1
+scale_curve = SubResource("CurveTexture_one")
+color_ramp = SubResource("GradientTexture1D_swing")
+turbulence_enabled = true
+turbulence_noise_strength = 2.0
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.03
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_swing"]
+resource_name = "ms_bopa_swing1 / 2: P_msm_kemuball3 lerp((26,26,2) -> (255,255,242)), mix"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+disable_receive_shadows = true
+albedo_texture = ExtResource("2_smoke")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_swing"]
+resource_name = "the game's 2.8 billboard (140 units)"
+material = SubResource("StandardMaterial3D_swing")
+size = Vector2(1.881, 1.881)
+
+[node name="PeteySwing" type="Node3D"]
+script = ExtResource("1_script")
+metadata/_sms_note = "272: ms_bopa_swing1 / swing2 -- the dust of Petey's bite (TNerveBPSwing, emitAndBindToMtxPtr on jnt_kosi: fired at frame 56 of the head clip, unbound here at his hip's frame)."
+
+[node name="Swing2" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3433, 0, -4.03)
+emitting = false
+one_shot = true
+explosiveness = 0.75
+amount = 24
+lifetime = 1.6667
+process_material = SubResource("ParticleProcessMaterial_swing2")
+draw_pass_1 = SubResource("QuadMesh_swing")
+
+[node name="Swing1" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.612, -4.152, 1.3512)
+emitting = false
+one_shot = true
+explosiveness = 0.7
+amount = 26
+lifetime = 2
+process_material = SubResource("ParticleProcessMaterial_swing1")
+draw_pass_1 = SubResource("QuadMesh_swing")
