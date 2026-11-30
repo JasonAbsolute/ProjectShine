@@ -4,8 +4,8 @@ using System;
 /// <summary>
 /// PETEY PIRANHA -- TBossPakkun (Enemy/bosspakkun.cpp, BossPakkun.hpp; JP ボスパックン) on <see cref="SmsSmallEnemy"/>, with the shipped
 /// /enemy/bosspakkun.prm. SMS 268: the arena and Petey in it -- the FALL entrance, the WAIT with the head homing on Mario, the PIVOT, the SWING
-/// (the bite that throws Mario) and the VOMIT clips with the MOUTH weak point read out. The water damage, the belly, the tumble and the navel's
-/// ground pounds, the death and the Shine are 269; the goop he pours, the room's piranhas and the effects 270.
+/// (the bite that throws Mario) and the VOMIT clips with the MOUTH weak point read out. SMS 269: the FIGHT -- FLUDD into the open mouth, the belly,
+/// the tumble and the navel's ground pounds, HP 3, the death on the end model, the Shine. The goop he pours, the room's piranhas and the effects: 270.
 ///
 /// THE GAME (the biancoBoss fight, Bianco Hills episode 2 "Down with Petey Piranha!"; the stage is 0x37, so the spine starts on Fall):
 /// init: bosspaku_model.bmd with motion blend (TBossPakkunMtxCalc: the blend, the belly scale on joints hip / hara2, the head's homing on
@@ -24,14 +24,32 @@ using System;
 ///   270); a 20 % chance at tick 500 of a large bottle 700 u in front; the first time the balloon hint 0xE0000 ("spray his mouth").
 ///   The head (calcHeadDir, joint 18 jnt_head): during the wait clip the head turns toward Mario about its own X axis, at most HeadHomingLimit
 ///   (30 deg) off the clip and 1 deg a tick; off the wait clip it eases back.
+///   Water (TBPHeadHit::receiveMessage): a drop on the head is spent; in the MOUTH window, with Mario within DamageAngle / 2 of his facing,
+///   gotWaterDamage: the water mark + 1 (to WaterMarkLimit), the hit timer = WaterHitTimer, the spine reset to Swallow.
+///   Swallow: water_hit looping while hits keep coming (the timer feeds unk170 a tick); the mark at the limit -> TumbleIn; else back to Wait.
+///   The belly (calcBellyScale, joints hip 4 and hara2 36): hip 1 / 0.9 / 0.9 -> 1.3 / 1.7 / 1.7, hara2 1 / 0.8 / 0.8 -> 1.4 / 1.4 / 1.6 by
+///   mark / limit (a Hermite); after a reset by unk1B8 / 50 running down -- the deflation.
+///   TumbleIn: down (275 f; tick 336 the down particles, 348 camera shake 0xE + rumble) -> Tumble: down_loop, WEAK_POINT_NAVEL, keepShake 0x11,
+///   a rumble every other 60 ticks; Mario jumping off his body -> JumpReact (jump_reaction) pushed on top; TumbleTime over -> TumbleOut:
+///   getup -> return (262 f; frames 140-160 resetWaterMark; past 35 the deflation starts; every third timeout the balloon 0xE0001) -> Wait.
+///   The navel (TBPNavel at heso, 200 x 300): a HIP DROP -> gotHipDropDamage: HP - 1; HP left -> StompReact (down_hit; tick 30 resetWaterMark,
+///   50 the deflation; the head hit off meanwhile) -> GetUp (getup -> panpan) -> Wait; HP 0 -> PreDie (down_hit, the small enemies killed, the
+///   BGM track stopped) -> Die (the END model bosspaku_end.bmd, 560 f; the shadow off at tick 680; at its end kill + makeShineAppearWithDemo
+///   with the boss shine camera). resetWaterMark: the mark drains at limit / 100 a tick, and 127 drops (bosspakuwater.prm: power 23 +- 8, size
+///   100 +- 25, dir up +- 0.35) are spat from jnt_head + 250 u.
 /// Times are in the game's ticks (120 a second: the spine runs each movement tick); clips at 60 bck frames a second (the base's SetBck).
 ///
 /// THE PORT (268). The glb (models/Eniemes/BossPakkun/bosspaku_model.glb, MeltyTool's rip of the disc's bmd + 24 bck, game units) under Model
 /// at 1 / 74.44; the 30-entry clip table is the archive's order so the game's indices read as they do in the source (25 = wait, 21 = pollut_start,
 /// 20 = pollut_end, 15 = head, 10 / 9 / 8 = fall_start / loop / end, 14 = getup); the six clips that belong to other models (the goop, the
 /// ball, the tornado, the end model) are in the table but not in this glb. The head homing is a bone pose override on jnt_head applied after the
-/// AnimationPlayer (ProcessPriority 100). Knobs: StartFalling (the 0x37 entrance; off = Wait), HeadHoming, the shakes, Rumble, DebugPrint.
-/// Readouts: NerveNameNow / NerveTime / BckName / BckFrameNow (the base), WeakPointNow (0 none, 2 mouth), HeadYawNow, Landed, Throws, Vomits.
+/// AnimationPlayer (ProcessPriority 100); the belly's swell a pose scale on hip / hara2 the same way (269). The head hit actor is HeadPart (an
+/// AnimatableBody3D following col_head: the water's ray hits it -- ISmsSprayTarget, SmsBossPakkunHead.cs), the walkable body BodyCol (col_body.col
+/// following col_body), the navel a check in code at heso. The end model is EndModel (bosspaku_end.glb), shown for Die. The hint balloons print only.
+/// Knobs: StartFalling, HeadHoming, SwingThrows, WaterMarkLimit, TumbleTime, BellySwell, SpitsWater, ShineScene / ShineDemo / ShineDemoTicks, EndModelSkin,
+/// the shakes, the sounds (empty = silent), Rumble, DebugPrint. Readouts: NerveNameNow / NerveTime / BckName / BckFrameNow / Hp / IsDead (the base),
+/// WeakPointNow (0 none, 1 navel, 2 mouth), HeadYawNow, Landed, Throws, Vomits, WaterHits, WaterMark, BellyNow, HipDrops, SpitDrops, Deflating,
+/// TumbleTimeouts, ShineSpawned, EndClipFrame, NavelPosMetres, BellyTopMetres, HeadHitPosMetres, MarioOnBody().
 /// </summary>
 public partial class SmsBossPakkun : SmsSmallEnemy
 {
@@ -58,6 +76,12 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     /// Swing's front cone (TNerveBPWait: |yaw diff| &lt; 60); the mouth window of pollut_start (TNerveBPVomit: 25 &lt; frame &lt; 165); the throw (100).</summary>
     public const float BodyHitRadius = 80f, BodyHitHeight = 300f, HeadHitRadius = 300f, HeadHitHeight = 500f, NavelHitRadius = 200f, NavelHitHeight = 300f, ScaledBodyRadius = 400f,
         SwingConeDeg = 60f, MouthOpenFrom = 25f, MouthOpenTo = 165f, ThrowSpeed = 100f, PivotRandomRange = 10000f;
+    /// <summary>269: the ticks of the tumble-in's effects (336 the down particles, 348 the shake), the stomp's (30 resetWaterMark, 50 the deflation), the return
+    /// clip's frames (140-160 the reset, 35 the deflation), the end clip's shadow-off tick (680), the deflation's length (50), the spit's height over jnt_head (250).</summary>
+    public const int TumbleInFxTick = 336, TumbleInShakeTick = 348, StompResetTick = 30, StompDeflateTick = 50, DieShadowOffTick = 680, DeflateTicks = 50;
+    public const float ReturnResetFrom = 140f, ReturnResetTo = 160f, ReturnDeflateFrame = 35f, SpitOverHeadUnits = 250f;
+    /// <summary>bosspakuwater.prm: the water he spits back out on a reset.</summary>
+    public const int SpitNum = 127; public const float SpitPow = 23f, SpitPowTremble = 8f, SpitSize = 100f, SpitSizeTremble = 25f, SpitDirTremble = 0.35f;
 
     // ------------------------------------------------------------------------------------------------------------------ the knobs
     /// <summary>The stage-0x37 entrance: he falls in from where he is placed (fall_start / fall_loop / fall_end / getup). Off = he starts on Wait.</summary>
@@ -69,12 +93,34 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     /// <summary>The Swing's throw on Mario in the head's cylinder (TBPHeadHit::throwActor); off = the bite is a pose only.</summary>
     [Export] public bool SwingThrows = true;
     [Export] public bool Rumble = true;
-    /// <summary>The camera shakes: the landing's (mode 15) and the getup's (16) -- the shake prms of this room are not read yet; King Boo's land and down
-    /// shakes stand in (knobs).</summary>
-    [Export] public SmsCameraShakeMode ShakeLand, ShakeGetUp;
+    /// <summary>The camera shakes: the landing's (mode 15), the getup's (16), the tumble-in's (0xE), the tumble's kept shake (0x11) -- the shake prms of this
+    /// room are not read yet; King Boo's stand in (knobs).</summary>
+    [Export] public SmsCameraShakeMode ShakeLand, ShakeGetUp, ShakeTumbleIn, ShakeTumble;
+    [ExportGroup("The fight (269)")]
+    /// <summary>mSLWaterMarkLimit: the water hits that fill his belly (the prm's 250).</summary>
+    [Export(PropertyHint.Range, "1,1000,1")] public int WaterMarkLimit = 250;
+    /// <summary>mSLTumbleTime: ticks on his back with the navel open (the prm's 1000 = 8.3 s).</summary>
+    [Export(PropertyHint.Range, "60,6000,10")] public int TumbleTime = 1000;
+    /// <summary>calcBellyScale on hip and hara2; off = the clips' belly.</summary>
+    [Export] public bool BellySwell = true;
+    /// <summary>The water he spits out on a reset (gpModelWaterManager->emitRequest with bosspakuwater.prm); off = none.</summary>
+    [Export] public bool SpitsWater = true;
+    /// <summary>The Shine (makeShineAppearWithDemo "the boss shine"): the scene, at his place. Empty = res://shine_sprite.tscn.</summary>
+    [Export] public PackedScene ShineScene;
+    [Export] public bool ShineDemo = true;
+    /// <summary>"ボスシャインカメラ": the boss shine camera's demo length (the Rematch's 221 note: Petey's is 600).</summary>
+    [Export(PropertyHint.Range, "0,2400,10")] public int ShineDemoTicks = 600;
+    /// <summary>bosspaku_end.bmd's body materials are a TEV dissolve (the skin -> the choco goop texture B_RAK_choco2 by an animated threshold) that the glb
+    /// kept only as a 13 % alpha: on, the end body wears the main model's skin (its albedo textures, opaque) and the melt is the clip's -- the body sinks
+    /// into the spreading puddle (the 34 splat decals, frames 200-330) which dries up by 540. The dissolve itself: later.</summary>
+    [Export] public bool EndModelSkin = true;
+    [ExportGroup("Sounds (empty = silent)")]
+    /// <summary>MSD_SE_BS_BSPAKU_FALL (the flying fall), DOWN (the fatal hit), DAMAGE (a hit).</summary>
+    [Export] public AudioStreamPlayer3D FallSound, DownSound, DamageSound;
+    [ExportGroup("")]
     [Export] public bool DebugPrint = false;
 
-    public const string BuildMarker = "SMS268_BOSS_PAKKUN_A";
+    public const string BuildMarker = "SMS269_BOSS_PAKKUN_FIGHT";
 
     // ------------------------------------------------------------------------------------------------------------------ the clips (the archive's order: the game's indices)
     private static readonly string[] Names = { "bosspakupollut", "bosspakupollut_white", "bosspaku_ball_end", "bosspaku_down", "bosspaku_down_end", "bosspaku_down_hit", "bosspaku_down_loop",
@@ -109,18 +155,38 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     public bool MouthOpen => Weak == WeakPoint.Mouth;
     /// <summary>mRotation.y, degrees (0 = +Z, growing toward +X).</summary>
     public float YawNow => _yaw;
+    /// <summary>269: the water hits that counted (gotWaterDamage), the mark (unk178) and the belly's fill 0..1, the hip drops that landed, the drain running
+    /// (unk17C), the tumble timeouts, the Shine, the end clip's bck frame (-1 off), the navel and the belly top in metres (for the drives).</summary>
+    public int WaterHits { get; private set; }
+    public int WaterMark => _waterMark;
+    public float BellyNow => _bellyBlend;
+    public int HipDrops { get; private set; }
+    /// <summary>The drops he spat back out so far (emitRequest's count).</summary>
+    public int SpitDrops { get; private set; }
+    public bool Deflating => _waterReset;
+    public int TumbleTimeouts => _tumbleOuts;
+    public bool ShineSpawned { get; private set; }
+    public float EndClipFrame => _endAnim != null && _endAnim.IsPlaying() && _endRate > 0f ? (float)_endAnim.CurrentAnimationPosition * _endRate : -1f;
+    public Vector3 NavelPosMetres => NavelPos() / U;
+    public Vector3 BellyTopMetres => _bodyCol != null ? _bodyCol.GlobalPosition + Vector3.Up * 2.3f : GlobalPosition;
 
-    private Skeleton3D _skel; private int _headBone = -1; private float _headRot;
+    private Skeleton3D _skel; private int _headBone = -1, _colHeadBone = -1, _colBodyBone = -1, _hipBone = -1, _hara2Bone = -1, _hesoBone = -1; private float _headRot;
     private float _pivotGoalYaw; private bool _pivotToMario;
     private Vector3 _lastMarioThrowPos;
+    // 269
+    private AnimatableBody3D _headPart, _bodyCol; private Node3D _endModel; private AnimationPlayer _endAnim; private float _endRate;
+    private int _waterMark, _hitsPending, _hitTimer, _deflate, _tumbleOuts;                 // unk178, unk170, unk174, unk1B8, unk1C4
+    private bool _waterReset, _deflating, _headHitOff, _marioRode, _poundCounted, _hint0;   // unk17C, unk1BC, the head's HIT_FILTER_NO_COLLISION, unk190, (once a pound), unk1C0 bit 0
+    private float _bellyBlend;
+    private static readonly Vector3 HipStart = new(1f, 0.9f, 0.9f), HipGoal = new(1.3f, 1.7f, 1.7f), Hara2Start = new(1f, 0.8f, 0.8f), Hara2Goal = new(1.4f, 1.4f, 1.6f);
 
     protected override bool IsFindMario(float k) => false;
     protected override bool IsCollidMove(Node3D other) => false;
     protected override bool WallHopAllowed() => false;
-    /// <summary>TBossPakkun::receiveMessage takes nothing from Mario in this fight (false unless asleep or flying): no contact damage, no trample kill.</summary>
-    protected override void HitCheckMario() { }
+    /// <summary>TBossPakkun::receiveMessage takes nothing from Mario in this fight (false unless asleep or flying): no contact damage, no trample kill -- the
+    /// base's hit check is replaced by the navel's (HitCheckMario below).</summary>
     protected override bool IsHitValid(HitMessage msg) => false;
-    /// <summary>Water on the body is the head's business (269: TBPHeadHit in the MOUTH window); the body itself takes none.</summary>
+    /// <summary>Water on the body is the head's business (HeadSprayed, through HeadPart); the body itself takes none.</summary>
     public override bool SmsSprayedByWater(Vector3 hitPos) => false;
 
     protected override void Init()
@@ -129,16 +195,114 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         _skel = _model?.FindChild("*", true, false) as Skeleton3D;
         if (_skel == null && _model != null) foreach (Node n in _model.FindChildren("*", "Skeleton3D", true, false)) { _skel = n as Skeleton3D; break; }
         _headBone = _skel != null ? _skel.FindBone(HeadBone) : -1;
+        if (_skel != null) { _colHeadBone = _skel.FindBone("col_head"); _colBodyBone = _skel.FindBone("col_body"); _hipBone = _skel.FindBone("hip"); _hara2Bone = _skel.FindBone("hara2"); _hesoBone = _skel.FindBone("heso"); }
+        _headPart = GetNodeOrNull<AnimatableBody3D>("HeadPart"); _bodyCol = GetNodeOrNull<AnimatableBody3D>("BodyCol");
+        if (_headPart is SmsBossPakkunHead hp) hp.Boss = this;
+        // his own binder walks the MAP (TMapCollisionManager's col_body is for Mario): his feet never meet his body or his head, which ride along
+        if (_bodyCol != null) AddCollisionExceptionWith(_bodyCol);
+        if (_headPart != null) AddCollisionExceptionWith(_headPart);
+        _endModel = GetNodeOrNull<Node3D>("EndModel");
+        if (_endModel != null)
+        {
+            _endModel.Visible = false;
+            foreach (Node n in _endModel.FindChildren("*", "AnimationPlayer", true, false)) { _endAnim = n as AnimationPlayer; break; }
+            if (EndModelSkin) DressEndModel();
+        }
+        ShineScene ??= ResourceLoader.Exists("res://shine_sprite.tscn") ? GD.Load<PackedScene>("res://shine_sprite.tscn") : null;
         ShakeLand ??= new SmsCameraShakeMode { TimeTicks = 80, AmpX = 150f, VelX = 4000 };
         ShakeGetUp ??= new SmsCameraShakeMode { TimeTicks = 150, AmpX = 400f, VelX = 4000, AmpY = 50f, VelY = 300, AmpZ = 600f, VelZ = 3000 };
+        ShakeTumbleIn ??= new SmsCameraShakeMode { TimeTicks = 150, AmpX = 400f, VelX = 4000, AmpY = 50f, VelY = 300, AmpZ = 600f, VelZ = 3000 };
+        ShakeTumble ??= new SmsCameraShakeMode { TimeTicks = 40, AmpX = 40f, VelX = 3000, AmpZ = 30f, VelZ = 2000 };
+        FollowBones();
         if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: skeleton {(_skel != null ? _skel.GetBoneCount().ToString() : "none")} bones, head bone {_headBone}; start {NerveName(DefaultNerve)}");
     }
 
     public override void _Process(double delta)
     {
         base._Process(delta);
-        if (Engine.IsEditorHint() || _skel == null || _headBone < 0) return;
-        HeadDir((float)delta);
+        if (Engine.IsEditorHint() || _skel == null) return;
+        if (_headBone >= 0) HeadDir((float)delta);
+        BellyScale();
+    }
+
+    /// <summary>TBossPakkunMtxCalc::calcBellyScale on hip (joint 4) and hara2 (36): the fill is mark / limit, or while a reset runs unk1B8 / 50 (the deflation);
+    /// the blend is JMAHermiteInterpolation(fill, 0, 0, 10, 1, 1, 0) = 8 f^3 - 17 f^2 + 10 f (the tangent of 10 at the start makes it OVERSHOOT: 1.79 at
+    /// 42 % full, back to 1 at full -- the game's), and the joint's matrix is multiplied by start + blend x (goal - start): hip 1 / 0.9 / 0.9 -> 1.3 / 1.7
+    /// / 1.7, hara2 1 / 0.8 / 0.8 -> 1.4 / 1.4 / 1.6. So the EMPTY belly is the slimmer start scale, every frame, on top of the animation's pose. A bone
+    /// whose scale the clip did not re-set this frame (the pose still reads as what we last wrote) is scaled from the base we remembered, not again.</summary>
+    private void BellyScale()
+    {
+        float progress = _waterReset ? _deflate / (float)DeflateTicks : Mathf.Min(_waterMark, WaterMarkLimit) / (float)Math.Max(1, WaterMarkLimit);
+        progress = Mathf.Clamp(progress, 0f, 1f);
+        _bellyBlend = ((8f * progress - 17f) * progress + 10f) * progress;
+        if (!BellySwell) return;
+        if (_hipBone >= 0) ScaleBone(_hipBone, HipStart.Lerp(HipGoal, _bellyBlend), ref _hipBase, ref _hipSet);
+        if (_hara2Bone >= 0) ScaleBone(_hara2Bone, Hara2Start.Lerp(Hara2Goal, _bellyBlend), ref _hara2Base, ref _hara2Set);
+    }
+    private Vector3 _hipBase, _hipSet = new(float.NaN, 0f, 0f), _hara2Base, _hara2Set = new(float.NaN, 0f, 0f);
+    private void ScaleBone(int bone, Vector3 by, ref Vector3 baseScale, ref Vector3 lastSet)
+    {
+        Vector3 cur = _skel.GetBonePoseScale(bone);
+        if (float.IsNaN(lastSet.X) || !cur.IsEqualApprox(lastSet)) baseScale = cur;     // the clip wrote the pose this frame (or the first time)
+        lastSet = baseScale * by;
+        _skel.SetBonePoseScale(bone, lastSet);
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        base._PhysicsProcess(delta);
+        if (Engine.IsEditorHint()) return;
+        FollowBones();
+    }
+
+    /// <summary>The head hit actor to col_head (getJointTransByIndex(1)) and the walkable body to col_body's matrix (setGroundCollision: anm mtx 2), every frame.</summary>
+    private void FollowBones()
+    {
+        if (_skel == null) return;
+        if (_headPart != null && _colHeadBone >= 0) _headPart.GlobalPosition = (_skel.GlobalTransform * _skel.GetBoneGlobalPose(_colHeadBone)).Origin;
+        if (_bodyCol != null && _colBodyBone >= 0 && !_dead)
+        {
+            Transform3D t = _skel.GlobalTransform * _skel.GetBoneGlobalPose(_colBodyBone);
+            _bodyCol.GlobalTransform = new Transform3D(t.Basis.Orthonormalized(), t.Origin);
+        }
+    }
+
+    /// <summary>TBossPakkun::perform's CUE_MOVE bookkeeping, every tick: a reset (unk17C) drains the mark (limit / 100 a tick) and ends when the mark is gone;
+    /// off a reset the hit timer feeds the Swallow's pending count a tick; the deflation clock (unk1B8, 50) runs down once started (unk1BC) -- the belly reads
+    /// it while the reset runs; Mario jumping off his body with the navel open -> JumpReact pushed on top.</summary>
+    protected override void MoveObjectPre()
+    {
+        if (_waterReset)
+        {
+            if (_waterMark <= 0) { _waterReset = false; _waterMark = 0; }                   // the drain is over when the mark is (unk178 <= 0)
+            else { int step = Math.Max(1, WaterMarkLimit / 100); _waterMark = Math.Max(0, _waterMark - step); }
+        }
+        if (!_waterReset && _hitTimer > 0) { _hitTimer--; _hitsPending++; }
+        if (_deflating) { if (_deflate <= 0) { _deflating = false; _deflate = 0; } else _deflate--; }
+        if (Weak == WeakPoint.Navel && CheckMarioRiding() && _cur != NerveJumpReact) PushNerve(NerveJumpReact);
+    }
+
+    /// <summary>TBossPakkun::checkMarioRiding: Mario standing on his body (BodyCol) who then leaves it upward -- the edge, once per ride (unk190).</summary>
+    private bool CheckMarioRiding()
+    {
+        if (_mario == null || _bodyCol == null) return false;
+        bool onBody = MarioOnBody();
+        if (!_marioRode) { if (onBody) _marioRode = true; return false; }
+        if (onBody) return false;
+        _marioRode = false;
+        return _mario.Velocity.Y > 1f;
+    }
+    /// <summary>Mario on his floor with BodyCol under his feet: a short ray down from his position on the map layer (a standing Mario is snapped to his
+    /// floor, which leaves no slide collision to read).</summary>
+    public bool MarioOnBody()
+    {
+        if (_mario == null || _bodyCol == null || !_mario.IsOnFloor()) return false;
+        var space = GetWorld3D().DirectSpaceState;
+        Vector3 from = _mario.GlobalPosition + Vector3.Up * 0.3f;
+        var rq = PhysicsRayQueryParameters3D.Create(from, from + Vector3.Down * 1.0f, 1);
+        rq.Exclude = new Godot.Collections.Array<Rid> { _mario.GetRid() };
+        var hit = space.IntersectRay(rq);
+        return hit.Count > 0 && hit["collider"].As<GodotObject>() == _bodyCol;
     }
 
     /// <summary>TBossPakkunMtxCalc::calcHeadDir: on the wait clip the wanted turn is the yaw from the head to Mario (relative to the head's own axis),
@@ -243,16 +407,249 @@ public partial class SmsBossPakkun : SmsSmallEnemy
                     }
                     return false;
                 }
-                if (IsBck(BckPollutEnd) && BckEnded()) return true; // the first time: the balloon hint 0xE0000 (a console line, 269)
+                if (IsBck(BckPollutEnd) && BckEnded()) { Hint(0xE0000, "spray water into his mouth while it is open"); return true; }
                 return false;
             }
 
-            // 269: the water damage and what follows -- until then these hand back to Wait
-            case NerveSwallow: case NerveTumbleIn: case NerveTumble: case NerveTumbleOut: case NerveGetUp: case NerveStompReact: case NerveJumpReact: case NervePreDie: case NerveDieBP:
-                PushAfterCurrent(NerveWait); return true;
+            case NerveSwallow:                                   // TNerveBPSwallow
+                if (_time == 0) ChangeBck(BckWaterHit);
+                if (_waterMark >= WaterMarkLimit) { PushAfterCurrent(NerveTumbleIn); Weak = WeakPoint.None; _hitsPending = 0; return true; }
+                if (_hitsPending != 0) { ChangeBck(BckWaterHit); _hitsPending = 0; return false; }
+                Weak = WeakPoint.None; PushAfterCurrent(NerveWait); return true;
+
+            case NerveTumbleIn:                                  // TNerveBPTumbleIn
+                if (_time == 0) ChangeBck(BckDown);
+                if (_time == TumbleInShakeTick) { SmsCameraShake.Current?.StartMode(ShakeTumbleIn, 1f); RumblePad(2); }
+                if (BckEnded()) { PushAfterCurrent(NerveTumble); return true; }
+                return false;
+
+            case NerveTumble:                                    // TNerveBPTumble
+                if (_time == 0) { ChangeBck(BckDownLoop); Weak = WeakPoint.Navel; _poundCounted = false; }
+                if (_time % 40 == 0) SmsCameraShake.Current?.StartMode(ShakeTumble, 1f);        // keepShake(0x11)
+                if ((_time / 60) % 2 != 0 && _time % 24 == 0) RumblePad(0);     // rumblePad(0) every tick of the odd 60-tick windows: refreshed each 0.2 s here
+                if (_time >= TumbleTime) { Weak = WeakPoint.None; PushAfterCurrent(NerveTumbleOut); return true; }
+                return false;
+
+            case NerveTumbleOut:                                 // TNerveBPTumbleOut
+                if (_time == 0) { ChangeBck(BckGetUp); SmsCameraShake.Current?.StartMode(ShakeGetUp, 1f); RumblePad(0); }
+                if (IsBck(BckGetUp) && BckEnded())
+                {
+                    ChangeBck(BckReturn);
+                    if (++_tumbleOuts >= 3) { Hint(0xE0001, "ground pound his belly button while he is down"); _tumbleOuts = 0; }
+                    return false;
+                }
+                if (IsBck(BckReturn))
+                {
+                    float f = BckFrame();
+                    if (f > ReturnResetFrom && f < ReturnResetTo) ResetWaterMark();
+                    if (f > ReturnDeflateFrame) _deflating = true;
+                    if (BckEnded()) { PushAfterCurrent(NerveWait); return true; }
+                }
+                return false;
+
+            case NerveGetUp:                                     // TNerveBPGetUp
+                if (_time == 0) { ChangeBck(BckGetUp); SmsCameraShake.Current?.StartMode(ShakeGetUp, 1f); RumblePad(0); }
+                if (IsBck(BckGetUp) && BckEnded()) { ChangeBck(BckPanpan); return false; }
+                if (IsBck(BckPanpan) && BckEnded()) return true;
+                return false;
+
+            case NerveStompReact:                                // TNerveBPStompReact
+                if (_time == 0) { ChangeBck(BckDownHit); _headHitOff = true; }
+                if (_time == StompResetTick) ResetWaterMark();
+                if (_time == StompDeflateTick) _deflating = true;
+                if (BckEnded()) { _headHitOff = false; return true; }
+                return false;
+
+            case NerveJumpReact:                                 // TNerveBPJumpReact
+                if (_time == 0) ChangeBck(BckJumpReaction);
+                return BckEnded();
+
+            case NervePreDie:                                    // TNerveBPPreDie
+                if (_time == 0) { ChangeBck(BckDownHit); _headHitOff = true; ResetWaterMark(); Weak = WeakPoint.None; }
+                if (BckEnded()) { PushAfterCurrent(NerveDieBP); return true; }
+                return false;
+
+            case NerveDieBP:                                     // TNerveBPDie: the END model's clip, then the kill and the Shine with its demo
+                if (_time == 0) StartEndModel();
+                if (_time == DieShadowOffTick && _endModel != null) foreach (Node g in _endModel.FindChildren("*", "GeometryInstance3D", true, false)) ((GeometryInstance3D)g).CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+                if (_time < 4) return false;                     // the clip takes a frame to start
+                if (_endAnim == null || !_endAnim.IsPlaying())
+                {
+                    SpawnShine();
+                    Dead();
+                    if (_endModel != null) _endModel.Visible = false;
+                    if (_bodyCol != null) _bodyCol.CollisionLayer = 0;
+                    if (_headPart != null) _headPart.CollisionLayer = 0;
+                    return true;
+                }
+                return false;
         }
         return base.ExecuteNerve(n);
     }
+
+    /// <summary>TBossPakkun::changeBck: the same clip still playing is left alone (its frame controller runs on); a change restarts (the game's motion blend,
+    /// TBossPakkunMtxCalc, is not ported: the base's cut).</summary>
+    private void ChangeBck(int i) { if (IsBck(i) && !BckEnded()) return; SetBck(i); }
+
+    // ------------------------------------------------------------------------------------------------------------------ the water (269)
+    /// <summary>TBPHeadHit::receiveMessage for HIT_MESSAGE_SPRAYED_BY_WATER: a drop on the head is spent whatever the state; in the MOUTH window, with Mario
+    /// within DamageAngle / 2 of his facing, gotWaterDamage. (Asleep / flying -- episode 5 -- not here.)</summary>
+    public bool HeadSprayed(Vector3 hitPosMetres)
+    {
+        if (_dead) return false;
+        if (Weak != WeakPoint.Mouth || _headHitOff || _mario == null) return true;
+        Vector3 toMario = MarioPos() - HeadHitPos(); toMario.Y = 0f;
+        if (MathF.Abs(AngleDiff(YawOf(toMario), _yaw)) < 0.5f * Prm.DamageAngle) GotWaterDamage();
+        return true;
+    }
+    /// <summary>TBossPakkun::gotWaterDamage: while no reset runs, the pending count and the mark + 1 (to the limit), the hit timer = WaterHitTimer, and the spine
+    /// reset to Swallow unless it is there already.</summary>
+    private void GotWaterDamage()
+    {
+        if (_waterReset) return;
+        _hitsPending++; WaterHits++;
+        if (_waterMark < WaterMarkLimit) _waterMark++;
+        _hitTimer = Prm.WaterHitTimer;
+        if (_cur != NerveSwallow) { _stack.Clear(); SetNext(NerveSwallow); }
+    }
+    /// <summary>TBossPakkun::resetWaterMark: once per reset -- the drain begins (unk17C), the timers clear, the deflation clock is set to 50, and the water he
+    /// swallowed is spat from jnt_head + 250 u: 127 drops up (dir tremble 0.35), power 23 +- 8 u a tick, size 100 +- 25 u.</summary>
+    private void ResetWaterMark()
+    {
+        if (_waterReset) return;
+        _waterReset = true; _hitTimer = 0; _hitsPending = 0; _deflate = DeflateTicks;
+        var drops = SpitsWater && _skel != null && _headBone >= 0 ? _mario?.GetNodeOrNull<SmsWaterDrops>("SmsWaterDrops") : null;   // TModelWaterManager: FLUDD's pool (Mario's child)
+        if (drops != null)
+        {
+            Vector3 at = (_skel.GlobalTransform * _skel.GetBoneGlobalPose(_headBone)).Origin + Vector3.Up * (SpitOverHeadUnits / U);   // the pool's positions are world metres
+            SpitDrops += drops.Emit(SpitNum, at, Vector3.Up, SpitDirTremble, SpitPow, SpitPowTremble, SpitSize, SpitSizeTremble, 1, Vector3.Zero);
+        }
+        if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: the water mark reset ({WaterHits} hits so far)");
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ the navel (269)
+    /// <summary>TBPNavel::receiveMessage: HIP_DROP with the navel open -> gotHipDropDamage (TRAMPLE: nothing). The port's check (the base's cylinder pair, every
+    /// fourth tick): Mario's attack cylinder (TrampleRadius x AttackHeight) on the navel's (heso, 200 x 300 UP from the joint, a hit actor's cylinder) while he
+    /// is in his ground-pound fall, or in the landing frames with the navel under him (TMario::hitHipDrop -- the fall can cross the 300 u between two checks)
+    /// -- once per pound.</summary>
+    protected override void HitCheckMario()
+    {
+        if (_mario == null || _dead) return;
+        var st = _mario.stateOfMario;
+        bool pound = st == Mario.MarioState.groundPoundFalling || st == Mario.MarioState.groundPoundLanding;
+        if (!pound) { _poundCounted = false; return; }
+        if (Weak != WeakPoint.Navel || _poundCounted) return;
+        Vector3 navel = NavelPos(), m = MarioPos();
+        if (!CheckDistance(m, SmsParams.Mario.TrampleRadius, SmsParams.Mario.AttackHeight, navel, NavelHitRadius, NavelHitHeight)) return;
+        if (st == Mario.MarioState.groundPoundFalling && _mario.Velocity.Y >= 0f) return;
+        _poundCounted = true;
+        GotHipDropDamage();
+    }
+    private Vector3 NavelPos() => _skel != null && _hesoBone >= 0 ? (_skel.GlobalTransform * _skel.GetBoneGlobalPose(_hesoBone)).Origin * U : Pos() + Vector3.Up * 160f;
+    /// <summary>TBossPakkun::gotHipDropDamage: HP - 1, the navel closed; 0 left -> PreDie (BSPAKU_DOWN); else (not mid-TumbleOut) BSPAKU_DAMAGE and the spine
+    /// reset to Wait with GetUp and StompReact pushed on it (StompReact runs first).</summary>
+    private void GotHipDropDamage()
+    {
+        _hp = Math.Max(0, _hp - 1); HipDrops++;
+        Weak = WeakPoint.None;
+        if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: a HIP DROP on the navel -- hp {_hp}");
+        if (_hp == 0)
+        {
+            if (_cur != NervePreDie && _cur != NerveDieBP) { _stack.Clear(); SetNext(NervePreDie); Play(DownSound); }
+        }
+        else if (_cur != NerveTumbleOut)
+        {
+            Play(DamageSound);
+            _stack.Clear(); SetNext(NerveWait); PushNerve(NerveGetUp); PushNerve(NerveStompReact);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ the end (269)
+    /// <summary>TNerveBPDie swaps the MActor for bosspaku_end.bmd with its clip 7: the main model off, the end model on, its one clip at 60 bck frames a second.</summary>
+    private void StartEndModel()
+    {
+        if (_model != null) _model.Visible = false;
+        if (_anim != null) _anim.Stop();
+        if (_headPart != null) _headPart.CollisionLayer = 0;
+        if (_bodyCol != null) _bodyCol.CollisionLayer = 0;      // the body melts: a Mario still on it drops to the floor (the game's col_body goes with the swapped model's joint)
+        if (_endModel == null) return;
+        _endModel.Visible = true;
+        if (_endAnim != null && _endAnim.HasAnimation("bosspaku_end"))
+        {
+            var clip = _endAnim.GetAnimation("bosspaku_end"); clip.LoopMode = Animation.LoopModeEnum.None;
+            _endRate = clip.Length > 0f ? Frames[BckEnd] / (float)clip.Length : 60f;
+            _endAnim.Play("bosspaku_end"); _endAnim.Seek(0f, true); _endAnim.SpeedScale = 60f / _endRate;
+        }
+    }
+    /// <summary>The end model's body in the main model's skin: the glb's _body2 / _kuti2 / _nuki2 materials (the bmd's TEV dissolve, kept by the exporter as
+    /// a 13 % alpha and no texture) are overridden with the main model's _body1 / _kuti1 / _nuki1 materials -- the same albedo textures, the same look
+    /// (the toon of 270 will come along) -- or, without a match, a StandardMaterial3D on pakkun_3.png / pakkun_nuki3.png. The splat decals (_mat1 N on
+    /// B_RAK_choco2) are the melt's puddle and stay as they are.</summary>
+    private void DressEndModel()
+    {
+        if (_endModel == null) return;
+        var byPrefix = new System.Collections.Generic.Dictionary<string, Material>();
+        if (_model != null)
+            foreach (Node n in _model.FindChildren("*", "MeshInstance3D", true, false))
+            {
+                var mi = (MeshInstance3D)n;
+                for (int s = 0; s < mi.GetSurfaceOverrideMaterialCount(); s++)
+                {
+                    var m = mi.GetActiveMaterial(s); if (m == null) continue;
+                    string key = Prefix(m.ResourceName); if (key.Length > 0 && !byPrefix.ContainsKey(key)) byPrefix[key] = m;
+                }
+            }
+        int dressed = 0;
+        foreach (Node n in _endModel.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            var mi = (MeshInstance3D)n;
+            for (int s = 0; s < mi.GetSurfaceOverrideMaterialCount(); s++)
+            {
+                var m = mi.GetActiveMaterial(s); if (m == null) continue;
+                string key = Prefix(m.ResourceName);
+                if (key != "_body" && key != "_kuti" && key != "_nuki") continue;
+                if (byPrefix.TryGetValue(key, out var main)) { mi.SetSurfaceOverrideMaterial(s, main); dressed++; continue; }
+                string tex = key == "_nuki" ? "res://models/Eniemes/BossPakkun/pakkun_nuki3.png" : "res://models/Eniemes/BossPakkun/pakkun_3.png";
+                if (!ResourceLoader.Exists(tex)) continue;
+                var sm = new StandardMaterial3D { AlbedoTexture = GD.Load<Texture2D>(tex), CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+                    Transparency = key == "_nuki" ? BaseMaterial3D.TransparencyEnum.AlphaScissor : BaseMaterial3D.TransparencyEnum.Disabled,
+                    AlbedoColor = key == "_kuti" ? new Color(0.7f, 0.7f, 0.7f) : Colors.White };
+                mi.SetSurfaceOverrideMaterial(s, sm); dressed++;
+            }
+        }
+        if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: the end model dressed in the skin ({dressed} surfaces; main materials {string.Join(",", byPrefix.Keys)})");
+    }
+    /// <summary>"_body1" / "_body2" -> "_body": the bmd material names less their model's digit.</summary>
+    private static string Prefix(string name)
+    {
+        if (string.IsNullOrEmpty(name) || !name.StartsWith("_")) return "";
+        int i = 1; while (i < name.Length && char.IsLetter(name[i])) i++;
+        return name[..i];
+    }
+    /// <summary>gpItemManager->makeShineAppearWithDemo("シャイン（ボス用）", "ボスシャインカメラ", his position): the Shine at his place with the boss shine camera's demo,
+    /// ending the level (ExitLevel: the Level Select's way back).</summary>
+    private void SpawnShine()
+    {
+        if (ShineSpawned || ShineScene == null) return;
+        ShineSpawned = true;
+        var node = ShineScene.Instantiate<Node3D>();
+        (GetTree().CurrentScene ?? GetParent()).AddChild(node);
+        Vector3 placed = GlobalPosition + Vector3.Up * 2.5f;
+        Vector3 away = _mario != null ? placed - _mario.GlobalPosition : Vector3.Forward; away.Y = 0f;
+        if (away.LengthSquared() < 1e-4f) away = Vector3.Forward; away = away.Normalized();
+        float yaw = Mathf.Atan2(-away.X, -away.Z);
+        if (node is ShineSprite s)
+        {
+            s.SmsPlaceAt(placed, yaw);
+            if (string.IsNullOrEmpty(s.ShineId)) s.ShineId = $"{GetTree().CurrentScene?.SceneFilePath ?? ""}:{Name}:petey";
+            s.ExitLevel = true;
+            s.SmsAppearFrom(GlobalPosition + Vector3.Up * 1.0f, ShineDemoTicks > 0 ? ShineDemoTicks : s.SmsAppearDemoTicks, ShineDemo);
+        }
+        else node.GlobalPosition = placed;
+        if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: the SHINE at {placed}");
+    }
+    private void Hint(uint id, string text) { if (id == 0xE0000 && _hint0) return; if (id == 0xE0000) _hint0 = true; GD.Print($"[SMS bosspakkun] balloon {id:X}: {text}"); }
+    private static void Play(AudioStreamPlayer3D p) { if (p != null && p.Stream != null) p.Play(); }
 
     /// <summary>changeBck(21): the frame controller's rate set to VomitAnmRate -- here the player's speed on top of the clip's own 60 Hz.</summary>
     private void SetBckRate(float rate) { if (_anim != null) _anim.SpeedScale *= rate; }
@@ -261,7 +658,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     /// THROWN, SMS_ThrowMario(up + 2 x the sideways perpendicular of the Mario -&gt; Petey direction, 100 u a tick). Once per contact.</summary>
     private void ThrowCheck()
     {
-        if (_mario == null || !IsBck(BckHead) || Weak == WeakPoint.Navel) return;
+        if (_mario == null || !IsBck(BckHead) || Weak == WeakPoint.Navel || _headHitOff) return;
         Vector3 head = HeadHitPos(), m = MarioPos();
         float dx = m.X - head.X, dz = m.Z - head.Z;
         bool inside = dx * dx + dz * dz < HeadHitRadius * HeadHitRadius && m.Y > head.Y - HeadHitHeight * 0.5f && m.Y < head.Y + HeadHitHeight * 0.5f;

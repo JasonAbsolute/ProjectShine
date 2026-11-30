@@ -1,21 +1,53 @@
-[gd_scene load_steps=4 format=3 uid="uid://d268bosspakkun"]
+[gd_scene load_steps=8 format=3 uid="uid://d268bosspakkun"]
 
 [ext_resource type="Script" path="res://assets/Sms/Enemy/SmsBossPakkun.cs" id="1_script"]
 [ext_resource type="PackedScene" path="res://models/Eniemes/BossPakkun/bosspaku_model.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://models/Eniemes/BossPakkun/bosspaku_end.glb" id="3_end"]
+[ext_resource type="Script" path="res://assets/Sms/Enemy/SmsBossPakkunHead.cs" id="4_head"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_body"]
-radius = 2.6
-height = 7.0
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_feet"]
+radius = 1.4
+height = 2.0
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_head"]
+radius = 4.03
+height = 6.72
+
+[sub_resource type="ConcavePolygonShape3D" id="Col_body"]
+data = PackedVector3Array(0.5642, 2.2937, -0.5134, 0.5655, 2.3252, 0.8248, -0.5642, 2.3252, 0.8257, -0.8476, -2.6443, 1.4729, -0.8083, -2.6475, -1.1064, -1.4959, -2.6459, 0.1594, 0.8904, -2.6443, 1.4679, 1.4959, 1.4736, 0.1534, 1.4959, -2.6459, 0.1567, 0.5655, 2.3252, 0.8248, 1.4959, 1.4736, 0.1534, 0.8904, 1.4752, 1.4645, 1.4959, -2.6459, 0.1567, 0.9023, 1.4720, -1.1159, 0.9023, -2.6475, -1.1073, -1.4959, -2.6459, 0.1594, -0.8476, 1.4752, 1.4695, -0.8476, -2.6443, 1.4729, -0.8083, 1.4720, -1.1203, 0.9023, -2.6475, -1.1073, 0.9023, 1.4720, -1.1159, -0.5655, 2.2937, -0.5125, -1.4959, 1.4736, 0.1561, -0.8083, 1.4720, -1.1203, -0.8083, -2.6475, -1.1064, -1.4959, 1.4736, 0.1561, -1.4959, -2.6459, 0.1594, 0.5642, 2.2937, -0.5134, -0.8083, 1.4720, -1.1203, 0.9023, 1.4720, -1.1159, 0.8904, 1.4752, 1.4645, -0.5642, 2.3252, 0.8257, 0.5655, 2.3252, 0.8248, -0.5655, 2.2937, -0.5125, 0.5642, 2.2937, -0.5134, -0.5642, 2.3252, 0.8257, -1.4959, 1.4736, 0.1561, -0.5642, 2.3252, 0.8257, -0.8476, 1.4752, 1.4695, -0.5655, 2.2937, -0.5125, -0.5642, 2.3252, 0.8257, -1.4959, 1.4736, 0.1561, 1.4959, 1.4736, 0.1534, 0.5642, 2.2937, -0.5134, 0.9023, 1.4720, -1.1159, 0.5655, 2.3252, 0.8248, 0.5642, 2.2937, -0.5134, 1.4959, 1.4736, 0.1534, -0.5642, 2.3252, 0.8257, 0.8904, 1.4752, 1.4645, -0.8476, 1.4752, 1.4695, -0.8083, 1.4720, -1.1203, 0.5642, 2.2937, -0.5134, -0.5655, 2.2937, -0.5125, 0.9023, -2.6475, -1.1073, -0.8083, 1.4720, -1.1203, -0.8083, -2.6475, -1.1064, 0.9023, 1.4720, -1.1159, 1.4959, -2.6459, 0.1567, 1.4959, 1.4736, 0.1534, 1.4959, 1.4736, 0.1534, 0.8904, -2.6443, 1.4679, 0.8904, 1.4752, 1.4645, 0.8904, 1.4752, 1.4645, -0.8476, -2.6443, 1.4729, -0.8476, 1.4752, 1.4695, -0.8476, 1.4752, 1.4695, -1.4959, -2.6459, 0.1594, -1.4959, 1.4736, 0.1561, -1.4959, 1.4736, 0.1561, -0.8083, -2.6475, -1.1064, -0.8083, 1.4720, -1.1203, 0.8904, -2.6443, 1.4679, -0.8476, -2.6443, 1.4729, 0.8904, 1.4752, 1.4645, 0.9023, -2.6475, -1.1073, 0.8904, -2.6443, 1.4679, 1.4959, -2.6459, 0.1567, 0.8904, -2.6443, 1.4679, -0.8083, -2.6475, -1.1064, -0.8476, -2.6443, 1.4729, -0.8083, -2.6475, -1.1064, 0.8904, -2.6443, 1.4679, 0.9023, -2.6475, -1.1073, 0.8904, 1.4752, 1.4645, 1.4959, 1.4736, 0.1534, 1.4959, 1.4736, 0.1534, 0.8904, 1.4752, 1.4645, 0.8904, 1.4752, 1.4645, 1.4959, 1.4736, 0.1534, 0.9023, 1.4720, -1.1159, -0.8083, 1.4720, -1.1203, -0.8083, 1.4720, -1.1203, 0.9023, 1.4720, -1.1159, 0.9023, 1.4720, -1.1159, -0.8083, 1.4720, -1.1203, -0.8083, 1.4720, -1.1203, -1.4959, 1.4736, 0.1561, -1.4959, 1.4736, 0.1561, -0.8083, 1.4720, -1.1203, -0.8083, 1.4720, -1.1203, -1.4959, 1.4736, 0.1561, -1.4959, 1.4736, 0.1561, -0.8476, 1.4752, 1.4695, -0.8476, 1.4752, 1.4695, -1.4959, 1.4736, 0.1561, -1.4959, 1.4736, 0.1561, -0.8476, 1.4752, 1.4695, 1.4959, 1.4736, 0.1534, 0.9023, 1.4720, -1.1159, 0.9023, 1.4720, -1.1159, 1.4959, 1.4736, 0.1534, 1.4959, 1.4736, 0.1534, 0.9023, 1.4720, -1.1159, -0.8476, 1.4752, 1.4695, 0.8904, 1.4752, 1.4645, 0.8904, 1.4752, 1.4645, -0.8476, 1.4752, 1.4695, -0.8476, 1.4752, 1.4695, 0.8904, 1.4752, 1.4645)
 
 [node name="BossPakkun" type="CharacterBody3D" groups=["sms_enemy"]]
 collision_layer = 2
 collision_mask = 1
 script = ExtResource("1_script")
-metadata/_sms_note = "Pass 268: PETEY PIRANHA -- TBossPakkun (Enemy/bosspakkun.cpp) on SmsSmallEnemy, bosspaku_model.bmd ripped with MeltyTool (24 bck clips) under Model at 1/74.44, the shipped bosspakkun.prm as his numbers. 268 is the ARENA pass: the Fall entrance (he drops in from where he is placed: fall_start / fall_loop / fall_end / getup), the Wait with his head homing on Mario, the Pivot, the Swing (the bite -- Mario in the head's 300 x 500 cylinder is flung up and aside) and the Vomit clips (pollut_start at 1.6x: the mouth OPEN on frames 25-165, WeakPointNow 2; then pollut_end). Water damage, the belly, the tumble and the navel's ground pounds, the death and the Shine: 269. The goop he pours, the room's piranhas, the effects and sounds: 270. The body cylinder is a stand-in for the game's col_body.col (Mario stands on his belly to pound the navel: 269). Knobs: StartFalling, HeadHoming, SwingThrows, Rumble, the two shakes, DebugPrint."
+metadata/_sms_note = "Pass 268 / 269: PETEY PIRANHA -- TBossPakkun (Enemy/bosspakkun.cpp) on SmsSmallEnemy, bosspaku_model.bmd ripped with MeltyTool (24 bck clips) under Model at 1/74.44, the shipped bosspakkun.prm as his numbers. 268: the Fall entrance, the Wait with his head homing on Mario, the Pivot, the Swing (the bite), the Vomit clips. 269: the FIGHT -- FLUDD into his OPEN MOUTH (the HeadPart, an AnimatableBody3D following col_head: the water's ray hits it, each drop a hit while the mouth is open and Mario is within DamageAngle of his facing) fills his belly (hip / hara2 swell with WaterMark / WaterMarkLimit); full, he topples (down -> down_loop: on his back for TumbleTime with the NAVEL weak) -- climb his belly (BodyCol, the game's col_body.col following the col_body joint) and GROUND POUND the belly button (heso, 200 x 300): one of HitPointMax 3, he spits the water out (127 drops) and gets up (down_hit -> getup -> panpan); his belly deflates; left alone he gets up by himself (getup -> return). At 0 HP: down_hit -> the END model (bosspaku_end.bmd: he melts into goop, 560 frames) -> the Shine with the boss shine camera (ShineDemoTicks 600). 270: the goop he pours, the room's piranhas, the effects and sounds. The feet cylinder is only the body's own footing on the floor; Mario meets BodyCol. Knobs: StartFalling, HeadHoming, SwingThrows, WaterMarkLimit, TumbleTime, BellySwell, ShineScene / ShineDemo / ShineDemoTicks, the shakes, the sounds, Rumble, DebugPrint."
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
 transform = Transform3D(0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0)
 
+[node name="EndModel" parent="." instance=ExtResource("3_end")]
+transform = Transform3D(0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0)
+visible = false
+
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
-shape = SubResource("CylinderShape3D_body")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("CylinderShape3D_feet")
+
+[node name="BodyCol" type="AnimatableBody3D" parent="." groups=["sms_boss_body"]]
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+metadata/_sms_note = "269: the game's col_body.col (TMapCollisionManager on joint col_body): the body Mario walks against and, with Petey on his back, climbs to pound the navel. Moved to the col_body bone's place every physics frame (SmsBossPakkun.FollowBones)."
+
+[node name="Shape" type="CollisionShape3D" parent="BodyCol"]
+shape = SubResource("Col_body")
+
+[node name="HeadPart" type="AnimatableBody3D" parent="." groups=["sms_boss_head"]]
+collision_layer = 128
+collision_mask = 0
+sync_to_physics = false
+script = ExtResource("4_head")
+metadata/_sms_note = "269: TBPHeadHit (300 x 500 at col_head): FLUDD's drops hit it (SmsWaterDrops' ray: Mario's mask + the hidden coins' layer 8) -- a drop on it is spent; in the MOUTH window with Mario within DamageAngle it counts toward the water mark. On layer 8 (the spray-only layer, as the gate keepers' and King Boo's hit bodies) so Mario (mask 1 + 3) walks through it: the bite is read in code, not by this body."
+
+[node name="Shape" type="CollisionShape3D" parent="HeadPart"]
+shape = SubResource("CylinderShape3D_head")
