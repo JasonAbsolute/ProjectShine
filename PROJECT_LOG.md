@@ -16667,3 +16667,46 @@ Petey's SmsSound (bosspakkun, 3 slots) with 30 clip-table plays by the tumble (D
 **Still open from the plan:** BiancoBossEffectLight (the light shafts: map/ms_wmlin_light.jpa), the seagulls (AnimalMew: the mew model is not ripped),
 the end model's TEV dissolve (bosspaku_end.brk), the remaining particles (wathit / _w at jnt_head as their own emitters, ase, swing1 / 2), the balloon
 hints as balloons, and the TNerveBPVomit 20 % bottle at tick 500.
+
+### 272 -- Petey Piranha's room, part three: the windmill's light shafts, the rest of his effects, the end model's dissolve, the vomit's bottle (feature/petey-268, code `d2eab07`)
+
+**Jaysonn:** "do the lighting and other stuff dont worry about the seagul yet". One commit.
+
+**The light** -- scene.bin's MapStaticObj `BiancoBossEffectLight` is the map's `ms_wmlin_light.jpa` (jpa_dump): an emitter 29.6 m up ((-80, 2207, -80) u)
+over a disc r 1000 u (the cylinder volume scaled (1, 0.1, 1)), 0.1 shafts a frame (+- 0.5), each alive 440 frames (+- 25 %), drifting 1 u a frame along
+(-0.13, -1, -0.09) -- a slow slide down; Direction quads 2 x 65.2 (100 x 3259 u: 1.3 m wide, 43.8 m tall) along the velocity on P_msm_radgrad_i, ADDITIVE,
+(255, 207, 183) -> (255, 255, 207), alpha 0 -> 0.2 at half life -> 0, the size x (1 +- 0.5): sunlight through the windmill's windows, about 44 faint
+shafts at a time. `assets/Sms/Fx/WindmillLight.tscn` (a running GPUParticles3D, JpaDirBillboardAdd with particle_flag_align_y, preprocess 7.3 s so the
+room starts lit) under PeteyArena as EffectLight. `petey268/gen_fx_petey272.py` wrote it and the three below.
+
+**The rest of his particles** -- **ms_bopa_swing1 / 2** (TNerveBPSwing, bound to jnt_kosi): the bite's dust -- 26 kemuball3 puffs from the point (120,
+-309, 100) u, 60 u/f along +Z with airResist 0.93 and a 0.05 u/f^2 lift, from frame 67 of the head clip over 20 frames; 24 off a sphere r 60 at (-100, 0,
+-300), 70 u/f along +X, from frame 56 over 16: `Fx/PeteySwing.tscn`, an SmsFxBurst fired at frame 56 at the hip bone's frame (SwingBurst; readout
+SwingBursts, knob SwingFx). **ms_bopa_wathit** (TNerveBPSwallow every tick at jnt_head): FLUDD's water bursting on his mouth -- 1.5 splashes a frame
+off a half sphere r 100 u, 18 u/f out + 6 omni, gravity 1.3 u/f^2 (63 m/s^2: they drop at once), life 25, P_msm_splash_i (-> `Fx/tex/splash_i.png`)
+scaled 0 -> 3 over the life, (210, 240, 240) -> white: `Fx/PeteyWatHit.tscn`, a running emitter under him moved to the head bone each physics frame
+(top-level), Emitting on Swallow. **ms_bopa_ase** (down_loop / water_hit at jnt_uwaago2, the upper jaw's tip): his sweat -- 1.75 drops a frame, 33 u/f
+down + 10 along the axis, gravity 0.6, life 30, DirBillboard 0.5 x 0.62 on mizutama1, (179, 199, 219) -> white: `Fx/PeteyAse.tscn`, the same way,
+Emitting on those clips. (The wathit_w drops that ride the splash are not made; the swing / wathit / ase particles follow the game's joints by
+FollowBones.)
+
+**The dissolve** -- bosspaku_end.bmd's body materials (bmd_mat_dump): five TEV stages -- REG2 = (M_mask.a at UV2 > konst0.a) ? 1 : 0 (GX_TEV_COMP_GR16_GT);
+PREV = pakkun_3 x REG2; PREV += B_RAK_choco2 x (1 - REG2); REG1 = C0 (150, 150, 180) + mix(toon, light, 5/8) - 1/2; PREV += mix(REG1, spec, 1/2) - 1/2 (the
+enemy toon form 4); alpha = konst2.a x tex.a with the test GEQUAL 128. And **bosspaku_end.brk** (TRK1, read with the new `petey268/brk_dump272.py`): six konst
+animations -- for each of _body2 / _kuti2 / _nuki2, konst0.a 0 at frame 0 -> 255 at 199 (tangent 1: linear) and konst2.a 255 until 299 -> 0 at 329 (tangent
+-8). So the melt is: the skin turns to goop from the mask's dark parts up over the first 199 frames, the body sinks (the clip), and at frame 299..329 it is
+cut away as the puddle peaks. `PeteyEndDissolve.gdshader` (EnemyToon.gdshaderinc's light + the two textures, threshold and body_alpha uniforms, the
+scissor at 0.5) on `PeteyEndBody.tres` (_body / _kuti, pakkun_3) and `PeteyEndPetals.tres` (_nuki, pakkun_nuki3; M_mask -> models/Eniemes/BossPakkun/):
+DressEndDissolve gives each end surface its own copy; DissolveTick sets threshold = frame / 199 and body_alpha from the 299..329 ramp every frame of Die.
+Knob EndDissolve (off = 269's plain skin); readouts DissolveNow, BodyAlphaNow.
+
+**The bottle** -- TNerveBPVomit's `pollut_end && rand < 0.2 && getTime() == 500` -> makeObjAppear(BOTTLE_LARGE) 700 u in front: ported as it stands
+(SpawnBottle: `assets/Sms/Items/WaterBottle.tscn`; knob VomitBottle, readout Bottles). At the prm's 1.6 rate the vomit is over by tick 363, so the line is
+dead in the game too; it is there for a slower rate.
+
+**Verified** (`petey268/petey271.gd`, 37/37 headless: the light emitting from 29.6 m with 48 shafts of 1.34 x 43.8 m; Mario in front -> Swing -> the
+dust burst fired at frame 56 and seen at his hip; WatHit emitting while he swallowed; Ase emitting on down_loop; the breath now tested with the hose
+aimed away from the mouth (a hit cuts the vomit to Swallow, as the game's does); `petey269.gd` 58/58 windowed: the three end surfaces on the dissolve
+shader, threshold 0 at the start, 1 past frame 199, the body alpha 0 at frame 336; the melt shot `p269_end_melt.png` shows the goop-skinned body sunk
+into the puddle with a light shaft behind). Still open: the seagulls (AnimalMew, not ripped: Jaysonn's "dont worry about the seagul yet"), the
+wathit_w drops, the balloon hints as balloons.
