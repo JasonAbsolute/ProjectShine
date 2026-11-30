@@ -120,6 +120,11 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     [Export] public bool PoursGoop = true;
     /// <summary>The stamp's sampling: one soft disc of this many texels (TexelSize 32 u) per sample point on the white model's triangles, spaced that far.</summary>
     [Export(PropertyHint.Range, "1.5,6,0.5")] public float StampTexels = 2.5f;
+    [ExportGroup("The effects (271)")]
+    /// <summary>ms_bopa_down: the dust ring of the tumble-in (tick 336, at jnt_Bbone3), an SmsFxBurst scene; empty = res://assets/Sms/Enemy/BossPakkun/Fx/PeteyDown.tscn.</summary>
+    [Export] public PackedScene DownFx;
+    /// <summary>ms_bopa_wathit: the ENM_WATHIT mark (SmsWaterHitMarks) at each counted hit on his mouth.</summary>
+    [Export] public bool WaterHitMarks = true;
     [ExportGroup("Sounds (empty = silent)")]
     /// <summary>MSD_SE_BS_BSPAKU_FALL (the flying fall), DOWN (the fatal hit), DAMAGE (a hit).</summary>
     [Export] public AudioStreamPlayer3D FallSound, DownSound, DamageSound;
@@ -190,6 +195,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     private float _bellyBlend;
     // 270: the pour
     private Node3D _vomit, _goop, _stamp; private AnimationPlayer _goopAnim, _stampAnim; private Skeleton3D _stampSkel; private bool _pouring, _stampDumped;
+    private GpuParticles3D _jita;
     private Vector3[] _stampVerts; private int[] _stampIdx, _stampBones; private float[] _stampWeights; private int _stampInfluences; private Transform3D[] _stampBinds; private int[] _stampBindBones;
     private static readonly Vector3 HipStart = new(1f, 0.9f, 0.9f), HipGoal = new(1.3f, 1.7f, 1.7f), Hara2Start = new(1f, 0.8f, 0.8f), Hara2Goal = new(1.4f, 1.4f, 1.6f);
 
@@ -222,6 +228,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
             if (EndModelSkin) DressEndModel();
         }
         SetupPour();
+        _jita = GetNodeOrNull<GpuParticles3D>("Jita");
         ShineScene ??= ResourceLoader.Exists("res://shine_sprite.tscn") ? GD.Load<PackedScene>("res://shine_sprite.tscn") : null;
         ShakeLand ??= new SmsCameraShakeMode { TimeTicks = 80, AmpX = 150f, VelX = 4000 };
         ShakeGetUp ??= new SmsCameraShakeMode { TimeTicks = 150, AmpX = 400f, VelX = 4000, AmpY = 50f, VelY = 300, AmpZ = 600f, VelZ = 3000 };
@@ -237,6 +244,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         if (Engine.IsEditorHint() || _skel == null) return;
         if (_headBone >= 0) HeadDir((float)delta);
         BellyScale();
+        if (_jita != null) _jita.Emitting = _cur == NerveTumble && !_dead;        // ms_bopa_jita: the struggle's dust while he tumbles
     }
 
     /// <summary>TBossPakkunMtxCalc::calcBellyScale on hip (joint 4) and hara2 (36): the fill is mark / limit, or while a reset runs unk1B8 / 50 (the deflation);
@@ -435,7 +443,8 @@ public partial class SmsBossPakkun : SmsSmallEnemy
 
             case NerveTumbleIn:                                  // TNerveBPTumbleIn
                 if (_time == 0) ChangeBck(BckDown);
-                if (_time == TumbleInShakeTick) { SmsCameraShake.Current?.StartMode(ShakeTumbleIn, 1f); RumblePad(2); }
+                if (_time == TumbleInFxTick) DownBurst();
+        if (_time == TumbleInShakeTick) { SmsCameraShake.Current?.StartMode(ShakeTumbleIn, 1f); RumblePad(2); }
                 if (BckEnded()) { PushAfterCurrent(NerveTumble); return true; }
                 return false;
 
@@ -524,6 +533,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     {
         if (_waterReset) return;
         _hitsPending++; WaterHits++;
+        if (WaterHitMarks) SmsWaterHitMarks.Emit(this, HeadHitPos() / U);
         if (_waterMark < WaterMarkLimit) _waterMark++;
         _hitTimer = Prm.WaterHitTimer;
         if (_cur != NerveSwallow) { _stack.Clear(); SetNext(NerveSwallow); }
@@ -694,6 +704,19 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         }
         GoopStamps += stamps;
     }
+    /// <summary>ms_bopa_down at jnt_Bbone3 (anm mtx 14), unbound where it fires.</summary>
+    private void DownBurst()
+    {
+        DownFx ??= ResourceLoader.Exists("res://assets/Sms/Enemy/BossPakkun/Fx/PeteyDown.tscn") ? GD.Load<PackedScene>("res://assets/Sms/Enemy/BossPakkun/Fx/PeteyDown.tscn") : null;
+        if (DownFx == null) return;
+        Vector3 at = GlobalPosition;
+        if (_skel != null) { int b = _skel.FindBone("jnt_Bbone3"); if (b >= 0) at = (_skel.GlobalTransform * _skel.GetBoneGlobalPose(b)).Origin; }
+        var fx = DownFx.Instantiate<Node3D>();
+        (GetTree().CurrentScene ?? GetParent()).AddChild(fx);
+        if (fx is SmsFxBurst burst) burst.Play(new Transform3D(Basis.Identity, at)); else fx.GlobalPosition = at;
+        DownBursts++;
+    }
+    public int DownBursts { get; private set; }
     private void EndPour()
     {
         _pouring = false;

@@ -21,6 +21,8 @@ public partial class SmsWaterHitMarks : Node3D
 
     /// <summary>Every Emit so far and where the last one went (a headless drive reads them; GPU particles do not run headless).</summary>
     public static int EmitCount;
+    /// <summary>EmitCount as an instance readout (a drive reads the node; statics are not reachable through Node.get).</summary>
+    public int EmitCountNow => EmitCount;
     public static Vector3 LastAt;
 
     public static SmsWaterHitMarks Live => GodotObject.IsInstanceValid(_live) ? _live : null;
