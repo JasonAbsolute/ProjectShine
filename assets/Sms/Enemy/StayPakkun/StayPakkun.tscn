@@ -1,0 +1,43 @@
+[gd_scene load_steps=6 format=3 uid="uid://d270staypakkun"]
+
+[ext_resource type="Script" path="res://assets/Sms/Enemy/SmsStayPakkun.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://models/Eniemes/StayPakkun/pakun.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://models/Eniemes/StayPakkun/seed.glb" id="3_seed"]
+[ext_resource type="Material" path="res://assets/Sms/Enemy/StayPakkun/PakkunBody.tres" id="4_body"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_body"]
+radius = 0.8
+height = 2.0
+
+[node name="StayPakkun" type="CharacterBody3D" groups=["sms_enemy"]]
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("1_script")
+metadata/_sms_note = "Pass 270: THE FIXED PIRANHA -- TStayPakkun (Enemy/pakkun.cpp) on SmsSmallEnemy: hidden under the floor until Petey's goop lies on its spot and Mario is near; it rises (pakun_set), waits with its head on Mario, and after ReadyTime (100 ticks) spits three seeds at him (pakun_shoot: frame 60 the seeds in the mouth, 70 the shot; SeedSpeedS 5 u a tick, 5 down); any hit -- FLUDD's water, a stomp -- makes it duck (pakun_crush_to_hide), clean the goop under it (32 x PolluteRange) and wait 300 ticks under the floor; it never dies. pakun.bmd from bianco0 (MeltyTool) at 1 / 74.44 in the enemy toon look (PakkunBody.tres), seed.bmd for the three seeds."
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0)
+
+[node name="batch 0" parent="Model/Skeleton3D" index="0"]
+surface_material_override/0 = ExtResource("4_body")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("CylinderShape3D_body")
+
+[node name="Seed1" parent="." instance=ExtResource("3_seed")]
+transform = Transform3D(0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0, 0.01343364, 0, 1.5, 0)
+top_level = true
+visible = false
+
+[node name="Seed2" parent="." instance=ExtResource("3_seed")]
+transform = Transform3D(0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0, 0.01343364, 0, 1.5, 0)
+top_level = true
+visible = false
+
+[node name="Seed3" parent="." instance=ExtResource("3_seed")]
+transform = Transform3D(0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0, 0.01343364, 0, 1.5, 0)
+top_level = true
+visible = false
+
+[editable path="Model"]

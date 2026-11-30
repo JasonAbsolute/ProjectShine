@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://d268peteyfight"]
+[gd_scene load_steps=13 format=3 uid="uid://d268peteyfight"]
 
 [ext_resource type="Script" uid="uid://3aw1w481iqnu" path="res://assets/Level.cs" id="1_level"]
 [ext_resource type="Script" uid="uid://bgx50vgdilhgc" path="res://assets/PlayerSpawner.cs" id="2_spawner"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://d268peteyarena" path="res://assets/Sms/Enemy/BossPakkun/PeteyArena.tscn" id="4_arena"]
 [ext_resource type="PackedScene" uid="uid://d268bosspakkun" path="res://assets/Sms/Enemy/BossPakkun/BossPakkun.tscn" id="5_boss"]
 [ext_resource type="Script" uid="uid://7apae2q1c8iq" path="res://assets/Sms/SmsDeathPlane.cs" id="6_death"]
+[ext_resource type="PackedScene" path="res://assets/Sms/Enemy/StayPakkun/StayPakkun.tscn" id="7_pakkun"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_fight"]
 sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
@@ -53,6 +54,16 @@ shadow_enabled = true
 
 [node name="BossPakkun" parent="." instance=ExtResource("5_boss")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1209, 26.2359, 0)
+
+[node name="StayPakkun1" parent="." instance=ExtResource("7_pakkun")]
+transform = Transform3D(-0.7071068, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, -0.7071068, -9.4035, 0, -9.4035)
+metadata/_sms_note = "270: the three fixed piranhas of scene.bin, at (-700, 0, -700), (-100, 0, 900), (900, 0, -300) u, each turned to face the room's centre."
+
+[node name="StayPakkun2" parent="." instance=ExtResource("7_pakkun")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.3434, 0, 12.0903)
+
+[node name="StayPakkun3" parent="." instance=ExtResource("7_pakkun")]
+transform = Transform3D(0.316228, 0, 0.948683, 0, 1, 0, -0.948683, 0, 0.316228, 12.0903, 0, -4.0301)
 
 [node name="PlayerSpawner" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0251, 20.0779, 12.0902)
