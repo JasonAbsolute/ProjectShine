@@ -1,9 +1,11 @@
-[gd_scene load_steps=8 format=3 uid="uid://d268bosspakkun"]
+[gd_scene load_steps=10 format=3 uid="uid://d268bosspakkun"]
 
 [ext_resource type="Script" path="res://assets/Sms/Enemy/SmsBossPakkun.cs" id="1_script"]
 [ext_resource type="PackedScene" path="res://models/Eniemes/BossPakkun/bosspaku_model.glb" id="2_model"]
 [ext_resource type="PackedScene" path="res://models/Eniemes/BossPakkun/bosspaku_end.glb" id="3_end"]
 [ext_resource type="Script" path="res://assets/Sms/Enemy/SmsBossPakkunHead.cs" id="4_head"]
+[ext_resource type="PackedScene" path="res://models/Eniemes/BossPakkun/bosspakupollut.glb" id="5_goop"]
+[ext_resource type="PackedScene" path="res://models/Eniemes/BossPakkun/bosspakupollut_white.glb" id="6_white"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_feet"]
 radius = 1.4
@@ -26,6 +28,18 @@ metadata/_sms_note = "Pass 268 / 269: PETEY PIRANHA -- TBossPakkun (Enemy/bosspa
 transform = Transform3D(0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0)
 
 [node name="EndModel" parent="." instance=ExtResource("3_end")]
+transform = Transform3D(0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0)
+visible = false
+
+[node name="Vomit" type="Node3D" parent="."]
+top_level = true
+metadata/_sms_note = "270: TBPVomit -- the goop he pours at the end of pollut_start: Goop (bosspakupollut.bmd, its clip 0, 106 f) is drawn; Stamp (bosspakupollut_white.bmd, clip 1, 105 f) is never drawn -- its skinned triangles are stamped onto the pollution layer every frame (gpPollution->stampModel). Both at his base TR matrix frozen at the pour's start (top_level), scale 1 / 74.44."
+
+[node name="Goop" parent="Vomit" instance=ExtResource("5_goop")]
+transform = Transform3D(0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0)
+visible = false
+
+[node name="Stamp" parent="Vomit" instance=ExtResource("6_white")]
 transform = Transform3D(0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0, 0.01343364, 0, 0, 0)
 visible = false
 

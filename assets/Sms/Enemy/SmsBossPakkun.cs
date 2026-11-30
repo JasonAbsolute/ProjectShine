@@ -114,6 +114,12 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     /// kept only as a 13 % alpha: on, the end body wears the main model's skin (its albedo textures, opaque) and the melt is the clip's -- the body sinks
     /// into the spreading puddle (the 34 splat decals, frames 200-330) which dries up by 540. The dissolve itself: later.</summary>
     [Export] public bool EndModelSkin = true;
+    [ExportGroup("The goop (270)")]
+    /// <summary>TBPVomit: at the end of pollut_start the goop model (bosspakupollut, 106 f) pours from his mouth and the white stamp model's triangles are
+    /// stamped on the pollution layer every frame (gpPollution->stampModel). Off = the vomit is a pose only.</summary>
+    [Export] public bool PoursGoop = true;
+    /// <summary>The stamp's sampling: one soft disc of this many texels (TexelSize 32 u) per sample point on the white model's triangles, spaced that far.</summary>
+    [Export(PropertyHint.Range, "1.5,6,0.5")] public float StampTexels = 2.5f;
     [ExportGroup("Sounds (empty = silent)")]
     /// <summary>MSD_SE_BS_BSPAKU_FALL (the flying fall), DOWN (the fatal hit), DAMAGE (a hit).</summary>
     [Export] public AudioStreamPlayer3D FallSound, DownSound, DamageSound;
@@ -163,6 +169,10 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     public int HipDrops { get; private set; }
     /// <summary>The drops he spat back out so far (emitRequest's count).</summary>
     public int SpitDrops { get; private set; }
+    /// <summary>270: the pour running (TBPVomit's clip playing), the pours so far, the stamps put on the layers (sample points) so far.</summary>
+    public bool Pouring => _pouring;
+    public int Pours { get; private set; }
+    public int GoopStamps { get; private set; }
     public bool Deflating => _waterReset;
     public int TumbleTimeouts => _tumbleOuts;
     public bool ShineSpawned { get; private set; }
@@ -178,6 +188,9 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     private int _waterMark, _hitsPending, _hitTimer, _deflate, _tumbleOuts;                 // unk178, unk170, unk174, unk1B8, unk1C4
     private bool _waterReset, _deflating, _headHitOff, _marioRode, _poundCounted, _hint0;   // unk17C, unk1BC, the head's HIT_FILTER_NO_COLLISION, unk190, (once a pound), unk1C0 bit 0
     private float _bellyBlend;
+    // 270: the pour
+    private Node3D _vomit, _goop, _stamp; private AnimationPlayer _goopAnim, _stampAnim; private Skeleton3D _stampSkel; private bool _pouring, _stampDumped;
+    private Vector3[] _stampVerts; private int[] _stampIdx, _stampBones; private float[] _stampWeights; private int _stampInfluences; private Transform3D[] _stampBinds; private int[] _stampBindBones;
     private static readonly Vector3 HipStart = new(1f, 0.9f, 0.9f), HipGoal = new(1.3f, 1.7f, 1.7f), Hara2Start = new(1f, 0.8f, 0.8f), Hara2Goal = new(1.4f, 1.4f, 1.6f);
 
     protected override bool IsFindMario(float k) => false;
@@ -208,6 +221,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
             foreach (Node n in _endModel.FindChildren("*", "AnimationPlayer", true, false)) { _endAnim = n as AnimationPlayer; break; }
             if (EndModelSkin) DressEndModel();
         }
+        SetupPour();
         ShineScene ??= ResourceLoader.Exists("res://shine_sprite.tscn") ? GD.Load<PackedScene>("res://shine_sprite.tscn") : null;
         ShakeLand ??= new SmsCameraShakeMode { TimeTicks = 80, AmpX = 150f, VelX = 4000 };
         ShakeGetUp ??= new SmsCameraShakeMode { TimeTicks = 150, AmpX = 400f, VelX = 4000, AmpY = 50f, VelY = 300, AmpZ = 600f, VelZ = 3000 };
@@ -253,6 +267,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         base._PhysicsProcess(delta);
         if (Engine.IsEditorHint()) return;
         FollowBones();
+        PourTick();
     }
 
     /// <summary>The head hit actor to col_head (getJointTransByIndex(1)) and the walkable body to col_body's matrix (setGroundCollision: anm mtx 2), every frame.</summary>
@@ -402,7 +417,8 @@ public partial class SmsBossPakkun : SmsSmallEnemy
                     if (BckEnded())
                     {
                         Weak = WeakPoint.None;
-                        SetBck(BckPollutEnd);                        // the goop poured out (TBPVomit::vomit, 270) and the rumble
+                        SetBck(BckPollutEnd);                        // the goop poured out (TBPVomit::vomit) and the rumble
+                        StartPour();
                         RumblePad(1);
                     }
                     return false;
@@ -562,6 +578,127 @@ public partial class SmsBossPakkun : SmsSmallEnemy
             Play(DamageSound);
             _stack.Clear(); SetNext(NerveWait); PushNerve(NerveGetUp); PushNerve(NerveStompReact);
         }
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ the goop (270)
+    /// <summary>TBPVomit's two MActors under Vomit: Goop (bosspakupollut.bmd) and Stamp (bosspakupollut_white.bmd, never drawn); the stamp mesh's arrays
+    /// and its skin's binds are read once so its skinned triangles can be stamped each frame.</summary>
+    private void SetupPour()
+    {
+        _vomit = GetNodeOrNull<Node3D>("Vomit"); if (_vomit == null) return;
+        _goop = _vomit.GetNodeOrNull<Node3D>("Goop"); _stamp = _vomit.GetNodeOrNull<Node3D>("Stamp");
+        if (_goop != null) foreach (Node n in _goop.FindChildren("*", "AnimationPlayer", true, false)) { _goopAnim = n as AnimationPlayer; break; }
+        if (_stamp != null)
+        {
+            foreach (Node n in _stamp.FindChildren("*", "AnimationPlayer", true, false)) { _stampAnim = n as AnimationPlayer; break; }
+            foreach (Node n in _stamp.FindChildren("*", "Skeleton3D", true, false)) { _stampSkel = n as Skeleton3D; break; }
+            MeshInstance3D mi = null;
+            foreach (Node n in _stamp.FindChildren("*", "MeshInstance3D", true, false)) { mi = n as MeshInstance3D; break; }
+            if (mi?.Mesh != null && mi.Mesh.GetSurfaceCount() > 0 && mi.Skin != null && _stampSkel != null)
+            {
+                var arrays = mi.Mesh.SurfaceGetArrays(0);
+                _stampVerts = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var idx = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+                if (idx.Length == 0) { idx = new int[_stampVerts.Length]; for (int i = 0; i < idx.Length; i++) idx[i] = i; }
+                _stampIdx = idx;
+                _stampBones = arrays[(int)Mesh.ArrayType.Bones].AsInt32Array();
+                _stampWeights = arrays[(int)Mesh.ArrayType.Weights].AsFloat32Array();
+                _stampInfluences = _stampVerts.Length > 0 ? _stampBones.Length / _stampVerts.Length : 0;
+                _stampBinds = new Transform3D[mi.Skin.GetBindCount()]; _stampBindBones = new int[_stampBinds.Length];
+                for (int b = 0; b < _stampBinds.Length; b++)
+                {
+                    _stampBinds[b] = mi.Skin.GetBindPose(b);
+                    int bone = mi.Skin.GetBindBone(b); if (bone < 0) bone = _stampSkel.FindBone(mi.Skin.GetBindName(b));
+                    _stampBindBones[b] = bone;
+                }
+                if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: the stamp model -- {_stampVerts.Length} verts, {_stampIdx.Length / 3} tris, {_stampInfluences} influences, {_stampBinds.Length} binds");
+            }
+        }
+        if (_goop != null) _goop.Visible = false; if (_stamp != null) _stamp.Visible = false;
+    }
+    /// <summary>TBPVomit::vomit: both models take his base TR matrix (frozen: Vomit is top-level) and start their clips (0 bosspakupollut, 1 _white) --
+    /// 60 bck frames a second over the glb's own rate.</summary>
+    private void StartPour()
+    {
+        if (!PoursGoop || _vomit == null || _goopAnim == null) return;
+        _vomit.GlobalTransform = new Transform3D(Basis.FromEuler(new Vector3(0f, Mathf.DegToRad(_yaw), 0f)), GlobalPosition);
+        PlayAt60(_goopAnim, Names[0], Frames[0]);
+        if (_stampAnim != null) PlayAt60(_stampAnim, Names[1], Frames[1]);
+        if (_goop != null) _goop.Visible = true;
+        _pouring = true; Pours++;
+        if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: the goop pours (yaw {_yaw:F0})");
+    }
+    private static void PlayAt60(AnimationPlayer ap, string clipName, int frames)
+    {
+        if (!ap.HasAnimation(clipName)) { foreach (string n in ap.GetAnimationList()) { clipName = n; break; } if (!ap.HasAnimation(clipName)) return; }
+        var clip = ap.GetAnimation(clipName); clip.LoopMode = Animation.LoopModeEnum.None;
+        float rate = clip.Length > 0f ? frames / (float)clip.Length : 60f;        // the glb's frames a second (MeltyTool writes 30)
+        ap.Play(clipName); ap.Seek(0f, true); ap.SpeedScale = 60f / rate;
+    }
+    /// <summary>TBPVomit::perform: while the goop clip runs, the white model's skinned triangles are stamped on the pollution layers (stampModel) -- here as
+    /// soft discs of StampTexels texels at sample points that far apart over each triangle, at the layer's own height; at the clip's end both
+    /// models go (vomitFinished).</summary>
+    private void PourTick()
+    {
+        if (!_pouring) return;
+        if (_goopAnim == null || !_goopAnim.IsPlaying()) { EndPour(); return; }
+        if (_stampSkel == null || _stampVerts == null || SmsPollutionMap.Layers.Count == 0) return;
+        float texel = SmsPollutionMap.Layers[0].TexelSize;
+        float step = StampTexels * texel / U;                                       // metres between samples
+        float sizeUnits = StampTexels * texel;
+        Transform3D skelG = _stampSkel.GlobalTransform;
+        var bonePose = new Transform3D[_stampBinds.Length];
+        for (int b = 0; b < _stampBinds.Length; b++)
+            bonePose[b] = _stampBindBones[b] >= 0 ? skelG * _stampSkel.GetBoneGlobalPose(_stampBindBones[b]) * _stampBinds[b] : skelG;
+        var world = new Vector3[_stampVerts.Length];
+        for (int v = 0; v < world.Length; v++)
+        {
+            Vector3 acc = Vector3.Zero; float wsum = 0f;
+            for (int k = 0; k < _stampInfluences; k++)
+            {
+                float w = _stampWeights[v * _stampInfluences + k]; if (w <= 0f) continue;
+                int bind = _stampBones[v * _stampInfluences + k]; if (bind < 0 || bind >= bonePose.Length) continue;
+                acc += bonePose[bind] * _stampVerts[v] * w; wsum += w;
+            }
+            world[v] = wsum > 0f ? acc / wsum : skelG * _stampVerts[v];
+        }
+        if (DebugPrint && GoopStamps == 0)
+        {
+            int b0 = Math.Min(2, _stampBinds.Length - 1);
+            GD.Print($"[SMS bosspakkun] stamp skin: bind[{b0}] bone {_stampBindBones[b0]} origin {_stampBinds[b0].Origin} | bone global pose origin {(_stampBindBones[b0] >= 0 ? _stampSkel.GetBoneGlobalPose(_stampBindBones[b0]).Origin : Vector3.Zero)} | bone rest origin {(_stampBindBones[b0] >= 0 ? _stampSkel.GetBoneGlobalRest(_stampBindBones[b0]).Origin : Vector3.Zero)} | v[0] {_stampVerts[0]} bones {_stampBones[0]},{(_stampInfluences > 1 ? _stampBones[1] : -1)} w {_stampWeights[0]:F2} | world[0] {world[0]} | skel origin {skelG.Origin} scale {skelG.Basis.Scale}");
+        }
+        if (DebugPrint && _goopAnim.CurrentAnimationPosition > 0.5 * _goopAnim.CurrentAnimationLength && !_stampDumped)
+        {
+            _stampDumped = true;
+            Vector3 lo = world[0], hi = world[0];
+            foreach (var w in world) { lo = lo.Min(w); hi = hi.Max(w); }
+            var sb = new System.Text.StringBuilder();
+            for (int b = 0; b < _stampBindBones.Length; b++) if (_stampBindBones[b] >= 0) { var gp = _stampSkel.GetBoneGlobalPose(_stampBindBones[b]); sb.Append($" {_stampSkel.GetBoneName(_stampBindBones[b])}@{gp.Origin.Z:F0}/{gp.Basis.Scale.X:F3}"); }
+            GD.Print($"[SMS bosspakkun] stamp mid-clip: skinned verts x {lo.X:F1}..{hi.X:F1} z {lo.Z:F1}..{hi.Z:F1} (m, world); bones z/scale:{sb}");
+        }
+        int stamps = 0;
+        for (int t = 0; t + 2 < _stampIdx.Length; t += 3)
+        {
+            Vector3 a = world[_stampIdx[t]], b2 = world[_stampIdx[t + 1]], c = world[_stampIdx[t + 2]];
+            float longest = MathF.Max((a - b2).Length(), MathF.Max((b2 - c).Length(), (c - a).Length()));
+            int n = Math.Clamp((int)MathF.Ceiling(longest / step), 1, 12);
+            for (int i = 0; i <= n; i++)
+                for (int j = 0; j <= n - i; j++)
+                {
+                    float u = i / (float)n, w = j / (float)n;
+                    Vector3 p = a + (b2 - a) * u + (c - a) * w;
+                    var layer = SmsPollutionMap.LayerAt(p); if (layer == null) continue;
+                    p.Y = layer.SurfaceYAt(p);
+                    layer.Stamp(1, p, sizeUnits); stamps++;
+                }
+        }
+        GoopStamps += stamps;
+    }
+    private void EndPour()
+    {
+        _pouring = false;
+        if (_goop != null) _goop.Visible = false;
+        _goopAnim?.Stop(); _stampAnim?.Stop();
     }
 
     // ------------------------------------------------------------------------------------------------------------------ the end (269)
