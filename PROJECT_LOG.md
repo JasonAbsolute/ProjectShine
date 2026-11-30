@@ -16710,3 +16710,74 @@ aimed away from the mouth (a hit cuts the vomit to Swallow, as the game's does);
 shader, threshold 0 at the start, 1 past frame 199, the body alpha 0 at frame 336; the melt shot `p269_end_melt.png` shows the goop-skinned body sunk
 into the puddle with a light shaft behind). Still open: the seagulls (AnimalMew, not ripped: Jaysonn's "dont worry about the seagul yet"), the
 wathit_w drops, the balloon hints as balloons.
+
+### 273 -- the KING BOO REIMAGINED thumbnail (no game change; tools/projectshine/rematch157/thumb273/)
+
+**Jaysonn:** "i need a youtube thumbnail of me playing through the boss fight of king boo. i uplaoded an image in ref called thumbnailRef and that should
+be our inspriation. instead of 0.017% chnace we should use our level select and char select font and make it kingboo rematch or somthing"; then "more
+front facing and better looking like the thumnail i gave you ... lets not curve it lets keep it flat but centered ... instead of remacth lets say
+reimagined. since that will be the title of the video ... not have the camer angle so low"; then "lets add 2 little boos floating around him and not
+have him glow so much". Nothing committed: a 1920x1080 PNG in his Ref folder (Ref/kingboo_reimagined_thumbnail.png) with a video description
+(Ref/kingboo_reimagined_description.txt).
+
+**The plate** (`thumbshot273b.gd`, a SceneTree script on RematchArena.tscn): the intro's laugh held (IntroLaughOverride 90 -- set AGAIN once the state
+is IntroLaugh, since SmsRematchIntro writes its own trim over it while planning the look-about), the laugh clip PAUSED and seeked to its last frame
+(the clip pops the crown 3.5-7 m up through most of its 89 frames; frames 0 and 88 have it on his head), FaceMario off and him turned to face a
+camera 15.5 m off (his face is at yaw0 + 90 deg), the camera a little above his eyes, the long tongue's root bone (jnt_sita_1) scaled to 0.35 (the
+reference shows the open mouth, no tongue), his ghost mix made solid (every material's opacity 1), the HUD and Mario hidden, two Telesa.glb Boos
+(x 1.4, telesa_wait) placed about him, his GlowFx halved -- rendered OFFSCREEN at 3840x2160 through a SubViewport (make_current on the main viewport
+lost to the game's intro camera: the first plates were the game's own shots) plus a CUTOUT pass (him and the Boos alone on a transparent background).
+**The composite** (`compose273b.py`, PIL): the arena plate graded dark with a vignette, a faint magenta halo behind his cutout, him pasted back, and the
+title KING BOO / REIMAGINED flat and centred at the right in the Level Select NAME font -- New Super Mario Font (Mario Party 9), found in Jaysonn's
+%LOCALAPPDATA% fonts (the heading font is Font/Delfino.ttf, confirmed glyph for glyph against LevelSelectText.png; the names were made in the other)
+-- with name_king_boo.png's lavender and name_rematch.png's pink gradients (sampled: (210,181,230) -> (151,119,173); (232,174,174) -> (174,95,95)),
+a black outline and a shadow. Variants he turned down on the way: the Delfino heading font (orange), the arched name art stacked, his roulette
+spiral eyes (N_nbtelesa_eye_roll), the low camera, the big glow.
+
+### 274 -- Petey Piranha's room, part four: the boss theme, the hit's red damage fog, the water riding the mouth splash (feature/petey-268, code `3c5363b`)
+
+**Jaysonn:** "ok continue with the petty fight". One commit. Three things the game's room does that the port's did not, found by grepping the code
+against bosspakkun.cpp and MSoundMainSide.cpp (the seagulls stay parked; the balloon hints stay prints).
+
+**The music.** biancoBoss is stage 55; MSoundMainSide.cpp 514 gives it stageBgm = the decomp's MSD_BGM_MAP_SELECT, which is the asn's MSD_BGM_BOSS
+(t_boss.com, the name table one off -- 156b): the piece King Boo's casino room plays. PeteyFight.tscn gets a `Music` node, SmsStageMusic on
+MSD_BGM_BOSS.wav, playing from the load as the secret courses' do (the room has no entrance pan). TNerveBPPreDie's tick 0 calls
+`MSBgm::stopTrackBGM(1, 10)` -- the theme's child track 1 stopped over 10 frames while the rest plays on (the census, tracks250.py: 15 tracks, child 1 a
+brass line of 223 notes on program 86; MSMainProc::setBossLivesFlag does the same with track 0 back to full). The port's theme is one 12.6 MB
+mixdown and a second render for twelve seconds of death was not worth it, so the whole DIPS by `DeathMusicDropDb` (-5 dB) over those 10 frames (0 =
+untouched; a deviation either way). The Shine then appears with its fanfare, `MSBgm::startBGM(SHINE_APPEAR)` -- a BGM, which replaces the theme:
+`ShineStopsMusic` calls SmsActorSound.StopAllMusic as the Shine is made (kept on Petey, not in ShineSprite: the only appear-with-demo Shine in the
+port). Knob `StageMusic` (empty = the scene's first SmsStageMusic); readouts MusicDropped, MusicStopped.
+
+**The damage fog.** `TBossPakkun::perform` (bosspakkun.cpp 1297) calls `SMS_AddDamageFogEffect(modelData, mPosition, graphics)` every drawn frame of
+StompReact and PreDie, `SMS_ResetDamageFogEffect` otherwise. DrawUtil.cpp 446: for every material of the model the GX fog's start is set to the
+model's view depth - 700 u and its end to + 500 u, both swung +-300 u by sin(moveTickCount x 0x888) -- 30 of the director's 120 ticks: a 4 Hz pulse
+-- the near / far planes the camera's; the reset puts the start at far - 1. The fog TYPE and COLOUR stay the bmd's: bosspaku_model.bmd's four
+materials carry fog type 2 (GX_FOG_LIN) with colour (255, 31, 0) (bmd_mat_dump.py now prints the fog block: type, enable, centre, start / end /
+near / far, colour). So a hit turns him RED-ORANGE, a third to five sixths at his centre (the pulse), the parts nearer the camera less, the farther
+more, flickering at 4 Hz, through the whole down_hit clip and again as he dies before the end model. `EnemyToon.gdshaderinc` gets `dmg_fog_start`
+/ `dmg_fog_end` / `dmg_fog_color` and `damage_fog(lin, VERTEX)`: the GX linear factor on the view depth and the mix in DISPLAY space after the TEV
+(the GX fogs the pixel), back to linear; every fragment() on the include calls it (EnemyToon, TwoSided, Cutout, CutoutTwoSided, Blend,
+PeteyEndDissolve) -- a no-op at the defaults (the start past anything drawn), so the Stus, the Pokeys, the piranhas, the Goobles draw as before and
+can take the same effect later. SmsBossPakkun gathers the model's materials whose shader has the uniform (Shader.GetShaderUniformList: the body, the
+navel, the petals; the mouth keeps its import material, unfogged) and `DamageFogTick` sets them per drawn frame from the current camera. Knobs
+`DamageFog`, `DamageFogColor` (the bmd's), `DamageFogHz` (4); readouts `DamageFogNow` (the share at his position), `DamageFogFrames`.
+
+**The water riding the splash.** bosspakkun.cpp 1590-1592: TNerveBPSwallow emits ms_bopa_wathit AND ms_bopa_wathit_w at jnt_head every tick (the second
+keyed (u8*)boss + 1). jpa_dump: 1.75 drops a frame (+- 0.625) off the SHELL of a half sphere r 100 u, the emitter scaled (0.2, 1.0, 0.5) -- 20 u wide,
+100 u forward, 50 u tall after its Rx -90: the spit out of the mouth -- at (-12, 173, 0) u turned (-90, 0, -8), 6 u/f out along the shell + 6 along
+the emitter's (0.25, 0, 1) (x (1 +- 0.125)), airResist 0.98, the Gravity field 1.15 u/f^2, life 33 (+- 37.5 %); DirBillboard 0.7 x 0.7 (35 u) along
+the velocity, mizutama1, growing to 1.25 x 2.2 over the second half (one curve to their mean, 1.72), lerp((108, 128, 143) -> white) by the texture,
+alpha 0.7 then out from 87.5 %, alphaCmp > 60, mix. `Fx/PeteyWatHitW.tscn` (gen_fx_petey274.py, the 272 generator's way: JpaDirBillboard, the shell
+as an emission point texture with the unscaled normals), a `WatHitW` node under him (top_level), moved to jnt_head each physics frame with WatHit,
+Emitting on Swallow.
+
+**Verified** (`petey268/petey274.gd`, 36/36 windowed and headless: the theme playing on the Music bus at -6.5 dB from the load and the boss holding it;
+both splash emitters on for all 83 swallow frames, 0.99 m apart along the bone (the game's 73.7 u); through StompReact the fog's share at his centre
+pulsing 0.33..0.83 (the game's (700 -+ 300) / 1200) over a 16.12 m ramp (1200 u), 190-278 drawn frames, reset to the far plane once he is up, the
+music untouched by a hit; PreDie: MusicDropped, -6.5 -> -11.5 dB within half a second, the fog on for its 101 frames and off on the end model;
+the theme on through the death clip; at the Shine MusicStopped 1 and the theme silent. `petey269.gd` 58/58 headless again. Shots `p274_flash` /
+`p274_flash2` (mid-StompReact, two phases of the pulse) and `probe_fog274.gd`'s `fog_off` / `fog_full` / `fog_half` -- the shader at full (all of him
+(255, 31, 0)) and at the game's ramp at pulse 0 (the head and collar nearest the camera a little red, the body and legs behind red-brown).) Still
+open: the seagulls (parked), the balloon hints as the FLUDD console's balloons (TGCConsole2::startAppearBalloon 0xE0000 / 0xE0001: the text would come
+from the disc's bmg), episode 5's flying Petey.
