@@ -16462,3 +16462,53 @@ nothing skipped, on both machines. Logs and tables in `stall267/`.
 
 **Left as is:** the loads themselves (the fight 1.1-1.3 s, the arena 0.5-0.6 s, the Player Select 1.7 s on the PC) are single frames under fades;
 the warm boot's 2-4 s of "Loading..." could come down with threaded loading of the scenes (about half of it is the loads) if it bothers anyone.
+
+### 268 -- Petey Piranha: his room (the game's biancoBoss) and Petey in it -- the fall-in, the wait with his head on Mario, the pivot, the bite, the vomit's clips (feature/petey-268 off main, code `807c2da`)
+
+**Jaysonn:** "ok lets start the next boss battle of petey piranha can you start working on that?" The first of three passes (`petey268/PLAN.md` has the
+whole fight read out of the game): 268 the arena and Petey, 269 the fight (the water into his mouth, the belly, the tumble, the navel's ground pounds,
+the death and the Shine), 270 the room's life (the goop he pours, the three fixed piranhas, the effects and sounds).
+
+**The sources.** doldecomp's `Enemy/bosspakkun.cpp` (2051 lines) + `BossPakkun.hpp`; the disc's `/data/scene/biancoBoss.szs` (his model, 27 clips,
+his body collision, the room's map.bmd / map.col / scene.bin, the sky) and `/data/params.szs` -> `enemy/bosspakkun.prm` (HP 3, WaitFrameStg0 0,
+WaterMarkLimit 250, SwingLength 600, TumbleTime 1000, PivotSpeed 0.5 / Aware 1.6, VomitAnmRate 1.6, HeadHomingLimit 30, DamageAngle 180, ...: it
+overrides many of the code's defaults) pulled with gcm_tools.py on the PC; the models ripped there with MeltyTool (FinModelUtility's successor; the
+old install was gone: `melty_tool.zip` nightly, `universal_asset_tool.exe convert -i <bmd> <bcks> -o <absolute glb>`). The room: 25.5 m across, the
+floor at y 0 (plus the goop-stampable floor, bg 0x4000), the walls 60 m up; scene.bin puts Mario at (2, 1495, 900) u facing -Z and Petey at
+(9, 1953, 0): both fall in (the stage is 0x37: the spine starts on Fall). The spine runs each of the 120 movement ticks a second (the enemy base's
+tick), so the prm's times are ticks: TumbleTime 1000 = 8.3 s on his back.
+
+**The models.** `models/Eniemes/BossPakkun/bosspaku_model.glb` (54 joints, 24 clips, game units; pakkun_3.png, pakkun_nuki3.png);
+`models/Sms/BiancoBoss/biancoboss_map.glb` (the stone floor, the brick walls, the upper tower, the vine roots; four textures) and
+`biancoboss_sky.glb` (cleaned to one SkyMesh node; B_cloud_dammy.png). Not yet in the project: the death model (bosspaku_end), the goop models, the
+goop ball, the tornado (ripped, in `$KIROCREW_SCRATCH/petey268/rip` and on the PC under `ps157\disc268`).
+
+**Petey** (`assets/Sms/Enemy/SmsBossPakkun.cs`, on SmsSmallEnemy as King Boo is): the 30-entry clip table in the archive's order so the game's
+indices read as in the source (25 wait, 21 pollut_start, 20 pollut_end, 15 head, 10 / 9 / 8 fall_start / loop / end, 14 getup). The nerves of this
+pass: **Fall** (fall_start -> fall_loop while airborne -> on the floor fall_end + camera shake + rumble -> getup + shake -> Wait); **Wait** (the wait
+clip looping; Mario within 600 u and within 60 deg in front -> Swing; within 600 u elsewhere -> Pivot to him -> Vomit; the clip over -> Pivot to a
+random point -> Vomit); **Pivot** (turnToCurPathNode at 0.5 deg a tick, 1.6 with Mario within 600 u); **Swing** (the head clip 200 f; TBPHeadHit's
+throwActor: Mario in the head's 300 x 500 cylinder at col_head is flung up and aside -- up + 2 x the sideways perpendicular, 100 u a tick -- with the
+ATTACK); **Vomit** (pollut_start at 1.6x: frames 25..165 the mouth is open, `WeakPointNow` 2; then pollut_end with a rumble; the goop it pours is
+270's). **calcHeadDir**: the jnt_head bone turned toward Mario on top of the animation during the wait clip (a bone pose override after the
+AnimationPlayer, ProcessPriority 100: at most 30 deg off the clip, 1 deg a tick, easing back off the clip). No contact damage and no trample: the
+game's receiveMessage takes nothing in this fight. The body is a 2.6 x 7 m cylinder until 269 brings col_body.col (Mario stands on his belly to
+pound the navel). Knobs: StartFalling, HeadHoming, HeadBone, SwingThrows, Rumble, ShakeLand / ShakeGetUp (King Boo's shakes stand in: the room's
+shake prms are not read), DebugPrint. Readouts: WeakPointNow, HeadYawNow, YawNow, Landed, Throws, Vomits, HeadHitPosMetres + the base's.
+
+**The room** (`assets/Sms/Enemy/BossPakkun/PeteyArena.tscn`, `petey268/gen_arena268.py`): the map at 1 / 74.44; the collision from map/map.col by bg
+type (0x0000 the walls and the plain floor; 0x4000 the goop floor as its own StaticBody3D in the group `sms_goop_floor` for 270) -- the disc's
+triangle winding is the mirror of Godot's (as read, the floor took a ray only from below and the walls only from outside): flipped; the sky at the
+scene.bin Sky's place on the new `assets/Sms/Sky/SmsSkyBiancoBoss.gdshader` (mode 0 the dome's vertex colours, mode 1 the thin clouds with the
+bmd's texture matrix and a drift knob standing in for sky.btk); the map's four untextured `_ground_1` surfaces (the pollution's canvas: a cream box
+round the room, the coat on the walls and floor, two blended floor sheets) hidden until 270. `PeteyFight.tscn`: the level ("Bianco Hills" / "Down
+with Petey Piranha!", no GO!), Petey 26 m up, the PlayerSpawner 20 m up facing -Z, a death plane 30 m under as a net. The Level Select's sixth
+poster, "Petey Piranha" (fifth in the row, Test sixth): `assets/levels/PeteyEntry.tres`, `Font/LevelSelect/art_petey.png` + `name_petey.png`
+(`petey268/gen_art268.py`).
+
+**Verified** (`petey268/petey268.gd`, windowed 33/33): the level loads with the map, both collision bodies and the sky; Petey 26 m up, Mario 20 m up;
+Fall -> fall_loop -> the landing on the floor (y 0.00, 0.6 s) with fall_end -> getup -> Wait with the wait clip; Mario left-front then right-front:
+the head -30 then +30 degrees; Mario 5 m in front -> Swing with the head clip and Mario thrown (velocity (-36, 15.6, 0), the hurt state); Mario 6 m
+behind -> Pivot (yaw 8 -> 56 in 30 frames) -> Vomit: the mouth open on frames 27..163 of pollut_start, closed before 25 -> pollut_end -> Wait; left
+alone: Pivot + Vomit within 25 s and no swing; the Level Select: six posters, Petey Piranha fifth, A loads the fight. Shots in `petey268/shots/`.
+The look: the rip's materials as Godot imports them (lit); the game's toon shading on him is for later, with the room's light shafts.
