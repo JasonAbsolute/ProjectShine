@@ -2135,7 +2135,7 @@ scene and shader loaded and drawn once at boot under a "Loading..." cover, the c
   hit on the Rematch boss no longer freeze (the PC: 1.4 s and 1.9 s before, under 50 ms now). Knobs on the SmsWarmup autoload (Enabled, LoadingText,
   the lists). Skipped in headless runs. The PC (192.168.1.222) is on this branch, built.
 
-### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268 + 269) -- Petey Piranha, passes one and two of three
+### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268 + 269 + 270) -- Petey Piranha, passes one to three (270 part one; 271 for the rest)
 SMS 268: Jaysonn: "lets start the next boss battle of petey piranha". His room (the game's biancoBoss: the inside of the big windmill -- map, collision,
 sky) and Petey in it, ripped from the disc with MeltyTool on the PC: the fall-in, the wait with his head homing on Mario, the pivot, the bite (Mario
 thrown), the vomit's clips with the mouth weak point read out. A sixth Level Select poster, "Petey Piranha". New: assets/Sms/Enemy/SmsBossPakkun.cs,
@@ -2144,8 +2144,13 @@ assets/levels/PeteyEntry.tres, models/Eniemes/BossPakkun/, models/Sms/BiancoBoss
 SMS 269 (same branch, same PR): the fight -- FLUDD into his open mouth (HeadPart, the spray-only layer 8) fills the water mark (250) and swells his belly
 (the game's overshooting Hermite on hip / hara2), he tumbles onto his back with the navel open (TumbleTime 1000 ticks), a ground pound on the navel is
 a hit (HP 3; he spits the 127 drops back out and deflates), three hits -> the melt on the end model bosspaku_end.glb (dressed in his skin) -> the
-Shine (ExitLevel). New: assets/Sms/Enemy/SmsBossPakkunHead.cs, models/Eniemes/BossPakkun/bosspaku_end.glb + B_RAK_choco2.png. Next: 270 the room's life.
-- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), then this file's own commit.
+Shine (ExitLevel). New: assets/Sms/Enemy/SmsBossPakkunHead.cs, models/Eniemes/BossPakkun/bosspaku_end.glb + B_RAK_choco2.png.
+SMS 270 (a / b / c, same branch): the room's POLLUTION LAYER over the whole floor (empty; h_ma_rak) and Petey's goop POUR stamped on it every frame
+(the game's white stamp model skinned in code), FLUDD cleaning it; the three FIXED PIRANHAS (TStayPakkun) that rise where goop lies on their spot
+and spit seeds, duck and clean their spot under FLUDD; Petey's TOON LOOK from his bmd's TEV. New: assets/Sms/Enemy/SmsStayPakkun.cs,
+assets/Sms/Enemy/StayPakkun/, assets/Sms/Enemy/BossPakkun/Petey*.tres, models/Eniemes/StayPakkun/, models/Eniemes/BossPakkun/bosspakupollut*.glb,
+models/Sms/BiancoBoss/biancoboss_goopfloor.res + h_ma_rak.png. Next: 271 the particles, the sounds, the Goobles, the light shafts, the seagulls.
+- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` (270a the goop) / `c1d791d` (270b the piranhas) / `51afdaf` (270c the toon), then this file's own commit.
 - PR: https://github.com/JasonAbsolute/ProjectShine/pull/19 -> main. Squash-merge as the others were.
 - To try 268 + 269: press the editor's Build first (C# changed). The Level Select's fifth poster, PETEY PIRANHA: you drop into the windmill 12 m in
   front of him as he crashes down; he gets up and waits, his head following you. Walk up to his face: the bite flings you. Stand behind him: he turns
@@ -2153,4 +2158,7 @@ Shine (ExitLevel). New: assets/Sms/Enemy/SmsBossPakkunHead.cs, models/Eniemes/Bo
   swells; keep it up (250 hits) and he keels over onto his back. Climb his belly and GROUND POUND the navel (the dimple on top): a hit (he spits the
   water out and gets up); three hits and he melts into a goop puddle, then the Shine. Jumping off his belly makes him flinch; leave him 8 s and he
   gets up by himself (the mark drains). Knobs on the BossPakkun node (WaterMarkLimit, TumbleTime, StartFalling, HeadHoming, SwingThrows, EndModelSkin
-  ...). The PC (192.168.1.222) was used for the 268 rip only; it is on feature/warmup-267 still.
+  ...). 270: his vomit now POURS GOOP onto the floor (5..18 m in front of him, 22 m wide) -- you slip on it, FLUDD cleans it; where it reaches one
+  of the three spots ((-9.4, -9.4), (-1.3, 12.1), (12.1, -4.0) m) a PIRANHA PLANT rises when you come near and spits three seeds at you (they hurt);
+  spray it from close (the standing stream points down: 2 m) or stomp it and it ducks, cleaning its spot, back once goop returns. He is in his toon
+  look now (the bmd's TEV). The PC (192.168.1.222) was used for the 268 / 270 rips only; it is on feature/warmup-267 still.

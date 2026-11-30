@@ -16569,3 +16569,56 @@ TumbleTime 240 -> no pound -> TumbleOut (getup -> return, the reset) -> Wait, no
 (jump_reaction) -> Tumble; two more pounds -> Hp 0 -> PreDie (down_hit) -> Die: the main model off, the end model on dressed (3 skinned surfaces, 34
 splats), the clip at 60 f/s (frame 5 -> 251 in 4.1 s) -> the Shine (ShineSpawned, a ShineSprite with ExitLevel), the end model gone, IsDead. Shots in
 `petey268/shots/p269_*.png`: the swollen belly on his back, the end model lying, the melt.
+
+### 270 -- Petey Piranha's room, part one: the goop he pours onto the pollution layer, the three fixed piranhas, his toon look (feature/petey-268, code `639ac98` / `c1d791d` / `51afdaf`)
+
+**Jaysonn:** "do this: Next is 270 per the plan: the goop he vomits onto the pollution floor, the three fixed Piranhas and the Stus, particles, sounds,
+the toon look." Three of those landed as 270a / b / c; the particles, the sounds, the Stus (the Namekuri manager), BiancoBossEffectLight and the
+seagulls are 271's -- see the end.
+
+**270a -- the goop.** The room's **pollution layer**: an SmsPollutionLayer (`PeteyArena.tscn` / Pollution) over the WHOLE round floor of map.col
+(its 346 flat triangles -- the plain floor at y 0 and the outer ring flagged 0x4000 at y 3 u; `models/Sms/BiancoBoss/biancoboss_goopfloor.res`,
+built by `petey268/gen_goop270.py` + `build_goopmesh270.gd`), Slip goop on the stage's own `map/pollution/h_ma_rak.bti` (-> h_ma_rak.png), EMPTY at the
+start, 128 x 128 texels at 32 u. The 0x4000 sheet 268 took for "the goop-stampable floor" is only the outer ring; the game's layer takes its heights
+from the map under its rectangle, so the whole floor is the canvas. **TBPVomit**: at pollut_start's end (the SetBck to pollut_end) the Vomit node
+(top-level, his base TR matrix frozen at the pour's start, as setBaseTRMtx does) plays both goop models' clips at 60 bck frames a second: Goop
+(`bosspakupollut.glb`, 106 f: the brown tongue spreading along the floor, drawn) and Stamp (`bosspakupollut_white.glb`, 105 f: never drawn -- its 96
+vertices, collapsed to a point 697 u ahead at rest and blown up by its 11 bones' scale (the inverse binds carry a 1 / 32 000 scale), are skinned in
+code every physics frame and each triangle sampled at StampTexels (2.5) texel spacing into SmsPollutionLayer.Stamp: gpPollution->stampModel). The
+pour runs 1.8 s and paints the floor 5..18 m in front of him, 22 m wide at 12 m (about 1700 texels); Mario on it slips (state 62); FLUDD cleans it
+(the layer's own). Knobs PoursGoop, StampTexels; readouts Pouring, Pours, GoopStamps. Two bugs on the way: the spit drops were emitted in units
+into a metre pool (the cull ate them -- 269's, fixed there too), and the stamp's first version landed only on the 0x4000 ring.
+
+**270b -- the fixed piranhas.** `assets/Sms/Enemy/SmsStayPakkun.cs` + `StayPakkun/StayPakkun.tscn` -- TStayPakkun (pakkun.cpp) on SmsSmallEnemy,
+three in `PeteyFight.tscn` at scene.bin's (-700, 0, -700), (-100, 0, 900), (900, 0, -300) u facing the centre. staypakkun.prm is not on the disc, so
+the code's defaults rule (ReadyTime 100, ShootRange 1000, SeedSpeedS 5, DamageHideTime 300, TSmallEnemyParams' search values). pakun.bmd + 10 bck from
+bianco0 (MeltyTool on the PC; `models/Eniemes/StayPakkun/`) at 1 / 74.44, in the enemy toon look (`PakkunBody.tres`: bmd_mat_dump's _mat_body --
+K_pakun, H_toon_2_4i, C0 (150, 150, 180), C1 (157, 161, 169), konst 5 / 8, cull NONE); the seeds seed.bmd (its 20 % TEV alpha made opaque). The spine:
+**Hide** (hidden: the model invisible, the body off layer 1; when the hide clip is over and the floor under it IS POLLUTED and Mario is found (0.9) and
+no damage-hide timer runs -> **Appear** (pakun_set) -> **Stay** (pakun_wait, the head turning to Mario; after ReadyTime with Mario in sight at the
+stay piranha's x 3 search values -> **Shoot**: pakun_shoot, frame 60 shootIn (three seeds at null_seed - 50 u: the one at Mario and two at +-10
+deg), frame 70 the shot: SeedSpeedS u a tick sideways and 5 down, gravity 0.01; a seed in Mario's cylinder is the attack, on the floor (|vy| < 1) it
+sinks -- the game's stamp there is 32 x StampRange x 0; else it bounces (x 0.8, 0.1 |vy|)) -> Stay; Mario lost beyond GiveUpLength -> Hide.
+**isHitValid** for any message (the hose, a stomp): not appearing or hiding -> Hide with pakun_crush_to_hide, the damage-hide timer (300 ticks), the
+goop under it CLEANED (32 x PolluteRange), the seed in its mouth gone -- and no kill: it waits under the floor for the goop to return. Knobs
+StartHidden, Shoots, SeedsPerShot, SeedBone, the sounds; readouts Hidden, Appearances, Shots, Ducks, SeedsFlying, SeedHits, DamageHiding, SeedPointMetres.
+
+**270c -- the toon look.** bosspaku_model.bmd's materials read with bmd_mat_dump: _body1 / _heso1 / _nuki1 are the enemy toon FORM 0 exactly
+(stage 0 (TEXC toon, RASC, KONST, C0) SUBHALF / 2; stage 1 (RASC1 spec, TEXC, CPREV, ZERO) = mix(spec, tex, s0)) with konst 3/8, 3/8, 1/2 and C0
+(311, 356, 712), (262, 230, 295), (594, 242, 347) in S10 (past 1: the body's blue-heavy lift), cull NONE, the petals cut out at alpha 128:
+`PeteyBody.tres` / `PeteyNavel.tres` (EnemyToonTwoSided) / `PeteyPetals.tres` (EnemyToonCutoutTwoSided) on the Model's batches 1 / 0 / 3; _kuti1 (the
+mouth: tex x the lit vertex colour, matColor 178) keeps the import's lit material. The end model inherits them through 269's DressEndModel.
+
+**Verified** (`petey268/petey270.gd`, 36/36 headless and windowed; `petey269.gd` re-run 54/54 with the toon materials): the layer built, Slip,
+128 x 128, empty, a 200 u stamp read back where it was put; Mario behind -> Pivot -> Vomit -> Pouring at pollut_start's end with the Goop model
+shown at his base turned his way, over in 1.8 s, 116 000 sample stamps, Degree 1700, paint 255 at 5..18 m along his facing and across 22 m at 12 m,
+nothing behind him; Mario on it polluted (state 62); FLUDD: Degree 1703 -> 1667. Three StayPakkun at their places, hidden and invisible; Mario
+near one on a clean floor: hidden still; a second pour toward one (yaw 348) -> its spot polluted -> it rises with Mario 4.4 m off (pakun_set, the
+model shown) -> after ReadyTime pakun_shoot, three seeds flying, three hits on Mario; the hose from 1.7 m (the standing stream points 27 degrees
+down and the drops fall: from 2 m and more they land short of the body) -> it ducks (crush_to_hide), its spot clean, the damage-hide timer running,
+under the floor and invisible again. Shots `petey268/shots/p270_pour.png`, `p270_goop.png`, `p270_piranha.png`.
+
+**271 (the rest of the plan's 270):** the particles (ms_bopa_down / jita / wathit / wathit_w / ase / swing1 / swing2 .jpa are in the archive; the
+Fx pipeline is a hand-authored scene per emitter from jpa_dump, as the small enemies' 125c / 131 were), the sounds (the BSPAKU_* and PAKKUN waves
+from AudioRes on the PC through the sound154 bake), the Namekuri manager's Goobles (the スポーン AreaCylinder in scene.bin, killSmallEnemies on PreDie),
+BiancoBossEffectLight (the light shafts), the seagulls, his breath blowing FLUDD's water during pollut_end, the end model's TEV dissolve.
