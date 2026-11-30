@@ -45,11 +45,13 @@ using System;
 /// ball, the tornado, the end model) are in the table but not in this glb. The head homing is a bone pose override on jnt_head applied after the
 /// AnimationPlayer (ProcessPriority 100); the belly's swell a pose scale on hip / hara2 the same way (269). The head hit actor is HeadPart (an
 /// AnimatableBody3D following col_head: the water's ray hits it -- ISmsSprayTarget, SmsBossPakkunHead.cs), the walkable body BodyCol (col_body.col
-/// following col_body), the navel a check in code at heso. The end model is EndModel (bosspaku_end.glb), shown for Die. The hint balloons print only.
+/// following col_body), the navel a check in code at heso. The end model is EndModel (bosspaku_end.glb), shown for Die. The hint balloons (275: showMessage 0xE0000 as his first pour ends,
+/// 0xE0001 every third tumble he gets up from unpounded -- /common/2d/balloon.bmg 0 "Be careful of that sludge! Spray it!" and 1 "Press L while jumping to pound the
+/// ground!") show on the HUD's SmsHintBalloon, as SmsBossTelesa's do, in the first fight only (is2ndFightNow).
 /// Knobs: StartFalling, HeadHoming, SwingThrows, WaterMarkLimit, TumbleTime, BellySwell, SpitsWater, ShineScene / ShineDemo / ShineDemoTicks, EndModelSkin,
-/// the shakes, the sounds (empty = silent), Rumble, DebugPrint. Readouts: NerveNameNow / NerveTime / BckName / BckFrameNow / Hp / IsDead (the base),
+/// the shakes, the sounds (empty = silent), ShowHints / HintSludge / HintPound, Rumble, DebugPrint. Readouts: NerveNameNow / NerveTime / BckName / BckFrameNow / Hp / IsDead (the base),
 /// WeakPointNow (0 none, 1 navel, 2 mouth), HeadYawNow, Landed, Throws, Vomits, WaterHits, WaterMark, BellyNow, HipDrops, SpitDrops, Deflating,
-/// TumbleTimeouts, ShineSpawned, EndClipFrame, NavelPosMetres, BellyTopMetres, HeadHitPosMetres, MarioOnBody().
+/// TumbleTimeouts, ShineSpawned, EndClipFrame, NavelPosMetres, BellyTopMetres, HeadHitPosMetres, HintsShown / LastHint, MarioOnBody().
 /// </summary>
 public partial class SmsBossPakkun : SmsSmallEnemy
 {
@@ -165,6 +167,19 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     /// <summary>The fog's share at his position this frame (0 = off), the frames it was drawn.</summary>
     public float DamageFogNow { get; private set; }
     public int DamageFogFrames { get; private set; }
+    [ExportGroup("Hints (the game's balloons 0xE0000 / 0xE0001 through the HUD's SmsHintBalloon: /common/2d/balloon.bmg 0 and 1)")]
+    /// <summary>275: TBossPakkun's two FLUDD balloons (showMessage -> TGCConsole2::startAppearBalloon(id, true)) on the HUD's SmsHintBalloon (none in the scene = a
+    /// debug print), in the FIRST fight only as the game has it (is2ndFightNow: none in episode 5's rematch). Off = none.</summary>
+    [Export] public bool ShowHints = true;
+    /// <summary>0xE0000, ONCE (unk1C0 bit 0): as pollut_end ends -- his first pour lies on the floor. balloon.bmg 0, "Be careful of / that sludge! / Spray it!" (the
+    /// game's own line breaks, its narrow window's: 13 characters a line fit the port's balloon too).</summary>
+    [Export(PropertyHint.MultilineText)] public string HintSludge = "Be careful of\nthat sludge!\nSpray it!";
+    /// <summary>0xE0001, every THIRD tumble he gets up from unpounded (unk1C4, TNerveBPTumbleOut as getup ends): balloon.bmg 1, "Press < while jumping to pound the
+    /// ground!" -- the '<' is the L button's glyph in the game's font; the port's ground pound is L as well (Mario.cs: button_l in the air).</summary>
+    [Export(PropertyHint.MultilineText)] public string HintPound = "Press L\nwhile jumping\nto pound the\nground!";
+    /// <summary>The balloons shown so far and the last one's text (the drives).</summary>
+    public int HintsShown { get; private set; }
+    public string LastHint { get; private set; } = "";
     [ExportGroup("Sounds (empty = silent)")]
     /// <summary>MSD_SE_BS_BSPAKU_FALL (the flying fall), DOWN (the fatal hit), DAMAGE (a hit).</summary>
     [Export] public AudioStreamPlayer3D FallSound, DownSound, DamageSound;
@@ -232,6 +247,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     private AnimatableBody3D _headPart, _bodyCol; private Node3D _endModel; private AnimationPlayer _endAnim; private float _endRate;
     private int _waterMark, _hitsPending, _hitTimer, _deflate, _tumbleOuts;                 // unk178, unk170, unk174, unk1B8, unk1C4
     private bool _waterReset, _deflating, _headHitOff, _marioRode, _poundCounted, _hint0;   // unk17C, unk1BC, the head's HIT_FILTER_NO_COLLISION, unk190, (once a pound), unk1C0 bit 0
+    private SmsHintBalloon _hint; private bool _hintLooked;                                  // 275: the HUD's balloon, looked up once
     private float _bellyBlend;
     // 270: the pour
     private Node3D _vomit, _goop, _stamp; private AnimationPlayer _goopAnim, _stampAnim; private Skeleton3D _stampSkel; private bool _pouring, _stampDumped;
@@ -493,7 +509,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
                 }
                 if (IsBck(BckPollutEnd) && VomitBottle && _time == 500 && Rand() < 0.2f) SpawnBottle();
                 if (IsBck(BckPollutEnd) && BreathWind) { var pool = _mario?.GetNodeOrNull<SmsWaterDrops>("SmsWaterDrops"); if (pool != null) WindBlown += pool.Wind(new Vector3(MathF.Sin(Mathf.DegToRad(_yaw)), 0f, MathF.Cos(Mathf.DegToRad(_yaw)))); }   // his breath: gpModelWaterManager->wind along his facing, every tick of pollut_end
-                if (IsBck(BckPollutEnd) && BckEnded()) { Hint(0xE0000, "spray water into his mouth while it is open"); return true; }
+                if (IsBck(BckPollutEnd) && BckEnded()) { Hint(0xE0000, HintSludge); return true; }
                 return false;
             }
 
@@ -522,7 +538,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
                 if (IsBck(BckGetUp) && BckEnded())
                 {
                     ChangeBck(BckReturn);
-                    if (++_tumbleOuts >= 3) { Hint(0xE0001, "ground pound his belly button while he is down"); _tumbleOuts = 0; }
+                    if (++_tumbleOuts >= 3) { Hint(0xE0001, HintPound); _tumbleOuts = 0; }
                     return false;
                 }
                 if (IsBck(BckReturn))
@@ -994,7 +1010,24 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     }
     /// <summary>TBossPakkun::killSmallEnemies: the Namekuri manager's killChildren -- the goop spawner(s) of the level (group sms_namekuri_manager).</summary>
     private void KillSmallEnemies() { foreach (Node n in GetTree().GetNodesInGroup("sms_namekuri_manager")) if (n is SmsPollutionSpawner s) s.KillChildren(); }
-    private void Hint(uint id, string text) { if (id == 0xE0000 && _hint0) return; if (id == 0xE0000) _hint0 = true; GD.Print($"[SMS bosspakkun] balloon {id:X}: {text}"); }
+    /// <summary>275: showMessage(id) -> TGCConsole2::startAppearBalloon(id, true): the HUD's SmsHintBalloon (looked up once, SmsBossTelesa's way) with the knob's line;
+    /// 0xE0000 once only (unk1C0 bit 0), 0xE0001 every time (its mask is 0). ShowHints off or an empty line = nothing.</summary>
+    private void Hint(uint id, string text)
+    {
+        if (id == 0xE0000 && _hint0) return;
+        if (id == 0xE0000) _hint0 = true;
+        if (!ShowHints || string.IsNullOrEmpty(text)) return;
+        HintsShown++; LastHint = text;
+        if (!_hintLooked) { _hintLooked = true; _hint = FindHint(GetTree().Root); }
+        if (_hint != null && IsInstanceValid(_hint)) _hint.Show(text, 1, true);
+        else GD.Print($"[SMS bosspakkun] balloon {id:X} (no SmsHintBalloon in the scene): {text}");
+    }
+    private static SmsHintBalloon FindHint(Node n)
+    {
+        if (n is SmsHintBalloon h) return h;
+        foreach (Node c in n.GetChildren()) { var r = FindHint(c); if (r != null) return r; }
+        return null;
+    }
     private static void Play(AudioStreamPlayer3D p) { if (p != null && p.Stream != null) p.Play(); }
 
     /// <summary>changeBck(21): the frame controller's rate set to VomitAnmRate -- here the player's speed on top of the clip's own 60 Hz.</summary>
