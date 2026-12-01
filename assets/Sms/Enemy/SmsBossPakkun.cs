@@ -1039,8 +1039,9 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     {
         if (_mario == null || !IsBck(BckHead) || Weak == WeakPoint.Navel || _headHitOff) return;
         Vector3 head = HeadHitPos(), m = MarioPos();
-        float dx = m.X - head.X, dz = m.Z - head.Z;
-        bool inside = dx * dx + dz * dz < HeadHitRadius * HeadHitRadius && m.Y > head.Y - HeadHitHeight * 0.5f && m.Y < head.Y + HeadHitHeight * 0.5f;
+        // 277: the hit-actor pair as the game tests it -- the head's 300 x 500 cylinder UP from col_head against Mario's damage cylinder (42 x 130
+        // up from his feet), checkDistance's way; the port's own test had the head's cylinder centred on the joint (250 u too low)
+        bool inside = CheckDistance(head, HeadHitRadius, HeadHitHeight, m, SmsParams.Mario.DamageRadius, SmsParams.Mario.DamageHeight);
         if (!inside) { _lastMarioThrowPos = Vector3.Zero; return; }
         if (_mario.stateOfMario == Mario.MarioState.hurt || _mario.stateOfMario == Mario.MarioState.dead) return;
         if ((_lastMarioThrowPos - m).LengthSquared() < 1f) return;    // the same contact

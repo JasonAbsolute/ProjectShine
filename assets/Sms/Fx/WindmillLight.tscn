@@ -1,6 +1,6 @@
 [gd_scene load_steps=7 format=3 uid="uid://d272wmlinlight"]
 
-[ext_resource type="Shader" path="res://assets/Sms/Fx/JpaDirBillboardAdd.gdshader" id="1_shader"]
+[ext_resource type="Shader" path="res://assets/Sms/Fx/JpaDirectionAdd.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" path="res://assets/Sms/Fx/tex/radgrad_raw.png" id="2_tex"]
 
 [sub_resource type="Gradient" id="Gradient_light"]
@@ -49,4 +49,4 @@ preprocess = 7.33
 visibility_aabb = AABB(-30, -60, -30, 60, 90, 60)
 process_material = SubResource("ParticleProcessMaterial_light")
 draw_pass_1 = SubResource("QuadMesh_light")
-metadata/_sms_note = "272: BiancoBossEffectLight -- the game's map/ms_wmlin_light.jpa: light shafts sliding slowly down from the windmill's top (29.6 m), 1.3 m wide and 44 m tall, additive, 0.1 a frame alive 7.3 s each (about 44 at once at alpha 0.2 peak)."
+metadata/_sms_note = "272: BiancoBossEffectLight -- the game's map/ms_wmlin_light.jpa: light shafts sliding slowly down from the windmill's top (29.6 m), 1.3 m wide and 44 m tall, additive, 0.1 a frame alive 7.3 s each (about 44 at once at alpha 0.2 peak). 277: drawn as the game's Direction shape (JpaDirectionAdd: a world-space quad along the shaft, every vertex at its own depth), not a view-plane billboard at one depth; turned about its axis to face the camera -- the game's sheets all face (-0.57, 0, 0.82) and vanish seen edge-on (face_camera off on the material gives that)."
