@@ -1,10 +1,11 @@
-[gd_scene load_steps=14 format=3 uid="uid://d276fightlit"]
+[gd_scene load_steps=15 format=3 uid="uid://d276fightlit"]
 
 [ext_resource type="PackedScene" uid="uid://d268peteyfight" path="res://assets/Sms/Enemy/BossPakkun/PeteyFight.tscn" id="1_fight"]
 [ext_resource type="Texture2D" path="res://models/Sms/BiancoBoss/D_block01_IW.png" id="2_block"]
 [ext_resource type="Texture2D" path="res://models/Sms/BiancoBoss/D_wall01_IW.png" id="3_wall01"]
 [ext_resource type="Texture2D" path="res://models/Sms/BiancoBoss/D_wall00_IW.png" id="4_wall00"]
 [ext_resource type="Texture2D" path="res://models/Sms/BiancoBoss/D_rootPaku.png" id="5_root"]
+[ext_resource type="Script" uid="uid://dh26r8l4m8d0a" path="res://assets/Sms/SmsCharacterLight.cs" id="6_charlight"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_lights276"]
 sky_top_color = Color(0.27, 0.49, 0.86, 1)
@@ -120,5 +121,9 @@ visible = false
 
 [node name="SkyMesh" parent="PeteyArena/Sky" index="0"]
 gi_mode = 0
+
+[node name="MarioLight" type="Node3D" parent="."]
+script = ExtResource("6_charlight")
+metadata/_sms_note = "276: Mario lit the STYLISED way (Jaysonn: 'mario has a lot of shadows casting on himself and looks odd'). The sun's shadow map never touches his body: his meshes move to visual layer 2, which the sun's cull mask drops; this node's CharacterSun (made in play) lights that layer from the sun's direction, no shadow map; shadow-only copies of his meshes cast his shadow on the floor for the sun; a ray from his chest toward the sun, against a collider built from the roof (batch 8) and the blocks round the top (batch 1) on physics layer 32, decides if he stands in the shade -- his direct light fades to ShadeEnergy there, the ambient stays. Enabled off = the plain Godot way, for comparing. Player.tscn is untouched."
 
 [editable path="PeteyArena"]
