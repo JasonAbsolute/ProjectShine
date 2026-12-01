@@ -16897,3 +16897,47 @@ with the vertex colours, its pool sheet and particles shown; the glb's normals f
 wall inward 1.00, roof -0.69); the goop layer builds and a stamp dirties it (Degree 112); Petey's and Mario's skinned parts cast (Mario's hip-drop
 blur trails rightly do not). `petey275.gd` 48/48 windowed again. Still open: the seagulls (parked), episode 5's flying Petey, the actors lit by Godot
 too (their toon shaders would need Godot's light() instead of their own sun) if he wants the whole picture the Godot way.
+
+### 276b -- Mario lit the STYLISED way in PeteyFightLights: no shadow map on his body, a real shadow under him, a shade check (code `b9af108`, 2026-11-30 18:34 PST)
+
+**Jaysonn:** "how do modern games handle shadows on the players and enemys? mario has a lot of shadows casting on himself and looks odd" -- then, shown
+the three renders (`compare_mario276.png`: as shipped / the realistic fix / the stylised fix): "Do the Nintendo way with the shade check. i like the
+style way alot better, since the other way looks too odd with marios shorter limbs."
+
+**What was wrong.** Mario's materials are plain shaded StandardMaterial3Ds (`Player.tscn`; 27 of his 32 surfaces receive shadows), so under 276's sun the
+shadow map landed on him: his cap shadowed his face, his nose and arms his body, stair-stepped off a 4096 map spread over 120 m, from a noon sun (85 deg
+up) that buries any face under its brim. Petey had none of it (his toon shader ignores Godot's light). A character built like Mario -- big head, short
+limbs, flat colours -- is drawn to read as a shape, and a real self-shadow keeps pointing at the geometry instead; the game never shadowed his body
+either (it drew a blob under him). Two schools in modern games: the realistic one keeps self-shadow and makes it clean (a high-resolution cascade or a
+per-character shadow map for the hero, soft PCF/PCSS filtering, tuned normal bias, contact shadows); the stylised one (Odyssey, Zelda, Splatoon, the
+anime-styled games) splits the jobs -- the character CASTS a real shadow onto the world but never RECEIVES the map on himself, "in the shade" is decided
+once per character and applied to the whole of him, and faces often get hand-authored shadow. The probe shots (`probe_mario276.gd`): B, the realistic
+way (16k map, 50 m, ultra filter, normal bias 2) was cleaner but still a face under a noon cap; C, his materials not receiving shadows, was clean, his
+shadow still on the floor.
+
+**The port** (`assets/Sms/SmsCharacterLight.cs`, a `MarioLight` node in `PeteyFightLights.tscn`; `Player.tscn` untouched, the other levels light him as
+before; `Enabled` off = the plain way, for A/B in play). When Mario spawns (polled; the spawner places him): (1) his 19 meshes move to visual layer 2
+(`ActorLayer`) and the world sun's cull mask drops that layer -- it neither lights nor shadows him; (2) a `CharacterSun` (a DirectionalLight3D made under
+the node) lights layer 2 alone from the sun's direction, followed every frame (he may turn the sun in play), no shadow map, `light_volumetric_fog_energy`
+0, bake mode disabled; the Environment's ambient and SDFGI bounce still reach him, so in the shade he is lit as the floor round him is; (3) a SHADOW-ONLY
+proxy (the same mesh, skin and skeleton, `cast_shadow` Shadows Only, on the world's layers 1-20 minus his) is added as a CHILD of each of his 11 casting
+meshes -- it inherits their transform and visibility, so his shadow follows his pose and his hands' swaps (closed / open / with hat); his two hip-drop
+blur trails cast nothing, as before; (4) the shade probe: a ray from his chest (`ProbeHeightMeters` 1) toward the sun (the light's +Z: it shines along
+-Z -- the first build had the sign the other way and read the box's floor 33 m under the room as "shade" everywhere) against a collider built in play
+from the roof's and the top blocks' triangles (`ShadeBatches` "batch 8,batch 1", 754 triangles, `Mesh.get_faces()` taken into world space) on
+physics layer 32 (`ProbeLayer`), which nothing in the game queries -- Mario's wall rays look at every layer (`Mario.cs` 10247, mask ALL), so the walls
+stay out of the collider (a near-vertical sun casts them onto themselves anyway). A hit = the shade: his light fades (`FadeSeconds` 0.25) from the
+sun's energy (`SunEnergy` -1 = follow the sun) to SunEnergy x `ShadeEnergy` (0.4: Odyssey keeps its hero readable in shade; the first cut's 0.3 read
+dark) and back as he walks into the pool. Readouts Ready, InShade, Shade, LightEnergyNow, ActorMeshes, ProxyMeshes, ProbeTriangles. Not done: the
+shade of Petey over Mario (the probe sees the room alone, as the game saw nothing); Petey and the piranhas themselves (toon, their own sun); a
+camera-side key light (one more DirectionalLight3D on layer 2 if he wants his face never noon-lit). The body overlay (damage fog / goop skin, `SmsBodyOverlay`)
+swaps his surface materials, not his layers, so it is untouched by the rig.
+
+**Verified** (`petey276.gd` 43/43 headless, part E): the rig sets up; all 19 meshes on layer 2, none elsewhere; the sun's mask 4294967293 (without
+layer 2); the CharacterSun's mask 2, the sun's direction, no shadow / fog / GI; 11 proxies = his 11 casting meshes, shadow-only, same mesh and skin, on
+the world's layers; the probe collider's 754 triangles on layer 2147483648 with mask 0, outside Mario's mask 5; 9 m out (off Petey's front: 6 m in
+front of his face is a bite and a fling, which the first run of the check walked into) InShade false, his light 1.60 = the sun's; 21.5 m out under the
+roof InShade true, the shade 0.13 two frames in and 1.00 after, his light 0.64 = 1.6 x 0.4; back in the pool it fades out (0.00). `petey275.gd` 48/48
+earlier this pass. The look on the GPU (`probe_shade276.gd`; `petey268/shots276/shade_pool.png`, `shade_ring.png`, `compare_shade276.png`): in the
+pool a clean face, his shadow under his feet; under the roof the whole of him dimmed with the floor, no edge across him. Press the editor's Build
+first (C# changed).

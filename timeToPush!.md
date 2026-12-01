@@ -2169,9 +2169,10 @@ with the sky's hole, and the bmd's three light sheets (the sun's pool and its co
 assets/Sms/Map/SmsMapLightPool.gdshader, SmsMapShadeSheet.gdshader.
 SMS 276 (same branch): PeteyFightLights.tscn -- the same fight (it inherits PeteyFight.tscn) in a room lit THE GODOT WAY: the paint off, one sun down
 the roof's hole with soft shadows (Mario and Petey cast real ones), SDFGI bounce, SSAO, a volumetric fog shaft, ACES; the glb got the normals Godot
-needs (map.bmd had none). A look test beside the painted room, nothing in PeteyFight / PeteyArena changed. Still open: the seagulls (not yet, per
-Jaysonn).
-- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` / `c1d791d` / `51afdaf`, 271 code `56c553a` (271a the Goobles) / `45c3590` (271b the dust) / `1dbff32` (271c the sounds) / `84b89d0` (271d the breath), 274 code `3c5363b` (the music, the fog, the splash's water), 275 code `6c76a77` (the light, the balloons), 276 code `04535f9` (PeteyFightLights, the glb's normals), 272 code `d2eab07` (the light, the effects, the dissolve), then this file's own commit.
+needs (map.bmd had none). A look test beside the painted room, nothing in PeteyFight / PeteyArena changed. 276b: Mario lit the STYLISED way there
+(assets/Sms/SmsCharacterLight.cs, the MarioLight node): no shadow map on his body, a shadow-only copy casts his shadow, a ray toward the sun dims him
+as a whole under the roof. Still open: the seagulls (not yet, per Jaysonn).
+- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` / `c1d791d` / `51afdaf`, 271 code `56c553a` (271a the Goobles) / `45c3590` (271b the dust) / `1dbff32` (271c the sounds) / `84b89d0` (271d the breath), 274 code `3c5363b` (the music, the fog, the splash's water), 275 code `6c76a77` (the light, the balloons), 276 code `04535f9` (PeteyFightLights, the glb's normals) / `b9af108` (276b: Mario the stylised way), 272 code `d2eab07` (the light, the effects, the dissolve), then this file's own commit.
 - PR: https://github.com/JasonAbsolute/ProjectShine/pull/19 -> main. Squash-merge as the others were.
 - To try 268 + 269: press the editor's Build first (C# changed). The Level Select's fifth poster, PETEY PIRANHA: you drop into the windmill 12 m in
   front of him as he crashes down; he gets up and waits, his head following you. Walk up to his face: the bite flings you. Stand behind him: he turns
@@ -2192,5 +2193,6 @@ Jaysonn).
   roof's hole with the floor by the walls in blue shadow, a black roof when you look up; FLUDD's balloon tells you to spray the sludge after his
   first pour and, if he gets up three times without a pound, to press L in the air. 276: open PeteyFightLights.tscn and Play Scene (F6) for the
   same fight in a GODOT-LIT room -- a real sun pool under the hole, real shadows under you and Petey, bounce-lit brick, a light shaft in the haze
-  when you look up (a look test; the painted PeteyFight is untouched). The PC (192.168.1.222) was used for the 268 / 270 rips and the 275 bmg
-  only; it is on feature/warmup-267 still.
+  when you look up (a look test; the painted PeteyFight is untouched); Mario there is lit the Nintendo way -- no shadow edges on his body, a real
+  shadow under his feet, and he dims as a whole when he steps under the roof. Press the editor's Build first (C# changed). The PC (192.168.1.222)
+  was used for the 268 / 270 rips and the 275 bmg only; it is on feature/warmup-267 still.
