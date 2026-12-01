@@ -62,7 +62,7 @@ albedo_color = Color(0.09, 0.09, 0.1, 1)
 roughness = 1.0
 
 [node name="PeteyFightLights" instance=ExtResource("1_fight")]
-metadata/_sms_note = "Pass 276: PETEY'S FIGHT LIT THE GODOT WAY -- the same fight (this scene inherits PeteyFight.tscn: every change there follows), the room's light swapped. The game PAINTS its light (275: vertex colours x textures, three multiply sheets, no light source); here the paint is off and the room is lit the way Godot lights a room: one DirectionalLight3D (the sun, aimed down the roof's hole along the painted shaft's axis, 4.5 deg off vertical, soft-edged shadows) + a sky for the ambient + SDFGI bounce + SSAO + a volumetric fog the shaft shows in + ACES. The roof's box casts the shadow that shapes the pool, Mario and Petey cast real shadows, the walls shade round the drum (the glb got smooth normals this pass: map.bmd had none, nothing in the game needed them). The three sheets and the drifting light-shaft particles (272) are hidden: the sun and the fog do their job. Mario, Petey and the piranhas keep their game shading (their toon shaders carry their own sun; the floor shows their shadows). A LOOK TEST, not the game's look: judge it in play, flip the sheets / particles / Vertex Color > Use As Albedo back on per node to mix the two. 277: re-tuned toward Mario Odyssey -- SDFGI, the volumetric fog and SSAO are gone (their leaks, flicker and haze were the 'weird effects'), a flat sky-blue ambient fills the shade, the sun a little warmer and softer, the shadows sharp to 50 m, a touch of saturation."
+metadata/_sms_note = "Pass 276: PETEY'S FIGHT LIT THE GODOT WAY -- the same fight (this scene inherits PeteyFight.tscn: every change there follows), the room's light swapped. The game PAINTS its light (275: vertex colours x textures, three multiply sheets, no light source); here the paint is off and the room is lit the way Godot lights a room: one DirectionalLight3D (the sun, aimed down the roof's hole along the painted shaft's axis, 4.5 deg off vertical, soft-edged shadows) + a sky for the ambient + SDFGI bounce + SSAO + a volumetric fog the shaft shows in + ACES. The roof's box casts the shadow that shapes the pool, Mario and Petey cast real shadows, the walls shade round the drum (the glb got smooth normals this pass: map.bmd had none, nothing in the game needed them). The three sheets and the drifting light-shaft particles (272) are hidden: the sun and the fog do their job. Mario, Petey and the piranhas keep their game shading (their toon shaders carry their own sun; the floor shows their shadows). A LOOK TEST, not the game's look: judge it in play, flip the sheets / particles / Vertex Color > Use As Albedo back on per node to mix the two. 277: re-tuned toward Mario Odyssey -- SDFGI, the volumetric fog and SSAO are gone (their leaks, flicker and haze were the 'weird effects'), a flat sky-blue ambient fills the shade, the sun a little warmer and softer, the shadows sharp to 50 m, a touch of saturation. 277b: the roof's shadow on the floor comes from the RoofShadow stand-in 20 m up, not the roof itself (60 m up, it fell in and out of the sun's shadow map as the camera moved, so the floor's brightness followed the camera); shadows to 80 m, the pancake reach 40 m."
 
 [node name="WorldEnvironment" parent="." index="0"]
 environment = SubResource("Env_lights276")
@@ -75,7 +75,24 @@ light_angular_distance = 0.8
 shadow_enabled = true
 shadow_normal_bias = 1.5
 directional_shadow_blend_splits = true
-directional_shadow_max_distance = 50.0
+directional_shadow_fade_start = 0.9
+directional_shadow_max_distance = 80.0
+directional_shadow_pancake_size = 40.0
+metadata/_sms_note = "277b: the shadow range 80 m with the fade from 72 m -- the room is 51 m across, so no shadow fades with the camera's distance (50 m faded the far floor from 40 m); the pancake reach 40 m (a caster that far above the camera's view still lands in the shadow map)."
+
+[node name="RoofShadow" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 20, -1.91)
+cast_shadow = 3
+radius = 30.0
+height = 0.2
+sides = 64
+metadata/_sms_note = "277b (Jaysonn: 'the camera is determining what is bright'): the ROOF'S SHADOW, cast by a stand-in. The room's roof is the box's top at 60.4 m with the tower's opening (r 17.7 m) in it; Godot's directional shadow map only holds casters within the camera's view slices plus the pancake reach, so the box 57 m above a floor camera dropped out of the map as the camera moved -- the floor's outer ring flipped between sun and shade with the camera. This shadows-only ring (r 17.7 .. 30 m, the hole subtracted) sits 20 m up, well within reach from any camera, on the sun's own ray through the opening's centre ((60.4 - 20) m x the sun's lean (-0.0632, -0.0474) = (-2.55, -1.91)), so its shadow lands where the box's would: the pool is the opening's disc, the ring round it is shade, from every camera. The box itself (batch 8) no longer casts."
+
+[node name="Hole" type="CSGCylinder3D" parent="RoofShadow"]
+operation = 2
+radius = 17.7
+height = 1.0
+sides = 64
 
 [node name="batch 2" parent="PeteyArena/Map/Skeleton3D" index="0"]
 surface_material_override/0 = SubResource("Lit_wakka01")
@@ -95,7 +112,7 @@ cast_shadow = 2
 
 [node name="batch 8" parent="PeteyArena/Map/Skeleton3D" index="4"]
 surface_material_override/0 = SubResource("Lit_box")
-cast_shadow = 2
+cast_shadow = 0
 
 [node name="batch 0" parent="PeteyArena/Map/Skeleton3D" index="5"]
 surface_material_override/0 = SubResource("Lit_root")
@@ -118,6 +135,7 @@ gi_mode = 0
 
 [node name="MarioLight" type="Node3D" parent="."]
 script = ExtResource("6_charlight")
-metadata/_sms_note = "276: Mario lit the STYLISED way (Jaysonn: 'mario has a lot of shadows casting on himself and looks odd'). The sun's shadow map never touches his body: his meshes move to visual layer 2, which the sun's cull mask drops; this node's CharacterSun (made in play) lights that layer from the sun's direction, no shadow map; shadow-only copies of his meshes cast his shadow on the floor for the sun; a ray from his chest toward the sun, against a collider built from the roof (batch 8) and the blocks round the top (batch 1) on physics layer 32, decides if he stands in the shade -- his direct light fades to ShadeEnergy there, the ambient stays. Enabled off = the plain Godot way, for comparing. Player.tscn is untouched."
+ShadeBatches = "batch 8,batch 1,batch 3"
+metadata/_sms_note = "276: Mario lit the STYLISED way (Jaysonn: 'mario has a lot of shadows casting on himself and looks odd'). The sun's shadow map never touches his body: his meshes move to visual layer 2, which the sun's cull mask drops; this node's CharacterSun (made in play) lights that layer from the sun's direction, no shadow map; shadow-only copies of his meshes cast his shadow on the floor for the sun; a ray from his chest toward the sun, against a collider built from the roof (batch 8) and the blocks round the top (batch 1) on physics layer 32, decides if he stands in the shade -- his direct light fades to ShadeEnergy there, the ambient stays. Enabled off = the plain Godot way, for comparing. Player.tscn is untouched. 277b: batch 3 (the lower hall's walls and its ceiling ring at 20 m, r 17.8 .. 25.5) joins the probe, so his shade edge is the floor's: on the far side the hall's ceiling shades the floor before the roof's opening does."
 
 [editable path="PeteyArena"]
