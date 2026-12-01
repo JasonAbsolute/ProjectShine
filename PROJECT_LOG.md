@@ -16941,3 +16941,53 @@ roof InShade true, the shade 0.13 two frames in and 1.00 after, his light 0.64 =
 earlier this pass. The look on the GPU (`probe_shade276.gd`; `petey268/shots276/shade_pool.png`, `shade_ring.png`, `compare_shade276.png`): in the
 pool a clean face, his shadow under his feet; under the roof the whole of him dimmed with the floor, no edge across him. Press the editor's Build
 first (C# changed).
+
+### 277 -- Petey's fight, pass nine: the MOUTH FILLABLE BY THE REAL SPRAY, the gargle that looped, the light shafts' depth, PeteyFightLights the ODYSSEY way (code `eb3390d`, 2026-11-30 22:04 PST; 276c `f1d1986`: ShadeEnergy 0.4 -> 0.7, "in dark it seems too shadowy still")
+
+**Jaysonn** (after playing 276 on the PC): "when filling his mouth he fails to fill it and the audio loops forever. and some of the light streaks are on top
+of everything. do another pass on the fight to make sure sounds and hitboxes are correct" -- and, steering: "the light looks very weird it has a lot of
+weird effects and such. can you please refine the lighting one more time to be like mario odyssey?" Four things, one commit.
+
+**The mouth (hitbox).** Every drive since 269 filled him by scripted hits on HeadPart; a probe with the REAL spray (`probe_fill277.gd`: Mario in the squat
+aim, the stream at his open mouth) never did -- `HeadHitPosMetres` read (0.1, 0, 0) in Swallow: the head's hit body stood on the FLOOR. Cause: MeltyTool's
+glb writes a bck's CONSTANT translation tracks (one key) as the rest pose, 0 -- and col_head / col_body (joints 1 / 2, the game's hit-body carriers) are
+constant in most clips: col_head 410 u (5.50 m) up in wait, 431 u (5.79 m) in water_hit, col_body 151 u in water_hit (`glb_colhead277.py` read the glb,
+`colbones277.py` the .bck files fetched from the PC's rip; `bck.py` / `bmd.py`). `fix_consttracks277.py` wrote the game's values back into
+`models/Eniemes/BossPakkun/bosspaku_model.glb` (backup `bosspaku_model.glb.bak277` in scratch). With the joint in place the cylinder itself was
+wrong too: 269 gave HeadPart a 300 x 500 u box centred on the joint; the game's TBPHeadHit is 300 x 500 u BASE-UP from col_head, and `checkDistance`
+grows it by the drop's own 50 x 80 -- radius 350 u, from 80 u under the joint to 500 u over it: `CylinderShape3D_head` r 4.702 h 7.791 at y +2.821
+(`BossPakkun.tscn`). The bite's contact test (`SmsBossPakkun.cs` the swing) is now the same base-up pair -- `CheckDistance(head, 300, 500, mario, 42, 130)`
+-- instead of a box centred on the joint (250 u too low: it flung him from his knees).
+
+**The gargle (sound).** `JAIAnimation.cpp` (JAIAnimeSound): an entry's flag bit 2 means "not when the clip runs forward" (bit 1: not backward -- the bas
+pairs a sound once per direction; the port's clips run forward, so the 0x2 / 0x12 entries never fire), and a LEVEL sound (id bits 0xC00 clear) whose
+start frame is its end frame is RE-STARTED EVERY FRAME of the clip by the engine and stopped by the clip change. water_hit's gargle (MSD_SE_BS_BSPAKU_GARGLE,
+0x1 at frame 0) is one: the port fired it as a one-shot and the looping stream ran for ever. `SmsActorSound.cs`: such a sound is HELD while its clip
+plays and stopped with the clip change (`_heldEnd`: NaN = until the clip changes; a 0x10 hold ends at its End frame as the game's `mEndFrame <= frame`);
+the 0x2 entries are skipped; `IsHeld(se)` readout for the drives. Rejected: treating it as a looping one-shot with a timer.
+
+**The shafts (the painted room).** `ms_wmlin_light.jpa` is a JPA DIRECTION shape; 272 drew it with `JpaDirBillboardAdd` -- JPA's DirBillboard, a view-plane
+quad at the particle's depth, right for the glow streaks it was written for and wrong for a 44 m shaft: the whole shaft sat at its CENTRE's depth (26 m
+up), its ends drew over the floor and the roof, and the whole of it over Petey whenever its centre was the nearer (the fight camera pitched down, Mario
+flung or on the belly). `assets/Sms/Fx/JpaDirectionAdd.gdshader` (new; JpaDirBillboardAdd untouched -- EnemyDisap, GateWind, the sparkles keep their
+look): `JPADrawExecDirectional`'s quad in WORLD space along the particle's direction (align_y's Y column), every vertex at its own depth. The turn about
+the axis: the game fixes it by the emitter's Y axis (Z = normalize(axisY x dir), X = normalize(dir x Z): parallel sheets, all facing (-0.57, 0, 0.82)
+here, which VANISH seen edge-on -- `probe_shaft277.gd` measured 82 of 204000 pixels lit from that heading, 13675 with the default); by default the quad is
+turned to face the camera, so the beam shows from every heading (`face_camera` off on the material = the game's sheets). `WindmillLight.tscn` on it.
+
+**The light (PeteyFightLights.tscn).** The weird effects were SDFGI's (bounce light that leaks through thin walls, flickers as the cascades move with the
+camera, seams between cascades), the volumetric fog's shaft (a lit haze painted over Mario and Petey), and SSAO's dark halos round every edge. Odyssey's
+recipe is the opposite: one strong warm sun with crisp shadows, a flat bright ambient everywhere (no GI), saturated colours, a light glow, nothing in the
+air. `Env_lights276`: ambient = a flat colour (0.64, 0.72, 0.88) at 0.9, sky contribution 0; sdfgi / ssao / volumetric fog OFF; glow 0.35, no bloom, threshold
+1.3; ACES; adjustment saturation 1.1. The sun: (1, 0.97, 0.92) at 1.5, angular 0.8 deg, shadow range 50 m (sharper map), normal bias 1.5. Mario's rig
+(276b) is unchanged; he gets the flat ambient in the shade as the floor does.
+
+**Verified** -- `petey277.gd` 21/21 headless: A col_head 410 u over his root in Wait, the cylinder r 4.702 h 7.791 at +2.821, HeadPart rides col_head,
+BodyCol at his root (col_body's constant 0); B Mario 6 m behind -> Vomit, the mouth window, col_head 4.3 m up following pollut_start, the R click squats
+him, the REAL spray's drops hit the open mouth (the drops' own rays, tick 19), Swallow holds while the stream lands, 250 hits -> TumbleIn, col_head 431 u
+/ col_body 151 u in water_hit, the GARGLE held while water_hit plays and STOPPED by the clip change; C back to Wait, the bite from 4 m in front, the base-up
+cylinder flings him. Regressions: `petey276.gd` 43/43 (the Odyssey env's values), `petey274.gd` 39/39, `petey269.gd` 58/58 (its "from above the head"
+ray starts 9 m up now that the cylinder reaches 6.7 m over col_head; its Wait check also accepts the one-tick `Wait(done)` before a Pivot, which had
+failed a run), `petey275.gd` 48/48 (the painted room with the new shaft shader). The look on the GPU: `petey268/shots277/compare277.png` (the room 276 vs
+277; the same frozen shafts under both shaders from the high camera, `probe_shaft277.gd`). Not done: Petey and the piranhas lit by Godot (toon, their
+own sun); the lives question; the seagulls. The PC's checkout is on `feature/petey-268` at `f1d1986`: pull, then press the editor's Build (C# changed).

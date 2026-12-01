@@ -2135,7 +2135,7 @@ scene and shader loaded and drawn once at boot under a "Loading..." cover, the c
   hit on the Rematch boss no longer freeze (the PC: 1.4 s and 1.9 s before, under 50 ms now). Knobs on the SmsWarmup autoload (Enabled, LoadingText,
   the lists). Skipped in headless runs. The PC (192.168.1.222) is on this branch, built.
 
-### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-276) -- Petey Piranha, passes one to eight
+### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-277) -- Petey Piranha, passes one to nine
 SMS 268: Jaysonn: "lets start the next boss battle of petey piranha". His room (the game's biancoBoss: the inside of the big windmill -- map, collision,
 sky) and Petey in it, ripped from the disc with MeltyTool on the PC: the fall-in, the wait with his head homing on Mario, the pivot, the bite (Mario
 thrown), the vomit's clips with the mouth weak point read out. A sixth Level Select poster, "Petey Piranha". New: assets/Sms/Enemy/SmsBossPakkun.cs,
@@ -2171,8 +2171,15 @@ SMS 276 (same branch): PeteyFightLights.tscn -- the same fight (it inherits Pete
 the roof's hole with soft shadows (Mario and Petey cast real ones), SDFGI bounce, SSAO, a volumetric fog shaft, ACES; the glb got the normals Godot
 needs (map.bmd had none). A look test beside the painted room, nothing in PeteyFight / PeteyArena changed. 276b: Mario lit the STYLISED way there
 (assets/Sms/SmsCharacterLight.cs, the MarioLight node): no shadow map on his body, a shadow-only copy casts his shadow, a ray toward the sun dims him
-as a whole under the roof. Still open: the seagulls (not yet, per Jaysonn).
-- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` / `c1d791d` / `51afdaf`, 271 code `56c553a` (271a the Goobles) / `45c3590` (271b the dust) / `1dbff32` (271c the sounds) / `84b89d0` (271d the breath), 274 code `3c5363b` (the music, the fog, the splash's water), 275 code `6c76a77` (the light, the balloons), 276 code `04535f9` (PeteyFightLights, the glb's normals) / `b9af108` (276b: Mario the stylised way), 272 code `d2eab07` (the light, the effects, the dissolve), then this file's own commit.
+as a whole under the roof (276c: ShadeEnergy 0.7).
+SMS 277 (same branch): the fight's second bug pass after Jaysonn played it -- his MOUTH fills from the REAL spray now (the glb's constant col_head /
+col_body tracks were written as 0 by MeltyTool, so the head's hit body stood on the floor; the game's values written back; the cylinder is the game's
+base-up 350 x 580 u test volume; the bite tests the same pair), the GARGLE stops with the clip (a level sound the engine re-starts every frame, held
+and stopped on the clip change; the backward-direction 0x2 entries skipped), the LIGHT SHAFTS draw at their own depth (JpaDirectionAdd.gdshader, new:
+JPA's Direction quad in world space; the view-plane DirBillboard put the whole 44 m shaft at one depth, over Petey and the floor), and PeteyFightLights
+is lit the ODYSSEY way (one warm sun, crisp shadows, a flat bright ambient, glow, ACES, saturation 1.1 -- no SDFGI, no fog, no SSAO). Still open: the
+seagulls (not yet, per Jaysonn).
+- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` / `c1d791d` / `51afdaf`, 271 code `56c553a` (271a the Goobles) / `45c3590` (271b the dust) / `1dbff32` (271c the sounds) / `84b89d0` (271d the breath), 274 code `3c5363b` (the music, the fog, the splash's water), 275 code `6c76a77` (the light, the balloons), 276 code `04535f9` (PeteyFightLights, the glb's normals) / `b9af108` (276b: Mario the stylised way) / `f1d1986` (276c: ShadeEnergy 0.7), 277 code `eb3390d` (the mouth for real, the gargle, the shafts' depth, the Odyssey light), 272 code `d2eab07` (the light, the effects, the dissolve), then this file's own commit.
 - PR: https://github.com/JasonAbsolute/ProjectShine/pull/19 -> main. Squash-merge as the others were.
 - To try 268 + 269: press the editor's Build first (C# changed). The Level Select's fifth poster, PETEY PIRANHA: you drop into the windmill 12 m in
   front of him as he crashes down; he gets up and waits, his head following you. Walk up to his face: the bite flings you. Stand behind him: he turns
@@ -2194,5 +2201,7 @@ as a whole under the roof. Still open: the seagulls (not yet, per Jaysonn).
   first pour and, if he gets up three times without a pound, to press L in the air. 276: open PeteyFightLights.tscn and Play Scene (F6) for the
   same fight in a GODOT-LIT room -- a real sun pool under the hole, real shadows under you and Petey, bounce-lit brick, a light shaft in the haze
   when you look up (a look test; the painted PeteyFight is untouched); Mario there is lit the Nintendo way -- no shadow edges on his body, a real
-  shadow under his feet, and he dims as a whole when he steps under the roof. Press the editor's Build first (C# changed). The PC (192.168.1.222)
-  was used for the 268 / 270 rips and the 275 bmg only; it is on feature/warmup-267 still.
+  shadow under his feet, and he dims as a whole when he steps under the roof. 277: spray his open mouth for real (squat with R, aim up) and he
+  gulps -- the gargle stops when he keels over; the light shafts no longer paint over him or the floor; PeteyFightLights is lit like Odyssey now:
+  one warm sun, crisp shadows, a bright even fill, no haze. Press the editor's Build first (C# changed). The PC (192.168.1.222) is on
+  feature/petey-268 (built at f1d1986): git pull there, then Build.
