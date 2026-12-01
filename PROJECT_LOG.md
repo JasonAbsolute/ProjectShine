@@ -16844,3 +16844,56 @@ sky through the hole) / `light_top` (the pool, the ring, the band from above), `
 cover the whole view from inside it), `compare_light.png` (the Wiki shot against the port's before). Mario put down on goop for a fill lost all his
 HP to it and the level reloaded the drive out from under itself: the drive now wipes the goop where it puts him and heals him. Still open: the
 seagulls (parked), episode 5's flying Petey.
+
+### 276 -- PeteyFightLights: Petey's fight LIT THE GODOT WAY, a look test beside the game's painted room (code `04535f9`, 2026-11-30 17:28 PST)
+
+**Jaysonn:** after 275's picture of how the game lights the room: "can we make it so godot uses its lighting system also? this would give it a more
+modern look rigght? so lets make another scene called PeteyFightLights and i wanna see what it looks like when we just to make the game look with how
+godot does things."
+
+**The scene.** `assets/Sms/Enemy/BossPakkun/PeteyFightLights.tscn` INHERITS `PeteyFight.tscn` -- the same fight, node for node (Petey, the three
+piranhas, the Gooble area, the spawner, the music, the death plane, the hints), so every later change to PeteyFight follows -- and overrides only
+the light: `[editable path="PeteyArena"]` reaches the Map's batches two scenes down. Open it in the editor and Play Scene (F6): the fight in a
+Godot-lit room. Nothing in `PeteyFight.tscn` or `PeteyArena.tscn` changed (`petey275.gd` 48/48 again).
+
+**The light, the Godot way.** The game PAINTS its light (275: vertex colours x textures, three multiply sheets, no light source); here the paint is off
+and the room is computed per pixel. The SUN: PeteyFight's DirectionalLight3D re-aimed down the roof's hole along the painted shaft's axis -- from the
+hole's centre (0, 4500, 0) u to the painted pool's centroid (-284, 3, -213) u: 85.5 deg up, 4.5 deg off vertical toward -x -z (scene.bin's own sun,
+60 deg up, would land on the far wall 15 m up, not on the floor) -- energy 1.6, shadows on and soft (`light_angular_distance` 1 deg: a 1 m penumbra
+from a caster 60 m up, blended splits, max distance 120 m). The ENVIRONMENT: a procedural sky for the ambient and the reflections, SDFGI (occlusion on,
+0.3 m cells, bounce feedback 0.5) for the light the lit floor throws back onto the walls, SSAO, a thin volumetric fog (density 0.005, anisotropy 0.6,
+off the sky) the sun's shaft shows in when you look up, ACES, a soft glow. The ROOM: the six batches on shaded StandardMaterial3Ds with the game's
+textures (D_block01_IW for the tiles and the block details, D_wall01_IW / D_wall00_IW for the walls, D_rootPaku for Petey's roots; the roof's `box` a
+dark grey (0.09, 0.09, 0.10) instead of the game's flat black, so its underside takes a little bounce), roughness 0.75..1, `vertex_color_use_as_albedo`
+OFF -- tick it per material in the inspector to multiply the game's paint back in (the hybrid). The three LightingEffects sheets (the painted pool, ring
+and band) and the drifting light-shaft particles (272) are hidden: the sun and the fog do their job. The game's sky dome stays through the hole but
+out of the GI (`gi_mode` disabled, else SDFGI reads the dome as the light source). Mario, Petey and the piranhas keep their game shading (their toon
+shaders carry their own sun and ambient); they cast real, soft shadows onto the lit floor -- the game draws none.
+
+**Two things Godot needed that the game never did.** (1) NORMALS: `map.bmd` lights nothing, so MeltyTool's glb carried no NORMAL (`glb_attrs276.py`)
+and Godot's import left every batch without normals or tangents (`probe_normals276.gd`; `ensure_tangents` needs normals). `biancoboss_map.glb` now
+carries smooth, area-weighted vertex normals per batch (`add_normals276.py`: a VEC3 FLOAT accessor per primitive appended to the BIN chunk; positions,
+indices, UVs, colours, joints and weights untouched; 164 -> 203 KB; the original kept out of the repo): the floor's up (+1.00), the lower wall's
+inward (0.89) and a little down (-0.30: it leans in, r 1900 u at the floor to 1324 u at 1500), the upper wall's inward and level, the roof's underside
+down (-0.69) -- the winding is the glTF's CCW, so Godot's generated tangents follow. The 24-sided drum shades smoothly (its vertices are shared); the
+block details flat (theirs are not). The painted room ignores the normals (unshaded). (2) DOUBLE-SIDED CASTING: with Godot's default `cast_shadow`
+On, the shadow pass honours the material's back-face cull, and the sun sees the roof's BACK -- so the roof cast nothing: the floor was lit out to the
+walls and the only shadow a thin ring from the parapet blocks round the hole (`lit_top`, first render). The six batches cast double-sided now: the
+hole's shadow IS the pool (a cream disc shifted 4.8 m toward -x -z), the floor beyond it the ring, lit by the bounce alone.
+
+**What it looks like** (`petey268/shots276/`, GPU renders, `probe_lights276.gd`; `compare276.png` puts them beside 275's painted shots): a bright
+cream pool under the hole with Petey's and Mario's shadows on it, the floor by the walls in deep shade, warm beige brick walls lit by the bounce (the
+game's teal was the paint), the sky blue through the hole with the fog's shaft glowing round it; the goop reads the same brown on the pool and by
+the wall (no sheets to light it). It is a Godot room: cleaner, more "real", none of the game's hand-painted gradients or its blue ring. Knobs for his
+eye, all in the inspector: the sun's rotation and energy, `light_angular_distance`, the Environment's fog density / SDFGI energy / glow / tonemap,
+each material's roughness and Vertex Color > Use As Albedo, the hidden sheets' and particles' visibility.
+
+**Verified** (`petey268/petey276.gd`, 34/34 headless -- CPU-side state; the headless renderer draws nothing): the scene loads and IS the fight (the
+root's Level.cs, Bianco Hills / Down with Petey Piranha!, the eleven fight nodes inherited, Mario spawns, Petey falls in and reaches Wait in 5 s);
+the sun's direction within 0.01 deg of the shaft's axis, shadows on, 1 deg, energy 1.6; the Environment's sky ambient / SDFGI (occlusion) / SSAO /
+fog (0.005, off the sky) / glow / ACES; the six batches shaded per pixel with the paint off, the right textures, double-sided casting; normals and
+tangents on every batch's mesh; the three sheets and the particles hidden; the sky dome shown, gi_mode disabled; `PeteyArena.tscn` still unshaded
+with the vertex colours, its pool sheet and particles shown; the glb's normals face the room (floor +1.00, lower wall inward 0.89 / down -0.30, upper
+wall inward 1.00, roof -0.69); the goop layer builds and a stamp dirties it (Degree 112); Petey's and Mario's skinned parts cast (Mario's hip-drop
+blur trails rightly do not). `petey275.gd` 48/48 windowed again. Still open: the seagulls (parked), episode 5's flying Petey, the actors lit by Godot
+too (their toon shaders would need Godot's light() instead of their own sun) if he wants the whole picture the Godot way.
