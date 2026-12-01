@@ -14,9 +14,18 @@ uniform vec2 offset0 = vec2(0.8012449, 0.4);
 uniform vec2 drift = vec2(0.004, 0.0);     // uv a second: sky.btk's stand-in
 uniform float alpha_scale = 1.0;
 uniform float brightness = 1.0;
+// 278 (PeteyFightLights at sunset): sunset_mix 0 = the game's painted sky, untouched; 1 = an evening sky in its place -- the dome a gradient from
+// sunset_horizon at the horizon to sunset_zenith overhead (by the view direction's elevation; through the roof's hole you see the zenith end),
+// the clouds lit sunset_cloud instead of the bmd's vertex white. The painted room's materials leave it at 0. The three colours are given the
+// vertex colours' way (0..1 sRGB, decoded by the pow below with everything else), so no source_color hint on them.
+uniform float sunset_mix : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 sunset_zenith = vec3(0.42, 0.32, 0.60);
+uniform vec3 sunset_horizon = vec3(1.0, 0.58, 0.30);
+uniform vec3 sunset_cloud = vec3(1.0, 0.72, 0.62);
 
 varying vec2 v_uv;
 varying vec4 v_color;
+varying vec3 v_dir;
 
 void vertex() {
     vec3 relative = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - MODEL_MATRIX[3].xyz;
@@ -25,6 +34,7 @@ void vertex() {
     NORMAL = normalize((VIEW_MATRIX * vec4((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz, 0.0)).xyz);
     v_uv = UV;
     v_color = COLOR;
+    v_dir = normalize(relative);
 }
 
 void fragment() {
@@ -32,8 +42,11 @@ void fragment() {
     float alpha_value = 1.0;
     if (mode == 1) {
         vec4 cloud = texture(tex0, v_uv * scale0 + offset0 + drift * TIME);
-        color_value = cloud.rgb * v_color.rgb;
+        color_value = cloud.rgb * mix(v_color.rgb, sunset_cloud, sunset_mix);
         alpha_value = cloud.a * v_color.a * alpha_scale;
+    } else if (sunset_mix > 0.0) {
+        vec3 dusk = mix(sunset_horizon, sunset_zenith, smoothstep(-0.05, 0.75, v_dir.y));
+        color_value = mix(color_value, dusk, sunset_mix);
     }
     ALBEDO = pow(clamp(color_value * brightness, 0.0, 1.0), vec3(2.2));
     ALPHA = clamp(alpha_value, 0.0, 1.0);
