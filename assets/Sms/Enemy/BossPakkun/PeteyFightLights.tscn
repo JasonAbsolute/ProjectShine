@@ -1,0 +1,124 @@
+[gd_scene load_steps=14 format=3 uid="uid://d276fightlit"]
+
+[ext_resource type="PackedScene" uid="uid://d268peteyfight" path="res://assets/Sms/Enemy/BossPakkun/PeteyFight.tscn" id="1_fight"]
+[ext_resource type="Texture2D" path="res://models/Sms/BiancoBoss/D_block01_IW.png" id="2_block"]
+[ext_resource type="Texture2D" path="res://models/Sms/BiancoBoss/D_wall01_IW.png" id="3_wall01"]
+[ext_resource type="Texture2D" path="res://models/Sms/BiancoBoss/D_wall00_IW.png" id="4_wall00"]
+[ext_resource type="Texture2D" path="res://models/Sms/BiancoBoss/D_rootPaku.png" id="5_root"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_lights276"]
+sky_top_color = Color(0.27, 0.49, 0.86, 1)
+sky_horizon_color = Color(0.66, 0.72, 0.8, 1)
+ground_bottom_color = Color(0.12, 0.12, 0.13, 1)
+ground_horizon_color = Color(0.66, 0.72, 0.8, 1)
+sun_angle_max = 15.0
+sun_curve = 0.2
+
+[sub_resource type="Sky" id="Sky_lights276"]
+sky_material = SubResource("SkyMat_lights276")
+
+[sub_resource type="Environment" id="Env_lights276"]
+resource_name = "276: the Godot way -- a sky for the ambient, SDFGI for the bounce off the lit floor, SSAO in the corners, a volumetric fog the sun's shaft shows in, ACES tonemap, a soft glow"
+background_mode = 2
+sky = SubResource("Sky_lights276")
+ambient_light_source = 3
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 2.0
+ssao_intensity = 2.0
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+sdfgi_min_cell_size = 0.3
+sdfgi_bounce_feedback = 0.5
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.05
+glow_hdr_threshold = 1.2
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.005
+volumetric_fog_anisotropy = 0.6
+volumetric_fog_length = 128.0
+volumetric_fog_detail_spread = 2.5
+volumetric_fog_sky_affect = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Lit_wakka01"]
+resource_name = "276: the floor's tiles and the block details, LIT by Godot: D_block01_IW with the sun, the shadows and the bounce computed per pixel (no paint: tick Vertex Color > Use As Albedo to multiply the game's paint back in)"
+albedo_texture = ExtResource("2_block")
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Lit_wall01"]
+resource_name = "276: the lower wall, lit by Godot: D_wall01_IW"
+albedo_texture = ExtResource("3_wall01")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_wall02"]
+resource_name = "276: the upper wall, lit by Godot: D_wall00_IW"
+albedo_texture = ExtResource("4_wall00")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_root"]
+resource_name = "276: Petey's roots down the walls, lit by Godot: D_rootPaku"
+albedo_texture = ExtResource("5_root")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Lit_box"]
+resource_name = "276: the 'box' (the roof with the hole, the outer walls), lit by Godot: a dark grey, so the roof's underside takes a little bounce instead of the game's flat black; it CASTS the shadow that shapes the sun's pool"
+albedo_color = Color(0.09, 0.09, 0.1, 1)
+roughness = 1.0
+
+[node name="PeteyFightLights" instance=ExtResource("1_fight")]
+metadata/_sms_note = "Pass 276: PETEY'S FIGHT LIT THE GODOT WAY -- the same fight (this scene inherits PeteyFight.tscn: every change there follows), the room's light swapped. The game PAINTS its light (275: vertex colours x textures, three multiply sheets, no light source); here the paint is off and the room is lit the way Godot lights a room: one DirectionalLight3D (the sun, aimed down the roof's hole along the painted shaft's axis, 4.5 deg off vertical, soft-edged shadows) + a sky for the ambient + SDFGI bounce + SSAO + a volumetric fog the shaft shows in + ACES. The roof's box casts the shadow that shapes the pool, Mario and Petey cast real shadows, the walls shade round the drum (the glb got smooth normals this pass: map.bmd had none, nothing in the game needed them). The three sheets and the drifting light-shaft particles (272) are hidden: the sun and the fog do their job. Mario, Petey and the piranhas keep their game shading (their toon shaders carry their own sun; the floor shows their shadows). A LOOK TEST, not the game's look: judge it in play, flip the sheets / particles / Vertex Color > Use As Albedo back on per node to mix the two."
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = SubResource("Env_lights276")
+
+[node name="DirectionalLight3D" parent="." index="1"]
+transform = Transform3D(-0.998012, -0.00297604, 0.0629574, 0.0630277, -0.0471241, 0.996899, 0, 0.998885, 0.047218, 0, 40, 0)
+light_energy = 1.6
+light_angular_distance = 1.0
+shadow_enabled = true
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 120.0
+
+[node name="batch 2" parent="PeteyArena/Map/Skeleton3D" index="0"]
+surface_material_override/0 = SubResource("Lit_wakka01")
+cast_shadow = 2
+
+[node name="batch 3" parent="PeteyArena/Map/Skeleton3D" index="1"]
+surface_material_override/0 = SubResource("Lit_wall01")
+cast_shadow = 2
+
+[node name="batch 4" parent="PeteyArena/Map/Skeleton3D" index="2"]
+surface_material_override/0 = SubResource("Lit_wall02")
+cast_shadow = 2
+
+[node name="batch 1" parent="PeteyArena/Map/Skeleton3D" index="3"]
+surface_material_override/0 = SubResource("Lit_wakka01")
+cast_shadow = 2
+
+[node name="batch 8" parent="PeteyArena/Map/Skeleton3D" index="4"]
+surface_material_override/0 = SubResource("Lit_box")
+cast_shadow = 2
+
+[node name="batch 0" parent="PeteyArena/Map/Skeleton3D" index="5"]
+surface_material_override/0 = SubResource("Lit_root")
+cast_shadow = 2
+
+[node name="batch 7" parent="PeteyArena/Map/Skeleton3D" index="6"]
+visible = false
+
+[node name="batch 5" parent="PeteyArena/Map/Skeleton3D" index="7"]
+visible = false
+
+[node name="batch 6" parent="PeteyArena/Map/Skeleton3D" index="8"]
+visible = false
+
+[node name="EffectLight" parent="PeteyArena" index="3"]
+visible = false
+
+[node name="SkyMesh" parent="PeteyArena/Sky" index="0"]
+gi_mode = 0
+
+[editable path="PeteyArena"]
