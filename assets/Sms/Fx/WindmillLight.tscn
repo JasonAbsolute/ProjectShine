@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://d272wmlinlight"]
+[gd_scene load_steps=7 format=3 uid="uid://col65p6cxtkhl"]
 
 [ext_resource type="Shader" path="res://assets/Sms/Fx/JpaDirectionAdd.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" path="res://assets/Sms/Fx/tex/radgrad_raw.png" id="2_tex"]
