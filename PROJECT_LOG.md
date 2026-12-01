@@ -17018,3 +17018,31 @@ visible rect to the texture's size, which differ on this Mac -- `probe_unproj277
 piranha roots' shadows (batch 0, 7-61 m up), stable across cameras too (136-162 at every height; 210 with their shadow off). `petey276.gd` 44/44
 (the sun 80 / 0.9 / 40, the box casting nothing, the ring where the lean puts it, the 934 triangles). The picture: `petey268/shots277/compare277b.png`
 (277 vs 277b, the high camera and the 8 m camera). Not done: Petey and the piranhas lit by Godot (toon, their own sun); the lives question; the seagulls.
+
+### 278 -- PeteyFightLights at SUNSET, moody (code `fbba2ed`, 2026-12-01 00:44 PST)
+
+**Jaysonn** (277b's picture): "can you adjust it to make it look more like sunset? moody?" The lit room on 277's Odyssey recipe (one sun, a flat fill,
+glow, ACES, no GI / SSAO / fog), the hour moved to evening. `PeteyFightLights.tscn` and the shared sky shader; no C#.
+
+**The sun** 15 deg off vertical down the same heading as before (-0.8, -0.6), orange (1, 0.62, 0.34), energy 2.0, angular size 1.2 deg (the low sun's
+softer edge). The pool slides ~16 m toward -x -z and stretches into an ellipse, the low-sun way; lower than 15 deg and the light through the opening
+misses the floor. 277b's `RoofShadow` ring moved with it -- 40.4 m x tan 15 deg down the heading to (-8.66, 20, -6.5), its outer radius 30 -> 40 so the
+far floor is still under it (noted on the node: MOVE THIS with the sun; offset = 40.4 x tan(tilt) along the sun's heading). **The fill** a dim dusk
+violet (0.5, 0.44, 0.64) at 0.7 (277: sky-blue at 0.9), so the shade goes cool and dark against the warm pool; glow 0.5 with a little bloom (0.05,
+threshold 1.1) so the pool and the lit wall band haze warm; saturation 1.15, contrast 1.05. A first try (fill 0.46/0.4/0.64 at 0.65) read too dark and
+flat; a second's zenith (0.6, 0.38, 0.56) read pink -- `shots278/lit_*_278a/b.png` keep both.
+
+**The sky** through the roof: `SmsSkyBiancoBoss.gdshader` (268's, shared with the painted room) gets `sunset_mix` (0 by default) and `sunset_zenith` /
+`sunset_horizon` / `sunset_cloud`. At 0 it does what it did -- the painted room's two .tres leave it there, so `PeteyFight.tscn`'s sky is unchanged;
+at 1 the dome is a gradient by the view direction's elevation (dusk violet (0.42, 0.32, 0.6) overhead to orange (1, 0.58, 0.3) at the horizon; the
+hole shows the overhead end) and the thin clouds take `sunset_cloud` (1, 0.72, 0.62) for the bmd's vertex white. The colours are given the vertex
+colours' way (0..1 sRGB, decoded by the shader's existing pow), so no `source_color` hint. The lit scene overrides `PeteyArena/Sky/SkyMesh`'s two
+surfaces with sunset copies (`Sky_cloud_sunset278` on 0, `Sky_dome_sunset278` on 1 -- the sheets' own modes kept, as `PeteyArena.tscn` maps them).
+Mario's `CharacterSun` copies the world sun's colour and energy at setup, so he is lit orange in the pool and keeps 0.7 of it in the shade.
+
+**Verified** -- `probe_lights276.gd`'s five cameras (`shots278/lit_*.png`): the warm pool against the cool shade from the fight camera, Mario
+readable in both; from above, the ellipse slid toward the sun's heading with the far floor in shade; up through the hole, the dusk violet.
+`petey276.gd` updated (the 278 sun / fill / ring values; the sky sheets' modes and sunset_mix 1 against the painted arena's overrides at 0): 46/46.
+The picture: `petey268/shots278/compare278.png` (277b noon vs 278 sunset, three cameras). Knobs: `DirectionalLight3D` (tilt / colour / energy; move
+`RoofShadow` with it), `Env_lights276` (ambient colour / energy, glow), `Sky_dome_sunset278` (`sunset_zenith` / `sunset_horizon`), `sunset_mix`.
+Not done: Petey and the piranhas lit by Godot (toon, their own sun); the lives question; the seagulls.
