@@ -16991,3 +16991,30 @@ ray starts 9 m up now that the cylinder reaches 6.7 m over col_head; its Wait ch
 failed a run), `petey275.gd` 48/48 (the painted room with the new shaft shader). The look on the GPU: `petey268/shots277/compare277.png` (the room 276 vs
 277; the same frozen shafts under both shaders from the high camera, `probe_shaft277.gd`). Not done: Petey and the piranhas lit by Godot (toon, their
 own sun); the lives question; the seagulls. The PC's checkout is on `feature/petey-268` at `f1d1986`: pull, then press the editor's Build (C# changed).
+
+### 277b -- PeteyFightLights: the floor's SHADE NO LONGER FOLLOWS THE CAMERA (code `998aa89`, 2026-11-30 23:51 PST; `8ca49ed`: WindmillLight.tscn's uid re-stamped by the PC's editor, adopted)
+
+**Jaysonn** (277 on the PC): "it seems the fight with lights the camera is determining what is bright? should it not be consistent? i feel like this
+isn't odyssey lighting? we are doing super mario odyssey right?" Yes, Odyssey -- and he was right about the brightness: in PeteyFightLights the floor's
+ring of shade (the roof's shadow round the sun's pool) came and went as the camera moved, and from a high camera (`probe_lights276.gd`'s top shot)
+the whole floor sat in sun.
+
+**Cause.** The roof that cast it is the box's top (batch 8) 60.4 m up, with the tower's opening (r 17.7 m) in it. Godot's directional shadow map only
+holds casters inside the camera's view slices plus the pancake reach (20 m), so a roof 57 m above a floor camera dropped out of the map whenever the
+view did not reach up to it -- the ring flipped between sun and shade with the camera, and its edge was speckled when it showed (the map's depth spent
+on 60 m of air). The 50 m shadow range (277) also faded the far floor from 40 m on. Not the cause, tested and dropped (`probe_consist277.gd`,
+`probe_shade277.gd`): the floor material's specular / roughness, sky reflections, the glow, the shadow mode, a bigger cull margin, the pancake alone
+(20 / 60 / 100), the shadow range alone (120 m).
+
+**Fix** (`PeteyFightLights.tscn` only; no C#): `RoofShadow`, a shadows-only CSG ring (r 17.7 .. 30 m, the opening's disc subtracted) 20 m up on the
+sun's own ray through the opening's centre ((60.4 - 20) m x the sun's lean (-0.0632, -0.0474) = (-2.55, -1.91)), so its shadow lands exactly where the
+roof's would, from every camera; batch 8 casts nothing now. The sun: shadow range 50 -> 80 m (the room is 51 m across; fade from 72 m), pancake reach
+40 m. Mario's shade probe (`SmsCharacterLight.ShadeBatches`) also reads batch 3 -- the lower hall's walls and its ceiling ring at 20 m (r 17.8 .. 25.5)
+shade the far floor before the roof's opening does -- so his light steps into shade where the floor does (934 probe triangles).
+
+**Verified** -- `probe_shade277b.gd` (fight cameras 1.5 / 3 / 8 / 15 / 30 m up, the same floor spots; the screen points scaled from the camera's
+visible rect to the texture's size, which differ on this Mac -- `probe_unproj277.gd` found that, the earlier readings were off): the sun's pool reads
+224-225 and the shaded ring stays shaded at every height, with or without the sun. `probe_bites277b.gd`: the soft bites at the pool's edge are the
+piranha roots' shadows (batch 0, 7-61 m up), stable across cameras too (136-162 at every height; 210 with their shadow off). `petey276.gd` 44/44
+(the sun 80 / 0.9 / 40, the box casting nothing, the ring where the lean puts it, the 934 triangles). The picture: `petey268/shots277/compare277b.png`
+(277 vs 277b, the high camera and the 8 m camera). Not done: Petey and the piranhas lit by Godot (toon, their own sun); the lives question; the seagulls.
