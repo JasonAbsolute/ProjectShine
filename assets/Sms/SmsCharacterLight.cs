@@ -35,8 +35,8 @@ public partial class SmsCharacterLight : Node3D
     [Export(PropertyHint.Layers3DRender)] public uint ActorLayer = 1u << 1;
     /// <summary>His direct light in the sun; below 0 = the world sun's energy.</summary>
     [Export] public float SunEnergy = -1f;
-    /// <summary>His direct light in the shade, as a fraction of SunEnergy (the ambient is untouched). Odyssey keeps its hero readable in shade: not 0.</summary>
-    [Export(PropertyHint.Range, "0,1,0.01")] public float ShadeEnergy = 0.4f;
+    /// <summary>His direct light in the shade, as a fraction of SunEnergy (the ambient is untouched). Odyssey keeps its hero readable in shade: not 0. 276b shipped 0.4; Jaysonn: "too shadowy" -- 0.7.</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")] public float ShadeEnergy = 0.7f;
     /// <summary>The fade between sun and shade (games never pop it).</summary>
     [Export(PropertyHint.Range, "0,2,0.01")] public float FadeSeconds = 0.25f;
     /// <summary>His shadow on the world, by shadow-only proxies of his meshes.</summary>
