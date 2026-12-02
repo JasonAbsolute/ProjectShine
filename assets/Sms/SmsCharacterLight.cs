@@ -90,8 +90,9 @@ public partial class SmsCharacterLight : Node3D
             return;
         }
         if (!IsInstanceValid(_actor)) { Ready = false; return; }
-        // the light follows the sun's direction (Jaysonn may turn the sun in play)
+        // the light follows the sun's direction and colour (Jaysonn may turn the sun in play; 280: SmsDayLight turns it and recolours it by the hour)
         _light.GlobalBasis = _sun.GlobalBasis;
+        _light.LightColor = _sun.LightColor;
         // the probe: a ray from his chest toward the sun (the light's +Z: it shines along -Z), against the roof's collider alone
         Vector3 toSun = _sun.GlobalBasis.Z;
         _ray.From = _actor.GlobalPosition + Vector3.Up * ProbeHeightMeters;

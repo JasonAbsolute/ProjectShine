@@ -1,9 +1,10 @@
-[gd_scene load_steps=73 format=3 uid="uid://d279plazalit"]
+[gd_scene load_steps=74 format=3 uid="uid://d28apla0alit"]
 
 [ext_resource type="PackedScene" uid="uid://cwve1f1kpa2pf" path="res://assets/Level.tscn" id="1_level"]
 [ext_resource type="ArrayMesh" path="res://Levels/Plaza/PlazaLit.res" id="2_mesh"]
 [ext_resource type="Script" uid="uid://dh26r8l4m8d0a" path="res://assets/Sms/SmsCharacterLight.cs" id="3_charlight"]
 [ext_resource type="Shader" path="res://assets/Sms/Map/SmsHiddenSurface.gdshader" id="4_hidden"]
+[ext_resource type="Script" uid="uid://t3fq3vb6cp54o" path="res://assets/Sms/SmsDayLight.cs" id="5_daylight"]
 [ext_resource type="Texture2D" uid="uid://dtdhcpiprjm0d" path="res://Levels/Plaza/Plaza_map_0.png" id="tex_0"]
 [ext_resource type="Texture2D" uid="uid://bv25dkqpss23s" path="res://Levels/Plaza/Plaza_map_1.png" id="tex_1"]
 [ext_resource type="Texture2D" uid="uid://cg55p2rgkwnvd" path="res://Levels/Plaza/Plaza_map_2.png" id="tex_2"]
@@ -356,5 +357,10 @@ Actor = NodePath("../Mario")
 ShadeSource = NodePath("../Plaza")
 ShadeBatches = "Mesh_0_003"
 metadata/_sms_note = "276b/279: Mario lit the STYLISED way -- the sun's shadow map never touches his body (no self-shadow acne on a toon character): his meshes move to their own visual layer that the world sun drops, a CharacterSun on that layer lights him from the sun's direction, shadow-only proxies keep his shadow on the plaza, and a ray toward the sun against the whole plaza mesh (the shade probe) dims him to ShadeEnergy under arcades, awnings and behind buildings."
+
+[node name="DayLight" type="Node" parent="."]
+script = ExtResource("5_daylight")
+Hour = 12.0
+metadata/_sms_note = "280: THE TIME OF DAY (SmsDayLight) -- drag Hour and the plaza follows, in the editor and in play. The sun travels an equinox arc: up at 6 on one side, through Level.tscn's noon place at 12 (heading 150, elevation 60 -- the same direction Level.tscn's sun has, so noon here IS 279), down at 18 on the other side, night after. As it sinks below 25 deg the sun goes orange (278's), the fill dusk violet, the sky's gradient evening; below the horizon everything fades to the Night colours. Every colour, energy and angle is a knob on this node; MirrorPath swaps the sunrise side; Running makes the day pass in play (HoursPerSecond). Enabled off = the knob lets go and the sun / fill / sky are yours to set by hand (the DirectionalLight3D's direction is then Level.tscn's again on reload)."
 
 [editable path="Plaza"]
