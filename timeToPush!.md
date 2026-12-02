@@ -2135,7 +2135,7 @@ scene and shader loaded and drawn once at boot under a "Loading..." cover, the c
   hit on the Rematch boss no longer freeze (the PC: 1.4 s and 1.9 s before, under 50 ms now). Knobs on the SmsWarmup autoload (Enabled, LoadingText,
   the lists). Skipped in headless runs. The PC (192.168.1.222) is on this branch, built.
 
-### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-281) -- Petey Piranha, passes one to nine; the plaza lit; the hour, on T
+### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-283) -- Petey Piranha, passes one to nine; the plaza lit; the hour, on T; King Boo's two rooms lit
 SMS 268: Jaysonn: "lets start the next boss battle of petey piranha". His room (the game's biancoBoss: the inside of the big windmill -- map, collision,
 sky) and Petey in it, ripped from the disc with MeltyTool on the PC: the fall-in, the wait with his head homing on Mario, the pivot, the bite (Mario
 thrown), the vomit's clips with the mouth weak point read out. A sixth Level Select poster, "Petey Piranha". New: assets/Sms/Enemy/SmsBossPakkun.cs,
@@ -2188,8 +2188,14 @@ materials over Levels/Plaza/PlazaLit.res (the mesh with real normals; the glb's 
 a DayLight node in both lit scenes: drag Hour (0..24) and the sun's direction, colour and energy, the fill and the sky follow (the plaza on an
 arc, noon = 279; the room leaning down its one heading, 12 = 277b, 18 = 278); Mario's CharacterSun copies the sun's colour each frame; Enabled
 off = hand-set. 281: T steps the hour in play (Shift+T back; DebugKey / DebugStepHours on the DayLight node) and prints the hour, the sun's
-elevation and heading, the blends and the sun's colour to the Output. Still open: the seagulls (not yet, per Jaysonn).
-- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` / `c1d791d` / `51afdaf`, 271 code `56c553a` (271a the Goobles) / `45c3590` (271b the dust) / `1dbff32` (271c the sounds) / `84b89d0` (271d the breath), 274 code `3c5363b` (the music, the fog, the splash's water), 275 code `6c76a77` (the light, the balloons), 276 code `04535f9` (PeteyFightLights, the glb's normals) / `b9af108` (276b: Mario the stylised way) / `f1d1986` (276c: ShadeEnergy 0.7), 277 code `eb3390d` (the mouth for real, the gargle, the shafts' depth, the Odyssey light) / `8ca49ed` (WindmillLight.tscn's uid, the PC editor's) / `998aa89` (277b: the floor's shade from every camera) / `fbba2ed` (278: the lit room at sunset) / `3e58132` (279: the plaza lit the Odyssey way) / `cdcaec6` (280: the time-of-day knob) / `503598c` (281: T steps the hour), 272 code `d2eab07` (the light, the effects, the dissolve), then this file's own commit.
+elevation and heading, the blends and the sun's colour to the Output. 282 / 283: King Boo's CASINO and the REMATCH lit the Godot way, each its
+own INHERITED scene beside the untouched original (KingBooFightLights.tscn / RematchArenaLights.tscn): the casino's chandelier with shadows, the
+game's three painted drifting spots turned into three real sweeping spotlights, the wall and ceiling shaded (the wall keeps its own picture and
+glinting stars so it never goes black), the discs' marble / gold / felt finishes, the black slot machine lacquered, King Boo's glow as a light;
+the rematch's moon with shadows, lightning that throws a hard shadow from a new place in the sky each strike, King Boo's glow pooling on the
+floor; Mario stylised (276) in both. A Godot pairing bug (a layer changed under a masked spot light -> a crash at the fall-through) worked round
+in SmsLightTwin.SetLayers / SetCullMask. Still open: the seagulls (not yet, per Jaysonn).
+- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` / `c1d791d` / `51afdaf`, 271 code `56c553a` (271a the Goobles) / `45c3590` (271b the dust) / `1dbff32` (271c the sounds) / `84b89d0` (271d the breath), 274 code `3c5363b` (the music, the fog, the splash's water), 275 code `6c76a77` (the light, the balloons), 276 code `04535f9` (PeteyFightLights, the glb's normals) / `b9af108` (276b: Mario the stylised way) / `f1d1986` (276c: ShadeEnergy 0.7), 277 code `eb3390d` (the mouth for real, the gargle, the shafts' depth, the Odyssey light) / `8ca49ed` (WindmillLight.tscn's uid, the PC editor's) / `998aa89` (277b: the floor's shade from every camera) / `fbba2ed` (278: the lit room at sunset) / `3e58132` (279: the plaza lit the Odyssey way) / `cdcaec6` (280: the time-of-day knob) / `503598c` (281: T steps the hour) / `5e39b79` (282 / 283: King Boo's casino and the rematch lit, their own scenes), 272 code `d2eab07` (the light, the effects, the dissolve), then this file's own commit.
 - PR: https://github.com/JasonAbsolute/ProjectShine/pull/19 -> main. Squash-merge as the others were.
 - To try 268 + 269: press the editor's Build first (C# changed). The Level Select's fifth poster, PETEY PIRANHA: you drop into the windmill 12 m in
   front of him as he crashes down; he gets up and waits, his head following you. Walk up to his face: the bite flings you. Stand behind him: he turns
@@ -2218,6 +2224,9 @@ elevation and heading, the blends and the sun's colour to the Output. Still open
   plaza, the Odyssey light beside the game's painted one: real shadows off every building and off you, the stone statue and the lighthouse
   shaded round, the shade sky-blue. 280: in either lit scene pick the DayLight node and drag Hour -- 7 is morning (long shadows one way), 12 noon,
   17.5 sunset (the orange sun the other way, the violet shade), past 18 night; tick Running to let the day run in play. PRESS BUILD first
-  (C# changed in 280 and 281; also in 277). 281: in play press T -- the hour steps forward one hour (Shift+T back) and the Output prints the
-  hour and where the sun is; in the room 18 is the end of the day, so T there goes to night -- Shift+T walks back toward noon.
-  The PC (192.168.1.222) is on feature/petey-268 (last pulled at `a27db6b`; pull to `503598c`): F6 PeteyFightLights / PlazaLights.
+  (C# changed in 280, 281 and 282/283; also in 277). 281: in play press T -- the hour steps forward one hour (Shift+T back) and the Output prints the
+  hour and where the sun is; in the room 18 is the end of the day, so T there goes to night -- Shift+T walks back toward noon. 282 / 283: F6
+  assets/Sms/Enemy/BossTelesa/KingBooFightLights.tscn, then KingBooFight.tscn, for the casino side by side (the sweeps run from the start; the
+  fall through the table lands in the lit rematch); F6 assets/Sms/Rematch/RematchArenaLights.tscn, then RematchArena.tscn, for the rematch (wait
+  for a flash: the bolt's shadow). PRESS BUILD first.
+  The PC (192.168.1.222) is on feature/petey-268 (last pulled at `cede3ed`; pull to `5e39b79`): F6 the four scenes above.

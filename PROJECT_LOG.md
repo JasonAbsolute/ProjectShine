@@ -17158,3 +17158,92 @@ None switches the key off; Enabled off: the hour steps, the sun stays; DebugStep
 Knobs: `DayLight` > A debug key > DebugKey / DebugStepHours. Not done: the hour on screen (a HUD line) or in the pause menu; a gamepad binding;
 Running by default; the moon; the plaza's sea at sunset; an SMS-painted sunset for PeteyFight; a hue-only paint blend; Petey and the piranhas lit by
 Godot; the lives question; the seagulls.
+
+### 282 -- KING BOO'S CASINO LIT THE GODOT WAY, its own scene: `KingBooFightLights.tscn` (code `5e39b79`, 2026-12-01 23:17 PST)
+
+**Jaysonn** (after 281): "can you also add this lighting effects to king boo? i want you to get creative with the lightinng in the casino and such. same
+with the rematch fight and ill see what you made when i come back make sure to make them thier own scene. and make it still visible and nothing is
+getting lost in the light or dark."
+
+**`assets/Sms/Enemy/BossTelesa/KingBooFightLights.tscn`** INHERITS `KingBooFight.tscn` (every edit there follows; the original untouched) and swaps the
+light. The room's own dark: no sky (the room is closed), a dim violet fill (0.52, 0.32, 0.6) x 0.5 so the shade stays violet, ACES, glow over 1.1,
+saturation 1.1. **The CHANDELIER**: the DirectionalLight3D turned warm (1, 0.93, 0.8) x 1.15, 68 deg up from the fight camera's side (+z), one
+orthogonal shadow map over the room -- the drum's shadow, Mario's, the slot machine's, King Boo's fruit; a cool **FILL** (0.8, 0.66, 1) x 0.35 from 25
+deg up, no shadows, so the drum's side and whatever faces the camera stay readable (78 deg alone left the drum's side black). **THE LIGHT SHOW**
+(`SmsCasinoLights.cs`, new, [Tool]): the game paints three coloured spots drifting over the star wall as texture animations (the btks' 600 / 850 / 930
+frames); here they are three REAL `SpotLight3D`s -- red (1, 0.2, 0.3), amber (1, 0.8, 0.3), violet (0.6, 0.4, 1) -- hung 42 m up on an 8 m ring,
+energy 100 (a spot's energy falls off with distance; 100 puts a readable disc on a wall 45 m away), 14 deg, range 120, shadows, each swinging round
+the room on the game's period (20 / 28.33 / 31 s; the middle one the other way) while its disc climbs the 32.9 m star wall and comes back down over
+the table (13 / 17 / 23 s; WallHeightLow -10 .. WallHeightHigh 26). The painted spots on the wall are off (`SpotStrength` 0; the knob stays). Each
+sweep skips Mario's layer and lights it through a shadowless TWIN on that layer alone (`SmsLightTwin.cs`, new: Make / Sync), so he never
+shadow-maps himself under them. And the finishes, by surface name: MARBLE (`_Dairi*`: roughness 0.45, specular 0.5), GOLD (`_gold*` / `_gld*`: metal
+1, roughness 0.35), FELT (`red` / `grn`: 0.95), STARS (`ster`: metal 0.7, 0.4), all shaded per pixel with the game's texture, the paint off; the
+switch pads and the pond left alone; **King Boo's slot machine** -- its frame is BLACK in the game's 8x8 swatch (black, red, gold), a hole under real
+light -- a glossy LACQUER (roughness 0.28, specular 0.8) the chandelier and the sweeps glint on, its drums matte. 23 surfaces. **The WALL and the
+CEILING shaded** (`SmsBossWall.cs` "Lit (282)" group; `BossWallLit.gdshader`, new): the lit shader takes the star texture's OWN colour as the wall's
+albedo (x `WallAlbedoTint` (1, 0.8, 0.45) toward the game's violet; the first try multiplied the game's dark register (96, 73, 96) in and rendered
+black) with the scene's lights falling on it, a share of itself as its own light (`WallSelfLit` 0.15) and the gold stars glinting (`StarGlow` 0.35),
+so the wall never goes black; the ceiling (map.glb carries no normals) is rebuilt with flat per-triangle normals (`WithFlatNormals`) and shaded per
+pixel (`CeilingRoughness` 0.35, `CeilingPaintKept`) -- the black lid is a marble ring round a dark dome now. **KING BOO'S GLOW AS A LIGHT**
+(`SmsGhostLight.cs`, new): an `OmniLight3D` riding with `BossTelesa` (0.75, 0.82, 1) x 8 over 22 m, a little under his middle, lighting the table
+under him and whoever comes near; out while he hides (`IsHidden`, or his Model invisible), back over 0.35 s when he appears; a slow breath. **Mario**
+the stylised way (276, `MarioLight`: the chandelier's mask drops his layer, his CharacterSun copies it, shadow proxies, the shade ray against the
+middle disc's drum). **The fall-through**: `RematchExit.ArenaScene` -> the LIT rematch, so the whole evening stays lit.
+
+**A Godot bug met and worked round.** Every lit casino run ended with `BUG, indexing did not unpair geometries from light` x6 and, from the third
+run, a crash at the scene change -- the game's own path when Mario falls through to the rematch. Hunted with scene variants on the GPU: no sweeps 0,
+sweeps without twins 0 (full masks), Mario plain (no layer change) 0; with both 6. Then freeing the lights one at a time: each SWEEP printed twice
+(instance_set_scenario and instance_set_base both check), the twins and the BooLight clean. The engine (renderer_scene_cull.cpp): `_instance_pair`
+adds a geometry to an omni / spot light's set only when the light's cull mask meets the geometry's layer, `_instance_unpair` removes it only when
+they STILL meet; 276 moves Mario to layer 2 after he spawns, so the sweeps (every layer but 2) had paired his meshes on layer 1 and could never
+unpair them. `SmsLightTwin.SetLayers` / `SetCullMask` (used by `SmsCharacterLight` and `Make`): the change is made with the thing hidden for the
+instant -- same frame, nothing seen -- so it unpairs under the old masks and pairs again under the new. 0 BUG lines and no crash since, the casino ->
+rematch change in one run included. C# changed: PRESS BUILD.
+
+**Verified** -- `kingboo282.gd` (headless) 41/41 with 283's (below). GPU: `probe_lights282.gd` (eight casino renders: the wall black -> its own colour;
+the fill added; the intro ride awaited -- the centre disc comes down 27 m in ~17 s, then King Boo appears; the show's moment picked by scanning the
+sweeps' clock for two discs on the far wall in the fight camera's view) -> `shots282/compare282.png` (the game's painted room beside the lit one:
+the fight camera, high over the table, Mario, the wall, the ceiling).
+
+Knobs: the Environment; the DirectionalLight3D (the chandelier); FillLight; CasinoLights (SweepsOn, the three colours, SweepEnergy, SweepAngleDeg,
+SweepRange, SweepShadows, MountHeight, MountRadius, WallRadius, WallHeightLow/High, SweepPeriods, ClimbPeriods, SweepSpeed; LitDiscs and the
+finishes; LacquerRoughness / LacquerSpecular); BooLight (Energy, FadeSeconds, Breath, the omni range / colour); KingBooArena > BossWall > Lit (282)
+(LitRoom, WallAlbedoTint, WallSelfLit, StarGlow, WallRoughness, CeilingRoughness, CeilingPaintKept, WallShaderLit); MarioLight (276's). F6 this,
+then F6 `KingBooFight.tscn`, for the two side by side.
+
+### 283 -- THE REMATCH LIT THE GODOT WAY, its own scene: `RematchArenaLights.tscn` (code `5e39b79`, 2026-12-01 23:17 PST)
+
+**`assets/Sms/Rematch/RematchArenaLights.tscn`** INHERITS `RematchArena.tscn` (the sky, the fight, the intro, the Bomb Boos, the embers, the scorch
+marks, 209's lights-follow-the-sky all follow; the original untouched). ACES; the violet fill a notch lower ((0.4, 0.33, 0.66) x 0.5) so the shadows
+read; the glow a notch lower (0.5 over 0.9: King Boo's white and the bolts bloom, the lit floor does not); the thin violet fog as 210's. **The
+MOON**: the arena's sun turned to 55 deg up from the south-east (its light runs toward (-0.45, -0.82, -0.36): from behind the fight camera's side,
+so Mario and the Bomb Boos throw their shadows away from the camera; the arena's own came from 50 deg up the other way), blue-violet (0.62, 0.66, 1)
+x 0.9 (was 0.6), a half-degree disc, one orthogonal shadow map; `ArenaLighting` reads it as its BASE and adds the sky's flashes and the fire from
+there, as before. (The first turn wrote the Transform3D's nine numbers as columns and pointed the moon UP -- `probe_normals283.gd` caught it; the
+tscn's nine are the basis ROWS.) **LIGHTNING THAT THROWS SHADOWS** (`SmsStormLight.cs`, new): a `DirectionalLight3D` reading `ArenaLighting`'s
+FlashNow / FlashColorNow / FinalBlendRead / PeaceBlendRead; on the frame a flash rises past `StrikeAt` (0.08) it swings to a new place in the sky
+(a random heading, `BoltElevationMin..Max` 38..70 deg up; `Seed` 0 = a different storm each time), its energy = flash x `BoltEnergy` (2.2) x (1 -
+fire) x (1 - peace), the cloud's colour whitened 0.55, invisible between flashes (no shadow pass then): the rocks, Mario, King Boo and the Bomb Boos
+throw one hard shadow across the floor for the instant of the strike, each strike from somewhere else; none under the fire sky or the peaceful
+night. It skips Mario's layer and lights him by a shadowless twin. **King Boo's glow as a light**: `SmsGhostLight` on `KingBoo` (0.72, 0.72, 1) x 5
+over 24 m with a soft fall-off (1.4; at 10 the floor under him washed white and the moon's shadows drowned), out through his teleports and splits
+(his Model hidden). **Mario** the stylised way on LAYER 3 (`ActorLayer` 4) -- not 276's layer 2, which is `SmsScorchMarks`' floor layer there (the
+decals would stain him); the shade ray against the arena's broken wall (`m2`). The storm's and the moon's twins light layer 3.
+
+**Verified** -- `kingboo282.gd` (headless) 41/41 for both scenes: the casino's dark, the chandelier (68 deg, shadows), the fill (25 deg, none), the
+wall on BossWallLit with its knobs on the material, the ceiling's 2 surfaces per pixel with normals, 3 sweeps (shadows, Mario's layer skipped) with
+3 twins (shadowless, his layer alone, the same look) hung 42 m up on an 8 m ring, the clock running and the discs on the 32.9 m wall, each sweep
+aimed at its disc, 23 surfaces lit by kind, Mario stylised (11 shadow proxies), BooLight out while King Boo hides / on at his place when he shows /
+out when his Model goes / back when it returns, the exit at the lit rematch; the rematch's ACES, the sky kept, glow 0.5 / 0.9, the moon 55 deg up
+toward (-0.45, -0.82, -0.36) taken as ArenaLighting's base, Mario's 18 meshes on layer 3 with layer 2 still in the moon's mask, BooLight 5 / 24 /
+1.4 on KingBoo, the storm light found with its twin on layer 3, over 2886 frames the bolt's energy = flash x 2.2 x (1 - fire) x (1 - peace) every
+frame and invisible on all 1071 dark frames, strikes 6 -> 14 in 20 s each within 38..70 deg; the ORIGINALS: `KingBooFight.tscn` without the new
+nodes, its wall unshaded, its exit at `RematchArena.tscn`; `RematchArena.tscn`'s sun as it was, no StormLight / BooLight / MarioLight. `petey276.gd`
+46/46 and `plaza279.gd` 28/28 still (SmsCharacterLight changed). GPU: `probe_lights282.gd` (three rematch renders) -> `shots282/compare283.png`
+(the arena as it was beside the lit one: behind Mario, high, Mario close, and a strike beside the shared sky).
+
+Knobs: the Environment; the DirectionalLight3D (the moon); ArenaLighting (the flashes' strength, the fire's and the night's colours, as before);
+StormLight (BoltEnergy, Whiten, BoltElevationMin/Max, StrikeAt, Seed, CharacterLayer); BooLight (Energy, FadeSeconds, Breath, UseGlow, UseOpacity,
+the omni range / colour); MarioLight (276's). F6 this, then F6 `RematchArena.tscn`, for the two side by side. Not done: the originals' look (the game's
+painted rooms stay as they were); Petey and the piranhas lit by Godot; an SMS-painted sunset for PeteyFight; a hue-only paint blend; the hour on
+screen; the lives question; the seagulls; episode 5's flying Petey.
