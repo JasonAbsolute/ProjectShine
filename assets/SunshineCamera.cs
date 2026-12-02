@@ -619,8 +619,17 @@ public partial class SunshineCamera : Node3D
         if (_ibFrames > 0) _p.Inbetween(target, _ibFrames);
         else _p.CopyFrom(target);
         if (_autoChaseOff > _p.AutoChaseCompleteFrame) _autoChaseOff = _p.AutoChaseCompleteFrame;
-        // occlusion (MARIO_FLAG_OCCLUDED): the game reads the framebuffer at his screen point; a ray from the eye to his waist stands in
-        _occluded = RayHits(M(_posU), M(_md.PosU + new Vector3(0f, 80f, 0f)));
+        // occlusion (MARIO_FLAG_OCCLUDED): the game reads the framebuffer at his screen point; a ray from the eye to his waist stands in.
+        // 284: the ray starts at the NEAR PLANE, not at the eye -- what lies before the near plane is never drawn, so it never covers him. The
+        // casino's fixed eye (KingBooArena's FightCamera, 2450 u out) stands a hair OUTSIDE the room wall's collision (2449.95 u): a ray from the
+        // eye crossed the wall at once and read Mario as hidden through the whole fight, so his silhouette (263) lay deep blue over every part of
+        // him behind another part -- the FLUDD through his cap, his arm through his body (Jaysonn: "blue hollow points mario has while fighting casino").
+        {
+            Vector3 eyeM = M(_posU), waistM = M(_md.PosU + new Vector3(0f, 80f, 0f));
+            Vector3 toWaist = waistM - eyeM;
+            float reach = toWaist.Length(), nearM = M(_viewNearU);
+            _occluded = reach > nearM && RayHits(eyeM + toWaist * (nearM / reach), waistM);
+        }
         if (_deadDemo && !_hellDemo) CtrlNormalDeadDemo();   // 216: isNormalDeadDemo -> ctrlNormalDeadDemo_ in place of the mode's control (cameragc.cpp 910)
         else if (_mode == SmsCamKind.LNormal) CtrlL();
         else if (SmsCamKinds.IsTalkKind(_mode)) CtrlTalk();
