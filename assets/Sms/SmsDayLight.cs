@@ -16,6 +16,8 @@ using Godot;
 ///   FollowerAnchor + the light's heading x FollowerHeight x tan(90 deg - elevation).
 /// [Tool]: drag Hour in the inspector and the scene follows in the editor (every other knob too). In play Hour is a property any script may set;
 /// Running advances it HoursPerSecond. Mario's SmsCharacterLight copies the sun's direction, colour and energy every frame, so he follows the hour.
+/// 281: A DEBUG KEY (Jaysonn: "whenever i press T it changes the hour and have it print a debug statement") -- in play, DebugKey (T) steps Hour by
+/// DebugStepHours (Shift + T steps back) and prints the hour and where the sun is to the Output.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -33,6 +35,11 @@ public partial class SmsDayLight : Node
     [Export(PropertyHint.Range, "0,24,0.01")] public float HoursPerSecond = 0.5f;
     [Export(PropertyHint.Range, "0,12,0.1")] public float SunriseHour = 6f;
     [Export(PropertyHint.Range, "12,24,0.1")] public float SunsetHour = 18f;
+
+    [ExportGroup("A debug key")]
+    /// <summary>In play: press this key and Hour steps forward by DebugStepHours (Shift + the key steps back), with a line about the hour and the sun in the Output. None = no key. (281)</summary>
+    [Export] public Key DebugKey = Key.T;
+    [Export(PropertyHint.Range, "0.05,12,0.05")] public float DebugStepHours = 1f;
 
     [ExportGroup("The sun's path")]
     [Export] public NodePath Sun = "../DirectionalLight3D";
@@ -116,12 +123,43 @@ public partial class SmsDayLight : Node
     {
         Apply();
         SetProcess(!Engine.IsEditorHint());
+        SetProcessUnhandledKeyInput(!Engine.IsEditorHint());
     }
 
     public override void _Process(double delta)
     {
         if (!Running || Engine.IsEditorHint()) return;
         Hour = Mathf.PosMod(_hour + (float)delta * HoursPerSecond, 24f);
+    }
+
+    /// <summary>281: the debug key. T steps the hour forward by DebugStepHours, Shift + T back; a held key (its echoes) does not repeat. Unhandled-stage, so a
+    /// menu that takes the key first keeps it. Prints the hour and where the sun is.</summary>
+    public override void _UnhandledKeyInput(InputEvent @event)
+    {
+        if (Engine.IsEditorHint() || DebugKey == Key.None) return;
+        if (@event is not InputEventKey key || !key.Pressed || key.Echo || key.Keycode != DebugKey) return;
+        float step = key.ShiftPressed ? -DebugStepHours : DebugStepHours;
+        Hour = Mathf.PosMod(_hour + step, 24f);
+        GD.Print($"[SMS 281] {Name}: {DebugKey}{(key.ShiftPressed ? " (Shift, back)" : "")} -> {Describe()}");
+        GetViewport()?.SetInputAsHandled();
+    }
+
+    /// <summary>One line: the hour as a clock, the part of the day, the sun's elevation and heading, the colour blends, the sun's colour and energy.</summary>
+    public string Describe()
+    {
+        int hh = Mathf.PosMod(Mathf.FloorToInt(_hour), 24);
+        int mm = Mathf.RoundToInt((_hour - Mathf.Floor(_hour)) * 60f);
+        if (mm >= 60) { mm = 0; hh = (hh + 1) % 24; }
+        if (!_enabled) return $"Hour {_hour:F2} ({hh:D2}:{mm:D2}) -- Enabled is OFF: the hour changed, the lights did not (tick Enabled on this node)";
+        float noon = (SunriseHour + SunsetHour) * 0.5f;
+        string part = Daylight < 0.5f ? "night" : Warmth > 0.5f ? (_hour < noon ? "sunrise" : "sunset")
+            : Mathf.Abs(_hour - noon) <= 0.5f ? "noon" : _hour < noon ? "morning" : "afternoon";
+        Vector3 toSun = -LightDirection;
+        float headingDeg = Mathf.RadToDeg(Mathf.Atan2(toSun.X, toSun.Z));
+        string where = ElevationDeg >= 0f ? $"{ElevationDeg:F1} deg up" : $"{-ElevationDeg:F1} deg under the horizon";
+        var sun = GetNodeOrNull<DirectionalLight3D>(Sun);
+        string sunText = sun != null ? $"colour ({sun.LightColor.R:F2}, {sun.LightColor.G:F2}, {sun.LightColor.B:F2}) x {sun.LightEnergy:F2}" : "no sun node";
+        return $"Hour {_hour:F2} ({hh:D2}:{mm:D2}, {part}) -- the sun {where} toward heading {headingDeg:F0}, its light runs ({LightDirection.X:F2}, {LightDirection.Y:F2}, {LightDirection.Z:F2}); warmth {Warmth:F2}, daylight {Daylight:F2}; {sunText}";
     }
 
     /// <summary>Puts the sun, the fill, the sky and the follower where the hour says. Safe to call any time; a no-op until the node is in a tree.</summary>
@@ -209,6 +247,6 @@ public partial class SmsDayLight : Node
             follower.Position = FollowerAnchor + heading * FollowerHeight * Mathf.Tan(tilt);
         }
         Applied = true;
-        if (DebugPrint) GD.Print($"[SMS 280] {Name}: hour {_hour:F2} elevation {ElevationDeg:F1} warmth {Warmth:F2} daylight {Daylight:F2} light {LightDirection}");
+        if (DebugPrint) GD.Print($"[SMS 280] {Name}: {Describe()}");
     }
 }
