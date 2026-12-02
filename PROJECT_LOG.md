@@ -17247,3 +17247,42 @@ StormLight (BoltEnergy, Whiten, BoltElevationMin/Max, StrikeAt, Seed, CharacterL
 the omni range / colour); MarioLight (276's). F6 this, then F6 `RematchArena.tscn`, for the two side by side. Not done: the originals' look (the game's
 painted rooms stay as they were); Petey and the piranhas lit by Godot; an SMS-painted sunset for PeteyFight; a hue-only paint blend; the hour on
 screen; the lives question; the seagulls; episode 5's flying Petey.
+
+### 282b -- THE CASINO'S TABLE SOFTENED: painted gold, matte marble, a gentler chandelier (code `ce6b0d2`, 2026-12-02 00:01 PST)
+
+**Jaysonn** (back from 282 / 283): "hmm for the casino fight i dont really like how the rotating platform looks it looks to metal and to light and
+dark idk i just dont like it ... so for casino lets do another pass".
+
+What he saw: 282's gold was FULL metal (metallic 1, roughness 0.35), so under the chandelier and the three sweeps it mirrored them -- chrome streaks
+along every trim, a white ring where a sweep's disc crossed the marble, and black where the drum's shadow fell. The finishes are PAINTED now, in
+`SmsCasinoLights.cs`'s defaults: **GOLD** metallic 1 -> 0.25, roughness 0.35 -> 0.55, specular 0.6 -> 0.4 (a sheen on paint, not a mirror);
+**MARBLE** roughness 0.45 -> 0.7, specular 0.5 -> 0.3 (an even cream, no hot spot); **STARS** metallic 0.7 -> 0.2, roughness 0.4 -> 0.6; the felt
+(0.95) and the slot machine's lacquer / drums as they were. **The SWEEPS** 100 -> 60 (`SweepEnergy`): their discs tint the table where they cross it
+instead of blowing it white; on the 32.9 m wall they read as before. And the room's contrast brought in, in `KingBooFightLights.tscn`: **the
+CHANDELIER** 1.15 -> 0.85, a 3-degree lamp (`light_angular_distance` 0.8 -> 3.0: soft shadow edges), `shadow_opacity` 0.7 (a shadow darkens, it does
+not black), `light_specular` 0.5 -> 0.3; **the FILL** 0.35 -> 0.5 and paler ((0.85, 0.74, 1) from (0.8, 0.66, 1)), specular 0.2 -> 0.1 -- the drum's
+dark side lifts; the ambient 0.5 -> 0.65; the glow 0.4 over 1.1 -> 0.3 over 1.3 (the gold stopped blooming). The two lights' directions (68 / 25 deg
+from the fight camera's side), the wall, the ceiling, King Boo's light and Mario's are unchanged. Rejected: keeping the metal and only dimming the
+lights -- a mirror dimmed is still a mirror; the streaks and the blown ring stayed until the gold was painted. C# changed: PRESS BUILD.
+
+**Verified** -- GPU `probe_lights282.gd` -> `shots282/lit_b/` and `shots282/compare282b.png` (282 beside 282b: the fight camera, high over the
+table, Mario on the table; the bottom row the rematch's strike at 2.2 beside 1.3): the gold reads painted, the marble an even cream with no blown
+ring, the shadows grey, the discs tint the table, Mario readable. `kingboo282.gd` (headless) at the new numbers 45/45 (four checks added: the gold
+0.25 / 0.55 / 0.4, the marble 0.7 / 0.3 and the stars 0.2 / 0.6 read off the lit surfaces, the sweeps at 60, the chandelier 0.85 as a 3-degree lamp
+with shadows 70% dark and specular 0.3, the fill 0.5 at (0.85, 0.74, 1), the ambient 0.65, glow 0.3 over 1.3), 0 BUG / unpair lines, no crash across
+the casino -> rematch change.
+
+### 283b -- THE REMATCH'S BOLT QUIETER (code `ce6b0d2`, 2026-12-02 00:01 PST)
+
+**Jaysonn**: "for remtach i like it! i just think the color light effects just need to be not as strong. make sense?"
+
+The one coloured light effect that is new in 283 is the storm light -- the bolt that throws the shadow; at 2.2 in the cloud's own colour it washed
+the whole floor white-magenta for the instant of a strike. In `RematchArenaLights.tscn`, the StormLight node only: **BoltEnergy 2.2 -> 1.3** (the
+strike still throws its shadow, the floor stays stone) and **Whiten 0.8** (the script's default is 0.55: the bolt is nearly white now instead of the
+cloud's magenta / cyan). Nothing else in the rematch touched -- the moon, King Boo's glow, the sky's flashes (209's ArenaLighting, the game's own
+colours) and Mario's light as in 283.
+
+**Verified** -- `compare282b.png`'s bottom row (a strike at 2.2 beside one at 1.3). `kingboo282.gd` 45/45: BoltEnergy 1.3, Whiten 0.8, the bolt's
+colour (0.8, 0.8, 0.8) with no channel under 0.8; over the 20 s sample the energy still = flash x 1.3 x (1 - fire) x (1 - peace) every frame and the
+light invisible on every dark frame. Knobs as 283's: StormLight (BoltEnergy, Whiten, BoltElevationMin/Max, StrikeAt, Seed); the sky's own flash
+strength lives on ArenaLighting as before, should he want those quieter too.
