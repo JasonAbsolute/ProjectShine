@@ -114,10 +114,10 @@ public partial class SmsCharacterLight : Node3D
             if (n is MeshInstance3D mi && mi.Mesh != null) meshes.Add(mi);
         foreach (MeshInstance3D mi in meshes)
         {
-            mi.Layers = ActorLayer;
+            SmsLightTwin.SetLayers(mi, ActorLayer);     // 282: hidden for the instant of the change -- an omni / spot light that had paired him on layer 1 (the casino's sweeps) would otherwise keep a stale pair and crash the room's teardown (SmsLightTwin.SetLayers says why)
             ActorMeshes++;
         }
-        _sun.LightCullMask &= ~ActorLayer;
+        SmsLightTwin.SetCullMask(_sun, _sun.LightCullMask & ~ActorLayer);
 
         // 2. his own sun: the same direction, no shadow map, no fog, no GI
         _light = new DirectionalLight3D

@@ -1,0 +1,80 @@
+[gd_scene load_steps=8 format=3 uid="uid://d283rematchlit"]
+
+[ext_resource type="PackedScene" uid="uid://d157arena" path="res://assets/Sms/Rematch/RematchArena.tscn" id="1_arena"]
+[ext_resource type="Script" uid="uid://dh26r8l4m8d0a" path="res://assets/Sms/SmsCharacterLight.cs" id="2_charlight"]
+[ext_resource type="Script" uid="uid://d0cagyalwmesq" path="res://assets/Sms/SmsGhostLight.cs" id="3_ghost"]
+[ext_resource type="Script" uid="uid://dsjhqcfpoxocv" path="res://assets/Sms/Rematch/SmsStormLight.cs" id="4_storm"]
+[ext_resource type="Material" uid="uid://d208rematchsk" path="res://assets/Sms/Rematch/RematchSky.tres" id="5_sky"]
+
+[sub_resource type="Sky" id="Sky_lit283"]
+sky_material = ExtResource("5_sky")
+
+[sub_resource type="Environment" id="Env_rematch283"]
+resource_name = "283: the rematch's night lit the Godot way -- the same Luigi's Mansion sky (RematchSky.tres, shared: King Boo and the ArenaLighting drive it as before), ACES in place of the linear tonemap, the violet fill a notch lower so the MOON's shadows read (ArenaLighting reads these as its BASE and adds the sky's flashes and the fire from here), the glow a notch under 210's (0.5, from 0.9 up: King Boo's white, the bolts and the fire bloom; the lit floor does not), the thin violet fog as 210's"
+background_mode = 2
+background_color = Color(0.03, 0.015, 0.06, 1)
+sky = SubResource("Sky_lit283")
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.33, 0.66, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.5
+reflected_light_source = 1
+tonemap_mode = 3
+tonemap_white = 6.0
+glow_enabled = true
+glow_levels/2 = 1.0
+glow_intensity = 0.5
+glow_hdr_threshold = 0.9
+glow_hdr_scale = 0.8
+fog_enabled = true
+fog_light_color = Color(0.08, 0.04, 0.14, 1)
+fog_density = 0.006
+fog_sky_affect = 0.0
+
+[node name="RematchArenaLights" instance=ExtResource("1_arena")]
+metadata/_sms_note = "283: THE REMATCH LIT THE GODOT WAY, beside the arena as it was -- this scene INHERITS RematchArena.tscn (every edit there follows: the fight, the intro, the Bomb Boos, the sky, the embers, the scorch marks, 209's lights-follow-the-sky) and swaps the light: ACES, a stronger MOON with crisp shadows (the DirectionalLight3D) over a lower violet fill, King Boo's glow as a light riding with him (BooLight: the floor under him, Mario's face when he comes near), the sky's LIGHTNING as a BOLT that throws hard shadows (StormLight: each flash from a new place in the sky, in step with the clouds), the lava balls' own lights as before, Mario lit the stylised way (MarioLight, 276; his layer is 3 here: layer 2 is the scorch marks' floor). The lit casino's fall-through lands here. F6 this, then F6 RematchArena.tscn, for the two side by side. Knobs: the Environment (the fill, glow), the DirectionalLight3D (the moon), ArenaLighting (the flashes' strength, the fire's and the peaceful night's colours), StormLight (BoltEnergy, its heights, Whiten, Seed), BooLight (Energy, range, colour)."
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = SubResource("Env_rematch283")
+
+[node name="DirectionalLight3D" parent="." index="1"]
+transform = Transform3D(0.619, -0.643, 0.45, 0, 0.574, 0.819, -0.785, -0.507, 0.355, 0, 40, 0)
+light_color = Color(0.62, 0.66, 1, 1)
+light_energy = 0.9
+light_angular_distance = 0.5
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 150.0
+directional_shadow_fade_start = 0.9
+metadata/_sms_note = "283: the MOON -- 208's cool sun made the key light: from the south-east, 55 deg up (its light runs toward (-0.45, -0.82, -0.36): from behind the fight camera's side, so Mario and the Bomb Boos throw their shadows away from the camera; the arena's own sun came from 50 deg up the other way), blue-violet 0.9 (was 0.6), a half-degree disc, one orthogonal shadow map over the arena (50 m across). ArenaLighting reads its colour and energy as the BASE and adds the flashes, the fire and the peaceful night from there."
+
+[node name="MarioLight" type="Node3D" parent="."]
+script = ExtResource("2_charlight")
+Actor = NodePath("../Mario")
+ActorLayer = 4
+ShadeSource = NodePath("../Arena/Model")
+ShadeBatches = "m2"
+metadata/_sms_note = "283: Mario lit the STYLISED way (276): the moon's shadow map never touches his body (his meshes on layer 3 -- not 276's layer 2, which is the scorch marks' floor layer here: the decals would stain him), his CharacterSun copies the moon (and so the flashes and the fire ArenaLighting puts on it), shadow-only copies of his meshes throw his shadow on the floor, a ray toward the moon against the arena's broken wall (m2) tells his shade."
+
+[node name="BooLight" type="OmniLight3D" parent="."]
+light_color = Color(0.72, 0.72, 1, 1)
+light_specular = 0.3
+omni_range = 24.0
+omni_attenuation = 1.4
+script = ExtResource("3_ghost")
+Follow = NodePath("../KingBoo")
+Offset = Vector3(0, -0.8, 0)
+Energy = 5.0
+metadata/_sms_note = "283: KING BOO'S GLOW AS A LIGHT -- a pale violet-white light riding with him (a little under his middle), x his Glow knob: a soft pool on the floor under him, Mario's face when he comes near, the Bomb Boos' black backs. Energy 5 over 24 m with a soft fall-off (1.4): a glow, not a floodlight -- at 10 the floor under him washed white and the moon's shadows drowned. Out while his Model is hidden (the teleports, the splits), back over FadeSeconds; a slow breath. No shadows."
+
+[node name="StormLight" type="DirectionalLight3D" parent="."]
+light_color = Color(0.9, 0.9, 1, 1)
+light_energy = 0.0
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 150.0
+directional_shadow_fade_start = 0.9
+script = ExtResource("4_storm")
+BoltEnergy = 2.2
+CharacterLayer = 4
+metadata/_sms_note = "283: LIGHTNING THAT THROWS SHADOWS -- the sky's flashes (ArenaLighting's FlashNow, the same clock as the clouds) as a bolt from a new place in the sky each strike (a random heading, 38..70 deg up; Seed 0 = a different storm each time), BoltEnergy at the flash's peak, the cloud's colour whitened: the rocks, Mario, King Boo and the Bomb Boos throw one hard shadow for the instant of the strike. None under the fire sky or the peaceful night. Mario is lit by its shadowless twin (layer 3)."
