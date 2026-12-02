@@ -17095,3 +17095,43 @@ Knobs: `DirectionalLight3D` (colour / energy / shadow reach -- the direction in 
 ambient energy = its brightness, glow, saturation), each surface's `Lit_*` material (tick Vertex Color > Use As Albedo to multiply the paint back in),
 `gen_plaza_lights279.py`'s HIDE / KEEP / METAL / WET / PAINT sets. Not done: a hue-only paint blend (the vertex colour's chroma without its shading);
 the sunset on the plaza; an SMS-painted sunset for PeteyFight; Petey and the piranhas lit by Godot; the lives question; the seagulls.
+
+### 280 -- THE TIME OF DAY: SmsDayLight, a knob on both lit scenes; the plaza at 7:30 / 12 / 17:30 (code `cdcaec6`, 2026-12-01 20:33 PST)
+
+**Jaysonn** (after 279 reached his PC): "so in this version of petey and plaza with these lights mario always looks the same depending where the
+light is coming down? so if more right like morning it will cast one way vs sunset it casts the other?" -- yes (the CharacterSun copies the sun's
+rotation each frame; its colour it copied once, at setup). Then: "Render morning vs noon vs sunset on the plaza; add a time-of-day knob to the lit
+levels." Mid-pass: "also i messed up the lights can you set it back to 278?" -- on his PC `assets/PlazaLights.tscn` and `PeteyFightLights.tscn` were
+hand-edited (and `assets/characters/MarioEntry.tres`, his, left alone); the two scenes' diff saved to `lights_edit_before_280_reset.patch` in his
+clone's root, then `git checkout --` both back to `bf9dbae` (278 / 279 as committed). The knob gained an `Enabled` switch from it: off, the sun /
+fill / sky are his to set by hand again.
+
+**`assets/Sms/SmsDayLight.cs`** (new, [Tool], a plain Node named `DayLight` in both scenes): drag **Hour** (0..24) and the scene follows, in the
+editor and in play. It drives what the scenes already have -- the `DirectionalLight3D` (direction, colour, energy, disc), the `WorldEnvironment`
+(the ambient fill; the procedural sky's top and horizon), optionally the sky sheets' `sunset_mix` (`SkySheets`) and a `Follower` (the room's
+RoofShadow ring). Two **Path**s. ARC (the plaza): an equinox arc, sunrise at `SunriseHour` 6 on one side, noon at `NoonHeadingDeg` /
+`NoonElevationDeg` = 150 / 60 = Level.tscn's own sun (so Hour 12 IS 279, to the digit), sunset at `SunsetHour` 18 on the other side, night after;
+`MirrorPath` swaps the sides. TILT (the room): the hole in the roof only sees one heading, so the sun stays on heading 53.13 (its light toward
+(-0.8, -0.6)) and LEANS from 85.5 to 75 deg elevation = 4.5 -> 15 deg off vertical: 12 IS 277b's noon, 18 IS 278's sunset; the colours follow a
+virtual overhead arc (90 cos h). The colour: `Warmth` = smoothstep(`WarmStartDeg` 25, `WarmEndDeg` 2, elevation) takes the sun from `NoonSunColor`
+(1, 0.97, 0.92) to `LowSunColor` = 278's orange (1, 0.62, 0.34), the fill from `NoonAmbient` to `LowAmbient` = 278's dusk violet (0.5, 0.44, 0.64),
+the sky's horizon to (1, 0.58, 0.3) and its top to (0.42, 0.32, 0.6); `Daylight` = smoothstep(`NightBelowDeg` -6, 0, elevation) fades the sun's
+energy to 0 and the fill to `NightAmbient` (0.12, 0.14, 0.24) x 0.25. `Running` + `HoursPerSecond` 0.5 run the clock in play (off by default).
+Read-only exports show the sums (ElevationDeg, Warmth, Daylight, LightDirection, Applied). The room's node overrides the energies (1.5 / 2.0), the
+disc (0.8 deg at noon), the fill (0.64, 0.72, 0.88) x 0.9 / 0.7 and the sky, so its two ends are 277b and 278 exactly; RoofShadow is placed by the
+formula now (anchor (0, 20, 0) + the heading x 40.4 x tan(lean): 10.825 m at 18 where 278 had the rounded 10.82). `SmsCharacterLight` copies the
+sun's COLOUR every physics frame beside its direction -- Mario goes orange with the plaza.
+
+**The pictures** -- `petey268/shots280/compare280.png`: 279's four cameras at 7:30 (the sun 19 deg up on the sunrise side, a little warm, long shadows
+one way), 12:00 (279 exactly) and 17:30 (6.5 deg up on the far side: the orange sun, the violet fill, the warm horizon, the shadows the other way; the
+Pianta statue lit from behind, the lighthouse's lit side moved round, Mario orange on the fountain walk). `compare280_room.png`: the room at 12 (277b)
+and 18 (278), the fight camera and up through the hole. **Verified** -- `daylight280.gd` (headless) 22/22: noon IS 279 (the sun (-0.25, -0.866,
+0.433), 0.85, (1, 0.97, 0.92); the fill (0.6, 0.7, 0.92) x 0.4) and 18 IS 278 (15.00 deg down (-0.8, -0.6), orange at 2.0, a 1.2 deg disc, the dusk
+fill x 0.7, sunset_mix 1); 7.5 -> 19.4 deg and 17.5 -> 6.5 deg (an equinox arc with a 60 deg noon); morning and sunset headings opposite (dot
+-0.96), both off noon's; the sunset colours; 18.6 night; the CharacterSun's colour; Running moved the hour; Enabled off let go and on took hold.
+`petey276.gd` 46/46 (the ring check reads the ray's position), `plaza279.gd` 28/28. C# changed: PRESS BUILD.
+
+Knobs: `DayLight` > Hour (both scenes), Enabled (off = hand-set), Running / HoursPerSecond, MirrorPath, the colours and the two elevations.
+Not done: the hour in the pause menu or on a debug key; a sunrise / sunset that runs by itself in play (Running is off); the moon (night is a dark
+fill, no light); the plaza's sea at sunset (the sea bed's teal paint stays as it is); an SMS-painted sunset for PeteyFight; a hue-only paint blend;
+Petey and the piranhas lit by Godot; the lives question; the seagulls.

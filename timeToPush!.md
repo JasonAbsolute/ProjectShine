@@ -2135,7 +2135,7 @@ scene and shader loaded and drawn once at boot under a "Loading..." cover, the c
   hit on the Rematch boss no longer freeze (the PC: 1.4 s and 1.9 s before, under 50 ms now). Knobs on the SmsWarmup autoload (Enabled, LoadingText,
   the lists). Skipped in headless runs. The PC (192.168.1.222) is on this branch, built.
 
-### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-279) -- Petey Piranha, passes one to nine; the plaza lit
+### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-280) -- Petey Piranha, passes one to nine; the plaza lit; the hour
 SMS 268: Jaysonn: "lets start the next boss battle of petey piranha". His room (the game's biancoBoss: the inside of the big windmill -- map, collision,
 sky) and Petey in it, ripped from the disc with MeltyTool on the PC: the fall-in, the wait with his head homing on Mario, the pivot, the bite (Mario
 thrown), the vomit's clips with the mouth weak point read out. A sixth Level Select poster, "Petey Piranha". New: assets/Sms/Enemy/SmsBossPakkun.cs,
@@ -2184,8 +2184,11 @@ shadow instead, the shadow range 80 m, the pancake 40 m, Mario's shade probe rea
 through a sunset_mix uniform the painted room leaves at 0). 279: THE PLAZA LIT THE ODYSSEY WAY beside the painted one -- assets/PlazaLights.tscn
 inherits Level.tscn (the test level) with the light swapped: one sun with real shadows, a sky-blue fill, ACES; the plaza's 42 surfaces on lit
 materials over Levels/Plaza/PlazaLit.res (the mesh with real normals; the glb's were noise), the painted shadow decals hidden
-(assets/Sms/Map/SmsHiddenSurface.gdshader), the env pipes metal, the sea bed's teal kept, MarioLight. Still open: the seagulls (not yet, per Jaysonn).
-- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` / `c1d791d` / `51afdaf`, 271 code `56c553a` (271a the Goobles) / `45c3590` (271b the dust) / `1dbff32` (271c the sounds) / `84b89d0` (271d the breath), 274 code `3c5363b` (the music, the fog, the splash's water), 275 code `6c76a77` (the light, the balloons), 276 code `04535f9` (PeteyFightLights, the glb's normals) / `b9af108` (276b: Mario the stylised way) / `f1d1986` (276c: ShadeEnergy 0.7), 277 code `eb3390d` (the mouth for real, the gargle, the shafts' depth, the Odyssey light) / `8ca49ed` (WindmillLight.tscn's uid, the PC editor's) / `998aa89` (277b: the floor's shade from every camera) / `fbba2ed` (278: the lit room at sunset) / `3e58132` (279: the plaza lit the Odyssey way), 272 code `d2eab07` (the light, the effects, the dissolve), then this file's own commit.
+(assets/Sms/Map/SmsHiddenSurface.gdshader), the env pipes metal, the sea bed's teal kept, MarioLight. 280: THE TIME OF DAY -- assets/Sms/SmsDayLight.cs,
+a DayLight node in both lit scenes: drag Hour (0..24) and the sun's direction, colour and energy, the fill and the sky follow (the plaza on an
+arc, noon = 279; the room leaning down its one heading, 12 = 277b, 18 = 278); Mario's CharacterSun copies the sun's colour each frame; Enabled
+off = hand-set. Still open: the seagulls (not yet, per Jaysonn).
+- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` / `c1d791d` / `51afdaf`, 271 code `56c553a` (271a the Goobles) / `45c3590` (271b the dust) / `1dbff32` (271c the sounds) / `84b89d0` (271d the breath), 274 code `3c5363b` (the music, the fog, the splash's water), 275 code `6c76a77` (the light, the balloons), 276 code `04535f9` (PeteyFightLights, the glb's normals) / `b9af108` (276b: Mario the stylised way) / `f1d1986` (276c: ShadeEnergy 0.7), 277 code `eb3390d` (the mouth for real, the gargle, the shafts' depth, the Odyssey light) / `8ca49ed` (WindmillLight.tscn's uid, the PC editor's) / `998aa89` (277b: the floor's shade from every camera) / `fbba2ed` (278: the lit room at sunset) / `3e58132` (279: the plaza lit the Odyssey way) / `cdcaec6` (280: the time-of-day knob), 272 code `d2eab07` (the light, the effects, the dissolve), then this file's own commit.
 - PR: https://github.com/JasonAbsolute/ProjectShine/pull/19 -> main. Squash-merge as the others were.
 - To try 268 + 269: press the editor's Build first (C# changed). The Level Select's fifth poster, PETEY PIRANHA: you drop into the windmill 12 m in
   front of him as he crashes down; he gets up and waits, his head following you. Walk up to his face: the bite flings you. Stand behind him: he turns
@@ -2212,5 +2215,7 @@ materials over Levels/Plaza/PlazaLit.res (the mesh with real normals; the glb's 
   one warm sun, crisp shadows, a bright even fill, no haze; 277b: the floor's ring of shade is the same from every camera; 278: sunset -- the sun
   low and orange, the shade dusk violet, an evening sky through the hole. 279: F6 assets/PlazaLights.tscn, then F6 assets/Level.tscn -- the same
   plaza, the Odyssey light beside the game's painted one: real shadows off every building and off you, the stone statue and the lighthouse
-  shaded round, the shade sky-blue. Press the editor's Build first (C# changed in 277; not in 277b / 278 / 279).
-  The PC (192.168.1.222) is on feature/petey-268 (last pulled at `8ca49ed`; pull to `3e58132`): F6 PeteyFightLights / PlazaLights.
+  shaded round, the shade sky-blue. 280: in either lit scene pick the DayLight node and drag Hour -- 7 is morning (long shadows one way), 12 noon,
+  17.5 sunset (the orange sun the other way, the violet shade), past 18 night; tick Running to let the day run in play. PRESS BUILD first
+  (C# changed in 280; also in 277).
+  The PC (192.168.1.222) is on feature/petey-268 (last pulled at `bf9dbae`; pull to `cdcaec6`): F6 PeteyFightLights / PlazaLights.
