@@ -17286,3 +17286,34 @@ colours) and Mario's light as in 283.
 colour (0.8, 0.8, 0.8) with no channel under 0.8; over the 20 s sample the energy still = flash x 1.3 x (1 - fire) x (1 - peace) every frame and the
 light invisible on every dark frame. Knobs as 283's: StormLight (BoltEnergy, Whiten, BoltElevationMin/Max, StrikeAt, Seed); the sky's own flash
 strength lives on ArenaLighting as before, should he want those quieter too.
+
+### 284 -- THE BLUE SEE-THROUGH SHAPES ON MARIO IN THE CASINO FIGHT: his silhouette was on all fight long (code `b8eed66`, 2026-12-02 01:00 PST)
+
+**Jaysonn**: "can you fix the blue hollow points mario has while fighting casino?"
+
+**What they were.** His SILHOUETTE (263, TSilhouette: a deep-blue (0, 0x27, 0x77) overlay on every mesh of his, drawn with the depth test inverted --
+only where something is in front of a part of him -- for when he is hidden behind the map), ON through the whole casino fight while he stood in plain
+view. With it on, every part of him behind another part of HIM drew in that blue at alpha 0.5: the FLUDD through his cap, the water through the
+tank's shell, his arm through his body -- blue see-through shapes riding on Mario, in the game's casino and the lit one alike (the probe found the
+overlay on all 19 of his meshes in both rooms).
+
+**Why.** The camera's occlusion test (`SunshineCamera`, MARIO_FLAG_OCCLUDED: the game peeks the framebuffer at Mario's screen point; the port
+casts a ray from the eye to his waist (80 u up) against the camera's layer) ran from the EYE. The casino's fixed camera (KingBooArena's
+FightCamera, the game's teiten camera D2) stands 2450 u (32.9124 m) from the table's centre, and the room wall's collision (`BossWall`, a concave
+polygon with backface collision) is at 2449.95 u (32.9118 m): the eye sits 0.05 u -- 0.6 mm -- OUTSIDE the wall, so the ray crossed it at once, at
+the eye itself (`probe_sil284.gd`: the hit at (-0.0002, 8.06, -32.9118) from every spot on the table), and read him as occluded every frame of the
+fight; the silhouette's alpha climbed to its 128 and stayed. The intro ride was clean (its demo camera writes the view; no occlusion test runs under
+it), so the blue came on with the fight and never left.
+
+**Fix.** The ray starts at the camera's NEAR PLANE (the kind's NearClip, 10 u = 13.4 cm) along the eye -> waist line: what lies before the near plane
+is never drawn and so never covers him -- the same reason the game's framebuffer never held that wall. One place, `SunshineCamera.cs`; a waist nearer
+than the near plane reads as not occluded. The silhouette itself is untouched: a wall between the camera and him still brings it on, and it still
+fades out the game's slow way. C# changed: PRESS BUILD.
+
+**Verified** -- `sil284.gd` (headless, both casinos) 12/12: the fight on, the eye at 32.9124 m with the wall's collision at 32.9118 m (a ray from the
+eye itself still hits BossWall), MarioOccluded false and no overlay; Mario on the table in plain view, false; a StaticBody3D wall put between the eye
+and him, true with the overlay's alpha at 0.30 after 5 s; the wall gone, false with the alpha falling 0.22 -> 0.14 over 3 s. `waterdrive263.gd`
+28/28 still (the silhouette through a real wall in the Hillside Cave Secret, the water's silhouette pass with it). GPU: `probe_mario284.gd` before and
+after -> `shots284/compare284.png` (the fight camera on Mario, spraying, close from behind, beside King Boo): the FLUDD a pack again, Mario solid.
+Not changed: the FLUDD's own look under the lit room (its shell is the game's translucent one), the switch pads' blue glow while a disc turns (the
+game's TEVREG0 add, 153).
