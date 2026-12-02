@@ -17317,3 +17317,51 @@ and him, true with the overlay's alpha at 0.30 after 5 s; the wall gone, false w
 after -> `shots284/compare284.png` (the fight camera on Mario, spraying, close from behind, beside King Boo): the FLUDD a pack again, Mario solid.
 Not changed: the FLUDD's own look under the lit room (its shell is the game's translucent one), the switch pads' blue glow while a disc turns (the
 game's TEVREG0 add, 153).
+
+### 282c -- THE CASINO, FLASHIER: the table darker, the sweeps' beams in a haze, the slot machine's marquee and follow spot (code `c7b8198`, 2026-12-02 02:07 PST)
+
+**Jaysonn**: "the lighting is alittle too bright on the roullte wheel ground and the slot machine could have some better lights on it. lets ake the
+lights that circle around a bit more pronouced. we want it to feel kinda flashy and casino like."
+
+**The table** (`KingBooFightLights.tscn`): the three lights that reach it come down a notch each -- ambient 0.65 -> 0.5, the chandelier 0.85 -> 0.7
+(its direction, its 3-degree lamp and its 70% shadows as 282b left them), the fill 0.5 -> 0.4. The table reads 13-19% darker in the renders (the game
+camera's lower half: mean 174 -> 150; from above: 157 -> 127), nothing blown (0.07% of the pixels at or over 245), the felt and the gold still read.
+The painted finishes of 282b are untouched.
+
+**The sweeps** (`SmsCasinoLights.cs` defaults): SweepEnergy 60 -> 75 (282's 100 blew the table white; under the darker table 75 reads strong and stays
+coloured), SweepEdgeSoftness 1 -> 0.6 (a crisper disc: spot_angle_attenuation), and a new SweepBeam 4 -- each sweep's light_volumetric_fog_energy, so
+the BEAMS show in the air. For that the scene's Environment carries a THIN HAZE: volumetric fog on, density 0.015, white, no emission / ambient / GI
+in it (it only scatters the lights), length 128 m (the room is 66). The chandelier and the fill get light_volumetric_fog_energy 0 (a directional light
+would whiten the whole haze); BooLight 0.35 (a faint glow round King Boo in the air). volumetric_fog_enabled off = the discs alone. `SmsLightTwin.Sync`
+now forces a twin's fog energy to 0: the fog ignores cull masks, so a twin carrying the source's fog energy drew the beam twice.
+
+**The slot machine's lights** (`SmsCasinoLights.cs`, a new export group "The slot machine's lights (in play)"; SlotLightsOn off = the machine as 282b
+left it). Built in _Ready once the Slot node (`KingBooArena/BossTelesa/Slot`) is found, its Frame and Drums meshes measured live in the machine's own
+space, its front the side toward the FightCamera's Eye:
+- a MARQUEE of 38 bulbs round the reels' window -- BulbsAcross 12 along the top band and the bottom band, BulbsDown 7 down each pillar -- one
+  MultiMeshInstance3D of unshaded 0.3 m spheres (BulbRadius) whose instance colours are the albedo; warm white (1, 0.86, 0.55) and red (1, 0.22, 0.18)
+  by turns; every third bulb LIT at x6 (BulbBrightness: over 1, so the glow blooms it), the rest at x0.3 (BulbDim: the dark bulbs still read as
+  bulbs); the lit set steps along at 6 Hz (MarqueeChaseHz) -- the classic chase. The bottom band sits 65% of the way from the frame's foot to the
+  drums' foot (the frame stands on a plinth). Children of the Slot node: they ride with it and hide with it.
+- two MARQUEE GLOWS: OmniLight3Ds at the window's top corners a little before the face (MarqueeGlowEnergy 3, MarqueeGlowRange 12, no shadows), pulsing
+  warm <-> red against each other over MarqueePulseSeconds 1.2 (energy 0.6..1 of 3): the frame and the table before it catch the bulbs' light. Children
+  of the Slot too.
+- a FOLLOW SPOT: a SpotLight3D hung MountHeight 42 m up on the MountRadius 8 m ring on the camera's side, aimed at the machine's centre every frame
+  wherever King Boo carries it (FollowSpotEnergy 45, FollowSpotAngleDeg 17, colour (1, 0.96, 0.88), FollowSpotShadows on with Mario's layer off its
+  mask and a shadowless FollowSpotTwin on his layer, FollowSpotBeam 3 in the haze). Fades out over 0.35 s while the Slot is hidden (invisible at 0),
+  back in when it shows. A child of CasinoLights; RebuildSweeps spares it.
+- Readouts: Bulbs, MarqueeStep, MarqueeGlows, FollowSpot, FollowSpotTarget, BulbColour(i), BulbLit(i).
+The game's own casino (`KingBooFight.tscn`) is untouched: no haze, no marquee there. C# changed: PRESS BUILD.
+
+**Verified** -- `kingboo282.gd` (headless) 61/61, 16 checks new: the ambient 0.5, the chandelier 0.7 and the fill 0.4 with no fog energy; the haze
+(density 0.015, white, no light of its own); the sweeps at 75 with edge 0.6 and beam 4, their twins at beam 0; BooLight 0.35; the marquee's 38 bulbs
+under the Slot node as one unshaded MultiMesh, warm / red by turns, 12 or 13 lit at x6 and the rest at x0.3 (the instance buffer itself is not
+readable under the headless renderer -- the dummy renderer's set/get_instance_transform and _color are no-ops -- the GPU renders show it), the
+chase stepping 6 times a second over 3 steps; the two glows at the window's corners (x +/-5.6, y 7.67 in the machine's space) pulsing 1.8..3.0 through
+12 colours; the follow spot 42 m up on the ring on the camera's side, 17 deg, 45, aimed within 1e-4 of the machine's centre (4.1 m from the Slot
+node's origin), its twin shadowless on Mario's layer, out while the Slot is hidden and back after; the game's casino without haze or marquee. 0
+SCRIPT ERROR / unpair / crash lines across the casino -> rematch -> originals change. GPU: `probe_lights282.gd` -> `shots282/lit_c2/` and
+`shots282/compare282c.png` (282b beside 282c from the game camera and from above; the machine close; looking up into the beams): the table darker,
+the marquee round the reels, the glows on the frame, the follow spot's pool on the plinth and its column in the haze, the sweeps' colour on the walls
+and in the air. Tuned once between renders: BulbRadius 0.17 -> 0.3, BulbBrightness 4 -> 6, FollowSpotBeam 1.2 -> 3, SweepBeam 1 -> 4, the fog's
+density 0.01 -> 0.015, the bottom band up the plinth (the first render's bulbs were small, the beams faint, the bottom bulbs under the frame).
