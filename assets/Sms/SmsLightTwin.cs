@@ -60,13 +60,16 @@ public static class SmsLightTwin
         if (shown) l.Visible = true;
     }
 
-    /// <summary>The source's look onto the twin (its transform follows by itself: the twin is a child at the identity).</summary>
+    /// <summary>The source's look onto the twin (its transform follows by itself: the twin is a child at the identity). The twin adds NO volumetric fog:
+    /// a light's beam in the fog is drawn for every light whatever its cull mask (the fog is not geometry), so a twin with the source's fog energy would
+    /// draw the beam twice (282c: the casino's sweeps show their beams in a thin haze).</summary>
     public static void Sync(Light3D source, Light3D twin)
     {
         if (source == null || twin == null) return;
         foreach (string p in Common) twin.Set(p, source.Get(p));
         if (source is OmniLight3D) foreach (string p in Omni) twin.Set(p, source.Get(p));
         if (source is SpotLight3D) foreach (string p in Spot) twin.Set(p, source.Get(p));
+        twin.LightVolumetricFogEnergy = 0f;
         twin.Visible = source.Visible;
     }
 }
