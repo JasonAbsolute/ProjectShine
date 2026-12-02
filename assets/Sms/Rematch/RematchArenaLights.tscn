@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://d283rematchlit"]
+[gd_scene load_steps=8 format=3 uid="uid://cpm1wqxiospil"]
 
 [ext_resource type="PackedScene" uid="uid://d157arena" path="res://assets/Sms/Rematch/RematchArena.tscn" id="1_arena"]
 [ext_resource type="Script" uid="uid://dh26r8l4m8d0a" path="res://assets/Sms/SmsCharacterLight.cs" id="2_charlight"]

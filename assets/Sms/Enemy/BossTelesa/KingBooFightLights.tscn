@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://d282kbfightlit"]
+[gd_scene load_steps=7 format=3 uid="uid://cplttj54t5pil"]
 
 [ext_resource type="PackedScene" uid="uid://d264kbfight" path="res://assets/Sms/Enemy/BossTelesa/KingBooFight.tscn" id="1_fight"]
 [ext_resource type="Script" uid="uid://dh26r8l4m8d0a" path="res://assets/Sms/SmsCharacterLight.cs" id="2_charlight"]
