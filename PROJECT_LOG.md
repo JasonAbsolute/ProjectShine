@@ -17135,3 +17135,26 @@ Knobs: `DayLight` > Hour (both scenes), Enabled (off = hand-set), Running / Hour
 Not done: the hour in the pause menu or on a debug key; a sunrise / sunset that runs by itself in play (Running is off); the moon (night is a dark
 fill, no light); the plaza's sea at sunset (the sea bed's teal paint stays as it is); an SMS-painted sunset for PeteyFight; a hue-only paint blend;
 Petey and the piranhas lit by Godot; the lives question; the seagulls.
+
+### 281 -- THE HOUR ON A KEY: T steps SmsDayLight's Hour in play and prints where the sun is (code `503598c`, 2026-12-01 20:47 PST)
+
+**Jaysonn** (after 280's knob): "Put Hour on a debug key make it whenever i press T it changes the hour and have it print a debug statment."
+
+**`SmsDayLight.cs`**: a "debug key" export group -- `DebugKey` (T; None = no key; the project binds nothing to T) and `DebugStepHours` (1). In play
+`_UnhandledKeyInput` catches it (the unhandled stage: a menu that takes the key first keeps it; nothing in the editor): **T** steps Hour forward by
+the step, **Shift+T** back, 24 wraps to 0, the key's release and a held key's echoes do nothing. Each press prints one line:
+`[SMS 281] DayLight: T -> Hour 13.00 (13:00, afternoon) -- the sun 56.8 deg up toward heading 122, its light runs (-0.47, -0.84, 0.29); warmth 0.00,
+daylight 1.00; colour (1.00, 0.97, 0.92) x 0.85` -- the clock, the part of the day (morning / noon / afternoon / sunrise / sunset / night), the sun's
+elevation (or "N deg under the horizon") and compass heading, the two blends, the sun's colour x energy. With Enabled off the line says the hour
+changed and the lights did not. `Describe()` builds it; `DebugPrint`'s per-apply line uses it too. The room's node sits at 18, so T there goes
+straight to night (19: the sun's energy 0); Shift+T walks back toward noon. C# changed: PRESS BUILD.
+
+**Verified** -- `daylight281.gd` (headless) 17/17, the key sent the REAL way (an `InputEventKey` through `Input.parse_input_event`, caught by the
+node's own `_UnhandledKeyInput`; headless Godot does deliver it, no fallback needed): T at noon -> 13 and the sun moved (60 -> 56.8 deg, heading
+150 -> 122); the release and the echo do nothing; Shift+T -> 12 (the noon sun to the digit) and 11; T at 23.5 wraps to 0.5; Y does nothing; DebugKey
+None switches the key off; Enabled off: the hour steps, the sun stays; DebugStepHours 2.5 -> 15.5; the room: T at 18 -> 19 night, Shift+T twice ->
+17 with the sun back at 1.51. `daylight280.gd` 22/22 still. The print lines are in the run's log (`grep 'SMS 281'`).
+
+Knobs: `DayLight` > A debug key > DebugKey / DebugStepHours. Not done: the hour on screen (a HUD line) or in the pause menu; a gamepad binding;
+Running by default; the moon; the plaza's sea at sunset; an SMS-painted sunset for PeteyFight; a hue-only paint blend; Petey and the piranhas lit by
+Godot; the lives question; the seagulls.
