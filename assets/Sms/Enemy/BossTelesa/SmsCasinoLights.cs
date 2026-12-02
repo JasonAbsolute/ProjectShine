@@ -8,9 +8,10 @@ using System.Collections.Generic;
 /// each swinging round the room on its own slow period (the btks' 20 / 28 / 31 s), its disc running up and down the star wall and across the table's
 /// rim, over Mario, over King Boo and his fruit, throwing their shadows -- while the chandelier (the scene's DirectionalLight3D, steep and warm)
 /// keeps the table itself readable and King Boo's own glow lights what is near him (SmsGhostLight). Two jobs, both on knobs:
-///   THE DISCS' MATERIALS (in play): the roulette discs' surfaces by kind -- MARBLE (the _Dairi* drum and rims: glossy, the lights glint on it),
-///     GOLD (the _gold* / _gld* trims: metal, the lights' colour in them), FELT (the red and green squares: matte), STARS (the gold stars on the felt:
-///     half metal) -- shaded per pixel with the game's texture, the paint off; the switch pads (the roulette script's own, they glow) and the pond are
+///   THE DISCS' MATERIALS (in play): the roulette discs' surfaces by kind -- MARBLE (the _Dairi* drum and rims: a soft stone, a low sheen), GOLD
+///     (the _gold* / _gld* trims: painted gold with a quarter of metal in it -- 282b; 282's full metal read as chrome, "too metal and too light and
+///     dark"), FELT (the red and green squares: matte), STARS (the gold stars on the felt: a touch of metal) -- shaded per pixel with the game's
+///     texture, the paint off; the switch pads (the roulette script's own, they glow) and the pond are
 ///     left alone. King Boo's SLOT MACHINE too: its frame is black in the game's swatch, a hole under real light, so it becomes a glossy LACQUER
 ///     (the lights glint on it, its shape reads); its drums matte. LitDiscs off = the discs and the slot machine as the game draws them.
 ///   THE SWEEPS (in play and in the editor; built nodes, never saved): SweepsOn, their colours, SweepEnergy (a Godot spot's energy falls off 1/distance:
@@ -28,13 +29,16 @@ public partial class SmsCasinoLights : Node3D
     [ExportGroup("The discs' materials (in play)")]
     [Export] public bool LitDiscs = true;
     [Export] public NodePath Arena = "../KingBooArena";
-    [Export(PropertyHint.Range, "0,1,0.01")] public float MarbleRoughness = 0.45f;
-    [Export(PropertyHint.Range, "0,1,0.01")] public float MarbleSpecular = 0.5f;
-    [Export(PropertyHint.Range, "0,1,0.01")] public float GoldMetallic = 1f;
-    [Export(PropertyHint.Range, "0,1,0.01")] public float GoldRoughness = 0.35f;
+    /// <summary>282b (Jaysonn: the table "looks too metal and too light and dark"): the finishes are PAINTED now -- the gold a quarter metal and rough
+    /// (a sheen, not chrome), the marble matte-ish with a low specular (no blown highlights), the stars barely metal. 282 shipped gold 1 / 0.35,
+    /// marble 0.45 / 0.5, stars 0.7 / 0.4.</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")] public float MarbleRoughness = 0.7f;
+    [Export(PropertyHint.Range, "0,1,0.01")] public float MarbleSpecular = 0.3f;
+    [Export(PropertyHint.Range, "0,1,0.01")] public float GoldMetallic = 0.25f;
+    [Export(PropertyHint.Range, "0,1,0.01")] public float GoldRoughness = 0.55f;
     [Export(PropertyHint.Range, "0,1,0.01")] public float FeltRoughness = 0.95f;
-    [Export(PropertyHint.Range, "0,1,0.01")] public float StarsMetallic = 0.7f;
-    [Export(PropertyHint.Range, "0,1,0.01")] public float StarsRoughness = 0.4f;
+    [Export(PropertyHint.Range, "0,1,0.01")] public float StarsMetallic = 0.2f;
+    [Export(PropertyHint.Range, "0,1,0.01")] public float StarsRoughness = 0.6f;
     /// <summary>King Boo's slot machine: its frame is painted BLACK by the game (srot_waku.png: black, red, gold) and black under real light is a hole -- so it is a LACQUERED black here: glossy, the chandelier and the sweeps glint on it and its shape reads.</summary>
     [Export(PropertyHint.Range, "0,1,0.01")] public float LacquerRoughness = 0.28f;
     [Export(PropertyHint.Range, "0,1,0.01")] public float LacquerSpecular = 0.8f;
@@ -77,7 +81,7 @@ public partial class SmsCasinoLights : Node3D
 
     private bool _sweepsOn = true, _shadows = true;
     private Color _c0 = new(1f, 0.2f, 0.3f), _c1 = new(1f, 0.8f, 0.3f), _c2 = new(0.6f, 0.4f, 1f);
-    private float _energy = 100f, _angle = 14f, _edge = 1f, _range = 120f;
+    private float _energy = 60f, _angle = 14f, _edge = 1f, _range = 120f;     // 282b: 60 (282 shipped 100 -- the discs blew the table white where they crossed it; now they tint it)
     private readonly List<SpotLight3D> _sweeps = new(); private readonly List<Light3D> _twins = new(); private readonly List<Vector3> _targets = new();
     private float _t; private bool _ready;
 
@@ -171,7 +175,7 @@ public partial class SmsCasinoLights : Node3D
                 if (slot && path.Contains("Frame")) { m.Roughness = LacquerRoughness; m.Metallic = 0f; m.MetallicSpecular = LacquerSpecular; m.ResourceName = "Lit_lacquer " + nm; }
                 else if (slot) { m.Roughness = 0.7f; m.Metallic = 0f; m.MetallicSpecular = 0.3f; m.ResourceName = "Lit_drum " + nm; }
                 else if (nm.Contains("dairi")) { m.Roughness = MarbleRoughness; m.Metallic = 0f; m.MetallicSpecular = MarbleSpecular; m.ResourceName = "Lit_marble " + nm; }
-                else if (nm.Contains("gold") || nm.Contains("gld")) { m.Roughness = GoldRoughness; m.Metallic = GoldMetallic; m.MetallicSpecular = 0.6f; m.ResourceName = "Lit_gold " + nm; }
+                else if (nm.Contains("gold") || nm.Contains("gld")) { m.Roughness = GoldRoughness; m.Metallic = GoldMetallic; m.MetallicSpecular = 0.4f; m.ResourceName = "Lit_gold " + nm; }
                 else if (nm.Contains("ster")) { m.Roughness = StarsRoughness; m.Metallic = StarsMetallic; m.MetallicSpecular = 0.5f; m.ResourceName = "Lit_stars " + nm; }
                 else if (nm.Contains("red") || nm.Contains("grn")) { m.Roughness = FeltRoughness; m.Metallic = 0f; m.MetallicSpecular = 0.2f; m.ResourceName = "Lit_felt " + nm; }
                 else { m.Roughness = 0.9f; m.Metallic = 0f; m.ResourceName = "Lit " + nm; }

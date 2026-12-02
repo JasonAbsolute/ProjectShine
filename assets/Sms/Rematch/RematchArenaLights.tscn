@@ -75,6 +75,7 @@ directional_shadow_mode = 0
 directional_shadow_max_distance = 150.0
 directional_shadow_fade_start = 0.9
 script = ExtResource("4_storm")
-BoltEnergy = 2.2
+BoltEnergy = 1.3
+Whiten = 0.8
 CharacterLayer = 4
-metadata/_sms_note = "283: LIGHTNING THAT THROWS SHADOWS -- the sky's flashes (ArenaLighting's FlashNow, the same clock as the clouds) as a bolt from a new place in the sky each strike (a random heading, 38..70 deg up; Seed 0 = a different storm each time), BoltEnergy at the flash's peak, the cloud's colour whitened: the rocks, Mario, King Boo and the Bomb Boos throw one hard shadow for the instant of the strike. None under the fire sky or the peaceful night. Mario is lit by its shadowless twin (layer 3)."
+metadata/_sms_note = "283: LIGHTNING THAT THROWS SHADOWS -- the sky's flashes (ArenaLighting's FlashNow, the same clock as the clouds) as a bolt from a new place in the sky each strike (a random heading, 38..70 deg up; Seed 0 = a different storm each time), BoltEnergy at the flash's peak, the cloud's colour whitened: the rocks, Mario, King Boo and the Bomb Boos throw one hard shadow for the instant of the strike. None under the fire sky or the peaceful night. Mario is lit by its shadowless twin (layer 3). 283b (Jaysonn: 'the color light effects just need to be not as strong'): BoltEnergy 1.3 from 2.2 and Whiten 0.8 from 0.55 -- the strike still throws its shadow, the floor no longer goes white, and the bolt is nearly white instead of the cloud's magenta / cyan."
