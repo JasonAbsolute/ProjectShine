@@ -616,9 +616,9 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public bool SlotLitFinish = true;
     [Export] public Color SlotMarkColor = new Color(1f, 0.78f, 0.25f, 0.9f), SlotRingColor = new Color(1f, 0.72f, 0.3f, 0.9f), SlotSmokeColor = new Color(0.1f, 0.08f, 0.12f, 0.95f);
     /// <summary>285b (Jaysonn: the break "feels like meh ... add some effect and maybe screen shake"): the landing's WEIGHT -- the camera shake (x the game's super
-    /// hip-drop shake; 0 = none), the thud under the glass break (Petey's body-slam landing; empty = none) and how loud, the floor's stone chips kicked up, how
-    /// much harder the shards fly (x). The flash and the dust wave come with them.</summary>
-    [Export(PropertyHint.Range, "0,4,0.1")] public float SlotLandShake = 1.6f;
+    /// hip-drop shake; 0 = none -- 285c: 0.8 from 1.6, Jaysonn: "less screen shake"), the thud under the glass break (Petey's body-slam landing; empty = none)
+    /// and how loud, the floor's stone chips kicked up, how much harder the shards fly (x). The flash and the dust wave come with them.</summary>
+    [Export(PropertyHint.Range, "0,4,0.1")] public float SlotLandShake = 0.8f;
     [Export] public string SlotThudSe = "MSD_SE_BS_BSPAKU_FALL_END";
     [Export(PropertyHint.Range, "-12,12,0.5")] public float SlotThudDb = 6f;
     [Export(PropertyHint.Range, "0,40,1")] public int SlotDebris = 14;

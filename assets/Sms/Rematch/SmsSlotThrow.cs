@@ -51,7 +51,7 @@ public partial class SmsSlotThrow : Node3D
     /// of the landing -- the camera SHAKES (the game's super hip-drop shake x LandShake), a THUD under the glass (ThudSe: Petey's body-slam landing, + ThudDb), a
     /// FLASH of light on the floor (a white-gold ring in a quarter second), a wide DUST wave (DustPuffs grey puffs out along the floor, DustColor) under the black
     /// smoke, the floor's debris (DebrisCount stone chips kicked up), and the shards flung harder (ShardKick x).</summary>
-    public float LandShake = 1.6f; public string ThudSe = "MSD_SE_BS_BSPAKU_FALL_END"; public float ThudDb = 6f;
+    public float LandShake = 0.8f; public string ThudSe = "MSD_SE_BS_BSPAKU_FALL_END"; public float ThudDb = 6f;   // 285c: 0.8 from 1.6 (Jaysonn: "less screen shake")
     public int DustPuffs = 40, DebrisCount = 14; public Color DustColor = new(0.42f, 0.4f, 0.5f, 0.85f), FlashColor = new(1f, 0.92f, 0.7f, 1f);
     public float ShardKick = 1.35f;
     public int ShakesStarted { get; private set; }
