@@ -17461,3 +17461,10 @@ the conjured throw / the miss / the reel hit / the drop as before, and SplitFace
 restarted after a death: no machine, his first move from the roster, the camera chased to 1.00; with SlotThrowAfterMiss on, the machine Rising then Held
 then thrown. 0 SCRIPT ERROR / unpair / crash lines. GPU: `probe_slot285.gd` -> `shots285/b/` and `shots285/compare285b.png` (the hold clear of the floor
 with its shadow under it; the crash with the dust wave, the chips and the shards flung high; the flash's quarter second fell between the probe's frames).
+
+### 285c -- the slot machine's landing shake halved (code `6dcabec`, 2026-12-02 22:48 PST)
+
+**Jaysonn**: "ok less screen shake." SlotLandShake (`SmsKingBooRematch.cs`) and `SmsSlotThrow.LandShake` default 0.8 from 1.6: the crash's camera shake is
+0.8 x the game's super hip-drop landing (1.6 x before). The scale multiplies the shake's angles only (`SmsCameraShake.Start` -> `Set`: amp x scale); its
+length is the game's. Nothing else of the landing changed (the thud, the flash, the dust wave, the stone chips, the shards as 285b left them); 0 = no shake.
+C# changed: PRESS BUILD. A default's change only -- `slot285.gd` reads ShakesStarted, not the scale; not re-run.
