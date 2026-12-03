@@ -14,6 +14,24 @@ public partial class LevelSelect : Control
 {
     [Export] public LevelEntry[] Levels = System.Array.Empty<LevelEntry>();
 
+    /// <summary>288 (Jaysonn, redoing the video: "level select should only show king boo for the video"): the roster cut down for a recording --
+    /// <see cref="VideoLevels"/> on the screen in place of Levels. In force when this knob is on OR the Player Select's VideoMode knob was (that one
+    /// travels on GameData.VideoMode and is the one to tick for the whole way through the menus; this one is for running this screen on its own).
+    /// Off = every level in Levels.</summary>
+    [Export] public bool VideoMode = false;
+
+    /// <summary>288: the levels shown in video mode (King Boo). Empty = Levels, so a blank list cannot leave the screen bare.</summary>
+    [Export] public LevelEntry[] VideoLevels = System.Array.Empty<LevelEntry>();
+
+    /// <summary>Video mode is on: this screen's knob or the Player Select's.</summary>
+    public bool InVideoMode => VideoMode || (GameData.Instance != null && GameData.Instance.VideoMode);
+
+    /// <summary>288: the levels on the screen this time, poster for poster (Levels or VideoLevels, less the null slots). The hand's index and a pick's
+    /// are into THIS list.</summary>
+    private readonly System.Collections.Generic.List<LevelEntry> _roster = new();
+    /// <summary>The levels on the screen this time (for the drives).</summary>
+    public int PosterCount => _buttons.Count;
+
     /// <summary>Container the posters are added to. Defaults to a child named "Portraits".</summary>
     [Export] public NodePath PortraitsContainerPath = "Portraits";
 
@@ -76,7 +94,7 @@ public partial class LevelSelect : Control
     [Export(PropertyHint.Range, "0.2,0.9,0.05")] public float StickThreshold = 0.5f;
     [Export(PropertyHint.Range, "0.0,0.6,0.05")] public float StickRelease = 0.3f;
     /// <summary>A build marker for the drives (read in the built DLL before a run).</summary>
-    public const string BuildMarker = "SMS255_LEVEL_SELECT_PAD_A";
+    public const string BuildMarker = "SMS288_LEVEL_SELECT_VIDEO";
 
     private Container _portraits;
     private Control _selectHand;
@@ -117,8 +135,8 @@ public partial class LevelSelect : Control
         int start = 0;
         string from = GameData.Instance?.ReturnFromScene;
         if (!string.IsNullOrEmpty(from))
-            for (int i = 0; i < Levels.Length; i++)
-                if (Levels[i] != null && SmsReturnSpot.ScenePath(Levels[i].ScenePath) == from) { start = i; break; }
+            for (int i = 0; i < _roster.Count; i++)
+                if (SmsReturnSpot.ScenePath(_roster[i].ScenePath) == from) { start = i; break; }
         if (_buttons.Count > 0)
         {
             start = Mathf.Clamp(start, 0, _buttons.Count - 1);
@@ -152,6 +170,7 @@ public partial class LevelSelect : Control
         foreach (var child in _portraits.GetChildren())
             child.QueueFree();
         _buttons.Clear();
+        _roster.Clear();
 
         if (PosterScene == null)
         {
@@ -159,9 +178,11 @@ public partial class LevelSelect : Control
             return;
         }
 
-        for (int i = 0; i < Levels.Length; i++)
+        // 288: the video's roster in place of the full one (when it names anything)
+        var source = InVideoMode && VideoLevels.Length > 0 ? VideoLevels : Levels;
+        for (int i = 0; i < source.Length; i++)
         {
-            var entry = Levels[i];
+            var entry = source[i];
             if (entry == null)
                 continue;
 
@@ -171,10 +192,11 @@ public partial class LevelSelect : Control
                 return;
             }
 
-            poster.Name = $"Portrait{i}";
+            int index = _roster.Count;   // the poster's place on the screen (not i: a null slot does not leave a hole)
+            _roster.Add(entry);
+            poster.Name = $"Portrait{index}";
             poster.SetEntry(entry.AsPosterEntry());
 
-            int index = i; // capture per iteration, not the loop variable
             poster.Pressed += () => Confirm(index);
             poster.FocusEntered += () => Highlight(index);
             poster.MouseEntered += () => poster.GrabFocus();
@@ -186,7 +208,7 @@ public partial class LevelSelect : Control
 
     private void Highlight(int index)
     {
-        if (index < 0 || index >= Levels.Length)
+        if (index < 0 || index >= _roster.Count)
             return;
         if (_highlighted >= 0 && _highlighted != index && MoveSound != null && MoveSound.Stream != null)
             MoveSound.Play();                                   // 251b: the hand moves to another level -- the yes / no cursor's click (not on the first highlight)
@@ -261,10 +283,10 @@ public partial class LevelSelect : Control
 
     private async void Confirm(int index)
     {
-        if (_confirming || index < 0 || index >= Levels.Length)
+        if (_confirming || index < 0 || index >= _roster.Count)
             return;
 
-        var entry = Levels[index];
+        var entry = _roster[index];
         if (entry == null || !entry.Unlocked)
             return;
 

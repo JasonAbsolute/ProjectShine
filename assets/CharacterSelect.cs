@@ -11,6 +11,15 @@ public partial class CharacterSelect : Control
 {
     [Export] public CharacterEntry[] Characters = System.Array.Empty<CharacterEntry>();
 
+    /// <summary>288 (Jaysonn, redoing the video: "char select should not show yoshi", "level select should only show king boo for the video"): the
+    /// menus cut down for a recording. On: the characters in <see cref="VideoHidden"/> are left off this screen (Yoshi), and the Level Select reached
+    /// from here shows only its VideoLevels (King Boo) -- this knob is written to GameData.VideoMode as the screen loads, so ticking it HERE does the
+    /// whole way through the menus (the Level Select's own VideoMode knob is for running that screen on its own). Off = the full menus, Yoshi and all.</summary>
+    [Export] public bool VideoMode = false;
+
+    /// <summary>288: the characters left off this screen while <see cref="VideoMode"/> is on.</summary>
+    [Export] public CharacterEntry[] VideoHidden = System.Array.Empty<CharacterEntry>();
+
     /// <summary>Scene to load once a character is confirmed.</summary>
     [Export(PropertyHint.File, "*.tscn")]
     public string LevelToLoad = "res://Levels/Rico4Secrect/Skybox/Rico4Secret.tscn";
@@ -55,10 +64,16 @@ public partial class CharacterSelect : Control
     [Export(PropertyHint.Range, "0.2,0.9,0.05")] public float StickThreshold = 0.5f;
     [Export(PropertyHint.Range, "0.0,0.6,0.05")] public float StickRelease = 0.3f;
     /// <summary>A build marker for the drives (read in the built DLL before a run).</summary>
-    public const string BuildMarker = "SMS255_SELECT_PAD_A";
+    public const string BuildMarker = "SMS288_SELECT_VIDEO";
 
     private AudioStreamPlayer MoveSound, ConfirmSound;
     private int _stickLatch;   // the left stick's last push the hand answered: -1 left, +1 right, 0 centred (ready)
+
+    /// <summary>288: the characters on the screen this time, poster for poster (Characters less the null slots, and less VideoHidden in video mode).
+    /// The hand's index and a pick's are into THIS list, so a character left off does not shift the others onto the wrong poster.</summary>
+    private readonly System.Collections.Generic.List<CharacterEntry> _roster = new();
+    /// <summary>The characters on the screen this time (for the drives).</summary>
+    public int PosterCount => _buttons.Count;
 
     public override void _Ready()
     {
@@ -72,6 +87,10 @@ public partial class CharacterSelect : Control
             _selectHand = GetNodeOrNull<Control>(SelectHandPath);
         if (!FadeOutPath.IsEmpty)
             _fadeRect = GetNodeOrNull<ColorRect>(FadeOutPath);
+
+        // 288: the video's cut-down menus, on or off from this screen's knob for the whole way through (the Level Select reads it)
+        if (GameData.Instance != null)
+            GameData.Instance.VideoMode = VideoMode;
 
         BuildButtons();
 
@@ -118,6 +137,7 @@ public partial class CharacterSelect : Control
         foreach (var child in _portraits.GetChildren())
             child.QueueFree();
         _buttons.Clear();
+        _roster.Clear();
 
         if (PosterScene == null)
         {
@@ -130,6 +150,8 @@ public partial class CharacterSelect : Control
             var entry = Characters[i];
             if (entry == null)
                 continue;
+            if (VideoMode && System.Array.IndexOf(VideoHidden, entry) >= 0)
+                continue;   // 288: not in the video
 
             if (PosterScene.Instantiate() is not CharacterPoster poster)
             {
@@ -137,13 +159,14 @@ public partial class CharacterSelect : Control
                 return;
             }
 
-            poster.Name = $"Portrait{i}";
+            int index = _roster.Count;   // the poster's place on the screen (not i: a character left off does not leave a hole)
+            _roster.Add(entry);
+            poster.Name = $"Portrait{index}";
             poster.SetEntry(entry);
             // 258: back on this screen, the character you played keeps the colour you picked; everyone else starts on their default
             if (GameData.Instance != null && GameData.Instance.SelectedCharacter == entry)
                 poster.SetColor(GameData.Instance.SelectedColor);
 
-            int index = i; // capture per iteration, not the loop variable
             poster.Pressed += () => Confirm(index);
             poster.FocusEntered += () => Highlight(index);
             poster.MouseEntered += () => poster.GrabFocus();
@@ -168,7 +191,7 @@ public partial class CharacterSelect : Control
 
     private void Highlight(int index)
     {
-        if (index < 0 || index >= Characters.Length)
+        if (index < 0 || index >= _roster.Count)
             return;
         if (_highlighted >= 0 && _highlighted != index && MoveSound != null && MoveSound.Stream != null)
             MoveSound.Play();                                   // 251c: the hand moves to another character -- the yes / no cursor's click (not on the first highlight)
@@ -200,10 +223,10 @@ public partial class CharacterSelect : Control
 
     private async void Confirm(int index)
     {
-        if (_confirming || index < 0 || index >= Characters.Length)
+        if (_confirming || index < 0 || index >= _roster.Count)
             return;
 
-        var entry = Characters[index];
+        var entry = _roster[index];
         if (entry == null || !entry.Unlocked)
             return;
 

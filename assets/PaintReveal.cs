@@ -22,6 +22,12 @@ public partial class PaintReveal : TextureRect
 
     [Export] public Color PaintColor = new(0.933f, 0.016f, 0f, 1f);
 
+    /// <summary>288: a thin light rim round the painted shape, in pixels of the stroke map (0 = none). It is drawn where a neighbour is painted and
+    /// this pixel is not, at the same progress, so it grows with the stroke; a black Boo over a dark photo keeps its face. The entry sets it
+    /// (CharacterEntry / LevelEntry StampRim, StampRimColor).</summary>
+    [Export(PropertyHint.Range, "0,8,0.5")] public float RimWidth = 0f;
+    [Export] public Color RimColor = new(1f, 0.97f, 0.9f, 1f);
+
     private ShaderMaterial _mat;
     private float _time;
     private bool _playing;
@@ -100,5 +106,7 @@ public partial class PaintReveal : TextureRect
 
         _mat.SetShaderParameter("progress", progress);
         _mat.SetShaderParameter("paint_color", PaintColor);
+        _mat.SetShaderParameter("rim_px", RimWidth);        // 288
+        _mat.SetShaderParameter("rim_color", RimColor);
     }
 }

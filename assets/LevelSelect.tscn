@@ -109,6 +109,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 Levels = [ExtResource("4_RiccoTowerEntry"), ExtResource("2_HillsideCaveEntry"), ExtResource("12_KingBooEntry"), ExtResource("13_RematchEntry"), ExtResource("15_PeteyEntry"), ExtResource("14_TestEntry")]
+VideoLevels = [ExtResource("12_KingBooEntry")]
 PosterScene = ExtResource("6_poster")
 SelectHandPath = NodePath("SelectHand")
 MoveSoundPath = NodePath("Sfx/Move")

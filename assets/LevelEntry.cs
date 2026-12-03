@@ -29,13 +29,21 @@ public partial class LevelEntry : Resource
     /// <summary>Colour the stamp is painted in.</summary>
     [Export] public Color PaintColor = new(0.933f, 0.016f, 0f, 1f);
 
+    /// <summary>288: a thin light rim round the stamp, in pixels of the stroke map (512 across; ~2.5 is one screen pixel on a poster), drawn as the
+    /// paint goes on so a dark paint still reads over a dark photo -- King Boo's black Boo over his casino picture. 0 = none (the Shine).</summary>
+    [Export(PropertyHint.Range, "0,8,0.5")] public float StampRim = 0f;
+
+    /// <summary>The rim's colour (an off-white, paper).</summary>
+    [Export] public Color StampRimColor = new(1f, 0.97f, 0.9f, 1f);
+
     /// <summary>Set false to show the entry but refuse selection (a locked level).</summary>
     [Export] public bool Unlocked = true;
 
     /// <summary>The poster's entry: the same poster scene the Player Select uses (CharacterPoster) reads a CharacterEntry, so the level's
-    /// art is handed over in one -- the picture where the head goes, the name art above it, the stamp, the lock.</summary>
+    /// art is handed over in one -- the picture where the head goes, the name art above it, the stamp (and its rim), the lock.</summary>
     public CharacterEntry AsPosterEntry() => new CharacterEntry
     {
-        DisplayName = DisplayName, HeadArt = Art, NameArt = NameArt, Portrait = Portrait, StrokeArt = StrokeArt, PaintColor = PaintColor, Unlocked = Unlocked,
+        DisplayName = DisplayName, HeadArt = Art, NameArt = NameArt, Portrait = Portrait, StrokeArt = StrokeArt, PaintColor = PaintColor,
+        StampRim = StampRim, StampRimColor = StampRimColor, Unlocked = Unlocked,
     };
 }

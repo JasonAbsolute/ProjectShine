@@ -169,6 +169,8 @@ public partial class CharacterPoster : Button
             if (Entry.StrokeArt != null)
                 _paint.Texture = Entry.StrokeArt;
             _paint.PaintColor = Entry.PaintColor;
+            _paint.RimWidth = Entry.StampRim;          // 288: the light rim (0 for most)
+            _paint.RimColor = Entry.StampRimColor;
             _paint.Reset();
         }
 
