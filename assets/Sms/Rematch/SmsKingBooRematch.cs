@@ -84,6 +84,10 @@ using System.Linq;
 /// give the fight a 'reset' feel"): a hit on a COPY is the same tumble and no damage (CopyHit); MaxCopies 2 (three of him by the sixth hit); the TELL
 /// (CopyTell: the copy's crown CopyCrownColor instead of gold, or no fangs, or both, or none); and after every hurt -- his and a copy's -- the teleport to
 /// another spot with a full gap there (TeleportAfterHit).
+/// 285 (Jaysonn: "one where he throws the slot machine as the first attack ... the vibe of 'I don't want Mario to use a machine or King Boo to use the machine'"):
+/// THE SLOT MACHINE THROW, his OPENER every fight -- the casino's machine rises out of the floor with him at the fight's start, hangs in his magic before him with
+/// its reels spinning to a jackpot, and his first move lifts it over his head and HURLS it at Mario: an arc, a tumble, a gold ring on the floor, the crash --
+/// the frame in shards, the three reels rolling off across the arena, a jackpot of coins (SmsSlotThrow). Then the roster as before (SlotThrowWeight 0 = never again).
 /// </summary>
 public partial class SmsKingBooRematch : Node3D
 {
@@ -573,6 +577,39 @@ public partial class SmsKingBooRematch : Node3D
     [Export(PropertyHint.Range, "0,0.6,0.01")] public float TornadoInnerRadius = 0.12f;
     [Export(PropertyHint.Range, "0.5,3,0.5")] public float TornadoSpiralCycles = 1f;
     [Export] public float FlingSpeed = 85f, FlingUpK = 0.75f, FlingGraceSeconds = 2f;
+    [ExportGroup("The fight (285): the SLOT MACHINE THROW")]
+    /// <summary>285 (Jaysonn: "one more attack for the rematch -- one where he throws the slot machine as the first attack; the vibe of 'I don't want Mario to use a
+    /// machine or King Boo to use the machine'; the slot machine thrown around and breaking; his first attack every time and then random from there"): the casino's
+    /// slot machine comes down with him. SlotThrowFirst: his FIRST move, every fight -- the machine rises out of the floor WITH him at the fight's start (his spawn
+    /// rise), hangs in his magic in front of him (SlotHoldDistance toward Mario, its bottom SlotHoldClearance over the floor), its reels spinning to a JACKPOT
+    /// through his wait; then the move: a beat (SlotHeldBeat), the wind-up (SlotWindupSeconds: it lifts SlotOverheadLift over his head, leaning back; his clip and
+    /// voice SlotThrowClip / SlotThrowSe; the crown SlotCrownColor through it), the THROW at Mario -- where he is plus SlotLeadSeconds of his run, kept on the
+    /// stone -- an arc of SlotFlightSeconds, SlotArcHeight over the line, SlotTumbleTurns end over end, its shadow and a gold ring pulsing on the floor; the landing
+    /// hits within SlotHitRadius (Mario under SlotHitHeight), the machine BREAKS (SmsSlotThrow: SlotShards of the frame flung out, its three reels ROLLING off at
+    /// SlotReelSpeed for SlotReelRollSeconds -- one running over Mario hurts him, one off the edge falls -- SlotCoins of jackpot, black smoke, a crash, a scorch).
+    /// He goes back to the wait SlotWatchSeconds after the release; the pieces run on their own. It is gone after that: SlotThrowWeight (0) puts the throw in
+    /// the random pool for later -- a fresh machine conjured up out of the floor in front of him (SlotRiseSeconds, spinning SlotSpinSeconds before the wind-up).
+    /// Copies never throw it. A hit on him while he holds it drops it where it is. SlotThrowOn off = the fight as 284 left it.</summary>
+    [Export] public bool SlotThrowOn = true;
+    [Export] public bool SlotThrowFirst = true;
+    [Export(PropertyHint.Range, "0,10,0.5")] public float SlotThrowWeight = 0f;
+    [Export] public PackedScene SlotScene;
+    [Export] public Color SlotCrownColor = new Color(1f, 0.8f, 0.25f);
+    [Export] public string SlotThrowClip = "btelesa_laugh", SlotThrowSe = "MSD_SE_BS_TELESA_V_LAUGH2", SlotCrashSe = "MSD_SE_OBJ_GLASS_BREAK";
+    [Export] public float SlotHoldDistance = 10f, SlotHoldClearance = 1.2f, SlotHeldBeat = 0.4f, SlotRiseSeconds = 0.8f, SlotSpinSeconds = 1.6f;
+    /// <summary>He throws once the reels have LANDED their jackpot (the casino's stop runs 3-5 s from the spin's start: one drum, then the other two), or after this
+    /// much waiting past the beat / the spin -- whichever comes first.</summary>
+    [Export(PropertyHint.Range, "0,8,0.1")] public float SlotJackpotWaitMax = 3f;
+    [Export] public float SlotWindupSeconds = 0.9f, SlotOverheadLift = 6f, SlotFlightSeconds = 1.5f, SlotArcHeight = 6f, SlotTumbleTurns = 1.25f, SlotLeadSeconds = 0.35f, SlotWatchSeconds = 0.4f;
+    [Export] public float SlotHitRadius = 6f, SlotHitHeight = 4f;
+    [Export(PropertyHint.Range, "0,40,1")] public int SlotShards = 12;
+    [Export(PropertyHint.Range, "0,40,1")] public int SlotCoins = 12;
+    [Export] public bool SlotReelsRoll = true;
+    [Export] public float SlotReelSpeed = 9f, SlotReelRollSeconds = 3.5f, SlotReelSpreadDeg = 35f;
+    /// <summary>The machine's finish here: the game draws its frame unlit and black (a hole in this dark arena), so it gets the casino's glossy LACQUER and matte drums
+    /// (the lit casino's own treatment, SmsCasinoLights); off = the game's paint as is.</summary>
+    [Export] public bool SlotLitFinish = true;
+    [Export] public Color SlotMarkColor = new Color(1f, 0.78f, 0.25f, 0.9f), SlotRingColor = new Color(1f, 0.72f, 0.3f, 0.9f), SlotSmokeColor = new Color(0.1f, 0.08f, 0.12f, 0.95f);
     [ExportGroup("The music and the mix (195)")]
     /// <summary>195 (Jaysonn: "lower the volume a bit and throw in the boss music now"): the BOSS MUSIC -- the casino King Boo's theme (MSD_BGM_BOSS, t_boss.com:
     /// 4.2 s in and a 95 s loop, rendered from the game's sequence) on the Music bus, filled into BossMusic by his sound node (set a stream by hand to use another),
@@ -629,6 +666,9 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>164: the smash's tell begins; the Boolossus has landed (whether its body got Mario).</summary>
     [Signal] public delegate void SmashStartedEventHandler();
     [Signal] public delegate void SmashedEventHandler(bool hitMario);
+    /// <summary>285: the slot machine thrown (released), and landed (hit = on Mario).</summary>
+    [Signal] public delegate void SlotThrownEventHandler();
+    [Signal] public delegate void SlotLandedEventHandler(bool hitMario);
     /// <summary>166: the lightning's tell begins; a squeeze has met (whether it shocked Mario).</summary>
     [Signal] public delegate void LightningStartedEventHandler();
     [Signal] public delegate void LightningSqueezedEventHandler(bool hitMario);
@@ -660,8 +700,8 @@ public partial class SmsKingBooRematch : Node3D
     [Signal] public delegate void FlungEventHandler();
     [Signal] public delegate void WindDoneEventHandler(int flings);
 
-    public enum Phase { Hidden, Appear, Laugh, Wait, Hurt, Down, Gone, Vanish, Arrive, Lick, Smash, Lightning, Breath, Fireballs, Wind, IntroRise, IntroLaugh, IntroSink, Split, Mock, Volley, Ambush, Circle }
-    public enum Move { None, Hop, Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle }
+    public enum Phase { Hidden, Appear, Laugh, Wait, Hurt, Down, Gone, Vanish, Arrive, Lick, Smash, Lightning, Breath, Fireballs, Wind, IntroRise, IntroLaugh, IntroSink, Split, Mock, Volley, Ambush, Circle, SlotThrow }
+    public enum Move { None, Hop, Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle, SlotThrow }
     public Phase State { get; private set; } = Phase.Hidden;
     /// <summary>The clip he is on (the assigned one while it is held paused: 167).</summary>
     public string Clip => _anim != null ? (string)(_anim.IsPlaying() ? _anim.CurrentAnimation : _anim.AssignedAnimation) : "";
@@ -685,7 +725,7 @@ public partial class SmsKingBooRematch : Node3D
     public Vector3 CrownRestColor => _crownRest;
     private ShaderMaterial _teethMat;
     /// <summary>A Bomb Boo bursts on him while he waits or licks (not between spots, through the hurt, the down, the entrance).</summary>
-    public bool CanBeHit => State == Phase.Wait || State == Phase.Lick || State == Phase.Smash || State == Phase.Lightning || State == Phase.Breath || State == Phase.Fireballs || State == Phase.Wind || State == Phase.Volley || State == Phase.Circle || (State == Phase.Ambush && _ambushStage == 3 && _riseBroke);   // 201: under the floor he is out of reach
+    public bool CanBeHit => State == Phase.Wait || State == Phase.Lick || State == Phase.Smash || State == Phase.Lightning || State == Phase.Breath || State == Phase.Fireballs || State == Phase.Wind || State == Phase.Volley || State == Phase.Circle || State == Phase.SlotThrow || (State == Phase.Ambush && _ambushStage == 3 && _riseBroke);   // 201: under the floor he is out of reach; 285: a hit through the throw drops the machine
     public bool IsAlive => State != Phase.Down && State != Phase.Gone;
     public int MaterialsCopied => _mats.Count;
     /// <summary>162, for the drives: the lick's stage (-1 none, 0 wind-up, 1 the whip live, 2 the clip's tail, 3 the wait after), the counts, the gap left,
@@ -704,6 +744,14 @@ public partial class SmsKingBooRematch : Node3D
     public int SmashesMade { get; private set; }
     public int SmashHits { get; private set; }
     public SmsBoolossus Boolossus => _boolossus != null && IsInstanceValid(_boolossus) ? _boolossus : null;
+    /// <summary>285, for the drives: the slot machine throws made and how many landed ON Mario; the machine while it lives (held, flying or in pieces); whether he holds
+    /// one now; the move's stage (-1 none, 0 the beat / the spin, 1 the wind-up, 2 thrown, watching); whether the first throw is still due.</summary>
+    public int SlotThrows { get; private set; }
+    public int SlotThrowHits { get; private set; }
+    public SmsSlotThrow SlotThrow => _slotThrow != null && IsInstanceValid(_slotThrow) ? _slotThrow : null;
+    public bool SlotHeld => SlotThrow != null && _slotThrow.IsHeld;
+    public int SlotStage => State == Phase.SlotThrow ? _slotStage : -1;
+    public bool SlotFirstDue => !IsCopy && SlotThrowOn && SlotThrowFirst && SlotThrows == 0;
     public Vector3 CrownColorNow => _crownNow;
     public bool SmashLaunched => _smashLaunched;
     /// <summary>165: the crown's glow now (0 = dark, its colour), how many Boolossi this smash has launched, the last one's approach direction.</summary>
@@ -790,6 +838,7 @@ public partial class SmsKingBooRematch : Node3D
     private Node3D _model; private AnimationPlayer _anim; private Skeleton3D _skel; private int _bBody = -1;
     private readonly List<ShaderMaterial> _mats = new(); private ShaderMaterial _bodyMat, _crownMat; private Vector3 _crownRest = new(1f, 1f, 0f), _crownNow = new(1f, 1f, 0f);
     private SmsBoolossus _boolossus; private float _smashT; private bool _smashLaunched, _smashClipEnded; private int _smashLaunchedCount, _bCrown = -1; private float _smashNextAt, _smashBaseAngle; private Vector3 _lastApproach;
+    private SmsSlotThrow _slotThrow; private float _slotT, _slotSpinDue, _slotHoldDrop, _slotWindupAt, _slotThrownAt; private int _slotStage = -1;   // 285
     private MeshInstance3D _crownGlow; private StandardMaterial3D _crownGlowMat; private float _crownGlowK, _crownShineK, _pulsePhase; private Color _crownGlowColor = new(1f, 1f, 1f);
     private GpuParticles3D _crownSpark; private ParticleProcessMaterial _crownSparkMat; private float _crownFlashT;
     private SmsGhostLightning _lightning; private float _lightningT; private bool _lightningLaunched, _lightningDone;
@@ -929,6 +978,7 @@ public partial class SmsKingBooRematch : Node3D
             else StartAppearClip();
             RiseFxBegin(new Vector3(_introTop.X, _introFloorY, _introTop.Z));                                            // 181: the glow on the stone, the wisps
         }
+        if (SlotFirstDue && SlotThrow == null) SummonSlot(rise: false);                                                   // 285: the casino's slot machine comes up out of the floor with him (it follows his hold point through the rise)
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: appears at {GlobalPosition} ({_hoverOverFloor:F2} m over the floor{(HoverLift != 0f ? $", lifted {HoverLift:F1}" : "")}{(_spawnRise ? $", rising out of the floor over {SpawnRiseSeconds:F1} s" : "")}; the arena's middle {_arenaCentre}, radius {_arenaRadius:F1})");
         MusicCue(BossMusicCues.Fight, "the fight begins");                                                                                         // 195 / 197: the fight's cue (the last chance when the cutscene's never came)
         EmitSignal(SignalName.Spawned);
@@ -2152,7 +2202,7 @@ public partial class SmsKingBooRematch : Node3D
     {
         if (!IsCopy || _revealing || State == Phase.Gone) return;
         if (State == Phase.Vanish || State == Phase.Arrive) { SetOpacity(_opacitySolid); }                 // mid-teleport: shown where it is for the laugh
-        AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle();
+        AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle(); AbortSlotThrow();
         _revealing = true; State = Phase.Laugh; _laughSounded = true; Position = _home; Rotation = new Vector3(0f, _yaw, 0f); _gapT = 0f;   // 191: a mock's rock undone
         PlayClip(BckLaugh);
         if (_sound != null && !string.IsNullOrEmpty(LaughSe)) _sound.Play(LaughSe, LaughDb);
@@ -2168,7 +2218,7 @@ public partial class SmsKingBooRematch : Node3D
     {
         if (!CanBeHit) return false;
         bool midLick = State == Phase.Lick, midSmash = State == Phase.Smash, midLightning = State == Phase.Lightning, midBreath = State == Phase.Breath, midFire = State == Phase.Fireballs || State == Phase.Volley || State == Phase.Circle || State == Phase.Ambush, midWind = State == Phase.Wind;   // 200/201: a volley, a circle or an ambush cut off reads as a fire
-        AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle();
+        AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle(); AbortSlotThrow();
         if (IsCopy) CopyHitsTaken++;                                                                             // 178: a copy takes the hit LIKE the real one -- the tumble, then the teleport -- but no damage
         else { Hp = Math.Max(0, Hp - 1); HitsTaken++; }
         if (IsCopy && CopyMock) { BeginMock(by); return true; }                                                  // 191: the fake LAUGHS IT OFF -- no flinch
@@ -2361,7 +2411,9 @@ public partial class SmsKingBooRematch : Node3D
     {
         if (M() == null) { _gapT = 0.5f; return; }
         Move pick = lick.HasValue ? (lick.Value ? Move.Lick : Move.Hop) : PickMove();
+        if (!lick.HasValue && SlotFirstDue) pick = Move.SlotThrow;                                                        // 285: his first move, every fight
         LastMove = pick;
+        if (pick == Move.SlotThrow) { BeginSlotThrow(); return; }
         if (pick == Move.Smash) { BeginSmash(); return; }
         if (pick == Move.Lightning) { BeginLightning(); return; }
         if (pick == Move.Breath) { BeginBreath(); return; }
@@ -2390,7 +2442,8 @@ public partial class SmsKingBooRematch : Node3D
         if (_rng.NextDouble() < RepositionChance) return Move.Hop;
         float wl = Mathf.Max(0f, LickWeight), ws = SmashOn && SmashScene != null ? Mathf.Max(0f, SmashWeight) : 0f, wg = LightningOn ? Mathf.Max(0f, LightningWeight) : 0f, wb = BreathOn ? Mathf.Max(0f, BreathWeight) : 0f, wf = FireballsOn ? Mathf.Max(0f, FireballWeight) : 0f, ww = WindOn ? Mathf.Max(0f, WindWeight) : 0f, wv = VolleyOn ? Mathf.Max(0f, VolleyWeight) : 0f;
         float wa = AmbushOn ? Mathf.Max(0f, AmbushWeight) : 0f, wc = CircleOn && Circle == null ? Mathf.Max(0f, CircleWeight) : 0f;   // 201: one circle at a time
-        float sum = wl + ws + wg + wb + wf + ww + wv + wa + wc;
+        float wt = SlotThrowOn && SlotThrow == null ? Mathf.Max(0f, SlotThrowWeight) : 0f;                                             // 285: one machine at a time (0 by default: the throw is his opener alone)
+        float sum = wl + ws + wg + wb + wf + ww + wv + wa + wc + wt;
         if (sum <= 0f) return Move.Lick;
         float r = (float)_rng.NextDouble() * sum;
         if (r < wl) return Move.Lick;
@@ -2401,7 +2454,8 @@ public partial class SmsKingBooRematch : Node3D
         if (r < wl + ws + wg + wb + wf + ww) return Move.Wind;
         if (r < wl + ws + wg + wb + wf + ww + wv) return Move.Volley;
         if (r < wl + ws + wg + wb + wf + ww + wv + wa) return Move.Ambush;
-        return Move.Circle;
+        if (r < wl + ws + wg + wb + wf + ww + wv + wa + wc) return Move.Circle;
+        return Move.SlotThrow;
     }
     /// <summary>164: the smash, where he stands: the laugh clip and its voice, the crown pulsing white through the tell, then the Boolossus over Mario.</summary>
     private void BeginSmash()
@@ -2910,6 +2964,115 @@ public partial class SmsKingBooRematch : Node3D
         EnterWait(NextGap());
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: back to the wait after the smash, the next move in {_gapT:F1} s");
     }
+
+    // ------------------------------------------------------------------------------------------------------------------ 285: the slot machine throw
+    /// <summary>The machine made (SmsSlotThrow, a child of the scene, the knobs above as its template) and held at his hold point; <paramref name="rise"/> = conjured
+    /// mid-fight, up out of the floor in front of him (the spawn's machine follows his own rise instead).</summary>
+    private void SummonSlot(bool rise)
+    {
+        if (SlotThrow != null) return;
+        float fy = FloorUnder(Position); if (float.IsNaN(fy)) fy = !float.IsNaN(_floorAtSpot) ? _floorAtSpot : (!float.IsNaN(_introFloorY) ? _introFloorY : Position.Y - _hoverOverFloor);
+        var t = new SmsSlotThrow
+        {
+            Name = $"SlotThrow{SlotThrows + 1}", DebugPrint = DebugPrint, SlotScene = SlotScene, HitRadius = SlotHitRadius, HitHeight = SlotHitHeight, RiseSeconds = SlotRiseSeconds,
+            Shards = SlotShards, Coins = SlotCoins, ReelsRoll = SlotReelsRoll, ReelSpeed = SlotReelSpeed, ReelRollSeconds = SlotReelRollSeconds, ReelSpreadDeg = SlotReelSpreadDeg,
+            MarkColor = SlotMarkColor, RingColor = SlotRingColor, SmokeColor = SlotSmokeColor, CrashSe = SlotCrashSe, ArenaCentre = _arenaCentre, StoneRadius = _stoneRadius, LitFinish = SlotLitFinish,
+        };
+        _slotThrow = t;
+        float halfH = 4.5f;                                                                                                   // the frame's half height (measured once it is built; the hold is re-read each frame after)
+        _slotHoldDrop = (_spawnRise ? _introTop.Y : Position.Y) - (fy + SlotHoldClearance + halfH);
+        t.Summon(GetTree().CurrentScene ?? GetParent(), SlotHoldPoint(), SlotHoldYaw(), rise);
+        if (!IsInstanceValid(t) || t.State == SmsSlotThrow.Phase.Done) { _slotThrow = null; return; }
+        _slotHoldDrop = (_spawnRise ? _introTop.Y : Position.Y) - (fy + SlotHoldClearance + t.MachineSize.Y * 0.5f);
+        t.Landed += hit => { if (!IsInstanceValid(this) || IsQueuedForDeletion()) return; if (hit) SlotThrowHits++; if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the slot machine has landed -- {(hit ? "ON Mario" : "a miss")}"); EmitSignal(SignalName.SlotLanded, hit); };
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the SLOT MACHINE {(rise ? "is conjured up out of the floor" : "comes up with him")} -- held {SlotHoldDistance:F0} m before him, its bottom {SlotHoldClearance:F1} m over the floor (y {fy:F2})");
+    }
+    /// <summary>Where the machine's centre hangs this frame: SlotHoldDistance toward Mario from him, _slotHoldDrop under his node (so its bottom clears the floor by
+    /// SlotHoldClearance when he is at his home height; under the floor with him through the spawn rise).</summary>
+    private Vector3 SlotHoldPoint()
+    {
+        var m = M();
+        Vector3 d = m != null ? m.GlobalPosition - GlobalPosition : -GlobalBasis.Z; d.Y = 0f;
+        d = d.LengthSquared() > 1e-4f ? d.Normalized() : Vector3.Back;
+        return GlobalPosition + d * SlotHoldDistance + Vector3.Down * _slotHoldDrop;
+    }
+    private float SlotHoldYaw()
+    {
+        var m = M();
+        Vector3 d = m != null ? m.GlobalPosition - GlobalPosition : -GlobalBasis.Z; d.Y = 0f;
+        return d.LengthSquared() > 1e-4f ? MathF.Atan2(d.X, d.Z) : 0f;                                                        // the machine's front (+Z) toward Mario
+    }
+    /// <summary>Each frame he holds it: the hold point follows him (his rise, his bob) and turns with Mario.</summary>
+    private void SlotHoldTick()
+    {
+        var t = SlotThrow;
+        if (t == null || !t.IsHeld || t.State == SmsSlotThrow.Phase.Windup) return;
+        t.SetHold(SlotHoldPoint(), SlotHoldYaw());
+    }
+    /// <summary>The move: the machine (conjured if he holds none), a beat or its spin, the wind-up over his head with his clip, the throw at Mario, a short watch.</summary>
+    private void BeginSlotThrow()
+    {
+        State = Phase.SlotThrow; _slotT = 0f; _slotStage = 0; _pulsePhase = 0f; _crownFlashT = 0f; MovesMade++; SlotThrows++; Position = _home;
+        bool had = SlotThrow != null;
+        if (!had) SummonSlot(rise: true);
+        if (SlotThrow == null) { if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: no slot machine to throw -- the move is skipped"); EndSlotThrow(); return; }
+        _slotSpinDue = had ? SlotHeldBeat : SlotRiseSeconds + SlotSpinSeconds;
+        SetCrownGlow(SlotCrownColor, 0f);
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: the SLOT MACHINE THROW {SlotThrows} -- {(had ? $"a beat of {SlotHeldBeat:F1} s" : $"the machine rises and spins for {_slotSpinDue:F1} s")}, the wind-up {SlotWindupSeconds:F1} s, then the throw");
+    }
+    private void SlotThrowTick(float dt)
+    {
+        _slotT += dt;
+        FaceTick(dt);
+        var t = SlotThrow;
+        if (t == null) { EndSlotThrow(); return; }
+        // the crown: gold, pulsing quicker toward the throw (the smash's tell), the flash at the release
+        _crownFlashT -= dt;
+        if (_crownFlashT > 0f) SetCrownGlow(SlotCrownColor, 1.8f);
+        else if (_slotStage < 2)
+        {
+            float hz = CrownPulseHz * Mathf.Lerp(1f, Mathf.Max(1f, CrownPulseQuicken), Mathf.Clamp(_slotT / Mathf.Max(0.1f, _slotSpinDue + SlotWindupSeconds), 0f, 1f));
+            _pulsePhase += dt * hz * MathF.Tau;
+            SetCrownGlow(SlotCrownColor, Mathf.Lerp(0.5f, 1f, 0.5f + 0.5f * MathF.Sin(_pulsePhase - MathF.PI / 2f)));
+        }
+        else SetCrownGlow(SlotCrownColor, Mathf.Max(0f, 1f - (_slotT - _slotThrownAt) / Mathf.Max(0.1f, SlotWatchSeconds)));
+        if (_slotStage == 0 && _slotT >= _slotSpinDue && t.State == SmsSlotThrow.Phase.Held && (!t.ReelsSpinning || _slotT >= _slotSpinDue + SlotJackpotWaitMax))   // the jackpot lands first (the reels' own stop: 3-5 s from the spin), or the cap
+        {
+            _slotStage = 1; _slotWindupAt = _slotT;
+            if (!string.IsNullOrEmpty(SlotThrowClip)) PlayClip(SlotThrowClip);
+            if (_sound != null && !string.IsNullOrEmpty(SlotThrowSe)) _sound.Play(SlotThrowSe);
+            t.BeginWindup(GlobalPosition + Vector3.Up * (SlotOverheadLift + t.MachineSize.Y * 0.5f), SlotWindupSeconds);
+        }
+        else if (_slotStage == 1 && _slotT >= _slotWindupAt + SlotWindupSeconds)
+        {
+            _slotStage = 2; _slotThrownAt = _slotT;
+            var m = M();
+            Vector3 target = m != null ? m.GlobalPosition + new Vector3(m.Velocity.X, 0f, m.Velocity.Z) * SlotLeadSeconds : GlobalPosition + GlobalBasis.Z * 12f;
+            Vector3 c = _arenaCentre; Vector3 off = target - c; off.Y = 0f;
+            float lim = Mathf.Max(2f, _stoneRadius - SlotHitRadius * 0.5f);
+            if (off.Length() > lim) target = new Vector3(c.X, target.Y, c.Z) + off.Normalized() * lim;                                     // kept on the stone
+            float fy = FloorUnder(target); if (float.IsNaN(fy)) fy = m != null ? m.GlobalPosition.Y : (!float.IsNaN(_floorAtSpot) ? _floorAtSpot : target.Y);
+            t.Throw(new Vector3(target.X, fy, target.Z), fy, SlotFlightSeconds, SlotArcHeight, SlotTumbleTurns);
+            _crownFlashT = CrownFlashSeconds;
+            if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: THROWS the slot machine at {target} (Mario at {(m != null ? m.GlobalPosition.ToString() : "?")})");
+            EmitSignal(SignalName.SlotThrown);
+        }
+        else if (_slotStage == 2 && _slotT >= _slotThrownAt + SlotWatchSeconds) EndSlotThrow();
+        else if (_slotStage < 2 && t.IsThrown) { _slotStage = 2; _slotThrownAt = _slotT; }                                                    // dropped (a hit): straight to the watch
+    }
+    private void EndSlotThrow()
+    {
+        SetCrownGlow(_crownGlowColor, 0f); _slotStage = -1;
+        EnterWait(NextGap());
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: back to the wait after the slot machine throw, the next move in {_gapT:F1} s");
+    }
+    /// <summary>A hit while he holds it: the machine falls where it is (and breaks there); the crown back.</summary>
+    private void AbortSlotThrow()
+    {
+        var t = SlotThrow;
+        if (t != null && t.IsHeld) t.Drop();
+        if (State == Phase.SlotThrow) { SetCrownGlow(_crownGlowColor, 0f); _slotStage = -1; }
+    }
     /// <summary>Another spot of the arena: within SpotRadius of its middle (three quarters of the floor's radius), SpotMinFromMario to SpotMaxFromMario from Mario, over floor.
     /// 196 (Jaysonn: "the fake Boos tend to blob up"): and SpotMinFromBoos from every OTHER King Boo (the real one and the copies -- where each is, or where it is going
     /// mid-teleport); 24 draws, the first that clears everything taken, else the one farthest from the others among those that clear Mario and the floor.</summary>
@@ -3152,8 +3315,10 @@ public partial class SmsKingBooRematch : Node3D
         else if (State == Phase.Ambush) AmbushTick(dt);                                                                               // 201
         else if (State == Phase.Circle) CircleTick(dt);                                                                               // 201
         else if (State == Phase.Wind) WindTick(dt);
+        else if (State == Phase.SlotThrow) SlotThrowTick(dt);                                                                         // 285
         else if (State == Phase.Down) DeathTick(dt);                                                                                  // 183
         else if (State == Phase.Mock) MockTick(dt);                                                                                   // 191
+        SlotHoldTick();                                                                                                               // 285: the machine he holds follows him (his rise, his bob, his turn to Mario)
         if (Blink) BlinkTick(dt);
         PlaceFx();
     }
