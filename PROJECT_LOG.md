@@ -17418,3 +17418,46 @@ the mark, the crash, the shards and smoke, a reel rolling, the arena a second on
 mid-air, King Boo behind it, Mario small below). Three rounds between renders: the lacquer finish (the frame read as a black hole), the reels cut out
 of the skin (the collapsed-bone reels were cones), the cameras kept on the stone and given a frame (a camera moved and read the same frame saw the
 old view).
+
+### 285b -- the slot machine throw after Jaysonn's notes: no opener after a death, the hold off the floor, the camera out, the clones face their camera, the break's weight (code `b49c8fa`, 2026-12-02 22:28 PST)
+
+**Jaysonn**: "if the player dies we need it so the slot machine attack wont happen because it spawns in weird and looks unnatural. also when the slot
+machine comes in its like bobbing up and down into the floor floating. if we keep the floating effect we need it to not sink back in. also lets have the
+fight start with the camera more out since when the fight starts the camera is too close to mario. lets take out the hassle of having the player zoom out
+since they will most likely do that anyways." Then: "when the king boo is spawning in his 2nd and 3rd clone they should be facing the camera not where mario
+is. right now it seems during those cutscenes king boo will face where mario is and when mario is in the middle of the arena it looks off." Then: "we need
+the machine breaking to have more weight. right now it kinda feels like its thrown and then breaks like meh. add some effect and maybe screen shake? making
+it feel like it has some weight behind it."
+
+**No opener after a death** (`SmsKingBooRematch.cs`, `SmsRematchIntro.cs`). The intro reads GameData.CameFromMiss and sets his new FightAfterMiss before
+his spawn; SlotFirstDue now also needs (SlotThrowAfterMiss || !FightAfterMiss). After a death -- no card, no cutscene, he spawns in place -- the fight opens
+with the roster and the machine never comes. New knob SlotThrowAfterMiss (off): on, it is conjured up out of the floor before him the way a later throw's
+is (he has no rise of his own there, so SummonSlot(rise: !_spawnRise)).
+
+**The hold off the floor.** Its height is now the FLOOR's -- fy + SlotHoldClearance + half its height (_slotHoldY) -- not a drop under his node, so his
+hover bob no longer carries it down into the stone (through his spawn rise it still rides under him and arrives at that height as he does).
+SlotHoldClearance 2.0 m from 1.2. Its own float (HoldBob) runs 0..HoldBob now: it only lifts from the hold, never under it.
+
+**The camera out at the fight's start** (`SunshineCamera.cs`, `SmsRematchIntro.cs`). SmsSetDistanceRatio(ratio, warp) sets the normal camera's distance
+ratio -- the state the stick's tilt moves (0 = the near end, the game's start; 1 = the far end): _cur / _prev / SavedRatio / _finalRatio and the pitch for
+it; warp puts the eye at that ratio's polar place about Mario at once (WarpPosAndAt), else the chase carries it there; nothing in the L, talk or fixed kinds.
+Readout DistanceRatio. The intro calls it before his spawn: new knob FightCameraRatio (1; under 0 = leave it), warped under the cutscene's cut, chased after
+a death (the camera is live then). XRotStart itself untouched -- every other level keeps the game's start.
+
+**The clones face their camera** (`SmsSplitCutscene.cs`, `SmsKingBooRematch.cs`). FaceAt (Vector3?): what he looks at instead of Mario while set;
+FaceTarget() feeds FaceNow / FaceTick; SplitFaceAt(at) sets it and turns him now, SplitFaceClear clears it, SplitEnd clears it. The split cutscene gives
+every one of him in the line its camera's place the frame it goes current: they look INTO the camera through the cutscene, then back on Mario as the world
+runs again.
+
+**The break's weight** (`SmsSlotThrow.cs`; the knobs on King Boo). The camera SHAKES (SmsCameraShake SuperHipDrop x SlotLandShake 1.6), a THUD under the
+glass break (SlotThudSe: Petey's body-slam landing MSD_SE_BS_BSPAKU_FALL_END, +SlotThudDb 6 dB), a FLASH on the floor (a white-gold ring 0.2 -> 1.7 x the
+hit radius in 0.22 s), the main ring wider (3.2 x from 2.4, 0.7 s), a grey DUST wave (40 puffs at 1.5 x the hit radius) under the 28 black puffs, the
+floor's own DEBRIS (SlotDebris 14 stone chips kicked up and out, tumbling like the shards, gone a little sooner), the shards flung harder (SlotShardKick
+1.35 x). Readout ShakesStarted. C# changed: PRESS BUILD.
+
+**Verified** -- `slot285.gd` 35/35 (headless): A the opener as 285 left it, plus the hold's bottom 1.96-2.19 m over the floor through 4 s of his hover
+(never under 2.0 - 0.08), the camera's distance ratio 1.00 after the cutscene, the crash's 14 debris + Thud + Crash + 2 rings + 2 smokes, ShakesStarted; B
+the conjured throw / the miss / the reel hit / the drop as before, and SplitFaceAt turning him onto a point (dot 1.000) then back (0.989); C the fight
+restarted after a death: no machine, his first move from the roster, the camera chased to 1.00; with SlotThrowAfterMiss on, the machine Rising then Held
+then thrown. 0 SCRIPT ERROR / unpair / crash lines. GPU: `probe_slot285.gd` -> `shots285/b/` and `shots285/compare285b.png` (the hold clear of the floor
+with its shadow under it; the crash with the dust wave, the chips and the shards flung high; the flash's quarter second fell between the probe's frames).
