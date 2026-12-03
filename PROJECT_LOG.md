@@ -17365,3 +17365,56 @@ SCRIPT ERROR / unpair / crash lines across the casino -> rematch -> originals ch
 the marquee round the reels, the glows on the frame, the follow spot's pool on the plinth and its column in the haze, the sweeps' colour on the walls
 and in the air. Tuned once between renders: BulbRadius 0.17 -> 0.3, BulbBrightness 4 -> 6, FollowSpotBeam 1.2 -> 3, SweepBeam 1 -> 4, the fog's
 density 0.01 -> 0.015, the bottom band up the plinth (the first render's bulbs were small, the beams faint, the bottom bulbs under the frame).
+
+### 285 -- KING BOO THROWS THE SLOT MACHINE: his opener in the rematch, every fight (code `f4d0737`, 2026-12-02 21:15 PST)
+
+**Jaysonn**: "one more attack for rematch. one where he throws the slot machine as the first attack. this gives the vibe of i dont want mario to use a
+machine or king boo to use the machine. i also think it would be cool seeing the slot machine get thrown around and break. it would be king boos first
+attack everytime and then random from there on out." -- and, to the design (once; a jackpot of coins; the reels roll as hazards): "Build it now with
+those defaults".
+
+**The opener** (`SmsKingBooRematch.cs`, a new export group "The fight (285): the SLOT MACHINE THROW"; SlotThrowOn / SlotThrowFirst on). At the fight's
+start the casino's own slot machine (`TelesaSlot.tscn`: the srot_waku frame, 13 x 9 x 2.6 m, the three srotRulet reels, 2.7 m radius) rises out of the
+floor WITH him -- it follows his hold point through his spawn rise -- and hangs in his magic before him: SlotHoldDistance 10 m toward Mario, its bottom
+SlotHoldClearance 1.2 m over the floor, its front to Mario, easing after him with a slow bob. Its reels SPIN (the casino slot's own MoveStart) and stop
+on a JACKPOT (the casino's forced stop with Jackpot as the target: three of a kind -- he wins, then throws it anyway). His FIRST MOVE, every fight
+(`StartMove`, before the random pick while SlotFirstDue): a beat (SlotHeldBeat 0.4 s; he waits for the jackpot to land first, SlotJackpotWaitMax 3 s at
+most), the WIND-UP (the laugh clip and voice, SlotThrowClip / SlotThrowSe; the crown gold, SlotCrownColor, pulsing quicker as the smash's tell does) --
+the machine lifts SlotOverheadLift 6 m over his head over SlotWindupSeconds 0.9, leaning back -- then the THROW at Mario: where he stands plus
+SlotLeadSeconds 0.35 of his run, kept on the stone; SlotFlightSeconds 1.5 on an arc SlotArcHeight 6 m over the straight line, SlotTumbleTurns 1.25 end over
+end; a crown flash at the release; back to the wait SlotWatchSeconds 0.4 after it (the pieces run on alone). SlotThrowWeight 0 = never again (his opener
+alone); set it and a FRESH machine is conjured up out of the floor before him (SlotRiseSeconds 0.8 in black smoke and a ring), spins SlotSpinSeconds 1.6,
+and goes the same way -- one at a time. Copies never throw it. A hit on him while he holds one drops it where it hangs (CanBeHit includes the throw).
+Readouts: SlotThrows, SlotThrowHits, SlotThrow, SlotHeld, SlotStage, SlotFirstDue; signals SlotThrown, SlotLanded(hit).
+
+**The machine** (`SmsSlotThrow.cs`, new: a child of the scene King Boo drives and reads; it frees itself when its pieces are gone). From the release, the
+landing's marks on the floor: a dark SHADOW growing to SlotHitRadius 6 m and a GOLD RING pulsing at 3 Hz with a second ring inside -- a target
+(SlotMarkColor: the casino's gold, not the Sleepy Boo's white nor the Bomb Boos' yellow). The LANDING: Mario within SlotHitRadius (under SlotHitHeight 4 m)
+takes the common enemy hit (`Mario.TakeDamage`, the knock-back away from it); a ring of light races out (SlotRingColor), BLACK smoke bursts (SlotSmokeColor,
+the dark ghost's palette), the crash sounds (SlotCrashSe: the floor shatter's MSD_SE_OBJ_GLASS_BREAK), a scorch stays on the stone (`SmsScorchMarks.MarkBlast`
+at 0.8 x the hit radius). The BREAK: the machine gone and in its place SlotShards 12 boxes in the frame's black lacquer / red / gold, flung out of its volume
+and up, tumbling, bouncing once, lying 2.2-2.9 s, then shrinking away in a puff; its three REELS dropping out and ROLLING the throw's way SlotReelSpreadDeg
+35 apart at SlotReelSpeed 9 m/s fading over SlotReelRollSeconds 3.5 -- each its own plain mesh (the drums' triangles its bone carries, cut out of the skinned
+mesh at the summon: a bone collapsed to nothing dragged the blended rim into a cone in the first render) on an axle turning by the way over the radius, a
+wheel; a reel rolling on the floor, clear of the wreck and past a 1 s grace hurts Mario once; one off the stone's edge falls into the void; the rest shrink
+away in a puff -- and a JACKPOT: SlotCoins 12 yellow coins popped up and out the game's way (`SmsDropTable.Launch`, the item life). SlotLitFinish: the game
+paints the frame black and draws it unlit -- a hole in this dark arena -- so it gets the casino's glossy LACQUER (per pixel, roughness 0.28, specular 0.8)
+and matte drums, as SmsCasinoLights dresses the casino's; off = the game's paint. Nothing else of the fight changed; the casino's own machine untouched.
+C# changed: PRESS BUILD.
+
+**Verified** -- `slot285.gd` (headless, RematchArena.tscn, the intro run as it is) 27/27: the machine held at the fight's start (Held, not conjured;
+13.0 x 9.0 x 2.6 m, reels 2.69 m), its reels spinning, both climbing through his spawn rise (he 22 m, it 20 m), hanging 10.0 m before him toward Mario (dot
+1.000) with its bottom 1.67 m over the floor and its front to him; the reels stopping on a jackpot (3 3 3) 1.1 s after the hold, before the throw; his
+first move the throw (state SlotThrow, LastMove SlotThrow, SlotThrows 1, the first no longer due); the wind-up lifting it 4+ m over his node; thrown with
+the mark on the floor at the target on Mario, inside the stone, on the floor; mid-flight 6.0 m over the straight line and tumbled; landing ON Mario (HP 8
+-> 7, SlotThrowHits 1), breaking into 12 shards, 3 reels, 12 coins with the ring, the smoke and the scorch at the landing (0.00 m off); no reel hit counted
+at the wreck; the 3 reels rolling, turning as wheels (angle = way / 2.69 m), headings -39 / -5 / +36 deg about the throw's way, down on the floor at floor +
+radius; shards and reels gone and the node freed; the second move not the throw. B: the weight alone in the pool -- a second throw with its machine
+CONJURED (Rising, 10.5 m up in smoke, spinning), its wind-up lifting it before the release (the wind-up's clock now runs from its own start: in the first
+build the jackpot wait ate it and the throw came a frame after the lift began), a MISS with Mario carried 14 m off (HP unchanged), reel 1 running over
+Mario put in its path (HP down one, past the grace); a hit on him while he holds a third drops it where it hung (0.00 m off) and it breaks. 0 SCRIPT
+ERROR / unpair / crash lines. GPU: `probe_slot285.gd` on the lit rematch -> `shots285/compare285.png` (the hold, the jackpot, the wind-up, the throw,
+the mark, the crash, the shards and smoke, a reel rolling, the arena a second on) and `shots285/slot_thumb2.png` (the thumbnail candidate: the machine
+mid-air, King Boo behind it, Mario small below). Three rounds between renders: the lacquer finish (the frame read as a black hole), the reels cut out
+of the skin (the collapsed-bone reels were cones), the cameras kept on the stone and given a frame (a camera moved and read the same frame saw the
+old view).

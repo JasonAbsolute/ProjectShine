@@ -2135,7 +2135,7 @@ scene and shader loaded and drawn once at boot under a "Loading..." cover, the c
   hit on the Rematch boss no longer freeze (the PC: 1.4 s and 1.9 s before, under 50 ms now). Knobs on the SmsWarmup autoload (Enabled, LoadingText,
   the lists). Skipped in headless runs. The PC (192.168.1.222) is on this branch, built.
 
-### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-284) -- Petey Piranha, passes one to nine; the plaza lit; the hour, on T; King Boo's two rooms lit; the casino's blue silhouette bug
+### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-285) -- Petey Piranha, passes one to nine; the plaza lit; the hour, on T; King Boo's two rooms lit; the casino's blue silhouette bug; the slot machine throw
 SMS 268: Jaysonn: "lets start the next boss battle of petey piranha". His room (the game's biancoBoss: the inside of the big windmill -- map, collision,
 sky) and Petey in it, ripped from the disc with MeltyTool on the PC: the fall-in, the wait with his head homing on Mario, the pivot, the bite (Mario
 thrown), the vomit's clips with the mouth weak point read out. A sixth Level Select poster, "Petey Piranha". New: assets/Sms/Enemy/SmsBossPakkun.cs,
@@ -2201,8 +2201,11 @@ was on all fight long because the camera's occlusion ray ran from an eye 0.6 mm 
 now (both casinos). 282c (his look again): the casino FLASHIER -- the table a notch darker (ambient 0.5, chandelier 0.7, fill 0.4), the sweeps
 stronger and crisper (75, edge 0.6) with their BEAMS in a thin haze (volumetric fog), and the SLOT MACHINE dressed -- a marquee of 38 chasing
 warm-white / red bulbs round its reels, two pulsing marquee glows on its frame, a follow spot from the ring that tracks it wherever King Boo
-takes it. Still open: the seagulls (not yet, per Jaysonn).
-- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` / `c1d791d` / `51afdaf`, 271 code `56c553a` (271a the Goobles) / `45c3590` (271b the dust) / `1dbff32` (271c the sounds) / `84b89d0` (271d the breath), 274 code `3c5363b` (the music, the fog, the splash's water), 275 code `6c76a77` (the light, the balloons), 276 code `04535f9` (PeteyFightLights, the glb's normals) / `b9af108` (276b: Mario the stylised way) / `f1d1986` (276c: ShadeEnergy 0.7), 277 code `eb3390d` (the mouth for real, the gargle, the shafts' depth, the Odyssey light) / `8ca49ed` (WindmillLight.tscn's uid, the PC editor's) / `998aa89` (277b: the floor's shade from every camera) / `fbba2ed` (278: the lit room at sunset) / `3e58132` (279: the plaza lit the Odyssey way) / `cdcaec6` (280: the time-of-day knob) / `503598c` (281: T steps the hour) / `5e39b79` (282 / 283: King Boo's casino and the rematch lit, their own scenes) / `ce6b0d2` (282b / 283b: the table softened, the bolt quieter) / `f026573` (the two lit scenes' uids as the PC's editor re-stamped them) / `b8eed66` (284: the casino's silhouette bug -- the occlusion ray from the near plane) / `c7b8198` (282c: the table darker, the sweeps' beams, the slot machine's lights), 272 code `d2eab07` (the light, the effects, the dissolve), then this file's own commit.
+takes it. 285 (his idea): KING BOO THROWS THE SLOT MACHINE -- his OPENER in the rematch, every fight: the casino's machine comes up out of the
+floor with him, hangs before him with its reels spinning to a jackpot, and his first move hurls it at Mario -- an arc, a tumble, a gold ring on the
+floor, the crash: the frame in shards, the three reels rolling off across the arena (hazards), a jackpot of coins, black smoke, a scorch. Then the
+roster as before. Still open: the seagulls (not yet, per Jaysonn).
+- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` / `c1d791d` / `51afdaf`, 271 code `56c553a` (271a the Goobles) / `45c3590` (271b the dust) / `1dbff32` (271c the sounds) / `84b89d0` (271d the breath), 274 code `3c5363b` (the music, the fog, the splash's water), 275 code `6c76a77` (the light, the balloons), 276 code `04535f9` (PeteyFightLights, the glb's normals) / `b9af108` (276b: Mario the stylised way) / `f1d1986` (276c: ShadeEnergy 0.7), 277 code `eb3390d` (the mouth for real, the gargle, the shafts' depth, the Odyssey light) / `8ca49ed` (WindmillLight.tscn's uid, the PC editor's) / `998aa89` (277b: the floor's shade from every camera) / `fbba2ed` (278: the lit room at sunset) / `3e58132` (279: the plaza lit the Odyssey way) / `cdcaec6` (280: the time-of-day knob) / `503598c` (281: T steps the hour) / `5e39b79` (282 / 283: King Boo's casino and the rematch lit, their own scenes) / `ce6b0d2` (282b / 283b: the table softened, the bolt quieter) / `f026573` (the two lit scenes' uids as the PC's editor re-stamped them) / `b8eed66` (284: the casino's silhouette bug -- the occlusion ray from the near plane) / `c7b8198` (282c: the table darker, the sweeps' beams, the slot machine's lights) / `f4d0737` (285: King Boo throws the slot machine -- his opener), 272 code `d2eab07` (the light, the effects, the dissolve), then this file's own commit.
 - PR: https://github.com/JasonAbsolute/ProjectShine/pull/19 -> main. Squash-merge as the others were.
 - To try 268 + 269: press the editor's Build first (C# changed). The Level Select's fifth poster, PETEY PIRANHA: you drop into the windmill 12 m in
   front of him as he crashes down; he gets up and waits, his head following you. Walk up to his face: the bite flings you. Stand behind him: he turns
@@ -2231,7 +2234,7 @@ takes it. Still open: the seagulls (not yet, per Jaysonn).
   plaza, the Odyssey light beside the game's painted one: real shadows off every building and off you, the stone statue and the lighthouse
   shaded round, the shade sky-blue. 280: in either lit scene pick the DayLight node and drag Hour -- 7 is morning (long shadows one way), 12 noon,
   17.5 sunset (the orange sun the other way, the violet shade), past 18 night; tick Running to let the day run in play. PRESS BUILD first
-  (C# changed in 280, 281, 282/283, 282b, 284 and 282c; also in 277). 281: in play press T -- the hour steps forward one hour (Shift+T back) and the Output prints the
+  (C# changed in 280, 281, 282/283, 282b, 284, 282c and 285; also in 277). 281: in play press T -- the hour steps forward one hour (Shift+T back) and the Output prints the
   hour and where the sun is; in the room 18 is the end of the day, so T there goes to night -- Shift+T walks back toward noon. 282 / 283: F6
   assets/Sms/Enemy/BossTelesa/KingBooFightLights.tscn, then KingBooFight.tscn, for the casino side by side (the sweeps run from the start; the
   fall through the table lands in the lit rematch); F6 assets/Sms/Rematch/RematchArenaLights.tscn, then RematchArena.tscn, for the rematch (wait
@@ -2239,5 +2242,7 @@ takes it. Still open: the seagulls (not yet, per Jaysonn).
   either casino, Mario is solid through the fight -- no blue see-through shapes on him (his silhouette comes on only when something really
   stands between the camera and him). 282c: F6 KingBooFightLights.tscn again -- the table darker, the sweeps' beams in the haze, the slot
   machine's chasing marquee, its glows and its follow spot (CasinoLights: SweepEnergy / SweepEdgeSoftness / SweepBeam and the group "The slot
-  machine's lights"; the haze is the Environment's volumetric fog). PRESS BUILD first.
-  The PC (192.168.1.222) is on feature/petey-268 (last pulled at `0cebf6b`; pull to `c7b8198`): F6 the four scenes above.
+  machine's lights"; the haze is the Environment's volumetric fog). 285: F6 RematchArenaLights.tscn (or RematchArena.tscn) and play the intro
+  through -- the slot machine comes up with him and his first move is the throw (stand still to take it, run to dodge it, mind the reels); knobs on
+  the KingBoo node's group "The fight (285): the SLOT MACHINE THROW" (SlotThrowWeight > 0 brings it back later in the fight). PRESS BUILD first.
+  The PC (192.168.1.222) is on feature/petey-268 (last pulled at `0cebf6b`; pull to `f4d0737`): F6 the four scenes above, then the rematch for 285.
