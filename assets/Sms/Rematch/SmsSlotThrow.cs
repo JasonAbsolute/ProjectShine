@@ -47,6 +47,14 @@ public partial class SmsSlotThrow : Node3D
     public float ReelHitGraceSeconds = 1f;
     public Color MarkColor = new(1f, 0.78f, 0.25f, 0.9f), RingColor = new(1f, 0.72f, 0.3f, 0.9f), SmokeColor = new(0.1f, 0.08f, 0.12f, 0.95f);
     public string CrashSe = "MSD_SE_OBJ_GLASS_BREAK"; public float CrashDb = 2f;
+    /// <summary>285b (Jaysonn: the break "feels like meh ... add some effect and maybe screen shake, making it feel like it has some weight behind it"): the WEIGHT
+    /// of the landing -- the camera SHAKES (the game's super hip-drop shake x LandShake), a THUD under the glass (ThudSe: Petey's body-slam landing, + ThudDb), a
+    /// FLASH of light on the floor (a white-gold ring in a quarter second), a wide DUST wave (DustPuffs grey puffs out along the floor, DustColor) under the black
+    /// smoke, the floor's debris (DebrisCount stone chips kicked up), and the shards flung harder (ShardKick x).</summary>
+    public float LandShake = 1.6f; public string ThudSe = "MSD_SE_BS_BSPAKU_FALL_END"; public float ThudDb = 6f;
+    public int DustPuffs = 40, DebrisCount = 14; public Color DustColor = new(0.42f, 0.4f, 0.5f, 0.85f), FlashColor = new(1f, 0.92f, 0.7f, 1f);
+    public float ShardKick = 1.35f;
+    public int ShakesStarted { get; private set; }
     public Vector3 ArenaCentre; public float StoneRadius = 25f;
     public bool DebugPrint;
 
@@ -317,7 +325,7 @@ public partial class SmsSlotThrow : Node3D
             case Phase.Held:
                 _bobT += dt;
                 {
-                    Vector3 want = _holdTarget + Vector3.Up * (HoldBob * MathF.Sin(_bobT / Mathf.Max(0.1f, HoldBobSeconds) * MathF.Tau));
+                    Vector3 want = _holdTarget + Vector3.Up * (HoldBob * (0.5f + 0.5f * MathF.Sin(_bobT / Mathf.Max(0.1f, HoldBobSeconds) * MathF.Tau - MathF.PI / 2f)));   // 285b: the float only LIFTS it from the hold, never under it
                     float a = 1f - MathF.Exp(-HoldLag * dt);
                     GlobalPosition = GlobalPosition.Lerp(want, a); HoldPoint = GlobalPosition;
                     float yaw = Mathf.LerpAngle(GlobalBasis.GetEuler().Y, HoldYaw, a);
@@ -398,20 +406,50 @@ public partial class SmsSlotThrow : Node3D
             if (Flat(m, LandingPoint) <= r && m.Y < FloorY + HitHeight && m.Y > FloorY - 2f) { HitMario = true; mario.TakeDamage(LandingPoint + Vector3.Up * 1f, Mario.SmsDamageProfile.EnemyCommon); }
         }
         if (_shadow != null) { _shadow.Visible = false; _mark.Visible = false; if (_mark2 != null) _mark2.Visible = false; }
-        if (RingColor.A > 0.01f) SmsSmashFx.Ring(parent, LandingPoint, HitRadius * 0.5f, HitRadius * 2.4f, 0.6f, RingColor);
+        // 285b: the weight -- the shake, the thud under the glass, the flash, the dust wave, the stone chips
+        if (LandShake > 0f && SmsCameraShake.Current != null) { SmsCameraShake.Current.Start(SmsCameraShake.Kind.SuperHipDrop, LandShake); ShakesStarted++; }
+        if (FlashColor.A > 0.01f) SmsSmashFx.Ring(parent, LandingPoint, HitRadius * 0.2f, HitRadius * 1.7f, 0.22f, FlashColor);
+        if (RingColor.A > 0.01f) SmsSmashFx.Ring(parent, LandingPoint, HitRadius * 0.5f, HitRadius * 3.2f, 0.7f, RingColor);
+        if (DustPuffs > 0) SmsSmashFx.Smoke(parent, LandingPoint, HitRadius * 1.5f, DustPuffs, DustColor);
         SmsSmashFx.Smoke(parent, LandingPoint, HitRadius * 0.9f, 28, SmokeColor);
         if (Scorch) SmsScorchMarks.MarkBlast(LandingPoint, HitRadius * 0.8f);
-        if (!string.IsNullOrEmpty(CrashSe))
-        {
-            var s = SmsActorSound.Stream(CrashSe);
-            if (s != null) { var p = new AudioStreamPlayer3D { Name = "Crash", Stream = s, Bus = SmsActorSound.SfxBus, VolumeDb = CrashDb, MaxDistance = 0f, AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.Disabled }; parent.AddChild(p); p.GlobalPosition = LandingPoint; p.Finished += p.QueueFree; p.Play(); }
-        }
+        PlaySe(parent, CrashSe, CrashDb, "Crash");
+        PlaySe(parent, ThudSe, ThudDb, "Thud");
         BreakFrame(parent, dir);
+        KickDebris(parent);
         if (ReelsRoll) FreeReels(parent, dir);
         PopCoins(parent);
         _machine.Visible = false;
         if (DebugPrint) GD.Print($"[SMS 285] {Name}: LANDS at {LandingPoint} ({(HitMario ? "ON Mario" : "a miss")}; Mario at {(mario != null ? mario.GlobalPosition.ToString() : "?")}) -> {ShardsOut} shards, {ReelsOut} reels rolling, {CoinsOut} coins");
         EmitSignal(SignalName.Landed, HitMario);
+    }
+
+    private void PlaySe(Node parent, string se, float db, string name)
+    {
+        if (string.IsNullOrEmpty(se)) return;
+        var s = SmsActorSound.Stream(se);
+        if (s == null) return;
+        var p = new AudioStreamPlayer3D { Name = name, Stream = s, Bus = SmsActorSound.SfxBus, VolumeDb = db, MaxDistance = 0f, AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.Disabled };
+        parent.AddChild(p); p.GlobalPosition = LandingPoint; p.Finished += p.QueueFree; p.Play();
+    }
+
+    /// <summary>285b: the floor's own debris -- DebrisCount small stone chips (the arena's grey) kicked up and out from under the machine, tumbling like the shards
+    /// and gone a little sooner.</summary>
+    private void KickDebris(Node parent)
+    {
+        if (DebrisCount <= 0) return;
+        var stone = new StandardMaterial3D { AlbedoColor = new Color(0.46f, 0.45f, 0.55f), Roughness = 0.9f, Metallic = 0f };
+        for (int i = 0; i < DebrisCount; i++)
+        {
+            var size = new Vector3(Rnd(0.3f, 0.8f), Rnd(0.2f, 0.45f), Rnd(0.3f, 0.7f));
+            var mi = new MeshInstance3D { Name = $"Debris{i}", Mesh = new BoxMesh { Size = size, Material = stone }, CastShadow = GeometryInstance3D.ShadowCastingSetting.On };
+            parent.AddChild(mi);
+            float a = Rnd(0f, MathF.Tau); float r = Rnd(1f, HitRadius * 0.8f);
+            Vector3 p = LandingPoint + new Vector3(MathF.Sin(a) * r, 0.3f, MathF.Cos(a) * r);
+            Vector3 outward = new Vector3(MathF.Sin(a), 0f, MathF.Cos(a));
+            mi.GlobalTransform = new Transform3D(new Basis(new Vector3(Rnd(-1f, 1f), Rnd(-1f, 1f), Rnd(-1f, 1f)).Normalized(), Rnd(0f, MathF.Tau)), p);
+            _shards.Add(new Shard { Node = mi, Vel = outward * Rnd(3f, 9f) + Vector3.Up * Rnd(7f, 14f), Axis = new Vector3(Rnd(-1f, 1f), Rnd(-1f, 1f), Rnd(-1f, 1f)).Normalized(), Spin = Rnd(4f, 12f), Life = ShardSeconds * 0.7f + Rnd(0f, 0.5f), Half = size.Y * 0.5f });
+        }
     }
 
     /// <summary>The frame's shards: boxes in its colours (black lacquer mostly, red, gold), flung out of its volume and up, tumbling.</summary>
@@ -431,7 +469,7 @@ public partial class SmsSlotThrow : Node3D
             Vector3 local = new Vector3(Rnd(-half.X, half.X) * 0.85f, Rnd(-half.Y, half.Y) * 0.85f, Rnd(-half.Z, half.Z));
             Vector3 p = Target + local;
             Vector3 outward = new Vector3(local.X, 0f, local.Z); outward = outward.LengthSquared() > 1e-3f ? outward.Normalized() : new Vector3(Rnd(-1f, 1f), 0f, Rnd(-1f, 1f)).Normalized();
-            Vector3 vel = outward * Rnd(5f, 12f) + dir * Rnd(1f, 4f) + Vector3.Up * Rnd(6f, 12f);
+            Vector3 vel = (outward * Rnd(5f, 12f) + dir * Rnd(1f, 4f) + Vector3.Up * Rnd(6f, 12f)) * Mathf.Max(0.2f, ShardKick);   // 285b: flung harder (ShardKick)
             mi.GlobalTransform = new Transform3D(new Basis(new Vector3(Rnd(-1f, 1f), Rnd(-1f, 1f), Rnd(-1f, 1f)).Normalized(), Rnd(0f, MathF.Tau)), p);
             _shards.Add(new Shard { Node = mi, Vel = vel, Axis = new Vector3(Rnd(-1f, 1f), Rnd(-1f, 1f), Rnd(-1f, 1f)).Normalized(), Spin = Rnd(3f, 9f), Life = ShardSeconds + Rnd(0f, 0.7f), Half = size.Y * 0.5f });
             ShardsOut++;

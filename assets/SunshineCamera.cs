@@ -786,6 +786,22 @@ public partial class SunshineCamera : Node3D
         CrossToPolar(_atU, _posU, out _, out _finalPitch, out _finalYaw);
     }
 
+    /// <summary>285b: the normal camera's DISTANCE ratio now (0 = the kind's near, low end -- the game's start, mXRotStart; 1 = its far, high end -- what the player's
+    /// stick tilt reaches), and a way to set it: the rematch opens its fight zoomed out (Jaysonn: "the camera is too close to Mario ... take out the hassle of
+    /// having the player zoom out"). The ratio is the state the stick moves (unk270's target), so a set one stays until the player tilts it; it is saved as the L
+    /// camera's return too. <paramref name="warp"/> puts the eye at that ratio's polar place about Mario at once (under a cut); else the chase carries it there.
+    /// Nothing happens in the L, talk or fixed-point kinds (their own ratios).</summary>
+    public float DistanceRatio => _cur.Ratio;
+    public void SmsSetDistanceRatio(float ratio, bool warp = true)
+    {
+        if (_mode == SmsCamKind.LNormal || SmsCamKinds.IsTalkKind(_mode) || SmsCamKinds.IsDefiniteKind(_mode)) return;
+        ratio = Mathf.Clamp(ratio, 0f, 1f);
+        _cur.Ratio = _prev.Ratio = _cur.SavedRatio = ratio; _finalRatio = ratio;
+        _cur.Pitch = LerpS(_p.XAngleMin, _p.XAngleMax, _cur.Ratio);
+        if (warp) WarpPosAndAt(ratio, _cur.Yaw);
+        if (_md.Debug) GD.Print($"[SMS camera] the distance ratio set to {ratio:F2} ({(warp ? "warped" : "chased")}): {LerpF(_p.DistMin, _p.DistMax, ratio):F0} u off the look-at");
+    }
+
     /// <summary>warpPosAndAt(f32 ratio, s16 yaw) (CameraWarp.cpp 29): the eye at the kind's polar place about the usual look point for that
     /// ratio and yaw, then the pose warp.</summary>
     private void WarpPosAndAt(float ratio, int yaw)

@@ -104,6 +104,9 @@ public partial class SmsRematchIntro : Node
     /// <summary>176b (Jaysonn: "have him hold the fight pose until input from the player happens then he goes back to normal"): when the fight starts
     /// Mario keeps the stance until the player's first input (the stick or a button; a hit ends it too); off = the idle as soon as the fight starts.</summary>
     [Export] public bool StanceHoldUntilInput = true;
+    /// <summary>285b: the game camera's distance as the fight begins -- 1 = the far end of the kind's range (the player's own zoom-out, saved), 0 = the near end (the
+    /// game's start), under 0 = left where it is.</summary>
+    [Export(PropertyHint.Range, "-1,1,0.05")] public float FightCameraRatio = 1f;
     [ExportGroup("")]
     [Export] public bool DebugPrint;
 
@@ -347,6 +350,18 @@ public partial class SmsRematchIntro : Node
         SpawnBoo();
     }
 
+    /// <summary>285b (Jaysonn: "have the fight start with the camera more out ... take out the hassle of having the player zoom out"): the game camera's distance put at
+    /// FightCameraRatio (1 = the kind's far end, what the stick's tilt reaches; under 0 = left where it is) as the fight begins -- warped there under the cutscene's
+    /// cut, chased there when there was no cutscene (after a death the camera is live).</summary>
+    private void FightCamera(bool warp)
+    {
+        if (FightCameraRatio < 0f || _mario == null) return;
+        var cam = _mario.SmsCamera;
+        if (cam == null) return;
+        cam.SmsSetDistanceRatio(FightCameraRatio, warp);
+        if (DebugPrint) GD.Print($"[SMS rematch intro] the fight's camera: distance ratio {FightCameraRatio:F2} ({(warp ? "warped" : "chased")})");
+    }
+
     /// <summary>The card is over: Mario revealed FallHeight over the floor (falling), the screen fading in on him.</summary>
     private void Reveal()
     {
@@ -377,6 +392,8 @@ public partial class SmsRematchIntro : Node
             _boo.GlobalPosition = at;
             if (_booSpawn != null) _boo.GlobalRotation = new Vector3(0f, _booSpawn.GlobalRotation.Y, 0f);
             _boo.ReadyForFight += () => { State = Phase.Done; if (DebugPrint) GD.Print("[SMS rematch intro] the fight may start"); EmitSignal(SignalName.FightReady); };
+            _boo.FightAfterMiss = CameFromMiss;                                                           // 285b: after a death no slot machine opener (his SlotThrowAfterMiss knob says otherwise)
+            FightCamera(warp: _cutsceneRan);                                                             // 285b: the fight starts with the camera out
             if (_cutsceneRan) _boo.SpawnRising(); else _boo.Spawn();                                    // 174: after the cutscene he rises at his spot, no second laugh
         }
         else
