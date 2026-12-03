@@ -17511,3 +17511,28 @@ Build: the editor re-imports the textures when it opens.
 
 **Verified** on the GPU (`probe_tex286.gd`, KingBooFightLights.tscn): the meshes in play carry the new sizes; `shots286/compare286.png` before / after --
 Mario's cap emblem, eye and moustache sharp, King Boo's eyes sharp, the drums' faces sharp, the marble and felt finer.
+
+### 287 -- the Bomb Boos hold until the first slot machine lands; the casino marquee on the thrown machine (code `5e9c251`, 2026-12-03 01:10 PST)
+
+**Jaysonn**: "ok the throw and looks are so good it made me laugh. however lets make it so the bomb boos dont start spawning until after the first slot
+machine attack to not distract from this moment" -- and: "the slot machine should have those cool lights you added in the original fight for the sake of
+keeping it consistent".
+
+**The supply holds** (`SmsBombBooSpawner.cs`, the Supply group). While King Boo's opener is due (his SlotFirstDue: the throw on, no death behind the fight)
+the supply no longer starts at FightReady -- it HOLDS (WaitingForSlot) and begins the moment the machine LANDS (his SlotLanded; a drop after a hit counts),
+the first spot AfterSlotDelay 2.5 s later. If the throw never comes (aborted with no landing, him gone, or SlotWaitMax 30 s) it starts anyway. After a death
+(no opener) nothing changes. Knobs WaitForSlotThrow (on), AfterSlotDelay, SlotWaitMax; readouts WaitingForSlot, SlotWaitTime.
+
+**The marquee on the thrown machine** (`SmsSlotMarquee.cs`, new; `SmsSlotThrow.Lights`; King Boo's SlotLightsOn / SlotLightsBulbBrightness /
+SlotLightsGlowEnergy / SlotLightsChaseHz). 282c's casino dressing as a node of its own, hung on the machine as it is summoned: 38 bulbs round the reels'
+window (12 along the top and the bottom band, 7 down each pillar; one MultiMesh of unshaded 0.3 m spheres, warm white and red by turns, every third LIT at
+x6 so the glow blooms it, the rest dim at x0.3, the lit set chasing at 6 Hz) and the two glows at the window's top corners pulsing warm <-> red over 1.2 s.
+A child of the machine: the lights ride through the hold, the lift and the throw and go out with it at the break. No follow spot (the rematch's rig is its
+own). The casino keeps its own copy of the code (`SmsCasinoLights.BuildSlotLights`, with the follow spot). C# changed: PRESS BUILD.
+
+**Verified** -- `slot285.gd` 41/41 (four checks added): the marquee on the held machine (38 bulbs in one MultiMesh under the machine, 13 lit of three, 2
+glows on its front, the chase through its 3 steps in 0.7 s); the supply HOLDING through the hold and the throw (waiting, not running, 0 spawned, 0 out, no
+fog); the landing starting it (running, the first spot in 2.45 s of the 2.5, none spawned yet), the marquee hidden with the machine; after a MISS the supply
+running from the start. 0 SCRIPT ERROR / unpair / crash lines. GPU: `probe_slot285.gd` -> `shots287/compare287.png` (the lit machine held, winding up and
+flying with its bulbs chasing; the first drive read of a bulb's MultiMesh transform came back zero -- headless keeps no per-instance data -- so the front is
+judged by the glows' position).
