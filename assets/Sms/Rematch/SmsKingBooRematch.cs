@@ -614,6 +614,14 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public float SlotWindupSeconds = 0.55f, SlotOverheadLift = 6f, SlotThrowSpeed = 30f, SlotFlightMinSeconds = 0.4f, SlotFlightSeconds = 0.85f, SlotArcHeight = 3f, SlotTumbleTurns = 1.25f, SlotLeadSeconds = 0.3f, SlotWatchSeconds = 0.4f;
     [Export] public string SlotFlySe = "MSD_SE_BS_BSPAKU_FLY_NVOICE";
     [Export(PropertyHint.Range, "-12,12,0.5")] public float SlotFlyDb = 2f;
+    /// <summary>287 (Jaysonn: "the slot machine should have those cool lights you added in the original fight for the sake of keeping it consistent"): the casino's
+    /// MARQUEE on the thrown machine (SmsSlotMarquee: 282c's 38 chasing bulbs round the reels' window, warm white and red, and the two pulsing glows at its top
+    /// corners) -- it rides with the machine through the hold, the lift and the throw and goes out at the break. The bulbs' brightness (the lit ones; over 1
+    /// the glow blooms them), the glows' energy, the chase's steps a second. SlotLightsOn off = the machine plain, as 285 had it.</summary>
+    [Export] public bool SlotLightsOn = true;
+    [Export(PropertyHint.Range, "1,10,0.1")] public float SlotLightsBulbBrightness = 6f;
+    [Export(PropertyHint.Range, "0,20,0.1")] public float SlotLightsGlowEnergy = 3f;
+    [Export(PropertyHint.Range, "0,20,0.5")] public float SlotLightsChaseHz = 6f;
     [Export] public float SlotHitRadius = 6f, SlotHitHeight = 4f;
     [Export(PropertyHint.Range, "0,40,1")] public int SlotShards = 12;
     [Export(PropertyHint.Range, "0,40,1")] public int SlotCoins = 12;
@@ -3008,6 +3016,7 @@ public partial class SmsKingBooRematch : Node3D
             Shards = SlotShards, Coins = SlotCoins, ReelsRoll = SlotReelsRoll, ReelSpeed = SlotReelSpeed, ReelRollSeconds = SlotReelRollSeconds, ReelSpreadDeg = SlotReelSpreadDeg,
             MarkColor = SlotMarkColor, RingColor = SlotRingColor, SmokeColor = SlotSmokeColor, CrashSe = SlotCrashSe, ArenaCentre = _arenaCentre, StoneRadius = _stoneRadius, LitFinish = SlotLitFinish,
             LandShake = SlotLandShake, ThudSe = SlotThudSe, ThudDb = SlotThudDb, DebrisCount = SlotDebris, ShardKick = SlotShardKick, FlySe = SlotFlySe, FlyDb = SlotFlyDb,
+            Lights = SlotLightsOn, LightsBulbBrightness = SlotLightsBulbBrightness, LightsGlowEnergy = SlotLightsGlowEnergy, LightsChaseHz = SlotLightsChaseHz,
         };
         _slotThrow = t;
         float halfH = 4.5f;                                                                                                   // the frame's half height (measured once it is built; the hold is re-read each frame after)

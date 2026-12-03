@@ -60,6 +60,11 @@ public partial class SmsSlotThrow : Node3D
     public string FlySe = "MSD_SE_BS_BSPAKU_FLY_NVOICE"; public float FlyDb = 2f;
     /// <summary>The flight's time as thrown (285d: King Boo sets it from his SlotThrowSpeed and the distance).</summary>
     public float FlightSeconds => _flightSeconds;
+    /// <summary>287 (Jaysonn: "the slot machine should have those cool lights you added in the original fight"): the casino's MARQUEE on this machine too
+    /// (SmsSlotMarquee: 38 chasing bulbs round the reels' window and two pulsing glows, 282c's) -- a child of the machine, so it rides through the hold and the
+    /// throw and goes out at the break. Lights off = the machine plain. The readout is the marquee node (null when off or not built).</summary>
+    public bool Lights = true; public float LightsBulbBrightness = 6f, LightsGlowEnergy = 3f, LightsChaseHz = 6f;
+    public SmsSlotMarquee Marquee { get; private set; }
     public Vector3 ArenaCentre; public float StoneRadius = 25f;
     public bool DebugPrint;
 
@@ -118,6 +123,7 @@ public partial class SmsSlotThrow : Node3D
         AddChild(_machine);
         Measure();
         if (LitFinish) Finish();
+        if (Lights) Marquee = SmsSlotMarquee.Attach(_machine, 1f, LightsBulbBrightness, LightsGlowEnergy, LightsChaseHz, DebugPrint);   // 287: the casino's marquee, riding with it (the front is +Z)
         _machine.Position = -_centreLocal;                                                   // this node's origin is the machine's centre: it tumbles about it
         HoldPoint = _holdTarget = holdPoint; HoldYaw = yaw;
         GlobalBasis = new Basis(Vector3.Up, yaw);

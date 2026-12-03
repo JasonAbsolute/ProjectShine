@@ -16,6 +16,8 @@ using System.Collections.Generic;
 /// Pass 179 (Jaysonn: "when spawning in they should have that mist effect with the eyes glowing before they spawn in", "keep it black not purple"): the spot is
 /// Galaxy's -- a BLACK pool on the floor with low black mist rolling off it and two GLOWING YELLOW EYES in it that face Mario, FogSeconds long; then the Boo comes
 /// up THROUGH the floor in black smoke (SmsBombBoo.RiseFromUnder) as the eyes go out and the pool fades. The Fog group.
+/// Pass 287 (Jaysonn: "the bomb boos dont start spawning until after the first slot machine attack to not distract from this moment"): while King Boo's slot
+/// machine opener (285) is due, the supply HOLDS at the fight's start and begins once the machine has landed (WaitForSlotThrow, AfterSlotDelay, SlotWaitMax).
 /// </summary>
 public partial class SmsBombBooSpawner : Node3D
 {
@@ -41,6 +43,13 @@ public partial class SmsBombBooSpawner : Node3D
     /// <summary>Start without waiting for the intro's FightReady.</summary>
     [Export] public bool StartAtOnce = false;
     [Export] public bool Enabled = true;
+    /// <summary>287 (Jaysonn: "lets make it so the bomb boos dont start spawning until after the first slot machine attack to not distract from this moment"): while
+    /// King Boo's OPENER is due (SmsKingBooRematch.SlotFirstDue: the slot machine throw, 285 -- not after a death, not with the throw off) the supply HOLDS at the
+    /// fight's start and begins only once the machine has LANDED (his SlotLanded; a drop after a hit counts), the first spot AfterSlotDelay later. If the throw
+    /// never comes (aborted, him gone) the supply starts after SlotWaitMax seconds at the latest. Off = the supply from FightReady as before (FirstDelay).</summary>
+    [Export] public bool WaitForSlotThrow = true;
+    [Export(PropertyHint.Range, "0,10,0.1")] public float AfterSlotDelay = 2.5f;
+    [Export(PropertyHint.Range, "5,90,1")] public float SlotWaitMax = 30f;
     [ExportGroup("Fog (179: the black spot, its mist and the glowing eyes)")]
     /// <summary>179 (Jaysonn: "when spawning in they should have that mist effect with the eyes glowing before they spawn in", "keep it black not purple"; the Galaxy
     /// refs): the spot is BLACK -- a dark pool on the floor (FogDisc: FogDiscRadius, FogDiscColor), low black mist rolling off it (FogMist; FogColor, FogRadius,
@@ -66,6 +75,9 @@ public partial class SmsBombBooSpawner : Node3D
     [Signal] public delegate void SpawnedEventHandler(SmsBombBoo boo);
 
     public bool Running { get; private set; }
+    /// <summary>287: the supply is holding for the first slot machine throw to land (and for how long it has).</summary>
+    public bool WaitingForSlot => _slotWaiting;
+    public float SlotWaitTime => _slotWaitT;
     public int SpawnCount { get; private set; }
     public int OutNow { get { int n = 0; foreach (var b in SmsBombBoo.All) if (b != null && IsInstanceValid(b) && b.State != SmsBombBoo.Phase.Gone) n++; return n; } }
     public float NextIn => _timer;
@@ -79,6 +91,7 @@ public partial class SmsBombBooSpawner : Node3D
     public float EyesOffMarioDeg { get; private set; } = 180f;
 
     private float _timer; private bool _fogging; private GpuParticles3D _fog; private Vector3 _fogAt; private float _fogT;
+    private bool _slotWaiting, _slotWaited; private float _slotWaitT;   // 287
     private Node3D _eyes; private MeshInstance3D _disc; private StandardMaterial3D _eyeMat, _discMat; private bool _fading; private float _fadeT, _riseSeconds = 0.7f;
     private SmsKingBooRematch _boss; private SmsRematchIntro _intro; private Mario _mario; private readonly Random _rng = new(158);
 
@@ -108,10 +121,42 @@ public partial class SmsBombBooSpawner : Node3D
     public void Start()
     {
         if (Running || !Enabled) return;
+        if (WaitForSlotThrow && !_slotWaited && !_slotWaiting && _boss != null && IsInstanceValid(_boss) && _boss.SlotFirstDue)        // 287: his opener is coming -- hold for its landing
+        {
+            _slotWaiting = true; _slotWaitT = 0f;
+            _boss.SlotLanded += OnSlotLanded;
+            if (DebugPrint) GD.Print($"[SMS bomb supply] {Name}: the supply HOLDS for the slot machine throw (the first spot {AfterSlotDelay:F1} s after it lands; {SlotWaitMax:F0} s at most)");
+            return;
+        }
         Running = true; _timer = FirstDelay;
         if (DebugPrint) GD.Print($"[SMS bomb supply] {Name}: the supply starts (first in {FirstDelay} s)");
     }
-    public void Stop() { Running = false; StopFog(); }
+    public void Stop() { Running = false; StopFog(); EndSlotWait(); }
+
+    /// <summary>287: the first slot machine has landed (or dropped): the supply begins, the first spot AfterSlotDelay on.</summary>
+    private void OnSlotLanded(bool hit) => SlotWaitOver($"the slot machine has landed ({(hit ? "on Mario" : "a miss")})");
+    private void SlotWaitOver(string why)
+    {
+        if (!_slotWaiting) return;
+        EndSlotWait(); _slotWaited = true;
+        if (!Enabled) return;
+        Running = true; _timer = AfterSlotDelay;
+        if (DebugPrint) GD.Print($"[SMS bomb supply] {Name}: {why} -- the supply starts (first in {AfterSlotDelay:F1} s)");
+    }
+    private void EndSlotWait()
+    {
+        if (_slotWaiting && _boss != null && IsInstanceValid(_boss)) _boss.SlotLanded -= OnSlotLanded;
+        _slotWaiting = false;
+    }
+    /// <summary>287: while holding -- the throw aborted (his move over with no landing), him gone, or the wait's cap: the supply starts anyway.</summary>
+    private void SlotWaitTick(float dt)
+    {
+        _slotWaitT += dt;
+        if (_boss == null || !IsInstanceValid(_boss)) { SlotWaitOver("King Boo gone"); return; }
+        if (!_boss.IsAlive) { EndSlotWait(); _slotWaited = true; return; }
+        if (_boss.SlotThrows >= 1 && _boss.State != SmsKingBooRematch.Phase.SlotThrow && _boss.SlotThrow == null) { SlotWaitOver("the throw is over with no landing"); return; }
+        if (_slotWaitT >= SlotWaitMax) SlotWaitOver($"no throw in {SlotWaitMax:F0} s");
+    }
 
     private void OnBossHit(int hpLeft)
     {
@@ -135,7 +180,9 @@ public partial class SmsBombBooSpawner : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
-        if (Engine.IsEditorHint() || !Running) return;
+        if (Engine.IsEditorHint()) return;
+        if (_slotWaiting && !Running) SlotWaitTick((float)delta);                                                     // 287: holding for the first throw's landing
+        if (!Running) return;
         float dt = (float)delta;
         if (_fogging)
         {
