@@ -17468,3 +17468,23 @@ with its shadow under it; the crash with the dust wave, the chips and the shards
 0.8 x the game's super hip-drop landing (1.6 x before). The scale multiplies the shake's angles only (`SmsCameraShake.Start` -> `Set`: amp x scale); its
 length is the game's. Nothing else of the landing changed (the thud, the flash, the dust wave, the stone chips, the shards as 285b left them); 0 = no shake.
 C# changed: PRESS BUILD. A default's change only -- `slot285.gd` reads ShakesStarted, not the scale; not re-run.
+
+### 285d -- the slot machine HURLED: the throw by speed, a quicker wind-up, a flatter arc, a whoosh (code `9727355`, 2026-12-02 23:11 PST)
+
+**Jaysonn**: "lets make it so the slot machine is a more quicker throw. its too easy to dodge and should be like a more 'OH SHOOT HES THORWING THAT AT ME'".
+
+**Why it was easy.** The flight took a fixed SlotFlightSeconds 1.5 s whatever the distance, and Mario runs 11.55 m/s (`Mario.RUN_SPEED`): a jog carried him 17 m,
+clear of the 6 m hit, with no decision to make.
+
+**The throw now** (`SmsKingBooRematch.cs`, the knobs in "The fight (285): the SLOT MACHINE THROW"). The WIND-UP SlotWindupSeconds 0.55 s (0.9): the lift over his
+head, his laugh and the gold crown still the tell, quicker. The flight by SPEED: new SlotThrowSpeed 30 m/s along the floor from over his head to the target --
+the time is the distance over the speed, never under SlotFlightMinSeconds 0.4 nor over SlotFlightSeconds 0.85 (the cap; before 285d that knob was the whole
+flight's time) -- a 20 m throw lands in 0.67 s, an 8 m one in 0.4; Mario has to CUT or turn back at the release, since running straight on meets the lead
+(SlotLeadSeconds 0.3, from 0.35). The arc flatter, SlotArcHeight 3 m over the line (6): a hurl, not a lob; the tumble as before. A WHOOSH at the release: new
+SlotFlySe (Petey's wings' rush, MSD_SE_BS_BSPAKU_FLY_NVOICE, 0.6 s) + SlotFlyDb 2, from the machine as it leaves his magic (`SmsSlotThrow.FlySe` / FlyDb;
+PlaySe takes a place now; a DROP after a hit makes none); readout FlightSeconds. Nothing else of the throw changed. C# changed: PRESS BUILD.
+
+**Verified** -- `slot285.gd` 37/37 (two checks added; the 285c shake check updated to 0.8, which the 285c pass had not re-run): the opener HURLED 18.0 m along
+the floor in 0.60 s (30 m/s, the speed's own time inside 0.40..0.85) with the whoosh playing (1 Fly), mid-flight 3 m over the line and tumbled, landing on
+Mario as before; B's conjured throw 8.1 m in 0.40 s (the floor); the drop 0.41 s with no whoosh. 0 SCRIPT ERROR / unpair / crash lines. No render: a timing
+and arc change; the look of the flight is 285's.
