@@ -584,7 +584,8 @@ public partial class SmsKingBooRematch : Node3D
     /// rise), hangs in his magic in front of him (SlotHoldDistance toward Mario, its bottom SlotHoldClearance over the floor), its reels spinning to a JACKPOT
     /// through his wait; then the move: a beat (SlotHeldBeat), the wind-up (SlotWindupSeconds: it lifts SlotOverheadLift over his head, leaning back; his clip and
     /// voice SlotThrowClip / SlotThrowSe; the crown SlotCrownColor through it), the THROW at Mario -- where he is plus SlotLeadSeconds of his run, kept on the
-    /// stone -- an arc of SlotFlightSeconds, SlotArcHeight over the line, SlotTumbleTurns end over end, its shadow and a gold ring pulsing on the floor; the landing
+    /// stone -- HURLED at SlotThrowSpeed (285d: by speed, SlotFlightMinSeconds..SlotFlightSeconds), SlotArcHeight over the line, SlotTumbleTurns end over end, a
+    /// whoosh (SlotFlySe), its shadow and a gold ring pulsing on the floor; the landing
     /// hits within SlotHitRadius (Mario under SlotHitHeight), the machine BREAKS (SmsSlotThrow: SlotShards of the frame flung out, its three reels ROLLING off at
     /// SlotReelSpeed for SlotReelRollSeconds -- one running over Mario hurts him, one off the edge falls -- SlotCoins of jackpot, black smoke, a crash, a scorch).
     /// He goes back to the wait SlotWatchSeconds after the release; the pieces run on their own. It is gone after that: SlotThrowWeight (0) puts the throw in
@@ -605,7 +606,14 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>He throws once the reels have LANDED their jackpot (the casino's stop runs 3-5 s from the spin's start: one drum, then the other two), or after this
     /// much waiting past the beat / the spin -- whichever comes first.</summary>
     [Export(PropertyHint.Range, "0,8,0.1")] public float SlotJackpotWaitMax = 3f;
-    [Export] public float SlotWindupSeconds = 0.9f, SlotOverheadLift = 6f, SlotFlightSeconds = 1.5f, SlotArcHeight = 6f, SlotTumbleTurns = 1.25f, SlotLeadSeconds = 0.35f, SlotWatchSeconds = 0.4f;
+    /// <summary>285d (Jaysonn: "a more quicker throw. its too easy to dodge and should be like a more 'OH SHOOT HES THROWING THAT AT ME'"): the WIND-UP 0.55 s (0.9
+    /// before) and the flight by SPEED -- SlotThrowSpeed m/s along the floor from over his head to the target (a far Mario gets a little longer, a near one less),
+    /// never shorter than SlotFlightMinSeconds nor longer than SlotFlightSeconds (the cap; before 285d that was the whole flight's time, 1.5 s) -- on a flatter arc
+    /// (SlotArcHeight 3 m over the line, 6 before), at where Mario will be SlotLeadSeconds into his run (0.3). Mario runs 11.5 m/s: the old 1.5 s let him jog 17 m
+    /// clear of the 6 m hit; now (~0.6 s for a 20 m throw) he has to CUT or turn back at the release. A whoosh (SlotFlySe, from Petey's wings) goes with it.</summary>
+    [Export] public float SlotWindupSeconds = 0.55f, SlotOverheadLift = 6f, SlotThrowSpeed = 30f, SlotFlightMinSeconds = 0.4f, SlotFlightSeconds = 0.85f, SlotArcHeight = 3f, SlotTumbleTurns = 1.25f, SlotLeadSeconds = 0.3f, SlotWatchSeconds = 0.4f;
+    [Export] public string SlotFlySe = "MSD_SE_BS_BSPAKU_FLY_NVOICE";
+    [Export(PropertyHint.Range, "-12,12,0.5")] public float SlotFlyDb = 2f;
     [Export] public float SlotHitRadius = 6f, SlotHitHeight = 4f;
     [Export(PropertyHint.Range, "0,40,1")] public int SlotShards = 12;
     [Export(PropertyHint.Range, "0,40,1")] public int SlotCoins = 12;
@@ -2999,7 +3007,7 @@ public partial class SmsKingBooRematch : Node3D
             Name = $"SlotThrow{SlotThrows + 1}", DebugPrint = DebugPrint, SlotScene = SlotScene, HitRadius = SlotHitRadius, HitHeight = SlotHitHeight, RiseSeconds = SlotRiseSeconds,
             Shards = SlotShards, Coins = SlotCoins, ReelsRoll = SlotReelsRoll, ReelSpeed = SlotReelSpeed, ReelRollSeconds = SlotReelRollSeconds, ReelSpreadDeg = SlotReelSpreadDeg,
             MarkColor = SlotMarkColor, RingColor = SlotRingColor, SmokeColor = SlotSmokeColor, CrashSe = SlotCrashSe, ArenaCentre = _arenaCentre, StoneRadius = _stoneRadius, LitFinish = SlotLitFinish,
-            LandShake = SlotLandShake, ThudSe = SlotThudSe, ThudDb = SlotThudDb, DebrisCount = SlotDebris, ShardKick = SlotShardKick,
+            LandShake = SlotLandShake, ThudSe = SlotThudSe, ThudDb = SlotThudDb, DebrisCount = SlotDebris, ShardKick = SlotShardKick, FlySe = SlotFlySe, FlyDb = SlotFlyDb,
         };
         _slotThrow = t;
         float halfH = 4.5f;                                                                                                   // the frame's half height (measured once it is built; the hold is re-read each frame after)
@@ -3079,9 +3087,11 @@ public partial class SmsKingBooRematch : Node3D
             float lim = Mathf.Max(2f, _stoneRadius - SlotHitRadius * 0.5f);
             if (off.Length() > lim) target = new Vector3(c.X, target.Y, c.Z) + off.Normalized() * lim;                                     // kept on the stone
             float fy = FloorUnder(target); if (float.IsNaN(fy)) fy = m != null ? m.GlobalPosition.Y : (!float.IsNaN(_floorAtSpot) ? _floorAtSpot : target.Y);
-            t.Throw(new Vector3(target.X, fy, target.Z), fy, SlotFlightSeconds, SlotArcHeight, SlotTumbleTurns);
+            Vector3 run = target - t.GlobalPosition; run.Y = 0f;                                                                         // 285d: the flight's time from its SPEED along the floor, between the floor and the cap
+            float flight = SlotThrowSpeed > 0.01f ? Mathf.Clamp(run.Length() / SlotThrowSpeed, Mathf.Min(SlotFlightMinSeconds, SlotFlightSeconds), SlotFlightSeconds) : SlotFlightSeconds;
+            t.Throw(new Vector3(target.X, fy, target.Z), fy, flight, SlotArcHeight, SlotTumbleTurns);
             _crownFlashT = CrownFlashSeconds;
-            if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: THROWS the slot machine at {target} (Mario at {(m != null ? m.GlobalPosition.ToString() : "?")})");
+            if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: THROWS the slot machine at {target} (Mario at {(m != null ? m.GlobalPosition.ToString() : "?")}) -- {run.Length():F1} m in {flight:F2} s ({(flight > 0f ? run.Length() / flight : 0f):F0} m/s)");
             EmitSignal(SignalName.SlotThrown);
         }
         else if (_slotStage == 2 && _slotT >= _slotThrownAt + SlotWatchSeconds) EndSlotThrow();

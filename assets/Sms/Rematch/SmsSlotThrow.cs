@@ -55,6 +55,11 @@ public partial class SmsSlotThrow : Node3D
     public int DustPuffs = 40, DebrisCount = 14; public Color DustColor = new(0.42f, 0.4f, 0.5f, 0.85f), FlashColor = new(1f, 0.92f, 0.7f, 1f);
     public float ShardKick = 1.35f;
     public int ShakesStarted { get; private set; }
+    /// <summary>285d (Jaysonn: "a more quicker throw"): the WHOOSH at the release (FlySe: Petey's wings' rush, 0.6 s; empty = none; a drop makes none), from the
+    /// machine as it leaves his magic.</summary>
+    public string FlySe = "MSD_SE_BS_BSPAKU_FLY_NVOICE"; public float FlyDb = 2f;
+    /// <summary>The flight's time as thrown (285d: King Boo sets it from his SlotThrowSpeed and the distance).</summary>
+    public float FlightSeconds => _flightSeconds;
     public Vector3 ArenaCentre; public float StoneRadius = 25f;
     public bool DebugPrint;
 
@@ -282,7 +287,7 @@ public partial class SmsSlotThrow : Node3D
     }
 
     /// <summary>THROWN at <paramref name="target"/> (a floor point; <paramref name="floorY"/> its floor): the arc, the tumble, the marks on the floor.</summary>
-    public void Throw(Vector3 target, float floorY, float seconds, float arcHeight, float tumbleTurns)
+    public void Throw(Vector3 target, float floorY, float seconds, float arcHeight, float tumbleTurns, bool whoosh = true)
     {
         if (IsThrown) return;
         FloorY = float.IsNaN(floorY) ? target.Y : floorY;
@@ -292,6 +297,7 @@ public partial class SmsSlotThrow : Node3D
         State = Phase.Flight;
         if (ReelsSpinning) _machine.StopAll();
         if (_shadow != null) { _shadow.Visible = true; _mark.Visible = true; if (_mark2 != null) _mark2.Visible = true; PlaceMarks(0f); }
+        if (whoosh) PlaySe(GetParent(), FlySe, FlyDb, "Fly", _start);                                                                        // 285d: the whoosh as it leaves his magic
         if (DebugPrint) GD.Print($"[SMS 285] {Name}: THROWN from {_start} at {LandingPoint} ({Flat(_start, LandingPoint):F1} m) over {_flightSeconds:F2} s, arc {_arcHeight:F1} m, {_tumbleTurns:F2} turns");
         EmitSignal(SignalName.Thrown);
     }
@@ -302,7 +308,7 @@ public partial class SmsSlotThrow : Node3D
         if (IsThrown) return;
         Vector3 p = GlobalPosition;
         float fy = FloorUnder(p); if (float.IsNaN(fy)) fy = p.Y - _halfH - 1f;
-        Throw(new Vector3(p.X, fy, p.Z), fy, Mathf.Clamp(Mathf.Sqrt(Mathf.Max(0.1f, p.Y - _halfH - fy) * 2f / Gravity), 0.25f, 1.2f), 0f, 0.15f);
+        Throw(new Vector3(p.X, fy, p.Z), fy, Mathf.Clamp(Mathf.Sqrt(Mathf.Max(0.1f, p.Y - _halfH - fy) * 2f / Gravity), 0.25f, 1.2f), 0f, 0.15f, whoosh: false);
         if (DebugPrint) GD.Print($"[SMS 285] {Name}: DROPPED -- it falls where it is");
     }
 
@@ -413,8 +419,8 @@ public partial class SmsSlotThrow : Node3D
         if (DustPuffs > 0) SmsSmashFx.Smoke(parent, LandingPoint, HitRadius * 1.5f, DustPuffs, DustColor);
         SmsSmashFx.Smoke(parent, LandingPoint, HitRadius * 0.9f, 28, SmokeColor);
         if (Scorch) SmsScorchMarks.MarkBlast(LandingPoint, HitRadius * 0.8f);
-        PlaySe(parent, CrashSe, CrashDb, "Crash");
-        PlaySe(parent, ThudSe, ThudDb, "Thud");
+        PlaySe(parent, CrashSe, CrashDb, "Crash", LandingPoint);
+        PlaySe(parent, ThudSe, ThudDb, "Thud", LandingPoint);
         BreakFrame(parent, dir);
         KickDebris(parent);
         if (ReelsRoll) FreeReels(parent, dir);
@@ -424,13 +430,13 @@ public partial class SmsSlotThrow : Node3D
         EmitSignal(SignalName.Landed, HitMario);
     }
 
-    private void PlaySe(Node parent, string se, float db, string name)
+    private void PlaySe(Node parent, string se, float db, string name, Vector3 at)
     {
-        if (string.IsNullOrEmpty(se)) return;
+        if (parent == null || string.IsNullOrEmpty(se)) return;
         var s = SmsActorSound.Stream(se);
         if (s == null) return;
         var p = new AudioStreamPlayer3D { Name = name, Stream = s, Bus = SmsActorSound.SfxBus, VolumeDb = db, MaxDistance = 0f, AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.Disabled };
-        parent.AddChild(p); p.GlobalPosition = LandingPoint; p.Finished += p.QueueFree; p.Play();
+        parent.AddChild(p); p.GlobalPosition = at; p.Finished += p.QueueFree; p.Play();
     }
 
     /// <summary>285b: the floor's own debris -- DebrisCount small stone chips (the arena's grey) kicked up and out from under the machine, tumbling like the shards
