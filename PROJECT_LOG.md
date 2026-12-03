@@ -17488,3 +17488,26 @@ PlaySe takes a place now; a DROP after a hit makes none); readout FlightSeconds.
 the floor in 0.60 s (30 m/s, the speed's own time inside 0.40..0.85) with the whoosh playing (1 Fly), mid-flight 3 m over the line and tumbled, landing on
 Mario as before; B's conjured throw 8.1 m in 0.40 s (the floor); the drop 0.41 s with no whoosh. 0 SCRIPT ERROR / unpair / crash lines. No render: a timing
 and arc change; the look of the flight is 285's.
+
+### 286 -- the GMS HD texture pack on Mario, FLUDD, King Boo, the Boos and the casino: 36 textures swapped (code `2060bfc`, 2026-12-03 00:34 PST)
+
+**Jaysonn**: "i just downloaded an hd texture pack in my downloads called GMS could you also replace marios textures with these? so he looks better? and do
+it for king boo related stuff".
+
+**The pack** (`C:\Users\Jaysonn\Downloads\GMS\Textures\GMS`, a Dolphin custom texture pack) names its files by Dolphin's hash (`tex1_<w>x<h>_<hash>_<fmt>.dds`,
+BC7), not by the game's texture names, so each was matched to the project's PNGs by PICTURE: boxed down to its original size and compared against every
+project PNG of that size (RMSE over RGBA, `gms_match.py`), then checked by eye on contact sheets (`gms_sheet.png`, `gms_eyes.png`). Only textures the game LOADS
+were swapped (the probe lists the textures on the meshes in play); the unreferenced bti-named duplicates (L_*, srotRuret_dram ...) and the other characters'
+copies are untouched. Each DDS decoded and saved as RGBA PNG at the pack's size (`gms_apply.py`, the originals kept in the scratch's `gms_backup/`).
+
+**Swapped.** MARIO: the body 256 -> 1024 (`untitled_ma_mdl1_0.png` and the five hand glbs' `*_H_ma_new_main_s3tc.png`), the eye 32 -> 128
+(`H_ma_eye1_s3tc.png` open, `_shut.png` shut, `untitled_ma_mdl1_1.png`), the mouth 32x16 -> 512x256; NEW `H_ma_eye1_s3tc_hurt.png` (squeezed shut) and
+`_tired.png` (heavy-lidded) -- `Mario.cs` loads those names when they exist instead of deriving them, so the knockdown / shock and low-HP eyes are the
+pack's frames now. FLUDD: the tank 64x128 -> 512x1024 (`models/Koopa/.../wg_mdl1_0.png`, the one Fludd.tscn uses; the nozzles are not in the pack). KING BOO:
+the four eye textures open / half / close / roll (and `btelesa_0.png`); his body (`N_btelesa_body`) is not in the pack. THE BOOS: the eye 64 -> 256
+(`K_telesa_eye`, `telesa_1`, `telesablock`). THE CASINO: the slot DRUMS 128 -> 2048 (`srotrulet.png`), the marble, the red/green felt, the gold, the trim and
+the floor marble doubled (`rulet00_0..4`, `rulet01_0..4`, `rulet02_0..3`); the slot frame (8x8 flat black) has no HD. 6.5 MB of PNG. No code change, no
+Build: the editor re-imports the textures when it opens.
+
+**Verified** on the GPU (`probe_tex286.gd`, KingBooFightLights.tscn): the meshes in play carry the new sizes; `shots286/compare286.png` before / after --
+Mario's cap emblem, eye and moustache sharp, King Boo's eyes sharp, the drums' faces sharp, the marble and felt finer.
