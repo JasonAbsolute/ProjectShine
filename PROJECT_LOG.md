@@ -17536,3 +17536,37 @@ fog); the landing starting it (running, the first spot in 2.45 s of the 2.5, non
 running from the start. 0 SCRIPT ERROR / unpair / crash lines. GPU: `probe_slot285.gd` -> `shots287/compare287.png` (the lit machine held, winding up and
 flying with its bulbs chasing; the first drive read of a bulb's MultiMesh transform came back zero -- headless keeps no per-instance data -- so the front is
 judged by the glows' position).
+
+### 288 -- the menus for the video: no Yoshi, King Boo alone, the black Boo stamped on the pick (code `2f89d5a`, 2026-12-03 02:29 PST)
+
+**Jaysonn**, redoing the video ("we only got 78 views so far and i feel what i made was not very good"): "1) char select should not show yoshi 2) level
+select should only show king boo for the video 3) instead of the shine drawing when picked it should draw the boo from one of the posters. its a wanted
+poster that has a black boo on it we should use that".
+
+**Video mode** -- one tick box, `CharacterSelect.VideoMode`, ON as shipped: the characters in its VideoHidden (Yoshi) are left off the Player Select, and
+the knob is written to `GameData.VideoMode` as the screen loads, so the Level Select reached through it follows with its `VideoLevels` (King Boo) in place
+of Levels. Untick it for the full menus. The Level Select has a VideoMode knob of its own for a run on its own; an empty VideoLevels falls back to Levels.
+Both screens now index the hand and the pick through the roster actually on the screen (a List built with the posters), not the full array, so a character
+left off (or a null slot) cannot shift the others onto the wrong poster. PosterCount readouts; build markers SMS288_SELECT_VIDEO / SMS288_LEVEL_SELECT_VIDEO.
+
+**The Boo stamp** (`Font/LevelSelect/StrokeBoo.png`, `KingBooEntry.tres`; `tools/make_boo_stroke.py`). The poster is Hotel Delfino's "Benvenuti! DOLPIC"
+tourist poster with a black Boo tagged over it in dripping paint (the GMS HD pack's 512 x 512 of it; the game's own is 128 x 128). The black paint is pulled
+off the photo as the stamp's shape -- the ring body, the two arms, the brow, lids and nose, the mouth line, the hanging tongue, the drips -- and given a
+brush route (the ring put down on the right and run round to lift at the top right, where the two scratches are; then the arms, the face, the tongue, the
+drips last), every pixel timed by its nearest path point: the same R = when / A = shape map the letters and the Shine use, so PaintReveal paints it on.
+Black (0.05) over the photo panel at 0.8 of the stamp's canvas, the name art left readable, the arms out to the frame's edges, the drips to its foot. The
+stamp is King Boo's ENTRY's, so his poster paints the Boo on the full Level Select too; the other levels keep the Shine (the Rematch could take it as well).
+
+**A thin light rim** so black paint reads over the dark casino photo: `PaintReveal.gdshader` rim_px / rim_color, drawn where a neighbour is painted and this
+pixel is not, at the same progress, so it grows with the stroke (eight taps a rim's width out). The alpha is rebuilt from the node's modulate carried by a
+varying: in fragment() COLOR arrives pre-multiplied by the map's alpha, 0 just outside the shape -- exactly where the rim goes -- which is why the first cut
+drew no rim at all. Per entry: CharacterEntry / LevelEntry StampRim (map pixels; 2.5 ~ one screen pixel; 0 = none, every other stamp) and StampRimColor;
+PaintReveal RimWidth / RimColor set by the poster. C# changed: PRESS BUILD.
+
+**Verified** -- `menu288.gd` 27/27 (windowed, GPU): the Player Select as shipped -- three posters (Mario, Luigi, Piantissimo), VideoHidden Yoshi alone,
+GameData.VideoMode true, the hand through the three and stopping at the last; the pick loading the Level Select with ONE poster (King Boo) mid-screen,
+InVideoMode through GameData with its own knob off, his stamp StrokeBoo.png 512 x 512 in black; the pick painting it (progress 1.000 at 1.05 s) and loading
+KingBooFight.tscn; then the knob OFF (set before the screen enters the tree): the four with Yoshi, GameData.VideoMode false, the six on the Level Select
+with King Boo third, his stamp the Boo and the others' the Shine, two right steps putting the hand on him. 0 SCRIPT ERROR / unpair / crash lines.
+`shots288/compare288.png` (both screens, on and off), `shots288/stamp288.png` (the Boo drawn on through 0.25 / 0.50 / 0.75 / 1.05 s). Lesson: the headless
+`--import` and `--script` runs need DOTNET_ROOT and dotnet on PATH in the same command, or the mono editor hangs on "dotnet: command not found".
