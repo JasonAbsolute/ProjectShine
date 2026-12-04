@@ -325,7 +325,7 @@ public partial class Mario : CharacterBody3D
     private int _fluddEmittedTick = 0;                            // mIsEmitWater: drops spawned this tick
     private int _fluddDbgWater = -1;
     private float _fluddDbgStrength = -1f;
-    private MeshInstance3D _fluddWaterLevel;                      // the water in the tank
+    private SmsTankWater _fluddWaterLevel;                        // the water in the tank (290: Fludd.tscn's TankWater, or one made here)
     // FLUDD S3: the hover (rocketing())
     private float _fluddHoverTargetY = 0f;                        // unk314 (metres, feet): the press height + HoverHeight
     private float _fluddHoverStartY = 0f;                         // the feet at the press (the debug lines' reference)
@@ -11993,6 +11993,8 @@ public partial class Mario : CharacterBody3D
     /// <summary>SMS_GetMarioWaterGun()->getCurrentWater(): the tank now (mCurrentWater), and getMaxWater(): the current nozzle's full
     /// tank (mEmitParams.mAmountMax) -- TNameKuri's bottle test reads both.</summary>
     public int SmsWaterNow => _fluddWater;
+    /// <summary>For drives and tuning: set the tank's level (clamped to what the current nozzle's tank holds).</summary>
+    public void SmsSetWaterNow(int w) { _fluddWater = Math.Clamp(w, 0, SmsFluddCurrent.AmountMax); SmsFluddPoseWater(); }
     public int SmsWaterMax => SmsFluddCurrent.AmountMax;
     /// <summary>TMario::receiveMessage (MarioReceiveMsg.cpp 150 / 159): a water bottle taken (HIT_MESSAGE_ATTACK from bottle_short
     /// 0x20000001 or bottle_large / WaterRecoverObj 0x20000002) -> addWater(getMaxWater() / 2), or the whole tank, only with the pack
@@ -13911,25 +13913,14 @@ public partial class Mario : CharacterBody3D
         {
             // the water in the tank: the shell (_mat_G_main_tank) is a cylinder along the tank's X (its height), x -3.0..33.3,
             // radius 18.9 about (y -40, z 0); the game shows the level on its waterline quad with a scrolled water texture
-            // (a BTK the rip lacks), so the port fills the shell with a blue cylinder cut at the fill instead
-            _fluddWaterLevel = new MeshInstance3D
+            // (a BTK the rip lacks), so the port draws the water itself (290, SmsTankWater: a shaded body with bubbles, a rippling
+            // surface and a slosh) -- the node is in Fludd.tscn so its knobs show in the inspector; made here when a scene lacks it
+            _fluddWaterLevel = SmsFluddModel.FindChild<SmsTankWater>(_fluddTankSkel);
+            if (_fluddWaterLevel == null)
             {
-                Name = "SmsTankWater",
-                Mesh = new CylinderMesh { TopRadius = 17.6f, BottomRadius = 17.6f, Height = 1f, RadialSegments = 24, Rings = 1 },
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                MaterialOverride = new StandardMaterial3D
-                {
-                    ResourceName = "sms tank water",
-                    AlbedoColor = new Color(0.12f, 0.55f, 1.0f, 0.78f),
-                    Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-                    Roughness = 0.15f,
-                    Metallic = 0f,
-                    EmissionEnabled = true,
-                    Emission = new Color(0.02f, 0.12f, 0.35f),
-                    EmissionEnergyMultiplier = 0.5f,
-                },
-            };
-            _fluddTankSkel.AddChild(_fluddWaterLevel);
+                _fluddWaterLevel = new SmsTankWater { Name = "TankWater" };
+                _fluddTankSkel.AddChild(_fluddWaterLevel);
+            }
             // the rip's waterline quad (additive, its level texture unscrolled) would double the level: hidden
             var meshes = new System.Collections.Generic.List<MeshInstance3D>();
             SmsCollect(_fluddTank, meshes);
@@ -13954,13 +13945,7 @@ public partial class Mario : CharacterBody3D
         if (_fluddWaterLevel == null)
             return;
         float frac = Mathf.Clamp((float)_fluddWater / SmsFluddCurrent.AmountMax, 0f, 1f);
-        const float bottom = -2.96f, top = 33.33f;
-        float h = MathF.Max(0.05f, (top - bottom) * frac);
-        _fluddWaterLevel.Visible = frac > 0.002f;
-        // CylinderMesh stands along Y; the shell lies along the tank's X: rotate Y onto X
-        _fluddWaterLevel.Transform = new Transform3D(
-            Basis.FromEuler(new Vector3(0f, 0f, -Mathf.Pi * 0.5f)) * Basis.FromScale(new Vector3(1f, h, 1f)),
-            new Vector3(bottom + h * 0.5f, -40f, 0f));
+        _fluddWaterLevel.SetFill(frac);
     }
 
     /// <summary>getEmitPosDirSpeed(): emitter <paramref name="e"/>'s world position and its matrix's +X (the way the water
@@ -15477,6 +15462,7 @@ public partial class Mario : CharacterBody3D
         _smsTimeLag?.Reset();
         _fluddHandleSwing?.Reset();
         _fluddDrops?.Clear();
+        _fluddWaterLevel?.Reset();
         SmsFluddPoseWater();
     }
 
