@@ -17570,3 +17570,20 @@ KingBooFight.tscn; then the knob OFF (set before the screen enters the tree): th
 with King Boo third, his stamp the Boo and the others' the Shine, two right steps putting the hand on him. 0 SCRIPT ERROR / unpair / crash lines.
 `shots288/compare288.png` (both screens, on and off), `shots288/stamp288.png` (the Boo drawn on through 0.25 / 0.50 / 0.75 / 1.05 s). Lesson: the headless
 `--import` and `--script` runs need DOTNET_ROOT and dotnet on PATH in the same command, or the mono editor hangs on "dotnet: command not found".
+
+### 289 -- Mario's four colours on the HD atlas (code `353c803`, 2026-12-03 16:06 PST)
+
+**Jaysonn**: "for the different skin color marios we will need to make new textures for those right?" ... "Do the HD recolours only for now. and make sure to
+get the colors right. make the color changes and show me and then i ll say if they look good." (He looked and moved on: "ok cool".)
+
+Yellow, Blue, Green and Black were 256 x 256 recolours of the old atlas, so picking one on the Player Select put the soft old texture back on Mario while Red
+(the default) has worn the GMS pack's 1024 atlas since 286. `models/Mario/Colors/mario_<colour>.png` are now 1024 x 1024, same paths, so no scene or C#
+change (the editor re-imports the four textures). `tools/recolor_hd_atlas.py`: for each 4 x 4 cell of the old atlas, measure what his 256 recolour did to it
+(hue turn, saturation ratio -- additive for near-grey cells under 0.16 --, value ratio) and apply that to the matching 16 x 16 block of the HD atlas, each
+HD pixel taking the transform of the best colour-matching cell in a 3 x 3 window so cell edges off the 256 grid do not band. His colour choices carried
+over cell by cell; only the detail is new. Gloves, eyes, buttons and belt unchanged. The hair is the pack's own darker hair on all five colours (Red too).
+His 256 originals are kept in scratch, not the repo; `swap.sh 256` puts them back.
+
+**Verified** -- `colors289.gd` (GPU, 1920 x 1080), once on his 256 and once on the HD: 0 fails each; MarioEntry has five colours; the body wears
+`mario_<colour>.png` at 256 (his) / 1024 (HD) for each of the four, Red the default atlas at 1024; 0 SCRIPT ERROR / unpair / crash lines.
+`shots289/compare289_<colour>.png` (his 256 left three, HD right three: front, three-quarter, back) and `overview289.png` (the five on the HD).
