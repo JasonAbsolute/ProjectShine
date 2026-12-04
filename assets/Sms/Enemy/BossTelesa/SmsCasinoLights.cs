@@ -28,6 +28,10 @@ using System.Collections.Generic;
 ///     pulsing between the two bulb colours, so the frame and the table before it catch the bulbs' light; and a FOLLOW SPOT hung on the ring on the
 ///     camera's side, aimed at the machine wherever King Boo carries it (its beam in the haze; dark while the machine is away). All children of the Slot
 ///     node (they ride with it and hide with it) but the follow spot, which is this node's. SlotLightsOn off = the machine as 282b left it.
+///   THE SHADOW MAPS' BIAS (291; Jaysonn: the lights "have dark lines where the light shines"): a disc landing on the table drew dark BANDS across
+///     it -- shadow acne: the lights are 42 m up, a 16-bit shadow map 45 m out resolves ~5 cm of depth, Godot's 0.03 bias is under that, so the
+///     table shadowed itself in stripes. SweepShadowBias (0.15 m) and SweepShadowNormalBias (2) on the sweeps and the follow spot clear them;
+///     measured on the GPU against the same view with the maps off (0.1 is the least that clears the felt; the normal bias alone does not).
 /// Readouts for the drives: MaterialsSet, SweepsBuilt, Twins, SweepTarget(i), SweepColour(i), Bulbs, MarqueeStep, FollowSpot, FollowSpotTarget.
 /// </summary>
 [Tool]
@@ -68,6 +72,14 @@ public partial class SmsCasinoLights : Node3D
     [Export(PropertyHint.Range, "0,8,0.1")] public float SweepBeam { get => _beam; set { _beam = value; PushSweeps(); } }
     [Export(PropertyHint.Range, "10,200,1")] public float SweepRange { get => _range; set { _range = value; PushSweeps(); } }
     [Export] public bool SweepShadows { get => _shadows; set { _shadows = value; PushSweeps(); } }
+    /// <summary>291 (Jaysonn: "dark lines where the light shines"): the shadow maps' DEPTH BIAS, metres along the beam, for the sweeps and the follow spot.
+    /// Godot's 0.03 drew dark BANDS across the table wherever a disc landed: the lights hang 42 m up, and a 16-bit shadow map 45 m out is only good to
+    /// about 5 cm, so the table shadowed itself in stripes. 0.15 clears them with room to spare (measured: 0.1 is the least that does); the price is
+    /// that a shadow (Mario's on the table) stands off its caster by about this much, nothing from the fight camera. 0 = Godot's own.</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")] public float SweepShadowBias { get => _shadowBias; set { _shadowBias = value; PushSweeps(); } }
+    /// <summary>291: the NORMAL bias (Godot's 1), pushed along the surface's normal by so many shadow texels, most where a surface takes the light at a grazing
+    /// angle (the drum's side, the fruit's rim). Alone it is not enough (4 still left a third of the bands); with the depth bias it covers the slopes.</summary>
+    [Export(PropertyHint.Range, "0,8,0.1")] public float SweepShadowNormalBias { get => _shadowNormalBias; set { _shadowNormalBias = value; PushSweeps(); } }
     /// <summary>Where the three hang: a ring MountRadius m from the room's axis, MountHeight m over this node.</summary>
     [Export(PropertyHint.Range, "0,60,0.5")] public float MountHeight = 42f;
     [Export(PropertyHint.Range, "0,30,0.5")] public float MountRadius = 8f;
@@ -133,6 +145,8 @@ public partial class SmsCasinoLights : Node3D
     private Color _c0 = new(1f, 0.2f, 0.3f), _c1 = new(1f, 0.8f, 0.3f), _c2 = new(0.6f, 0.4f, 1f);
     // 282b: 60 (282 shipped 100 -- the discs blew the table white where they crossed it); 282c: 75 and a crisper edge (0.6 from 1), a beam of 4 in the haze -- "more pronounced"
     private float _energy = 75f, _angle = 14f, _edge = 0.6f, _range = 120f, _beam = 4f;
+    // 291: Godot's 0.03 / 1.0 banded the table under the discs (see SweepShadowBias)
+    private float _shadowBias = 0.15f, _shadowNormalBias = 2f;
     private readonly List<SpotLight3D> _sweeps = new(); private readonly List<Light3D> _twins = new(); private readonly List<Vector3> _targets = new();
     private float _t; private bool _ready;
     // 282c: the slot machine's dressing
@@ -203,8 +217,10 @@ public partial class SmsCasinoLights : Node3D
             if (!IsInstanceValid(s)) continue;
             s.LightColor = SweepColour(i); s.LightEnergy = _energy; s.SpotRange = _range; s.SpotAngle = _angle; s.SpotAngleAttenuation = _edge; s.SpotAttenuation = 1f;
             s.ShadowEnabled = _shadows; s.LightSpecular = 0.5f; s.LightVolumetricFogEnergy = _beam;
+            s.ShadowBias = _shadowBias; s.ShadowNormalBias = _shadowNormalBias;                     // 291
             if (i < _twins.Count && _twins[i] != null) SmsLightTwin.Sync(s, _twins[i]);
         }
+        if (_follow != null && IsInstanceValid(_follow)) { _follow.ShadowBias = _shadowBias; _follow.ShadowNormalBias = _shadowNormalBias; }   // 291: the follow spot's map too
     }
 
     // ------------------------------------------------------------------ 282c: the slot machine's lights
@@ -316,6 +332,8 @@ public partial class SmsCasinoLights : Node3D
                 SpotAngleAttenuation = 0.8f,
                 SpotAttenuation = 1f,
                 ShadowEnabled = FollowSpotShadows,
+                ShadowBias = _shadowBias,                   // 291
+                ShadowNormalBias = _shadowNormalBias,
                 LightSpecular = 0.5f,
                 LightVolumetricFogEnergy = FollowSpotBeam,
                 LightBakeMode = Light3D.BakeMode.Disabled,
