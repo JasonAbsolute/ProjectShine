@@ -49,6 +49,17 @@ public partial class SmsNozzleItem : Node3D
     private bool _taken;
 
     public void SetVelocityUnitsPerFrame(Vector3 v) => _velUnits = v;
+    /// <summary>292: CARRIED by something else (the rematch's Boos bringing the FLUDD back, SmsFluddSnatch): no physics, not takeable, its holder moves it --
+    /// until Drop lets it go.</summary>
+    public bool Held { get; set; }
+    /// <summary>292: let go where it is: it FALLS from here on the map-object physics (Falls on, airborne, the velocity given in units a frame) and is
+    /// takeable once it has stopped on the ground, as a thrown item is.</summary>
+    public void Drop(Vector3 velUnitsPerFrame)
+    {
+        Held = false; Falls = true; _airborne = true; _velUnits = velUnitsPerFrame;
+    }
+    public bool Airborne => _airborne;
+    public bool Taken => _taken;
 
     public override void _Ready()
     {
@@ -62,7 +73,7 @@ public partial class SmsNozzleItem : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_taken)
+        if (_taken || Held)
             return;
         _frameAcc += (float)delta * 30f * Speed;
         int frames = (int)MathF.Floor(_frameAcc);

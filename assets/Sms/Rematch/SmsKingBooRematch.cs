@@ -685,6 +685,10 @@ public partial class SmsKingBooRematch : Node3D
     [Signal] public delegate void DefeatedEventHandler();
     /// <summary>183: the Shine is in the arena (the fight's end), appearing.</summary>
     [Signal] public delegate void ShineAppearingEventHandler(Node3D shine);
+    /// <summary>292: the WIN'S SCENE IS OVER -- the Shine is out, its appear demo done, the death camera (if it ran) handed back: the world is the player's again
+    /// (SmsFluddSnatch brings the FLUDD back on it). Once.</summary>
+    [Signal] public delegate void WinSceneOverEventHandler();
+    public bool WinSceneOverSent { get; private set; }
     /// <summary>177: a copy of him split off / 178: a copy took a (harmless) hit (both from the REAL one).</summary>
     [Signal] public delegate void CopyMadeEventHandler(SmsKingBooRematch copy);
     [Signal] public delegate void CopyHitEventHandler(SmsKingBooRematch copy);
@@ -1540,6 +1544,12 @@ public partial class SmsKingBooRematch : Node3D
             return;
         }
         _shineT += dt;
+        if (!WinSceneOverSent && ShineSpawned && _deathCamPhase == 0 && !(Shine is ShineSprite demo && demo.SmsAppearDemoRunning))                      // 292: the Shine out and settled, the camera the player's
+        {
+            WinSceneOverSent = true;
+            if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the win's scene is over -- the Shine out, the camera the player's (WinSceneOver)");
+            EmitSignal(SignalName.WinSceneOver);
+        }
         if (ShineSpawned && !AnyFxAlive && _shineT >= ShineDelaySeconds + 1.5f && !PeaceSkyRunning && _deathCamPhase == 0 && ProcessMode == ProcessModeEnum.Always) ProcessMode = ProcessModeEnum.Inherit;   // the Shine's stars done too (217: and the night's fade; 221: and the camera handed back)
     }
     // 221: the death camera (DeathCamWide) -- its phase (0 off, 1 the pan out, 2 the hold, 3 the glide back), its clock, its node and the camera it took the

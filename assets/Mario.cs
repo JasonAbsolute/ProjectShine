@@ -12917,6 +12917,19 @@ public partial class Mario : CharacterBody3D
         SmsFluddBuild();
     }
 
+    /// <summary>292: the PACK AS A PROP -- a stage whose Level has HasFludd off keeps the scene's Fludd hidden under its seat; the rematch's intro shows
+    /// it on his back anyway through the fall (no gauge, no pump: he never HAS it) so King Boo's Boos can be seen taking it (SmsFluddSnatch). show = the
+    /// seat (SmsFluddAttach) visible with the pack under it, false = hidden again. Nothing while he has the real pack. Returns the seat (its global
+    /// transform is where the pack sits; its child "Fludd" is the pack scene), null without one.</summary>
+    public Node3D SmsFluddProp(bool show)
+    {
+        if (_fluddReady || _smsHasFludd || skeleton == null) return null;
+        var seat = skeleton.GetNodeOrNull<BoneAttachment3D>("SmsFluddAttach");
+        if (seat == null) return null;
+        seat.Visible = show;
+        return seat;
+    }
+
     /// <summary>The pack: the tank on the chn_chest bone, the nozzles on the tank's nozzle_center joint, all from the scene (or the
     /// rips), when he has the FLUDD.</summary>
     private void SmsFluddBuild()

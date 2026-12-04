@@ -23,6 +23,11 @@ using System;
 /// them (SurfaceCamSide / Height), then SINKING back under the floor; AfterSinkSeconds on the empty spot, the game camera is back,
 /// Mario is free (his head back to the clip; 176b: he HOLDS the stance until his first input, StanceHoldUntilInput), and King Boo rises at his BooSpawn spot for the fight (SpawnRising: no second laugh) -- FightReady as
 /// before. A skips the cutscene too (the fight starts at once). After a miss the cutscene is skipped like the card. Cutscene off = the 157 intro.
+/// Pass 292 (Jaysonn: "we need something for mario missing fludd in the rematch fight"): he falls in WEARING the pack -- the scene's hidden Fludd shown as a
+/// prop (he never has it: the Level's HasFludd stays off) -- and SnatchDelay after he lands KING BOO'S BOOS TAKE IT (the SmsFluddSnatch node: the swarm swoops
+/// onto his back, tugs it off, flies up and away with it under King Boo's short laugh; Mario jolts, looks back after them and pats his bare back, ma_fludd_taken);
+/// the laugh and the look-about above follow it (Phase.Snatch before LookAbout, the music's cue untouched). The pack comes back when the fight is won (the
+/// same node, on King Boo's WinSceneOver: the Boos bring the watergun item down in front of him). After a miss: no prop, no snatch.
 /// </summary>
 public partial class SmsRematchIntro : Node
 {
@@ -107,6 +112,15 @@ public partial class SmsRematchIntro : Node
     /// <summary>285b: the game camera's distance as the fight begins -- 1 = the far end of the kind's range (the player's own zoom-out, saved), 0 = the near end (the
     /// game's start), under 0 = left where it is.</summary>
     [Export(PropertyHint.Range, "-1,1,0.05")] public float FightCameraRatio = 1f;
+    [ExportGroup("The snatch (292)")]
+    /// <summary>292 (Jaysonn: "something for mario missing fludd in the rematch fight"): Mario falls in WEARING the FLUDD (the scene's hidden pack shown as a prop,
+    /// Mario.SmsFluddProp -- he never has it, no gauge, no pump) and SnatchDelay after he lands KING BOO'S BOOS TAKE IT off his back and fly off with it (the
+    /// SmsFluddSnatch node at SnatchPath: the swarm, its camera, his clip, the sounds -- and the return of the pack at the win); the laugh and the look-about follow
+    /// it, the music's cue as before. Off = he falls in without it, the cutscene CutsceneDelay after the landing (174). After a miss no prop and no snatch (he
+    /// never had the pack in that life).</summary>
+    [Export] public bool Snatch = true;
+    [Export] public NodePath SnatchPath = "../FluddSnatch";
+    [Export] public float SnatchDelay = 0.8f;
     [ExportGroup("")]
     [Export] public bool DebugPrint;
 
@@ -114,8 +128,13 @@ public partial class SmsRematchIntro : Node
     [Signal] public delegate void RevealedEventHandler();
     [Signal] public delegate void FightReadyEventHandler();
 
-    public enum Phase { Waiting, Card, Falling, Spawned, Done, LookAbout, Surfaced, Sunk }
+    public enum Phase { Waiting, Card, Falling, Spawned, Done, LookAbout, Surfaced, Sunk, Snatch }
     public Phase State { get; private set; } = Phase.Waiting;
+    /// <summary>292, for the drives: the prop pack was put on his back at the reveal; the snatch ran (its node runs the show, SnatchNode).</summary>
+    public bool PropShown { get; private set; }
+    public bool SnatchRan => _snatchRan;
+    public SmsFluddSnatch SnatchNode => _snatch;
+    private SmsFluddSnatch _snatch; private Node3D _prop; private bool _snatchRan;
     public bool Skipped { get; private set; }
     public bool CameFromMiss { get; private set; }
     public float? FloorY { get; private set; }
@@ -142,6 +161,7 @@ public partial class SmsRematchIntro : Node
         _mario = GetNodeOrNull<Mario>(MarioPath); _marioSpawn = GetNodeOrNull<Node3D>(MarioSpawnPath);
         _boo = GetNodeOrNull<SmsKingBooRematch>(BooPath); _booSpawn = GetNodeOrNull<Node3D>(BooSpawnPath);
         _floor = GetNodeOrNull<SmsArenaFloor>(FloorPath);
+        _snatch = GetNodeOrNull<SmsFluddSnatch>(SnatchPath);                                                    // 292
         if (Engine.IsEditorHint()) return;
         if (_mario == null) { GD.PushError($"[SMS rematch intro] {GetPath()}: MarioPath {MarioPath} is not a Mario"); return; }
         CameFromMiss = GameData.Instance != null && GameData.Instance.CameFromMiss;   // read before the Level clears it (a child's _Ready runs first)
@@ -185,12 +205,37 @@ public partial class SmsRematchIntro : Node
         {
             _sinceReveal += dt;
             if (_landedAt < 0f && _mario != null && IsInstanceValid(_mario) && _mario.IsOnFloor()) _landedAt = _sinceReveal;
+            // 292: the snatch comes first -- SnatchDelay after the landing; a fall off the edge is the 157 timeout as before (the prop goes down with him)
+            if (State == Phase.Falling && Snatch && !CameFromMiss && _snatch != null && PropShown && !_snatchRan)
+            {
+                if (_landedAt >= 0f && _sinceReveal - _landedAt >= SnatchDelay) { BeginSnatch(); return; }
+                if (_sinceReveal >= BooSpawnTimeout) { SpawnBoo(); return; }
+                return;
+            }
             bool cutscene = Cutscene && !CameFromMiss && _boo != null && !_cutsceneRan;
             if (cutscene && State == Phase.Falling && _landedAt >= 0f && _sinceReveal - _landedAt >= CutsceneDelay) { BeginCutscene(); return; }
             if (cutscene && State == Phase.Falling && _sinceReveal >= BooSpawnTimeout) { SpawnBoo(); return; }   // he never landed (off the edge): no cutscene -- the 157 spawn, with the laugh
             if (!cutscene && !_booSpawned && ((_landedAt >= 0f && _sinceReveal - _landedAt >= BooSpawnDelay) || _sinceReveal >= BooSpawnTimeout)) SpawnBoo();
         }
         if (State == Phase.LookAbout || State == Phase.Surfaced || State == Phase.Sunk) CutsceneTick(dt);
+    }
+
+    // ---- 292: the snatch -----------------------------------------------------------------------------------------------------------------------
+    /// <summary>Mario has landed with the prop pack on his back: the SmsFluddSnatch node runs its show (his controls held, its own camera); the cutscene follows it.</summary>
+    private void BeginSnatch()
+    {
+        _snatchRan = true; State = Phase.Snatch;
+        _snatch.Finished += OnSnatchFinished;
+        _snatch.Begin(_mario, _prop, Flat(_mario.SmsFacingDir()));
+        if (DebugPrint) GD.Print($"[SMS rematch intro] SNATCH: Mario landed at {_mario.GlobalPosition}; the Boos come for the pack ({_snatch.Name})");
+    }
+    private void OnSnatchFinished()
+    {
+        if (_snatch != null) _snatch.Finished -= OnSnatchFinished;
+        if (State != Phase.Snatch) return;
+        if (Cutscene && _boo != null && !_cutsceneRan) { BeginCutscene(); return; }                                   // the laugh and the look-about, as 174 has them
+        _mario.CameraLocked = false; _mario.SmsEndDemoClip();
+        SpawnBoo();
     }
 
     // ---- 174: the cutscene ---------------------------------------------------------------------------------------------------------------------
@@ -372,6 +417,11 @@ public partial class SmsRematchIntro : Node
         if (FloorY.HasValue) spawn.Origin = new Vector3(spawn.Origin.X, FloorY.Value + FallHeight, spawn.Origin.Z);
         _mario.RevealFromIntro(spawn);
         _mario.Velocity = Vector3.Zero;
+        if (Snatch && !CameFromMiss && _snatch != null)                                                                   // 292: he falls in wearing the pack (a prop: he never has it)
+        {
+            _prop = _mario.SmsFluddProp(true); PropShown = _prop != null;
+            if (DebugPrint) GD.Print($"[SMS rematch intro] the prop pack {(PropShown ? "on his back for the fall" : "NOT shown: no seat under his skeleton (or he has the real pack)")}");
+        }
         if (SmsFader.Current != null) { SmsFader.Current.SetBlack(); SmsFader.Current.FadeIn(FadeInSeconds); }
         State = Phase.Falling; _sinceReveal = 0f; _landedAt = -1f;
         if (Card != null && IsInstanceValid(Card)) { Card.QueueFree(); Card = null; }
