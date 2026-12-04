@@ -17587,3 +17587,29 @@ His 256 originals are kept in scratch, not the repo; `swap.sh 256` puts them bac
 **Verified** -- `colors289.gd` (GPU, 1920 x 1080), once on his 256 and once on the HD: 0 fails each; MarioEntry has five colours; the body wears
 `mario_<colour>.png` at 256 (his) / 1024 (HD) for each of the four, Red the default atlas at 1024; 0 SCRIPT ERROR / unpair / crash lines.
 `shots289/compare289_<colour>.png` (his 256 left three, HD right three: front, three-quarter, back) and `overview289.png` (the five on the HD).
+
+### 290 -- FLUDD's tank water: a shaded, rippling, sloshing body (code `9a72f48`, 2026-12-03 PST)
+
+**Jaysonn**: the tank water still read as a flat pale-blue cylinder cut at the fill line (the port's own stand-in, since the rip has no BTK for
+the game's scrolled waterline texture). Asked for it to look and move like real water.
+
+New: `assets/Sms/SmsTankWater.cs` (a `MeshInstance3D` subclass: `SetFill(frac)` sets the level, `Reset()` clears the slosh and ripple phase on
+respawn/warp) and `assets/Sms/SmsTankWater.gdshader` (the surface and body shading). The shader colours the body deeper blue toward the bottom
+and lighter near the top (a vertical gradient on the fill height), adds rising bubbles, soft vertical light streaks on the tank wall, a rippling
+surface with a screen-space-ish web of caustic light, and a foam edge where the surface meets the glass. Exposed knobs: colour, opacity, ripple
+height/speed.
+
+**The slosh.** `SmsTankWater` reads Mario's horizontal acceleration each frame and drives a damped spring (`SloshStrength` / `SloshSpring` /
+`SloshDamping`, clamped to `SloshMaxAngle`) that tilts the water's surface plane into the push, so the water leans back under acceleration,
+forward under braking or a sharp turn, and springs back level once Mario holds still. On by default; `SloshEnabled` turns it off for a flat,
+non-reactive surface if wanted.
+
+Wired into `Fludd.tscn` as `TankWater` under the tank's skeleton (`_fluddTankSkel`), so its knobs show in the inspector instead of being buried
+in code. `Mario.cs`'s `SmsFluddPoseWater()` no longer builds a flat cylinder mesh at runtime (the 290 diff removes that block): it now finds
+`TankWater` under the tank skeleton (or makes one if a scene lacks it) and calls `SetFill(frac)` with the real tank fraction every tick; `Reset()`
+is called alongside the existing FLUDD reset on respawn/warp so the slosh and ripple phase don't carry over a death or a pipe warp. A new
+`SmsSetWaterNow(int)` helper (clamped to the current nozzle's `AmountMax`) lets a drive script set the tank level directly for testing.
+
+**Verified** -- `tank290.gd` (GPU, 1080p): the tank's fill level and the shader's water level track together through a real spray (holding R
+drains both in step); the surface tilt changes under a burst of acceleration and relaxes back when Mario stops. Screenshots:
+`shots290/after_half_back.png` and `shots290/after_half_top.png` (the tank filled halfway, from the back and from above).
