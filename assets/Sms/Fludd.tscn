@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://assets/Sms/SmsFludd.cs" id="1_script"]
 [ext_resource type="Script" path="res://assets/Sms/SmsSwingRZ.cs" id="9_swing"]
+[ext_resource type="Script" path="res://assets/Sms/SmsTankWater.cs" id="10_water"]
 [ext_resource type="PackedScene" path="res://models/Koopa/mario/watergun2/body/wg_mdl1/wg_mdl1.glb" id="2_tank"]
 [ext_resource type="Material" path="res://assets/Sms/FluddAtlas.tres" id="3_atlas"]
 [ext_resource type="Material" path="res://assets/Sms/FluddFrame.tres" id="4_frame"]
@@ -50,6 +51,9 @@ BoneName = "jnt_G_handle"
 AccUnits = Vector3(0, -4, 0)
 LUnits = 50.0
 Brake = 0.7
+
+[node name="TankWater" type="Node3D" parent="Tank/Node/Skeleton3D"]
+script = ExtResource("10_water")
 
 [node name="NozzleSeat" type="BoneAttachment3D" parent="."]
 bone_name = "nozzle_center"

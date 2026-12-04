@@ -244,6 +244,15 @@ public partial class SmsWaterDrops : Node3D
         return spawned;
     }
 
+    /// <summary>TModelWaterManager::wind (ModelWaterManager.cpp 388): every FLYING drop's velocity + <paramref name="unitsPerTick"/> -- Petey's breath while his
+    /// pollut_end clip plays blows the whole pool along his facing, 1 u a tick each tick (271).</summary>
+    public int Wind(Vector3 unitsPerTick)
+    {
+        int n = 0; Vector3 w = unitsPerTick * SmsUnits.ArmatureScale;
+        for (int i = 0; i < _count; i++) if (_state[i] == 1) { _vel[i] += w; n++; }
+        return n;
+    }
+
     /// <summary>move(), one tick. A FLYING drop (case 1) gets its type's gravity, the one-size-a-tick horizontal cap and the step; a step that meets
     /// the map lands it -- a splash, and with the game's chance it SURVIVES as a puddle (else it dies there). 263: a LANDED drop (case 2 / 3) lives the
     /// game's way: its life capped at 256 and run down by the plane's vanish speed, its horizontal speed x the plane's friction + the plane's normal's

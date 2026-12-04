@@ -16462,3 +16462,1227 @@ nothing skipped, on both machines. Logs and tables in `stall267/`.
 
 **Left as is:** the loads themselves (the fight 1.1-1.3 s, the arena 0.5-0.6 s, the Player Select 1.7 s on the PC) are single frames under fades;
 the warm boot's 2-4 s of "Loading..." could come down with threaded loading of the scenes (about half of it is the loads) if it bothers anyone.
+
+### 268 -- Petey Piranha: his room (the game's biancoBoss) and Petey in it -- the fall-in, the wait with his head on Mario, the pivot, the bite, the vomit's clips (feature/petey-268 off main, code `807c2da`)
+
+**Jaysonn:** "ok lets start the next boss battle of petey piranha can you start working on that?" The first of three passes (`petey268/PLAN.md` has the
+whole fight read out of the game): 268 the arena and Petey, 269 the fight (the water into his mouth, the belly, the tumble, the navel's ground pounds,
+the death and the Shine), 270 the room's life (the goop he pours, the three fixed piranhas, the effects and sounds).
+
+**The sources.** doldecomp's `Enemy/bosspakkun.cpp` (2051 lines) + `BossPakkun.hpp`; the disc's `/data/scene/biancoBoss.szs` (his model, 27 clips,
+his body collision, the room's map.bmd / map.col / scene.bin, the sky) and `/data/params.szs` -> `enemy/bosspakkun.prm` (HP 3, WaitFrameStg0 0,
+WaterMarkLimit 250, SwingLength 600, TumbleTime 1000, PivotSpeed 0.5 / Aware 1.6, VomitAnmRate 1.6, HeadHomingLimit 30, DamageAngle 180, ...: it
+overrides many of the code's defaults) pulled with gcm_tools.py on the PC; the models ripped there with MeltyTool (FinModelUtility's successor; the
+old install was gone: `melty_tool.zip` nightly, `universal_asset_tool.exe convert -i <bmd> <bcks> -o <absolute glb>`). The room: 25.5 m across, the
+floor at y 0 (plus the goop-stampable floor, bg 0x4000), the walls 60 m up; scene.bin puts Mario at (2, 1495, 900) u facing -Z and Petey at
+(9, 1953, 0): both fall in (the stage is 0x37: the spine starts on Fall). The spine runs each of the 120 movement ticks a second (the enemy base's
+tick), so the prm's times are ticks: TumbleTime 1000 = 8.3 s on his back.
+
+**The models.** `models/Eniemes/BossPakkun/bosspaku_model.glb` (54 joints, 24 clips, game units; pakkun_3.png, pakkun_nuki3.png);
+`models/Sms/BiancoBoss/biancoboss_map.glb` (the stone floor, the brick walls, the upper tower, the vine roots; four textures) and
+`biancoboss_sky.glb` (cleaned to one SkyMesh node; B_cloud_dammy.png). Not yet in the project: the death model (bosspaku_end), the goop models, the
+goop ball, the tornado (ripped, in `$KIROCREW_SCRATCH/petey268/rip` and on the PC under `ps157\disc268`).
+
+**Petey** (`assets/Sms/Enemy/SmsBossPakkun.cs`, on SmsSmallEnemy as King Boo is): the 30-entry clip table in the archive's order so the game's
+indices read as in the source (25 wait, 21 pollut_start, 20 pollut_end, 15 head, 10 / 9 / 8 fall_start / loop / end, 14 getup). The nerves of this
+pass: **Fall** (fall_start -> fall_loop while airborne -> on the floor fall_end + camera shake + rumble -> getup + shake -> Wait); **Wait** (the wait
+clip looping; Mario within 600 u and within 60 deg in front -> Swing; within 600 u elsewhere -> Pivot to him -> Vomit; the clip over -> Pivot to a
+random point -> Vomit); **Pivot** (turnToCurPathNode at 0.5 deg a tick, 1.6 with Mario within 600 u); **Swing** (the head clip 200 f; TBPHeadHit's
+throwActor: Mario in the head's 300 x 500 cylinder at col_head is flung up and aside -- up + 2 x the sideways perpendicular, 100 u a tick -- with the
+ATTACK); **Vomit** (pollut_start at 1.6x: frames 25..165 the mouth is open, `WeakPointNow` 2; then pollut_end with a rumble; the goop it pours is
+270's). **calcHeadDir**: the jnt_head bone turned toward Mario on top of the animation during the wait clip (a bone pose override after the
+AnimationPlayer, ProcessPriority 100: at most 30 deg off the clip, 1 deg a tick, easing back off the clip). No contact damage and no trample: the
+game's receiveMessage takes nothing in this fight. The body is a 2.6 x 7 m cylinder until 269 brings col_body.col (Mario stands on his belly to
+pound the navel). Knobs: StartFalling, HeadHoming, HeadBone, SwingThrows, Rumble, ShakeLand / ShakeGetUp (King Boo's shakes stand in: the room's
+shake prms are not read), DebugPrint. Readouts: WeakPointNow, HeadYawNow, YawNow, Landed, Throws, Vomits, HeadHitPosMetres + the base's.
+
+**The room** (`assets/Sms/Enemy/BossPakkun/PeteyArena.tscn`, `petey268/gen_arena268.py`): the map at 1 / 74.44; the collision from map/map.col by bg
+type (0x0000 the walls and the plain floor; 0x4000 the goop floor as its own StaticBody3D in the group `sms_goop_floor` for 270) -- the disc's
+triangle winding is the mirror of Godot's (as read, the floor took a ray only from below and the walls only from outside): flipped; the sky at the
+scene.bin Sky's place on the new `assets/Sms/Sky/SmsSkyBiancoBoss.gdshader` (mode 0 the dome's vertex colours, mode 1 the thin clouds with the
+bmd's texture matrix and a drift knob standing in for sky.btk); the map's four untextured `_ground_1` surfaces (the pollution's canvas: a cream box
+round the room, the coat on the walls and floor, two blended floor sheets) hidden until 270. `PeteyFight.tscn`: the level ("Bianco Hills" / "Down
+with Petey Piranha!", no GO!), Petey 26 m up, the PlayerSpawner 20 m up facing -Z, a death plane 30 m under as a net. The Level Select's sixth
+poster, "Petey Piranha" (fifth in the row, Test sixth): `assets/levels/PeteyEntry.tres`, `Font/LevelSelect/art_petey.png` + `name_petey.png`
+(`petey268/gen_art268.py`).
+
+**Verified** (`petey268/petey268.gd`, windowed 33/33): the level loads with the map, both collision bodies and the sky; Petey 26 m up, Mario 20 m up;
+Fall -> fall_loop -> the landing on the floor (y 0.00, 0.6 s) with fall_end -> getup -> Wait with the wait clip; Mario left-front then right-front:
+the head -30 then +30 degrees; Mario 5 m in front -> Swing with the head clip and Mario thrown (velocity (-36, 15.6, 0), the hurt state); Mario 6 m
+behind -> Pivot (yaw 8 -> 56 in 30 frames) -> Vomit: the mouth open on frames 27..163 of pollut_start, closed before 25 -> pollut_end -> Wait; left
+alone: Pivot + Vomit within 25 s and no swing; the Level Select: six posters, Petey Piranha fifth, A loads the fight. Shots in `petey268/shots/`.
+The look: the rip's materials as Godot imports them (lit); the game's toon shading on him is for later, with the room's light shafts.
+
+### 269 -- Petey Piranha's fight: FLUDD into the open mouth, the belly, the tumble, the navel's ground pounds (HP 3), the melt on the end model, the Shine (feature/petey-268, code `67fd63c`)
+
+**Jaysonn:** "yeah keep going" -- pass two of three. The fight of `bosspakkun.cpp` on the 268 Petey; the goop he pours, the room's piranhas, the
+effects and sounds are 270's.
+
+**The water.** The game's head hit actor TBPHeadHit (300 x 500 at joint col_head) is **HeadPart**: an AnimatableBody3D with the new
+`assets/Sms/Enemy/SmsBossPakkunHead.cs` (an ISmsSprayTarget, like the gate keepers' and King Boo's hit bodies) on the spray-only layer 8 -- FLUDD's
+drops ray with Mario's mask plus the hidden coins' layer, so the drops find it and Mario walks through it -- moved to the bone every physics frame.
+A drop on it is spent whatever the state; in the MOUTH window (pollut_start frames 25..165, 268's WeakPointNow 2) with Mario within DamageAngle / 2
+(90 deg) of his facing it is **gotWaterDamage**: the water mark + 1 (to WaterMarkLimit, the prm's 250), the hit timer set to WaterHitTimer (20), the
+spine reset to **Swallow** (water_hit looping while hits keep coming: the timer feeds the pending count a tick; the mouth stays open through it); the
+mark at the limit -> TumbleIn, else back to Wait. **The belly** (TBossPakkunMtxCalc::calcBellyScale): the joints hip and hara2 scaled from their start
+(1 / 0.9 / 0.9 and 1 / 0.8 / 0.8) toward the goal (1.3 / 1.7 / 1.7 and 1.4 / 1.4 / 1.6) by the game's Hermite of the fill -- JMAHermiteInterpolation
+(fill, 0, 0, 10, 1, 1, 0) = 8 f^3 - 17 f^2 + 10 f, whose tangent of 10 at the start makes it OVERSHOOT (1.79 at 42 % full, back to 1 at full: the
+belly bulges past the goal and settles) -- on top of the clip's pose every frame, as the head homing is; the empty belly is the slimmer start scale.
+The pose scale is multiplied in from the clip's value (a bone the clip did not re-set this frame is scaled from the remembered base, not compounded).
+
+**The tumble.** TumbleIn (down, 275 f; the camera shake and rumble at tick 348) -> **Tumble**: down_loop, WEAK_POINT_NAVEL, the kept shake, a rumble
+every other 60 ticks; TumbleTime (the prm's 1000 ticks = 8.3 s) over -> **TumbleOut**: getup -> return (frames 140-160 resetWaterMark, past 35 the
+deflation; every third timeout the balloon 0xE0001) -> Wait. **JumpReact**: checkMarioRiding -- Mario standing on his body (**BodyCol**, the game's
+col_body.col as a ConcavePolygonShape3D following the col_body bone; a short ray under Mario's feet reads it: a standing Mario is snapped to his floor
+and leaves no slide collision) who then leaves it upward -> jump_reaction pushed on top of the Tumble, which restarts. His own binder ignores his body
+and his head (collision exceptions): the first run had him land on his own body 2.6 m up.
+
+**The navel.** TBPNavel (joint heso, 200 x 300 up from it): the base's hit-check pair every fourth tick -- Mario's attack cylinder on the navel's
+while he is in his ground-pound fall, or in the landing frames with the navel under him (the fall can cross the 300 u between two checks) -- once
+per pound -> **gotHipDropDamage**: HP - 1, the navel closed; HP left: the spine reset to Wait with GetUp and StompReact pushed on it -- **StompReact**
+(down_hit; tick 30 resetWaterMark, 50 the deflation; the head hit off meanwhile) -> **GetUp** (getup -> panpan) -> Wait; HP 0 -> **PreDie** (down_hit,
+resetWaterMark; the game also kills the small enemies and stops the BGM track: 270) -> **Die**. **resetWaterMark**: once per reset the mark drains at
+limit / 100 a tick until it is gone (the belly reads the 50-tick deflation clock meanwhile), and 127 drops (bosspakuwater.prm: power 23 +- 8 u a tick,
+size 100 +- 25 u, up +- 0.35) are spat from jnt_head + 250 u into FLUDD's own pool (Mario's SmsWaterDrops; positions in metres -- the first try
+passed units and the cull ate them).
+
+**The end.** TNerveBPDie swaps the MActor for `bosspaku_end.bmd`: **EndModel** (`models/Eniemes/BossPakkun/bosspaku_end.glb`, 119 joints, the one
+560-frame clip `bosspaku_end`; MeltyTool wrote it at 30 fps, played at 2x for the game's 60 bck frames a second), shown as the main model hides. The
+clip is his melt: he lies on his back, sinks into a spreading puddle of brown goop (the 34 splat decals on `B_RAK_choco2.png`, frames 200-330)
+which dries up by frame 540. The body's bmd materials are a TEV dissolve (the skin -> the choco texture by an animated threshold) that the glb kept
+only as a 13 % alpha and no texture (a white ghost): **EndModelSkin** dresses the end body in the main model's _body / _kuti / _nuki materials (the
+same textures; the toon of 270 will come along). At the clip's end: kill, and `makeShineAppearWithDemo` -> the Shine at his place with the boss shine
+camera's demo (ShineDemoTicks 600), ExitLevel on (266's way back). The head and body collisions go off with the swap: a Mario on his belly drops to
+the floor as he melts. The end model's shadow goes off at tick 680 (frame 340 of the 1120-tick clip: mid-melt, the game's LIVE_FLAG_NO_SHADOW). Not
+ported: the dissolve, BSPAKU_DOWN / DAMAGE (sound knobs, empty).
+
+**Knobs** on the BossPakkun node: WaterMarkLimit, TumbleTime, BellySwell, SpitsWater, ShineScene / ShineDemo / ShineDemoTicks, EndModelSkin, the two
+tumble shakes, FallSound / DownSound / DamageSound. **Readouts:** WaterHits, WaterMark, BellyNow, HipDrops, SpitDrops, Deflating, TumbleTimeouts,
+ShineSpawned, EndClipFrame, NavelPosMetres, BellyTopMetres, MarioOnBody(); HeadPart's Hits.
+
+**Verified** (`petey268/petey269.gd`, 54/54 headless and windowed): the parts (HeadPart with its script on layer 8 following col_head, BodyCol on
+layer 1, EndModel hidden), Petey on the floor at y 0; a ray with FLUDD's mask from above the head finds HeadPart and Mario's own mask does not; drops
+with the mouth shut are spent and not counted; Mario behind -> Pivot -> Vomit -> the mouth opens -> 252 hits (3 a tick) -> Swallow with water_hit,
+the mark 250, the belly's peak 1.79 -> TumbleIn -> Tumble with the navel open 4.6 m up; a real ground pound (A, over the navel, L) -> HipDrops 1, Hp
+2, StompReact with down_hit, Deflating, 127 drops spat (FLUDD's pool 0 -> 127), GetUp (getup -> panpan) -> Wait, the mark 0 and the belly empty;
+TumbleTime 240 -> no pound -> TumbleOut (getup -> return, the reset) -> Wait, no damage; Mario on his belly (MarioOnBody) + A -> JumpReact
+(jump_reaction) -> Tumble; two more pounds -> Hp 0 -> PreDie (down_hit) -> Die: the main model off, the end model on dressed (3 skinned surfaces, 34
+splats), the clip at 60 f/s (frame 5 -> 251 in 4.1 s) -> the Shine (ShineSpawned, a ShineSprite with ExitLevel), the end model gone, IsDead. Shots in
+`petey268/shots/p269_*.png`: the swollen belly on his back, the end model lying, the melt.
+
+### 270 -- Petey Piranha's room, part one: the goop he pours onto the pollution layer, the three fixed piranhas, his toon look (feature/petey-268, code `639ac98` / `c1d791d` / `51afdaf`)
+
+**Jaysonn:** "do this: Next is 270 per the plan: the goop he vomits onto the pollution floor, the three fixed Piranhas and the Stus, particles, sounds,
+the toon look." Three of those landed as 270a / b / c; the particles, the sounds, the Stus (the Namekuri manager), BiancoBossEffectLight and the
+seagulls are 271's -- see the end.
+
+**270a -- the goop.** The room's **pollution layer**: an SmsPollutionLayer (`PeteyArena.tscn` / Pollution) over the WHOLE round floor of map.col
+(its 346 flat triangles -- the plain floor at y 0 and the outer ring flagged 0x4000 at y 3 u; `models/Sms/BiancoBoss/biancoboss_goopfloor.res`,
+built by `petey268/gen_goop270.py` + `build_goopmesh270.gd`), Slip goop on the stage's own `map/pollution/h_ma_rak.bti` (-> h_ma_rak.png), EMPTY at the
+start, 128 x 128 texels at 32 u. The 0x4000 sheet 268 took for "the goop-stampable floor" is only the outer ring; the game's layer takes its heights
+from the map under its rectangle, so the whole floor is the canvas. **TBPVomit**: at pollut_start's end (the SetBck to pollut_end) the Vomit node
+(top-level, his base TR matrix frozen at the pour's start, as setBaseTRMtx does) plays both goop models' clips at 60 bck frames a second: Goop
+(`bosspakupollut.glb`, 106 f: the brown tongue spreading along the floor, drawn) and Stamp (`bosspakupollut_white.glb`, 105 f: never drawn -- its 96
+vertices, collapsed to a point 697 u ahead at rest and blown up by its 11 bones' scale (the inverse binds carry a 1 / 32 000 scale), are skinned in
+code every physics frame and each triangle sampled at StampTexels (2.5) texel spacing into SmsPollutionLayer.Stamp: gpPollution->stampModel). The
+pour runs 1.8 s and paints the floor 5..18 m in front of him, 22 m wide at 12 m (about 1700 texels); Mario on it slips (state 62); FLUDD cleans it
+(the layer's own). Knobs PoursGoop, StampTexels; readouts Pouring, Pours, GoopStamps. Two bugs on the way: the spit drops were emitted in units
+into a metre pool (the cull ate them -- 269's, fixed there too), and the stamp's first version landed only on the 0x4000 ring.
+
+**270b -- the fixed piranhas.** `assets/Sms/Enemy/SmsStayPakkun.cs` + `StayPakkun/StayPakkun.tscn` -- TStayPakkun (pakkun.cpp) on SmsSmallEnemy,
+three in `PeteyFight.tscn` at scene.bin's (-700, 0, -700), (-100, 0, 900), (900, 0, -300) u facing the centre. staypakkun.prm is not on the disc, so
+the code's defaults rule (ReadyTime 100, ShootRange 1000, SeedSpeedS 5, DamageHideTime 300, TSmallEnemyParams' search values). pakun.bmd + 10 bck from
+bianco0 (MeltyTool on the PC; `models/Eniemes/StayPakkun/`) at 1 / 74.44, in the enemy toon look (`PakkunBody.tres`: bmd_mat_dump's _mat_body --
+K_pakun, H_toon_2_4i, C0 (150, 150, 180), C1 (157, 161, 169), konst 5 / 8, cull NONE); the seeds seed.bmd (its 20 % TEV alpha made opaque). The spine:
+**Hide** (hidden: the model invisible, the body off layer 1; when the hide clip is over and the floor under it IS POLLUTED and Mario is found (0.9) and
+no damage-hide timer runs -> **Appear** (pakun_set) -> **Stay** (pakun_wait, the head turning to Mario; after ReadyTime with Mario in sight at the
+stay piranha's x 3 search values -> **Shoot**: pakun_shoot, frame 60 shootIn (three seeds at null_seed - 50 u: the one at Mario and two at +-10
+deg), frame 70 the shot: SeedSpeedS u a tick sideways and 5 down, gravity 0.01; a seed in Mario's cylinder is the attack, on the floor (|vy| < 1) it
+sinks -- the game's stamp there is 32 x StampRange x 0; else it bounces (x 0.8, 0.1 |vy|)) -> Stay; Mario lost beyond GiveUpLength -> Hide.
+**isHitValid** for any message (the hose, a stomp): not appearing or hiding -> Hide with pakun_crush_to_hide, the damage-hide timer (300 ticks), the
+goop under it CLEANED (32 x PolluteRange), the seed in its mouth gone -- and no kill: it waits under the floor for the goop to return. Knobs
+StartHidden, Shoots, SeedsPerShot, SeedBone, the sounds; readouts Hidden, Appearances, Shots, Ducks, SeedsFlying, SeedHits, DamageHiding, SeedPointMetres.
+
+**270c -- the toon look.** bosspaku_model.bmd's materials read with bmd_mat_dump: _body1 / _heso1 / _nuki1 are the enemy toon FORM 0 exactly
+(stage 0 (TEXC toon, RASC, KONST, C0) SUBHALF / 2; stage 1 (RASC1 spec, TEXC, CPREV, ZERO) = mix(spec, tex, s0)) with konst 3/8, 3/8, 1/2 and C0
+(311, 356, 712), (262, 230, 295), (594, 242, 347) in S10 (past 1: the body's blue-heavy lift), cull NONE, the petals cut out at alpha 128:
+`PeteyBody.tres` / `PeteyNavel.tres` (EnemyToonTwoSided) / `PeteyPetals.tres` (EnemyToonCutoutTwoSided) on the Model's batches 1 / 0 / 3; _kuti1 (the
+mouth: tex x the lit vertex colour, matColor 178) keeps the import's lit material. The end model inherits them through 269's DressEndModel.
+
+**Verified** (`petey268/petey270.gd`, 36/36 headless and windowed; `petey269.gd` re-run 54/54 with the toon materials): the layer built, Slip,
+128 x 128, empty, a 200 u stamp read back where it was put; Mario behind -> Pivot -> Vomit -> Pouring at pollut_start's end with the Goop model
+shown at his base turned his way, over in 1.8 s, 116 000 sample stamps, Degree 1700, paint 255 at 5..18 m along his facing and across 22 m at 12 m,
+nothing behind him; Mario on it polluted (state 62); FLUDD: Degree 1703 -> 1667. Three StayPakkun at their places, hidden and invisible; Mario
+near one on a clean floor: hidden still; a second pour toward one (yaw 348) -> its spot polluted -> it rises with Mario 4.4 m off (pakun_set, the
+model shown) -> after ReadyTime pakun_shoot, three seeds flying, three hits on Mario; the hose from 1.7 m (the standing stream points 27 degrees
+down and the drops fall: from 2 m and more they land short of the body) -> it ducks (crush_to_hide), its spot clean, the damage-hide timer running,
+under the floor and invisible again. Shots `petey268/shots/p270_pour.png`, `p270_goop.png`, `p270_piranha.png`.
+
+**271 (the rest of the plan's 270):** the particles (ms_bopa_down / jita / wathit / wathit_w / ase / swing1 / swing2 .jpa are in the archive; the
+Fx pipeline is a hand-authored scene per emitter from jpa_dump, as the small enemies' 125c / 131 were), the sounds (the BSPAKU_* and PAKKUN waves
+from AudioRes on the PC through the sound154 bake), the Namekuri manager's Goobles (the スポーン AreaCylinder in scene.bin, killSmallEnemies on PreDie),
+BiancoBossEffectLight (the light shafts), the seagulls, his breath blowing FLUDD's water during pollut_end, the end model's TEV dissolve.
+
+### 271 -- Petey Piranha's room, part two: the Goobles out of the goop, his dust and water marks, the sounds, his breath (feature/petey-268, code `56c553a` / `45c3590` / `1dbff32` / `84b89d0`)
+
+**Jaysonn:** "yeah do the rest" -- the rest of the plan's 270. Four commits; the light shafts, the seagulls and the end model's dissolve are still open (the end).
+
+**271a -- the Goobles.** How the room's Goobles come: not placed -- scene.bin has a NameKuriManager (capacity 20) and an **AreaCylinder** under
+ナメクリ出現エリアマネージャー (the Namekuri appear area: (21.5, -743, -15.6) u, radius 1500 u = 20 m, height 2500 u, rate 120 %), and
+**TConductor::generateEnemy** (conductor.cpp 268) does the rest: every mGenerateTime ticks (conductor.prm's defaults: 300 = 2.5 s) a point at a random
+200..1000 u from Mario, dropped onto the floor; if the floor there IS POLLUTED, with the probability of the cylinder it lies in (else GenerateProp
+0.01), a far-out body of the pollution-spawn manager is resetToPosition()ed there -- a Gooble pops up out of the goop into its Generate nerve. The
+port: `assets/Sms/Enemy/Spawn/SmsPollutionSpawner.cs` (the NamekuriArea node of `PeteyFight.tscn` at the cylinder's base, `Gooble.tscn` x 20 through
+SmsEnemyPool, SmsLaunch(point, 0, (0, 4, 0)) as TNameKuriLauncher does); Petey's PreDie calls killSmallEnemies -> KillChildren on the group
+sms_namekuri_manager. Knobs Capacity, GenerateTime, RadiusMin / MaxUnits, Prop, the cylinder, RecycleDistance; readouts Spawned, Picks, Alive, LastSpawn.
+
+**271b -- the dust and the water marks.** `petey268/gen_fx_petey271.py` writes two scenes from the archive's jpa (jpa_dump) the way the small
+enemies' puffs were made: **PeteyDown.tscn** (ms_bopa_down, TNerveBPTumbleIn tick 336 at jnt_Bbone3: a burst of 30 kemuball3 puffs off a circle r 150 u,
+50 u/f out with airResist 0.92 as a brake, life 60, 160 u scaled to 2.2, (26, 26, 2) -> (255, 255, 242), alpha to 0.875 then out from 41 %; an SmsFxBurst
+left where it fired) and **PeteyJita.tscn** (ms_bopa_jita, TNerveBPTumble every tick: 1.2 puffs a frame off a circle r 300 u, 73 u up, 20 u/f, life 35, a
+GPUParticles3D on him Emitting while he tumbles). The water: the ENM_WATHIT mark (SmsWaterHitMarks, the enemies' common one) at each counted hit on
+his mouth, standing in for ms_bopa_wathit / _w at jnt_head (the sweat ms_bopa_ase, the swing's ms_bopa_swing1 / 2: later). Knobs DownFx, WaterHitMarks;
+readouts DownBursts.
+
+**271c -- the sounds.** The archive's **bas tables** (JAIAnimeSoundData, read with `petey268/bas_dump271.py` as sound154/bas_dump.py reads Mario's): 20 of
+Petey's clips and 6 of the piranha's -- fall_start f0 BSPAKU_SHOOT + the FLY_NVOICE flaps; getup GETUP1 / GETUP2 + flaps; head f50 SWING, f119
+V_HEADEND; pollut_start f37 VO_KOMIAGE; pollut_end f7 VO_HAKU + HINO_APPEAR_IMI; water_hit f0 GARGLE held (0x1 / 0x2); down f17 SWALLOW, f87 DRUNK,
+f121 WANWAN_REBURN1, f160 FALL_END, f166 DOWN_END, f173 HINO_SQURT_IMI...; down_loop a DENNOKO_JITABATA every 14 frames; return f75 RETURN, f144
+V_RETURN_H; panpan SLAP x 2; jump_reaction HANA_BOYOYON; pakun_set SET x 2, pakun_shoot f26 SHOOT_VO, f63 SHOOT_IMI, crush_to_hide DOWN_VO / HIDE /
+SHOOT_IMI. The 36 waves baked from AudioRes with sms_audio.py (BSPAKU_DOWN is a 6-note, 6 s sequence) into `assets/Sms/Sound/Enemy/`; the tables as
+actors `bosspakkun` / `pakkun` in SmsActorSoundTable (gen_table154.py re-run; `rematch157/adopt271.py` merges the json and keeps 251b/c's five hand-added
+System sounds), the species registered in SmsActorSound (ActorOf + the slots FallSound / DownSound / DamageSound, SeedSinkSound / RipSound) -- the
+base's Attach hangs SmsSound under each and fires the frames as King Boo's do.
+
+**271d -- his breath.** TNerveBPVomit while pollut_end plays: gpModelWaterManager->wind(his facing) -- EVERY flying drop of FLUDD's pool gets 1 u a
+tick along his facing, each tick (ModelWaterManager.cpp 388): `SmsWaterDrops.Wind`, called from the nerve; knob BreathWind, readout WindBlown.
+
+**Verified** (`petey268/petey271.gd`, 30/30 headless; 23/23 windowed before the sound and breath parts): the spawner with its 20 dead pooled Goobles, the
+cylinder's reach, the group; six seconds on a clean floor: picks and no spawn; the pour, Mario on the goop: a Gooble out of the goop 3.2 m from him
+within 2.4 s, on goop, alive, in Generate with name_set; KillChildren -> none alive; the Jita emitter off then on while he tumbles; the hose held
+through pollut_end: WindBlown 298; 252 injected hits -> 252 water marks; TumbleIn -> Tumble with the dust ring fired once at tick 336 at his bone;
+Petey's SmsSound (bosspakkun, 3 slots) with 30 clip-table plays by the tumble (DRUNK, REBURN1, FALL_END, DOWN_END... at their frames), a piranha's
+(pakkun, 2 slots), the waves in place. Shots `petey268/shots/p271_gooble.png`, `p271_tumble_dust.png`.
+
+**Still open from the plan:** BiancoBossEffectLight (the light shafts: map/ms_wmlin_light.jpa), the seagulls (AnimalMew: the mew model is not ripped),
+the end model's TEV dissolve (bosspaku_end.brk), the remaining particles (wathit / _w at jnt_head as their own emitters, ase, swing1 / 2), the balloon
+hints as balloons, and the TNerveBPVomit 20 % bottle at tick 500.
+
+### 272 -- Petey Piranha's room, part three: the windmill's light shafts, the rest of his effects, the end model's dissolve, the vomit's bottle (feature/petey-268, code `d2eab07`)
+
+**Jaysonn:** "do the lighting and other stuff dont worry about the seagul yet". One commit.
+
+**The light** -- scene.bin's MapStaticObj `BiancoBossEffectLight` is the map's `ms_wmlin_light.jpa` (jpa_dump): an emitter 29.6 m up ((-80, 2207, -80) u)
+over a disc r 1000 u (the cylinder volume scaled (1, 0.1, 1)), 0.1 shafts a frame (+- 0.5), each alive 440 frames (+- 25 %), drifting 1 u a frame along
+(-0.13, -1, -0.09) -- a slow slide down; Direction quads 2 x 65.2 (100 x 3259 u: 1.3 m wide, 43.8 m tall) along the velocity on P_msm_radgrad_i, ADDITIVE,
+(255, 207, 183) -> (255, 255, 207), alpha 0 -> 0.2 at half life -> 0, the size x (1 +- 0.5): sunlight through the windmill's windows, about 44 faint
+shafts at a time. `assets/Sms/Fx/WindmillLight.tscn` (a running GPUParticles3D, JpaDirBillboardAdd with particle_flag_align_y, preprocess 7.3 s so the
+room starts lit) under PeteyArena as EffectLight. `petey268/gen_fx_petey272.py` wrote it and the three below.
+
+**The rest of his particles** -- **ms_bopa_swing1 / 2** (TNerveBPSwing, bound to jnt_kosi): the bite's dust -- 26 kemuball3 puffs from the point (120,
+-309, 100) u, 60 u/f along +Z with airResist 0.93 and a 0.05 u/f^2 lift, from frame 67 of the head clip over 20 frames; 24 off a sphere r 60 at (-100, 0,
+-300), 70 u/f along +X, from frame 56 over 16: `Fx/PeteySwing.tscn`, an SmsFxBurst fired at frame 56 at the hip bone's frame (SwingBurst; readout
+SwingBursts, knob SwingFx). **ms_bopa_wathit** (TNerveBPSwallow every tick at jnt_head): FLUDD's water bursting on his mouth -- 1.5 splashes a frame
+off a half sphere r 100 u, 18 u/f out + 6 omni, gravity 1.3 u/f^2 (63 m/s^2: they drop at once), life 25, P_msm_splash_i (-> `Fx/tex/splash_i.png`)
+scaled 0 -> 3 over the life, (210, 240, 240) -> white: `Fx/PeteyWatHit.tscn`, a running emitter under him moved to the head bone each physics frame
+(top-level), Emitting on Swallow. **ms_bopa_ase** (down_loop / water_hit at jnt_uwaago2, the upper jaw's tip): his sweat -- 1.75 drops a frame, 33 u/f
+down + 10 along the axis, gravity 0.6, life 30, DirBillboard 0.5 x 0.62 on mizutama1, (179, 199, 219) -> white: `Fx/PeteyAse.tscn`, the same way,
+Emitting on those clips. (The wathit_w drops that ride the splash are not made; the swing / wathit / ase particles follow the game's joints by
+FollowBones.)
+
+**The dissolve** -- bosspaku_end.bmd's body materials (bmd_mat_dump): five TEV stages -- REG2 = (M_mask.a at UV2 > konst0.a) ? 1 : 0 (GX_TEV_COMP_GR16_GT);
+PREV = pakkun_3 x REG2; PREV += B_RAK_choco2 x (1 - REG2); REG1 = C0 (150, 150, 180) + mix(toon, light, 5/8) - 1/2; PREV += mix(REG1, spec, 1/2) - 1/2 (the
+enemy toon form 4); alpha = konst2.a x tex.a with the test GEQUAL 128. And **bosspaku_end.brk** (TRK1, read with the new `petey268/brk_dump272.py`): six konst
+animations -- for each of _body2 / _kuti2 / _nuki2, konst0.a 0 at frame 0 -> 255 at 199 (tangent 1: linear) and konst2.a 255 until 299 -> 0 at 329 (tangent
+-8). So the melt is: the skin turns to goop from the mask's dark parts up over the first 199 frames, the body sinks (the clip), and at frame 299..329 it is
+cut away as the puddle peaks. `PeteyEndDissolve.gdshader` (EnemyToon.gdshaderinc's light + the two textures, threshold and body_alpha uniforms, the
+scissor at 0.5) on `PeteyEndBody.tres` (_body / _kuti, pakkun_3) and `PeteyEndPetals.tres` (_nuki, pakkun_nuki3; M_mask -> models/Eniemes/BossPakkun/):
+DressEndDissolve gives each end surface its own copy; DissolveTick sets threshold = frame / 199 and body_alpha from the 299..329 ramp every frame of Die.
+Knob EndDissolve (off = 269's plain skin); readouts DissolveNow, BodyAlphaNow.
+
+**The bottle** -- TNerveBPVomit's `pollut_end && rand < 0.2 && getTime() == 500` -> makeObjAppear(BOTTLE_LARGE) 700 u in front: ported as it stands
+(SpawnBottle: `assets/Sms/Items/WaterBottle.tscn`; knob VomitBottle, readout Bottles). At the prm's 1.6 rate the vomit is over by tick 363, so the line is
+dead in the game too; it is there for a slower rate.
+
+**Verified** (`petey268/petey271.gd`, 37/37 headless: the light emitting from 29.6 m with 48 shafts of 1.34 x 43.8 m; Mario in front -> Swing -> the
+dust burst fired at frame 56 and seen at his hip; WatHit emitting while he swallowed; Ase emitting on down_loop; the breath now tested with the hose
+aimed away from the mouth (a hit cuts the vomit to Swallow, as the game's does); `petey269.gd` 58/58 windowed: the three end surfaces on the dissolve
+shader, threshold 0 at the start, 1 past frame 199, the body alpha 0 at frame 336; the melt shot `p269_end_melt.png` shows the goop-skinned body sunk
+into the puddle with a light shaft behind). Still open: the seagulls (AnimalMew, not ripped: Jaysonn's "dont worry about the seagul yet"), the
+wathit_w drops, the balloon hints as balloons.
+
+### 273 -- the KING BOO REIMAGINED thumbnail (no game change; tools/projectshine/rematch157/thumb273/)
+
+**Jaysonn:** "i need a youtube thumbnail of me playing through the boss fight of king boo. i uplaoded an image in ref called thumbnailRef and that should
+be our inspriation. instead of 0.017% chnace we should use our level select and char select font and make it kingboo rematch or somthing"; then "more
+front facing and better looking like the thumnail i gave you ... lets not curve it lets keep it flat but centered ... instead of remacth lets say
+reimagined. since that will be the title of the video ... not have the camer angle so low"; then "lets add 2 little boos floating around him and not
+have him glow so much". Nothing committed: a 1920x1080 PNG in his Ref folder (Ref/kingboo_reimagined_thumbnail.png) with a video description
+(Ref/kingboo_reimagined_description.txt).
+
+**The plate** (`thumbshot273b.gd`, a SceneTree script on RematchArena.tscn): the intro's laugh held (IntroLaughOverride 90 -- set AGAIN once the state
+is IntroLaugh, since SmsRematchIntro writes its own trim over it while planning the look-about), the laugh clip PAUSED and seeked to its last frame
+(the clip pops the crown 3.5-7 m up through most of its 89 frames; frames 0 and 88 have it on his head), FaceMario off and him turned to face a
+camera 15.5 m off (his face is at yaw0 + 90 deg), the camera a little above his eyes, the long tongue's root bone (jnt_sita_1) scaled to 0.35 (the
+reference shows the open mouth, no tongue), his ghost mix made solid (every material's opacity 1), the HUD and Mario hidden, two Telesa.glb Boos
+(x 1.4, telesa_wait) placed about him, his GlowFx halved -- rendered OFFSCREEN at 3840x2160 through a SubViewport (make_current on the main viewport
+lost to the game's intro camera: the first plates were the game's own shots) plus a CUTOUT pass (him and the Boos alone on a transparent background).
+**The composite** (`compose273b.py`, PIL): the arena plate graded dark with a vignette, a faint magenta halo behind his cutout, him pasted back, and the
+title KING BOO / REIMAGINED flat and centred at the right in the Level Select NAME font -- New Super Mario Font (Mario Party 9), found in Jaysonn's
+%LOCALAPPDATA% fonts (the heading font is Font/Delfino.ttf, confirmed glyph for glyph against LevelSelectText.png; the names were made in the other)
+-- with name_king_boo.png's lavender and name_rematch.png's pink gradients (sampled: (210,181,230) -> (151,119,173); (232,174,174) -> (174,95,95)),
+a black outline and a shadow. Variants he turned down on the way: the Delfino heading font (orange), the arched name art stacked, his roulette
+spiral eyes (N_nbtelesa_eye_roll), the low camera, the big glow.
+
+### 274 -- Petey Piranha's room, part four: the boss theme, the hit's red damage fog, the water riding the mouth splash (feature/petey-268, code `3c5363b`)
+
+**Jaysonn:** "ok continue with the petty fight". One commit. Three things the game's room does that the port's did not, found by grepping the code
+against bosspakkun.cpp and MSoundMainSide.cpp (the seagulls stay parked; the balloon hints stay prints).
+
+**The music.** biancoBoss is stage 55; MSoundMainSide.cpp 514 gives it stageBgm = the decomp's MSD_BGM_MAP_SELECT, which is the asn's MSD_BGM_BOSS
+(t_boss.com, the name table one off -- 156b): the piece King Boo's casino room plays. PeteyFight.tscn gets a `Music` node, SmsStageMusic on
+MSD_BGM_BOSS.wav, playing from the load as the secret courses' do (the room has no entrance pan). TNerveBPPreDie's tick 0 calls
+`MSBgm::stopTrackBGM(1, 10)` -- the theme's child track 1 stopped over 10 frames while the rest plays on (the census, tracks250.py: 15 tracks, child 1 a
+brass line of 223 notes on program 86; MSMainProc::setBossLivesFlag does the same with track 0 back to full). The port's theme is one 12.6 MB
+mixdown and a second render for twelve seconds of death was not worth it, so the whole DIPS by `DeathMusicDropDb` (-5 dB) over those 10 frames (0 =
+untouched; a deviation either way). The Shine then appears with its fanfare, `MSBgm::startBGM(SHINE_APPEAR)` -- a BGM, which replaces the theme:
+`ShineStopsMusic` calls SmsActorSound.StopAllMusic as the Shine is made (kept on Petey, not in ShineSprite: the only appear-with-demo Shine in the
+port). Knob `StageMusic` (empty = the scene's first SmsStageMusic); readouts MusicDropped, MusicStopped.
+
+**The damage fog.** `TBossPakkun::perform` (bosspakkun.cpp 1297) calls `SMS_AddDamageFogEffect(modelData, mPosition, graphics)` every drawn frame of
+StompReact and PreDie, `SMS_ResetDamageFogEffect` otherwise. DrawUtil.cpp 446: for every material of the model the GX fog's start is set to the
+model's view depth - 700 u and its end to + 500 u, both swung +-300 u by sin(moveTickCount x 0x888) -- 30 of the director's 120 ticks: a 4 Hz pulse
+-- the near / far planes the camera's; the reset puts the start at far - 1. The fog TYPE and COLOUR stay the bmd's: bosspaku_model.bmd's four
+materials carry fog type 2 (GX_FOG_LIN) with colour (255, 31, 0) (bmd_mat_dump.py now prints the fog block: type, enable, centre, start / end /
+near / far, colour). So a hit turns him RED-ORANGE, a third to five sixths at his centre (the pulse), the parts nearer the camera less, the farther
+more, flickering at 4 Hz, through the whole down_hit clip and again as he dies before the end model. `EnemyToon.gdshaderinc` gets `dmg_fog_start`
+/ `dmg_fog_end` / `dmg_fog_color` and `damage_fog(lin, VERTEX)`: the GX linear factor on the view depth and the mix in DISPLAY space after the TEV
+(the GX fogs the pixel), back to linear; every fragment() on the include calls it (EnemyToon, TwoSided, Cutout, CutoutTwoSided, Blend,
+PeteyEndDissolve) -- a no-op at the defaults (the start past anything drawn), so the Stus, the Pokeys, the piranhas, the Goobles draw as before and
+can take the same effect later. SmsBossPakkun gathers the model's materials whose shader has the uniform (Shader.GetShaderUniformList: the body, the
+navel, the petals; the mouth keeps its import material, unfogged) and `DamageFogTick` sets them per drawn frame from the current camera. Knobs
+`DamageFog`, `DamageFogColor` (the bmd's), `DamageFogHz` (4); readouts `DamageFogNow` (the share at his position), `DamageFogFrames`.
+
+**The water riding the splash.** bosspakkun.cpp 1590-1592: TNerveBPSwallow emits ms_bopa_wathit AND ms_bopa_wathit_w at jnt_head every tick (the second
+keyed (u8*)boss + 1). jpa_dump: 1.75 drops a frame (+- 0.625) off the SHELL of a half sphere r 100 u, the emitter scaled (0.2, 1.0, 0.5) -- 20 u wide,
+100 u forward, 50 u tall after its Rx -90: the spit out of the mouth -- at (-12, 173, 0) u turned (-90, 0, -8), 6 u/f out along the shell + 6 along
+the emitter's (0.25, 0, 1) (x (1 +- 0.125)), airResist 0.98, the Gravity field 1.15 u/f^2, life 33 (+- 37.5 %); DirBillboard 0.7 x 0.7 (35 u) along
+the velocity, mizutama1, growing to 1.25 x 2.2 over the second half (one curve to their mean, 1.72), lerp((108, 128, 143) -> white) by the texture,
+alpha 0.7 then out from 87.5 %, alphaCmp > 60, mix. `Fx/PeteyWatHitW.tscn` (gen_fx_petey274.py, the 272 generator's way: JpaDirBillboard, the shell
+as an emission point texture with the unscaled normals), a `WatHitW` node under him (top_level), moved to jnt_head each physics frame with WatHit,
+Emitting on Swallow.
+
+**Verified** (`petey268/petey274.gd`, 36/36 windowed and headless: the theme playing on the Music bus at -6.5 dB from the load and the boss holding it;
+both splash emitters on for all 83 swallow frames, 0.99 m apart along the bone (the game's 73.7 u); through StompReact the fog's share at his centre
+pulsing 0.33..0.83 (the game's (700 -+ 300) / 1200) over a 16.12 m ramp (1200 u), 190-278 drawn frames, reset to the far plane once he is up, the
+music untouched by a hit; PreDie: MusicDropped, -6.5 -> -11.5 dB within half a second, the fog on for its 101 frames and off on the end model;
+the theme on through the death clip; at the Shine MusicStopped 1 and the theme silent. `petey269.gd` 58/58 headless again. Shots `p274_flash` /
+`p274_flash2` (mid-StompReact, two phases of the pulse) and `probe_fog274.gd`'s `fog_off` / `fog_full` / `fog_half` -- the shader at full (all of him
+(255, 31, 0)) and at the game's ramp at pulse 0 (the head and collar nearest the camera a little red, the body and legs behind red-brown).) Still
+open: the seagulls (parked), the balloon hints as the FLUDD console's balloons (TGCConsole2::startAppearBalloon 0xE0000 / 0xE0001: the text would come
+from the disc's bmg), episode 5's flying Petey.
+
+### 275 -- Petey's room, part five: the ROOM'S BAKED LIGHT and the FLUDD's HINT BALLOONS (code `6c76a77`, 2026-11-30 02:47 PST)
+
+**Jaysonn:** "Do the FLUDD balloon hints next. and can you fix tje lights? seems like its off in the fight".
+
+**The light -- what was wrong.** The game's `map.bmd` has no lights at all: every one of its nine materials reads the VERTEX colour on its one colour
+channel (chan0 matSrc VTX, lightMask 0, `bmd_mat_dump.py`) and its TEV is TEXC x RASC -- the windmill's lighting is BAKED into the vertex colours
+(the lower wall `_wall01` a mean (51, 84, 87), the upper `_wall02` (105, 149, 150), the floor `_wakka01` near white, the block details and Petey's roots
+in between: the dim teal room of the game's screenshots, Mario Wiki's Down_With_Petey_Piranha.png in `petey268/ref/`), and Godot's glTF import had
+left them OUT of the materials: MeltyTool writes KHR_materials_unlit, Godot makes an unshaded StandardMaterial3D of it with
+`vertex_color_use_as_albedo` OFF (`probe_mapmat275.gd`), so the room drew its raw cream brick and beige tiles -- which is what "off" looked like. The
+268 note had the four untextured `_ground_1` surfaces down as "the pollution's canvas" and hid them; they are the room's LIGHT: `box` (the black
+roof at 4500 u from 1317 u out -- the hole the sky shows through -- and black walls round the room, vertex colours (0, 0, 0)) and the three
+translucent (mode 4) sheets of the `LightingEffects` joint, all constant-colour (the TEV reads C0 alone) and all blended against what is already
+drawn: `white` (`_ground_1(2)`, C0 (200, 190, 160)) -- the SUN'S POOL, 100 triangles of an off-centre outline on the floor at y 3 u (r 750 u toward
++40 deg to 1480 u toward -144 deg, the centroid at (-284, -213) u) and 76 triangles of a CONE from that outline up to the roof's hole (r 957..1267 u
+at 4500), GX blend src SRCCLR dst ONE; `shadow` (`_ground_1(3)`, (0, 40, 70, 100)) -- the ring from the pool's outline out to the wall at r 1920,
+src SRCCLR dst SRCALPHA; `DeatailShadow` (`_ground_1(4)`, (141, 194, 226, 50)) -- a 62-triangle band inside the pool's far edge, the same blend.
+The GX reads the DESTINATION for a SRCCLR source factor (GX_BL_DSTCLR == GX_BL_SRCCLR in GXEnum.h, as goop_footprint found in pass 107), so these
+are MULTIPLIES of the frame: out = dst x (reg + dstFactor) -- the pool x (1.78, 1.75, 1.63) clamped by the 8-bit buffer (most tiles clip to cream,
+the grout stays; the walls behind the cone the same), the ring x (0.39, 0.55, 0.67) (dark, blue), the band x (0.75, 0.96, 1.08). The sheet's cone
+means that whatever lies behind the shaft -- the far wall, the far floor seen from inside -- is brightened too, and that is in the game's screenshots
+(the bright upper walls, the dark floor by the near wall). The game's goop lies UNDER these sheets (the goop on the pool a light orange-brown, the
+goop by the wall a dark brown in the same screenshot), so the pollution layer draws before them.
+
+**The port** (`PeteyArena.tscn`, `petey268/patch275_arena.py`): overrides on the Map's nine batches (editable children). The five textured ones:
+unshaded StandardMaterial3Ds with `vertex_color_use_as_albedo` + `vertex_color_is_srgb` (the bmd's bytes are display-space values, the 153 ceiling's
+way) and the glb's extracted textures (D_block01_IW, D_wall01_IW, D_wall00_IW, D_rootPaku). The box: the same, black. The sheets on two new shaders in
+`assets/Sms/Map/`: `SmsMapLightPool.gdshader` reads the OPAQUE pass (hint_screen_texture), multiplies by `reg + dst_factor` and CLAMPS in display
+space, converts back once and writes the pixel (ALPHA 1) -- blend_mul would do the multiply (goop_footprint's identity) but not the clamp, and an HDR
+x 1.8 floor under the room's glow would bloom; `render_priority` -50 so it draws FIRST among the blended things (the screen copy holds the opaque pass
+alone: a blended thing drawn before it would be written over). `SmsMapShadeSheet.gdshader` is blend_mul of `to_linear(min(reg + reg_a, 1))` (the linear
+multiply equals the GX's display-space one, (a b)^g = a^g b^g; the clamp because the band lies on the pool's clipped tiles), -49 / -48 -- it composes
+with the pool under it in the frame buffer, as the game's does. Both take `lift` (model units): the sheets sit at 3 u, the goop canvas (270) follows
+map.col up to 3 u on the outer ring and the layer is 1 cm over that, so the sheets are lifted 2 u to stay OVER the goop everywhere (without it the
+ring's goop stayed bright: the top-down probe). PeteyFight's sun and ambient now light Petey, Mario, the piranhas and the goop alone, as the game's
+object light does. Not done: the pool's cone brightens Mario's boots and the goop rim only where the sheet is in front of them (as the game); the
+cone's upper ring brightens the procedural sky where the dome is not in the opaque copy (a lighter rim round the roof's hole; the game brightens its
+dome's blue there).
+
+**The hints.** `TBossPakkun::showMessage` -> `TGCConsole2::startAppearBalloon(id, true)`: 0xE0000 as pollut_end ends (ONCE, unk1C0 bit 0 -- his first
+pour lies on the floor), 0xE0001 every third tumble he gets up from unpounded (unk1C4, TNerveBPTumbleOut as getup ends; its mask is 0, so every
+time), both in the first fight only (`is2ndFightNow`). Until now two GD.Prints. The texts from the disc: `/data/scene/common.szs` -> `2d/balloon.bmg`
+(gcm_tools.py on the PC; `bmg_dump.py`): entry 0 "Be careful of / that sludge! / Spray it!", entry 1 "Press < / while jumping / to pound the / ground!"
+-- the ids map straight onto the US bmg here (the nozzle box's 0xE0056 / 57 were three off); the '<' is the L button's glyph in the game's font, and
+the port's ground pound is L as well (Mario.cs: button_l in the air). `SmsBossPakkun` (`patch275_code.py`): knobs ShowHints, HintSludge, HintPound
+(the game's own line breaks: its narrow window's, 13 characters a line, which fit the port's balloon too); `Hint()` finds the HUD's `SmsHintBalloon`
+once (SmsBossTelesa's way; none in the tree = a print) and calls `Show(text, 1, true)`; readouts HintsShown, LastHint. `HintBalloon.tscn`'s Label gets
+`autowrap_mode` WORD_SMART: a line longer than the 164-px box ran straight off the window's right edge -- the first shot of the sludge line did, and
+SmsBossTelesa's three long lines always had.
+
+**Verified** (`petey268/petey275.gd`, 48/48 windowed): the nine batches' active materials (unshaded, the vertex colours as display-space albedo, the
+right textures; the box shown; the three sheets on their shaders at -50 / -49 / -48 with the bmd's registers and lift 2), the pollution layer at 1
+cm; from the game's angle (Mario 11 m out, the camera low behind him) the pool (253, 252, 224), the floor by the wall (59, 84, 101), the walls
+(193, 228, 203) and (53, 83, 85) -- green-teal, nothing blown; goop stamped on the pool against goop on the ring, seen from behind: (235, 179, 175)
+against (89, 102, 100); the HUD's balloon up with the sludge line as the first pour ends (HintsShown 1) and not again after a second pour;
+TumbleTime 120, three tumbles each drowned and left unpounded: no pound balloon after the first two getups, the pound line on the third
+(HintsShown 2). `petey269.gd` 58/58 and `petey274.gd` 39/39 headless again (the arena's new materials under the old drives). Shots in
+`petey268/shots275/`: `p275_light_game` / `light_goop` / `hint_sludge` / `hint_pound`, the probes' `light_game` / `light_up` (the black roof, the
+sky through the hole) / `light_top` (the pool, the ring, the band from above), `pool_cmp` / `frag_cmp` (the cone's footprint: batch 7's fragments
+cover the whole view from inside it), `compare_light.png` (the Wiki shot against the port's before). Mario put down on goop for a fill lost all his
+HP to it and the level reloaded the drive out from under itself: the drive now wipes the goop where it puts him and heals him. Still open: the
+seagulls (parked), episode 5's flying Petey.
+
+### 276 -- PeteyFightLights: Petey's fight LIT THE GODOT WAY, a look test beside the game's painted room (code `04535f9`, 2026-11-30 17:28 PST)
+
+**Jaysonn:** after 275's picture of how the game lights the room: "can we make it so godot uses its lighting system also? this would give it a more
+modern look rigght? so lets make another scene called PeteyFightLights and i wanna see what it looks like when we just to make the game look with how
+godot does things."
+
+**The scene.** `assets/Sms/Enemy/BossPakkun/PeteyFightLights.tscn` INHERITS `PeteyFight.tscn` -- the same fight, node for node (Petey, the three
+piranhas, the Gooble area, the spawner, the music, the death plane, the hints), so every later change to PeteyFight follows -- and overrides only
+the light: `[editable path="PeteyArena"]` reaches the Map's batches two scenes down. Open it in the editor and Play Scene (F6): the fight in a
+Godot-lit room. Nothing in `PeteyFight.tscn` or `PeteyArena.tscn` changed (`petey275.gd` 48/48 again).
+
+**The light, the Godot way.** The game PAINTS its light (275: vertex colours x textures, three multiply sheets, no light source); here the paint is off
+and the room is computed per pixel. The SUN: PeteyFight's DirectionalLight3D re-aimed down the roof's hole along the painted shaft's axis -- from the
+hole's centre (0, 4500, 0) u to the painted pool's centroid (-284, 3, -213) u: 85.5 deg up, 4.5 deg off vertical toward -x -z (scene.bin's own sun,
+60 deg up, would land on the far wall 15 m up, not on the floor) -- energy 1.6, shadows on and soft (`light_angular_distance` 1 deg: a 1 m penumbra
+from a caster 60 m up, blended splits, max distance 120 m). The ENVIRONMENT: a procedural sky for the ambient and the reflections, SDFGI (occlusion on,
+0.3 m cells, bounce feedback 0.5) for the light the lit floor throws back onto the walls, SSAO, a thin volumetric fog (density 0.005, anisotropy 0.6,
+off the sky) the sun's shaft shows in when you look up, ACES, a soft glow. The ROOM: the six batches on shaded StandardMaterial3Ds with the game's
+textures (D_block01_IW for the tiles and the block details, D_wall01_IW / D_wall00_IW for the walls, D_rootPaku for Petey's roots; the roof's `box` a
+dark grey (0.09, 0.09, 0.10) instead of the game's flat black, so its underside takes a little bounce), roughness 0.75..1, `vertex_color_use_as_albedo`
+OFF -- tick it per material in the inspector to multiply the game's paint back in (the hybrid). The three LightingEffects sheets (the painted pool, ring
+and band) and the drifting light-shaft particles (272) are hidden: the sun and the fog do their job. The game's sky dome stays through the hole but
+out of the GI (`gi_mode` disabled, else SDFGI reads the dome as the light source). Mario, Petey and the piranhas keep their game shading (their toon
+shaders carry their own sun and ambient); they cast real, soft shadows onto the lit floor -- the game draws none.
+
+**Two things Godot needed that the game never did.** (1) NORMALS: `map.bmd` lights nothing, so MeltyTool's glb carried no NORMAL (`glb_attrs276.py`)
+and Godot's import left every batch without normals or tangents (`probe_normals276.gd`; `ensure_tangents` needs normals). `biancoboss_map.glb` now
+carries smooth, area-weighted vertex normals per batch (`add_normals276.py`: a VEC3 FLOAT accessor per primitive appended to the BIN chunk; positions,
+indices, UVs, colours, joints and weights untouched; 164 -> 203 KB; the original kept out of the repo): the floor's up (+1.00), the lower wall's
+inward (0.89) and a little down (-0.30: it leans in, r 1900 u at the floor to 1324 u at 1500), the upper wall's inward and level, the roof's underside
+down (-0.69) -- the winding is the glTF's CCW, so Godot's generated tangents follow. The 24-sided drum shades smoothly (its vertices are shared); the
+block details flat (theirs are not). The painted room ignores the normals (unshaded). (2) DOUBLE-SIDED CASTING: with Godot's default `cast_shadow`
+On, the shadow pass honours the material's back-face cull, and the sun sees the roof's BACK -- so the roof cast nothing: the floor was lit out to the
+walls and the only shadow a thin ring from the parapet blocks round the hole (`lit_top`, first render). The six batches cast double-sided now: the
+hole's shadow IS the pool (a cream disc shifted 4.8 m toward -x -z), the floor beyond it the ring, lit by the bounce alone.
+
+**What it looks like** (`petey268/shots276/`, GPU renders, `probe_lights276.gd`; `compare276.png` puts them beside 275's painted shots): a bright
+cream pool under the hole with Petey's and Mario's shadows on it, the floor by the walls in deep shade, warm beige brick walls lit by the bounce (the
+game's teal was the paint), the sky blue through the hole with the fog's shaft glowing round it; the goop reads the same brown on the pool and by
+the wall (no sheets to light it). It is a Godot room: cleaner, more "real", none of the game's hand-painted gradients or its blue ring. Knobs for his
+eye, all in the inspector: the sun's rotation and energy, `light_angular_distance`, the Environment's fog density / SDFGI energy / glow / tonemap,
+each material's roughness and Vertex Color > Use As Albedo, the hidden sheets' and particles' visibility.
+
+**Verified** (`petey268/petey276.gd`, 34/34 headless -- CPU-side state; the headless renderer draws nothing): the scene loads and IS the fight (the
+root's Level.cs, Bianco Hills / Down with Petey Piranha!, the eleven fight nodes inherited, Mario spawns, Petey falls in and reaches Wait in 5 s);
+the sun's direction within 0.01 deg of the shaft's axis, shadows on, 1 deg, energy 1.6; the Environment's sky ambient / SDFGI (occlusion) / SSAO /
+fog (0.005, off the sky) / glow / ACES; the six batches shaded per pixel with the paint off, the right textures, double-sided casting; normals and
+tangents on every batch's mesh; the three sheets and the particles hidden; the sky dome shown, gi_mode disabled; `PeteyArena.tscn` still unshaded
+with the vertex colours, its pool sheet and particles shown; the glb's normals face the room (floor +1.00, lower wall inward 0.89 / down -0.30, upper
+wall inward 1.00, roof -0.69); the goop layer builds and a stamp dirties it (Degree 112); Petey's and Mario's skinned parts cast (Mario's hip-drop
+blur trails rightly do not). `petey275.gd` 48/48 windowed again. Still open: the seagulls (parked), episode 5's flying Petey, the actors lit by Godot
+too (their toon shaders would need Godot's light() instead of their own sun) if he wants the whole picture the Godot way.
+
+### 276b -- Mario lit the STYLISED way in PeteyFightLights: no shadow map on his body, a real shadow under him, a shade check (code `b9af108`, 2026-11-30 18:34 PST)
+
+**Jaysonn:** "how do modern games handle shadows on the players and enemys? mario has a lot of shadows casting on himself and looks odd" -- then, shown
+the three renders (`compare_mario276.png`: as shipped / the realistic fix / the stylised fix): "Do the Nintendo way with the shade check. i like the
+style way alot better, since the other way looks too odd with marios shorter limbs."
+
+**What was wrong.** Mario's materials are plain shaded StandardMaterial3Ds (`Player.tscn`; 27 of his 32 surfaces receive shadows), so under 276's sun the
+shadow map landed on him: his cap shadowed his face, his nose and arms his body, stair-stepped off a 4096 map spread over 120 m, from a noon sun (85 deg
+up) that buries any face under its brim. Petey had none of it (his toon shader ignores Godot's light). A character built like Mario -- big head, short
+limbs, flat colours -- is drawn to read as a shape, and a real self-shadow keeps pointing at the geometry instead; the game never shadowed his body
+either (it drew a blob under him). Two schools in modern games: the realistic one keeps self-shadow and makes it clean (a high-resolution cascade or a
+per-character shadow map for the hero, soft PCF/PCSS filtering, tuned normal bias, contact shadows); the stylised one (Odyssey, Zelda, Splatoon, the
+anime-styled games) splits the jobs -- the character CASTS a real shadow onto the world but never RECEIVES the map on himself, "in the shade" is decided
+once per character and applied to the whole of him, and faces often get hand-authored shadow. The probe shots (`probe_mario276.gd`): B, the realistic
+way (16k map, 50 m, ultra filter, normal bias 2) was cleaner but still a face under a noon cap; C, his materials not receiving shadows, was clean, his
+shadow still on the floor.
+
+**The port** (`assets/Sms/SmsCharacterLight.cs`, a `MarioLight` node in `PeteyFightLights.tscn`; `Player.tscn` untouched, the other levels light him as
+before; `Enabled` off = the plain way, for A/B in play). When Mario spawns (polled; the spawner places him): (1) his 19 meshes move to visual layer 2
+(`ActorLayer`) and the world sun's cull mask drops that layer -- it neither lights nor shadows him; (2) a `CharacterSun` (a DirectionalLight3D made under
+the node) lights layer 2 alone from the sun's direction, followed every frame (he may turn the sun in play), no shadow map, `light_volumetric_fog_energy`
+0, bake mode disabled; the Environment's ambient and SDFGI bounce still reach him, so in the shade he is lit as the floor round him is; (3) a SHADOW-ONLY
+proxy (the same mesh, skin and skeleton, `cast_shadow` Shadows Only, on the world's layers 1-20 minus his) is added as a CHILD of each of his 11 casting
+meshes -- it inherits their transform and visibility, so his shadow follows his pose and his hands' swaps (closed / open / with hat); his two hip-drop
+blur trails cast nothing, as before; (4) the shade probe: a ray from his chest (`ProbeHeightMeters` 1) toward the sun (the light's +Z: it shines along
+-Z -- the first build had the sign the other way and read the box's floor 33 m under the room as "shade" everywhere) against a collider built in play
+from the roof's and the top blocks' triangles (`ShadeBatches` "batch 8,batch 1", 754 triangles, `Mesh.get_faces()` taken into world space) on
+physics layer 32 (`ProbeLayer`), which nothing in the game queries -- Mario's wall rays look at every layer (`Mario.cs` 10247, mask ALL), so the walls
+stay out of the collider (a near-vertical sun casts them onto themselves anyway). A hit = the shade: his light fades (`FadeSeconds` 0.25) from the
+sun's energy (`SunEnergy` -1 = follow the sun) to SunEnergy x `ShadeEnergy` (0.4: Odyssey keeps its hero readable in shade; the first cut's 0.3 read
+dark) and back as he walks into the pool. Readouts Ready, InShade, Shade, LightEnergyNow, ActorMeshes, ProxyMeshes, ProbeTriangles. Not done: the
+shade of Petey over Mario (the probe sees the room alone, as the game saw nothing); Petey and the piranhas themselves (toon, their own sun); a
+camera-side key light (one more DirectionalLight3D on layer 2 if he wants his face never noon-lit). The body overlay (damage fog / goop skin, `SmsBodyOverlay`)
+swaps his surface materials, not his layers, so it is untouched by the rig.
+
+**Verified** (`petey276.gd` 43/43 headless, part E): the rig sets up; all 19 meshes on layer 2, none elsewhere; the sun's mask 4294967293 (without
+layer 2); the CharacterSun's mask 2, the sun's direction, no shadow / fog / GI; 11 proxies = his 11 casting meshes, shadow-only, same mesh and skin, on
+the world's layers; the probe collider's 754 triangles on layer 2147483648 with mask 0, outside Mario's mask 5; 9 m out (off Petey's front: 6 m in
+front of his face is a bite and a fling, which the first run of the check walked into) InShade false, his light 1.60 = the sun's; 21.5 m out under the
+roof InShade true, the shade 0.13 two frames in and 1.00 after, his light 0.64 = 1.6 x 0.4; back in the pool it fades out (0.00). `petey275.gd` 48/48
+earlier this pass. The look on the GPU (`probe_shade276.gd`; `petey268/shots276/shade_pool.png`, `shade_ring.png`, `compare_shade276.png`): in the
+pool a clean face, his shadow under his feet; under the roof the whole of him dimmed with the floor, no edge across him. Press the editor's Build
+first (C# changed).
+
+### 277 -- Petey's fight, pass nine: the MOUTH FILLABLE BY THE REAL SPRAY, the gargle that looped, the light shafts' depth, PeteyFightLights the ODYSSEY way (code `eb3390d`, 2026-11-30 22:04 PST; 276c `f1d1986`: ShadeEnergy 0.4 -> 0.7, "in dark it seems too shadowy still")
+
+**Jaysonn** (after playing 276 on the PC): "when filling his mouth he fails to fill it and the audio loops forever. and some of the light streaks are on top
+of everything. do another pass on the fight to make sure sounds and hitboxes are correct" -- and, steering: "the light looks very weird it has a lot of
+weird effects and such. can you please refine the lighting one more time to be like mario odyssey?" Four things, one commit.
+
+**The mouth (hitbox).** Every drive since 269 filled him by scripted hits on HeadPart; a probe with the REAL spray (`probe_fill277.gd`: Mario in the squat
+aim, the stream at his open mouth) never did -- `HeadHitPosMetres` read (0.1, 0, 0) in Swallow: the head's hit body stood on the FLOOR. Cause: MeltyTool's
+glb writes a bck's CONSTANT translation tracks (one key) as the rest pose, 0 -- and col_head / col_body (joints 1 / 2, the game's hit-body carriers) are
+constant in most clips: col_head 410 u (5.50 m) up in wait, 431 u (5.79 m) in water_hit, col_body 151 u in water_hit (`glb_colhead277.py` read the glb,
+`colbones277.py` the .bck files fetched from the PC's rip; `bck.py` / `bmd.py`). `fix_consttracks277.py` wrote the game's values back into
+`models/Eniemes/BossPakkun/bosspaku_model.glb` (backup `bosspaku_model.glb.bak277` in scratch). With the joint in place the cylinder itself was
+wrong too: 269 gave HeadPart a 300 x 500 u box centred on the joint; the game's TBPHeadHit is 300 x 500 u BASE-UP from col_head, and `checkDistance`
+grows it by the drop's own 50 x 80 -- radius 350 u, from 80 u under the joint to 500 u over it: `CylinderShape3D_head` r 4.702 h 7.791 at y +2.821
+(`BossPakkun.tscn`). The bite's contact test (`SmsBossPakkun.cs` the swing) is now the same base-up pair -- `CheckDistance(head, 300, 500, mario, 42, 130)`
+-- instead of a box centred on the joint (250 u too low: it flung him from his knees).
+
+**The gargle (sound).** `JAIAnimation.cpp` (JAIAnimeSound): an entry's flag bit 2 means "not when the clip runs forward" (bit 1: not backward -- the bas
+pairs a sound once per direction; the port's clips run forward, so the 0x2 / 0x12 entries never fire), and a LEVEL sound (id bits 0xC00 clear) whose
+start frame is its end frame is RE-STARTED EVERY FRAME of the clip by the engine and stopped by the clip change. water_hit's gargle (MSD_SE_BS_BSPAKU_GARGLE,
+0x1 at frame 0) is one: the port fired it as a one-shot and the looping stream ran for ever. `SmsActorSound.cs`: such a sound is HELD while its clip
+plays and stopped with the clip change (`_heldEnd`: NaN = until the clip changes; a 0x10 hold ends at its End frame as the game's `mEndFrame <= frame`);
+the 0x2 entries are skipped; `IsHeld(se)` readout for the drives. Rejected: treating it as a looping one-shot with a timer.
+
+**The shafts (the painted room).** `ms_wmlin_light.jpa` is a JPA DIRECTION shape; 272 drew it with `JpaDirBillboardAdd` -- JPA's DirBillboard, a view-plane
+quad at the particle's depth, right for the glow streaks it was written for and wrong for a 44 m shaft: the whole shaft sat at its CENTRE's depth (26 m
+up), its ends drew over the floor and the roof, and the whole of it over Petey whenever its centre was the nearer (the fight camera pitched down, Mario
+flung or on the belly). `assets/Sms/Fx/JpaDirectionAdd.gdshader` (new; JpaDirBillboardAdd untouched -- EnemyDisap, GateWind, the sparkles keep their
+look): `JPADrawExecDirectional`'s quad in WORLD space along the particle's direction (align_y's Y column), every vertex at its own depth. The turn about
+the axis: the game fixes it by the emitter's Y axis (Z = normalize(axisY x dir), X = normalize(dir x Z): parallel sheets, all facing (-0.57, 0, 0.82)
+here, which VANISH seen edge-on -- `probe_shaft277.gd` measured 82 of 204000 pixels lit from that heading, 13675 with the default); by default the quad is
+turned to face the camera, so the beam shows from every heading (`face_camera` off on the material = the game's sheets). `WindmillLight.tscn` on it.
+
+**The light (PeteyFightLights.tscn).** The weird effects were SDFGI's (bounce light that leaks through thin walls, flickers as the cascades move with the
+camera, seams between cascades), the volumetric fog's shaft (a lit haze painted over Mario and Petey), and SSAO's dark halos round every edge. Odyssey's
+recipe is the opposite: one strong warm sun with crisp shadows, a flat bright ambient everywhere (no GI), saturated colours, a light glow, nothing in the
+air. `Env_lights276`: ambient = a flat colour (0.64, 0.72, 0.88) at 0.9, sky contribution 0; sdfgi / ssao / volumetric fog OFF; glow 0.35, no bloom, threshold
+1.3; ACES; adjustment saturation 1.1. The sun: (1, 0.97, 0.92) at 1.5, angular 0.8 deg, shadow range 50 m (sharper map), normal bias 1.5. Mario's rig
+(276b) is unchanged; he gets the flat ambient in the shade as the floor does.
+
+**Verified** -- `petey277.gd` 21/21 headless: A col_head 410 u over his root in Wait, the cylinder r 4.702 h 7.791 at +2.821, HeadPart rides col_head,
+BodyCol at his root (col_body's constant 0); B Mario 6 m behind -> Vomit, the mouth window, col_head 4.3 m up following pollut_start, the R click squats
+him, the REAL spray's drops hit the open mouth (the drops' own rays, tick 19), Swallow holds while the stream lands, 250 hits -> TumbleIn, col_head 431 u
+/ col_body 151 u in water_hit, the GARGLE held while water_hit plays and STOPPED by the clip change; C back to Wait, the bite from 4 m in front, the base-up
+cylinder flings him. Regressions: `petey276.gd` 43/43 (the Odyssey env's values), `petey274.gd` 39/39, `petey269.gd` 58/58 (its "from above the head"
+ray starts 9 m up now that the cylinder reaches 6.7 m over col_head; its Wait check also accepts the one-tick `Wait(done)` before a Pivot, which had
+failed a run), `petey275.gd` 48/48 (the painted room with the new shaft shader). The look on the GPU: `petey268/shots277/compare277.png` (the room 276 vs
+277; the same frozen shafts under both shaders from the high camera, `probe_shaft277.gd`). Not done: Petey and the piranhas lit by Godot (toon, their
+own sun); the lives question; the seagulls. The PC's checkout is on `feature/petey-268` at `f1d1986`: pull, then press the editor's Build (C# changed).
+
+### 277b -- PeteyFightLights: the floor's SHADE NO LONGER FOLLOWS THE CAMERA (code `998aa89`, 2026-11-30 23:51 PST; `8ca49ed`: WindmillLight.tscn's uid re-stamped by the PC's editor, adopted)
+
+**Jaysonn** (277 on the PC): "it seems the fight with lights the camera is determining what is bright? should it not be consistent? i feel like this
+isn't odyssey lighting? we are doing super mario odyssey right?" Yes, Odyssey -- and he was right about the brightness: in PeteyFightLights the floor's
+ring of shade (the roof's shadow round the sun's pool) came and went as the camera moved, and from a high camera (`probe_lights276.gd`'s top shot)
+the whole floor sat in sun.
+
+**Cause.** The roof that cast it is the box's top (batch 8) 60.4 m up, with the tower's opening (r 17.7 m) in it. Godot's directional shadow map only
+holds casters inside the camera's view slices plus the pancake reach (20 m), so a roof 57 m above a floor camera dropped out of the map whenever the
+view did not reach up to it -- the ring flipped between sun and shade with the camera, and its edge was speckled when it showed (the map's depth spent
+on 60 m of air). The 50 m shadow range (277) also faded the far floor from 40 m on. Not the cause, tested and dropped (`probe_consist277.gd`,
+`probe_shade277.gd`): the floor material's specular / roughness, sky reflections, the glow, the shadow mode, a bigger cull margin, the pancake alone
+(20 / 60 / 100), the shadow range alone (120 m).
+
+**Fix** (`PeteyFightLights.tscn` only; no C#): `RoofShadow`, a shadows-only CSG ring (r 17.7 .. 30 m, the opening's disc subtracted) 20 m up on the
+sun's own ray through the opening's centre ((60.4 - 20) m x the sun's lean (-0.0632, -0.0474) = (-2.55, -1.91)), so its shadow lands exactly where the
+roof's would, from every camera; batch 8 casts nothing now. The sun: shadow range 50 -> 80 m (the room is 51 m across; fade from 72 m), pancake reach
+40 m. Mario's shade probe (`SmsCharacterLight.ShadeBatches`) also reads batch 3 -- the lower hall's walls and its ceiling ring at 20 m (r 17.8 .. 25.5)
+shade the far floor before the roof's opening does -- so his light steps into shade where the floor does (934 probe triangles).
+
+**Verified** -- `probe_shade277b.gd` (fight cameras 1.5 / 3 / 8 / 15 / 30 m up, the same floor spots; the screen points scaled from the camera's
+visible rect to the texture's size, which differ on this Mac -- `probe_unproj277.gd` found that, the earlier readings were off): the sun's pool reads
+224-225 and the shaded ring stays shaded at every height, with or without the sun. `probe_bites277b.gd`: the soft bites at the pool's edge are the
+piranha roots' shadows (batch 0, 7-61 m up), stable across cameras too (136-162 at every height; 210 with their shadow off). `petey276.gd` 44/44
+(the sun 80 / 0.9 / 40, the box casting nothing, the ring where the lean puts it, the 934 triangles). The picture: `petey268/shots277/compare277b.png`
+(277 vs 277b, the high camera and the 8 m camera). Not done: Petey and the piranhas lit by Godot (toon, their own sun); the lives question; the seagulls.
+
+### 278 -- PeteyFightLights at SUNSET, moody (code `fbba2ed`, 2026-12-01 00:44 PST)
+
+**Jaysonn** (277b's picture): "can you adjust it to make it look more like sunset? moody?" The lit room on 277's Odyssey recipe (one sun, a flat fill,
+glow, ACES, no GI / SSAO / fog), the hour moved to evening. `PeteyFightLights.tscn` and the shared sky shader; no C#.
+
+**The sun** 15 deg off vertical down the same heading as before (-0.8, -0.6), orange (1, 0.62, 0.34), energy 2.0, angular size 1.2 deg (the low sun's
+softer edge). The pool slides ~16 m toward -x -z and stretches into an ellipse, the low-sun way; lower than 15 deg and the light through the opening
+misses the floor. 277b's `RoofShadow` ring moved with it -- 40.4 m x tan 15 deg down the heading to (-8.66, 20, -6.5), its outer radius 30 -> 40 so the
+far floor is still under it (noted on the node: MOVE THIS with the sun; offset = 40.4 x tan(tilt) along the sun's heading). **The fill** a dim dusk
+violet (0.5, 0.44, 0.64) at 0.7 (277: sky-blue at 0.9), so the shade goes cool and dark against the warm pool; glow 0.5 with a little bloom (0.05,
+threshold 1.1) so the pool and the lit wall band haze warm; saturation 1.15, contrast 1.05. A first try (fill 0.46/0.4/0.64 at 0.65) read too dark and
+flat; a second's zenith (0.6, 0.38, 0.56) read pink -- `shots278/lit_*_278a/b.png` keep both.
+
+**The sky** through the roof: `SmsSkyBiancoBoss.gdshader` (268's, shared with the painted room) gets `sunset_mix` (0 by default) and `sunset_zenith` /
+`sunset_horizon` / `sunset_cloud`. At 0 it does what it did -- the painted room's two .tres leave it there, so `PeteyFight.tscn`'s sky is unchanged;
+at 1 the dome is a gradient by the view direction's elevation (dusk violet (0.42, 0.32, 0.6) overhead to orange (1, 0.58, 0.3) at the horizon; the
+hole shows the overhead end) and the thin clouds take `sunset_cloud` (1, 0.72, 0.62) for the bmd's vertex white. The colours are given the vertex
+colours' way (0..1 sRGB, decoded by the shader's existing pow), so no `source_color` hint. The lit scene overrides `PeteyArena/Sky/SkyMesh`'s two
+surfaces with sunset copies (`Sky_cloud_sunset278` on 0, `Sky_dome_sunset278` on 1 -- the sheets' own modes kept, as `PeteyArena.tscn` maps them).
+Mario's `CharacterSun` copies the world sun's colour and energy at setup, so he is lit orange in the pool and keeps 0.7 of it in the shade.
+
+**Verified** -- `probe_lights276.gd`'s five cameras (`shots278/lit_*.png`): the warm pool against the cool shade from the fight camera, Mario
+readable in both; from above, the ellipse slid toward the sun's heading with the far floor in shade; up through the hole, the dusk violet.
+`petey276.gd` updated (the 278 sun / fill / ring values; the sky sheets' modes and sunset_mix 1 against the painted arena's overrides at 0): 46/46.
+The picture: `petey268/shots278/compare278.png` (277b noon vs 278 sunset, three cameras). Knobs: `DirectionalLight3D` (tilt / colour / energy; move
+`RoofShadow` with it), `Env_lights276` (ambient colour / energy, glow), `Sky_dome_sunset278` (`sunset_zenith` / `sunset_horizon`), `sunset_mix`.
+Not done: Petey and the piranhas lit by Godot (toon, their own sun); the lives question; the seagulls.
+
+### 279 -- THE PLAZA LIT THE ODYSSEY WAY, beside the painted one: PlazaLights.tscn (code `3e58132`, 2026-12-01 19:32 PST)
+
+**Jaysonn** (after 278's sunset: "is this sunset using the sms style or oddesey style?" -- Odyssey; "how easy or hard it it to apply this lighting to
+levels?" -- the seven steps, the Plaza the big one): "ok lets make a second test level of plaza and compare the two lighting systems!" So
+`assets/PlazaLights.tscn`: Level.tscn (the test level, the Plaza) with the light swapped, as PeteyFightLights is to PeteyFight -- an INHERITED scene,
+every edit to Level.tscn follows; F6 one, then the other. Generated by `petey268/gen_plaza_lights279.py` from plaza.tscn's materials (re-run it after
+they change). Three nodes changed, one added; no C#.
+
+**What stood in the way.** (1) The glb's NORMALS are noise (`probe_plaza_normals.gd`: the floor's average (-0.04, 0.06, -0.13)) -- Godot's lighting
+is nothing without them -- but the WINDING is consistent (`probe_plaza_winding.gd`: the floors 100 % up by Godot's clockwise front), so
+`bake_plaza_lit.gd` remade normals and tangents per triangle from it into `Levels/Plaza/PlazaLit.res` (2.4 MB; the 42 surfaces' names, materials, UVs
+and vertex colours kept; plaza.tscn and Plaza.glb untouched). (2) A MeshInstance3D has no per-surface visibility, and the game's SHADOW DECALS (the
+kage sheets: palm, lamp and railing shadows; the underpass sheets darkening the arcades) are surfaces of the one mesh: `SmsHiddenSurface.gdshader`
+(new) is a material that draws nothing -- every vertex sent outside the clip volume, the triangles clipped before rasterisation, no pixels, no depth,
+no shadow -- as an override on those four. (3) The PAINT: `probe_plaza_vcol.gd` read every surface's vertex colours -- grey-blue SHADING everywhere
+(the game's light, dark = blue) except the sea bed (`_m00suna`, `_m_ji`: sat 0.55 / 0.69, the sea's teal over the sand) and the env pipes' tint; with
+the paint off everywhere the sea went white -- those two keep it (lit, the vertex colour as albedo), the pipes keep it as the metal's hue.
+(4) EXPOSURE: dolpic's textures are bright (the game darkened them with its paint); the sun at 1.5 and then 1.15 with the fill at 0.5 put the floor
+and the white walls on ACES's shoulder (p95 235, nothing clipped, everything from 1.0 to 1.5 landing in 231..240 -- washed flat). A seven-setting
+matrix in one run (`probe_expo279.gd`: ACES / Filmic / AgX / linear x two exposures, `shots279/expo/expo_sheet_*.png`) -- Filmic and AgX go muted and
+cool, linear is the painted palette, ACES at sun 0.85 / fill 0.4 keeps the tile seams and the wall detail and stays sunny: taken. (5) Two of my own:
+the generator's first `cast_shadow = 3` (SHADOWS_ONLY) made the plaza vanish (`probe_meshdraw279.gd` found it; 2, DOUBLE_SIDED, so the one-sided roofs
+shadow from either side); the probe's first 'sun spot' for Mario was inside the fountain house (the top-down map `shots279/expo/scout_map.png` placed
+it; now the tiled walk south of the fountain).
+
+**The scene.** WorldEnvironment: 277's Odyssey recipe -- a flat sky-blue fill (0.6, 0.7, 0.92) at 0.4, glow 0.35, ACES, saturation 1.15, a procedural
+blue sky; no SDFGI / SSAO / fog. DirectionalLight3D: Level.tscn's own sun (its DIRECTION is inherited: move it there and this follows), warm white
+(1, 0.97, 0.92) at 0.85, a 0.6 deg disc, four blended shadow splits out to 150 m (the plaza is ~250 m across), pancake 40 m. `Plaza/Mesh_0_003`: mesh
+-> PlazaLit.res, cast_shadow double-sided, 39 overrides on its 42 surfaces: 29 LIT (per pixel, the game's texture, transparency / scissor / cull
+copied from the painted material, the paint OFF, roughness 0.9; the puddles `_m_tamari1` 0.3), 2 lit with the paint KEPT (the sea bed), 4 METAL (the
+env-mapped pipes `*_env`: metallic 1, roughness 0.3, the vertex colour as hue), 4 HIDDEN (the painted shadows), 3 left painted with no override (the
+window / puddle glints `*_tekari`, the far backdrop `_o2035`). Clear an override to see that surface painted again. `MarioLight` (SmsCharacterLight,
+276b): Actor Mario, ShadeSource Plaza / Mesh_0_003 -- the whole plaza as his shade probe (40 569 triangles, 11 shadow proxies). NPCs and enemies keep
+their toon look.
+
+**Verified** -- the GPU, the SAME six cameras on both scenes (`probe_plaza279.gd`, `shots279/painted_*.png` / `lit_*.png`): high over the plaza every
+building throws its shadow to the south-west and the sea bed is teal; the Pianta statue shades like stone, Mario at its foot in its shadow (InShade,
+his light 0.595 = 0.85 x 0.7); on the fountain walk his own shadow lies on the tiles and the house wall facing away from the sun sits in the blue fill
+(in the sun, 0.85); the lighthouse shades like a round tower, the hill's rock face lit from the sun's side; the kage decals gone, the real shadows
+under the roofs. The picture: `petey268/shots279/compare279.png` (painted left, lit right, four rows). `plaza279.gd` (headless): 28/28 -- it inherits
+Level.tscn; the Environment and the sun; PlazaLit.res's 42 names in plaza.tscn's order, the floor's normals up (1.00), the lighthouse's wall normals
+outward (0.93); the overrides by kind (4 / 4 / 2 / 29 / 3); MarioLight in the sun and in the shade; Level.tscn's plaza still plaza.tscn's mesh,
+unshaded, no overrides, its own Environment and sun. `git status`: Level.tscn and plaza.tscn unchanged.
+
+Knobs: `DirectionalLight3D` (colour / energy / shadow reach -- the direction in Level.tscn), `Env_lights279` (ambient colour = the shade's hue,
+ambient energy = its brightness, glow, saturation), each surface's `Lit_*` material (tick Vertex Color > Use As Albedo to multiply the paint back in),
+`gen_plaza_lights279.py`'s HIDE / KEEP / METAL / WET / PAINT sets. Not done: a hue-only paint blend (the vertex colour's chroma without its shading);
+the sunset on the plaza; an SMS-painted sunset for PeteyFight; Petey and the piranhas lit by Godot; the lives question; the seagulls.
+
+### 280 -- THE TIME OF DAY: SmsDayLight, a knob on both lit scenes; the plaza at 7:30 / 12 / 17:30 (code `cdcaec6`, 2026-12-01 20:33 PST)
+
+**Jaysonn** (after 279 reached his PC): "so in this version of petey and plaza with these lights mario always looks the same depending where the
+light is coming down? so if more right like morning it will cast one way vs sunset it casts the other?" -- yes (the CharacterSun copies the sun's
+rotation each frame; its colour it copied once, at setup). Then: "Render morning vs noon vs sunset on the plaza; add a time-of-day knob to the lit
+levels." Mid-pass: "also i messed up the lights can you set it back to 278?" -- on his PC `assets/PlazaLights.tscn` and `PeteyFightLights.tscn` were
+hand-edited (and `assets/characters/MarioEntry.tres`, his, left alone); the two scenes' diff saved to `lights_edit_before_280_reset.patch` in his
+clone's root, then `git checkout --` both back to `bf9dbae` (278 / 279 as committed). The knob gained an `Enabled` switch from it: off, the sun /
+fill / sky are his to set by hand again.
+
+**`assets/Sms/SmsDayLight.cs`** (new, [Tool], a plain Node named `DayLight` in both scenes): drag **Hour** (0..24) and the scene follows, in the
+editor and in play. It drives what the scenes already have -- the `DirectionalLight3D` (direction, colour, energy, disc), the `WorldEnvironment`
+(the ambient fill; the procedural sky's top and horizon), optionally the sky sheets' `sunset_mix` (`SkySheets`) and a `Follower` (the room's
+RoofShadow ring). Two **Path**s. ARC (the plaza): an equinox arc, sunrise at `SunriseHour` 6 on one side, noon at `NoonHeadingDeg` /
+`NoonElevationDeg` = 150 / 60 = Level.tscn's own sun (so Hour 12 IS 279, to the digit), sunset at `SunsetHour` 18 on the other side, night after;
+`MirrorPath` swaps the sides. TILT (the room): the hole in the roof only sees one heading, so the sun stays on heading 53.13 (its light toward
+(-0.8, -0.6)) and LEANS from 85.5 to 75 deg elevation = 4.5 -> 15 deg off vertical: 12 IS 277b's noon, 18 IS 278's sunset; the colours follow a
+virtual overhead arc (90 cos h). The colour: `Warmth` = smoothstep(`WarmStartDeg` 25, `WarmEndDeg` 2, elevation) takes the sun from `NoonSunColor`
+(1, 0.97, 0.92) to `LowSunColor` = 278's orange (1, 0.62, 0.34), the fill from `NoonAmbient` to `LowAmbient` = 278's dusk violet (0.5, 0.44, 0.64),
+the sky's horizon to (1, 0.58, 0.3) and its top to (0.42, 0.32, 0.6); `Daylight` = smoothstep(`NightBelowDeg` -6, 0, elevation) fades the sun's
+energy to 0 and the fill to `NightAmbient` (0.12, 0.14, 0.24) x 0.25. `Running` + `HoursPerSecond` 0.5 run the clock in play (off by default).
+Read-only exports show the sums (ElevationDeg, Warmth, Daylight, LightDirection, Applied). The room's node overrides the energies (1.5 / 2.0), the
+disc (0.8 deg at noon), the fill (0.64, 0.72, 0.88) x 0.9 / 0.7 and the sky, so its two ends are 277b and 278 exactly; RoofShadow is placed by the
+formula now (anchor (0, 20, 0) + the heading x 40.4 x tan(lean): 10.825 m at 18 where 278 had the rounded 10.82). `SmsCharacterLight` copies the
+sun's COLOUR every physics frame beside its direction -- Mario goes orange with the plaza.
+
+**The pictures** -- `petey268/shots280/compare280.png`: 279's four cameras at 7:30 (the sun 19 deg up on the sunrise side, a little warm, long shadows
+one way), 12:00 (279 exactly) and 17:30 (6.5 deg up on the far side: the orange sun, the violet fill, the warm horizon, the shadows the other way; the
+Pianta statue lit from behind, the lighthouse's lit side moved round, Mario orange on the fountain walk). `compare280_room.png`: the room at 12 (277b)
+and 18 (278), the fight camera and up through the hole. **Verified** -- `daylight280.gd` (headless) 22/22: noon IS 279 (the sun (-0.25, -0.866,
+0.433), 0.85, (1, 0.97, 0.92); the fill (0.6, 0.7, 0.92) x 0.4) and 18 IS 278 (15.00 deg down (-0.8, -0.6), orange at 2.0, a 1.2 deg disc, the dusk
+fill x 0.7, sunset_mix 1); 7.5 -> 19.4 deg and 17.5 -> 6.5 deg (an equinox arc with a 60 deg noon); morning and sunset headings opposite (dot
+-0.96), both off noon's; the sunset colours; 18.6 night; the CharacterSun's colour; Running moved the hour; Enabled off let go and on took hold.
+`petey276.gd` 46/46 (the ring check reads the ray's position), `plaza279.gd` 28/28. C# changed: PRESS BUILD.
+
+Knobs: `DayLight` > Hour (both scenes), Enabled (off = hand-set), Running / HoursPerSecond, MirrorPath, the colours and the two elevations.
+Not done: the hour in the pause menu or on a debug key; a sunrise / sunset that runs by itself in play (Running is off); the moon (night is a dark
+fill, no light); the plaza's sea at sunset (the sea bed's teal paint stays as it is); an SMS-painted sunset for PeteyFight; a hue-only paint blend;
+Petey and the piranhas lit by Godot; the lives question; the seagulls.
+
+### 281 -- THE HOUR ON A KEY: T steps SmsDayLight's Hour in play and prints where the sun is (code `503598c`, 2026-12-01 20:47 PST)
+
+**Jaysonn** (after 280's knob): "Put Hour on a debug key make it whenever i press T it changes the hour and have it print a debug statment."
+
+**`SmsDayLight.cs`**: a "debug key" export group -- `DebugKey` (T; None = no key; the project binds nothing to T) and `DebugStepHours` (1). In play
+`_UnhandledKeyInput` catches it (the unhandled stage: a menu that takes the key first keeps it; nothing in the editor): **T** steps Hour forward by
+the step, **Shift+T** back, 24 wraps to 0, the key's release and a held key's echoes do nothing. Each press prints one line:
+`[SMS 281] DayLight: T -> Hour 13.00 (13:00, afternoon) -- the sun 56.8 deg up toward heading 122, its light runs (-0.47, -0.84, 0.29); warmth 0.00,
+daylight 1.00; colour (1.00, 0.97, 0.92) x 0.85` -- the clock, the part of the day (morning / noon / afternoon / sunrise / sunset / night), the sun's
+elevation (or "N deg under the horizon") and compass heading, the two blends, the sun's colour x energy. With Enabled off the line says the hour
+changed and the lights did not. `Describe()` builds it; `DebugPrint`'s per-apply line uses it too. The room's node sits at 18, so T there goes
+straight to night (19: the sun's energy 0); Shift+T walks back toward noon. C# changed: PRESS BUILD.
+
+**Verified** -- `daylight281.gd` (headless) 17/17, the key sent the REAL way (an `InputEventKey` through `Input.parse_input_event`, caught by the
+node's own `_UnhandledKeyInput`; headless Godot does deliver it, no fallback needed): T at noon -> 13 and the sun moved (60 -> 56.8 deg, heading
+150 -> 122); the release and the echo do nothing; Shift+T -> 12 (the noon sun to the digit) and 11; T at 23.5 wraps to 0.5; Y does nothing; DebugKey
+None switches the key off; Enabled off: the hour steps, the sun stays; DebugStepHours 2.5 -> 15.5; the room: T at 18 -> 19 night, Shift+T twice ->
+17 with the sun back at 1.51. `daylight280.gd` 22/22 still. The print lines are in the run's log (`grep 'SMS 281'`).
+
+Knobs: `DayLight` > A debug key > DebugKey / DebugStepHours. Not done: the hour on screen (a HUD line) or in the pause menu; a gamepad binding;
+Running by default; the moon; the plaza's sea at sunset; an SMS-painted sunset for PeteyFight; a hue-only paint blend; Petey and the piranhas lit by
+Godot; the lives question; the seagulls.
+
+### 282 -- KING BOO'S CASINO LIT THE GODOT WAY, its own scene: `KingBooFightLights.tscn` (code `5e39b79`, 2026-12-01 23:17 PST)
+
+**Jaysonn** (after 281): "can you also add this lighting effects to king boo? i want you to get creative with the lightinng in the casino and such. same
+with the rematch fight and ill see what you made when i come back make sure to make them thier own scene. and make it still visible and nothing is
+getting lost in the light or dark."
+
+**`assets/Sms/Enemy/BossTelesa/KingBooFightLights.tscn`** INHERITS `KingBooFight.tscn` (every edit there follows; the original untouched) and swaps the
+light. The room's own dark: no sky (the room is closed), a dim violet fill (0.52, 0.32, 0.6) x 0.5 so the shade stays violet, ACES, glow over 1.1,
+saturation 1.1. **The CHANDELIER**: the DirectionalLight3D turned warm (1, 0.93, 0.8) x 1.15, 68 deg up from the fight camera's side (+z), one
+orthogonal shadow map over the room -- the drum's shadow, Mario's, the slot machine's, King Boo's fruit; a cool **FILL** (0.8, 0.66, 1) x 0.35 from 25
+deg up, no shadows, so the drum's side and whatever faces the camera stay readable (78 deg alone left the drum's side black). **THE LIGHT SHOW**
+(`SmsCasinoLights.cs`, new, [Tool]): the game paints three coloured spots drifting over the star wall as texture animations (the btks' 600 / 850 / 930
+frames); here they are three REAL `SpotLight3D`s -- red (1, 0.2, 0.3), amber (1, 0.8, 0.3), violet (0.6, 0.4, 1) -- hung 42 m up on an 8 m ring,
+energy 100 (a spot's energy falls off with distance; 100 puts a readable disc on a wall 45 m away), 14 deg, range 120, shadows, each swinging round
+the room on the game's period (20 / 28.33 / 31 s; the middle one the other way) while its disc climbs the 32.9 m star wall and comes back down over
+the table (13 / 17 / 23 s; WallHeightLow -10 .. WallHeightHigh 26). The painted spots on the wall are off (`SpotStrength` 0; the knob stays). Each
+sweep skips Mario's layer and lights it through a shadowless TWIN on that layer alone (`SmsLightTwin.cs`, new: Make / Sync), so he never
+shadow-maps himself under them. And the finishes, by surface name: MARBLE (`_Dairi*`: roughness 0.45, specular 0.5), GOLD (`_gold*` / `_gld*`: metal
+1, roughness 0.35), FELT (`red` / `grn`: 0.95), STARS (`ster`: metal 0.7, 0.4), all shaded per pixel with the game's texture, the paint off; the
+switch pads and the pond left alone; **King Boo's slot machine** -- its frame is BLACK in the game's 8x8 swatch (black, red, gold), a hole under real
+light -- a glossy LACQUER (roughness 0.28, specular 0.8) the chandelier and the sweeps glint on, its drums matte. 23 surfaces. **The WALL and the
+CEILING shaded** (`SmsBossWall.cs` "Lit (282)" group; `BossWallLit.gdshader`, new): the lit shader takes the star texture's OWN colour as the wall's
+albedo (x `WallAlbedoTint` (1, 0.8, 0.45) toward the game's violet; the first try multiplied the game's dark register (96, 73, 96) in and rendered
+black) with the scene's lights falling on it, a share of itself as its own light (`WallSelfLit` 0.15) and the gold stars glinting (`StarGlow` 0.35),
+so the wall never goes black; the ceiling (map.glb carries no normals) is rebuilt with flat per-triangle normals (`WithFlatNormals`) and shaded per
+pixel (`CeilingRoughness` 0.35, `CeilingPaintKept`) -- the black lid is a marble ring round a dark dome now. **KING BOO'S GLOW AS A LIGHT**
+(`SmsGhostLight.cs`, new): an `OmniLight3D` riding with `BossTelesa` (0.75, 0.82, 1) x 8 over 22 m, a little under his middle, lighting the table
+under him and whoever comes near; out while he hides (`IsHidden`, or his Model invisible), back over 0.35 s when he appears; a slow breath. **Mario**
+the stylised way (276, `MarioLight`: the chandelier's mask drops his layer, his CharacterSun copies it, shadow proxies, the shade ray against the
+middle disc's drum). **The fall-through**: `RematchExit.ArenaScene` -> the LIT rematch, so the whole evening stays lit.
+
+**A Godot bug met and worked round.** Every lit casino run ended with `BUG, indexing did not unpair geometries from light` x6 and, from the third
+run, a crash at the scene change -- the game's own path when Mario falls through to the rematch. Hunted with scene variants on the GPU: no sweeps 0,
+sweeps without twins 0 (full masks), Mario plain (no layer change) 0; with both 6. Then freeing the lights one at a time: each SWEEP printed twice
+(instance_set_scenario and instance_set_base both check), the twins and the BooLight clean. The engine (renderer_scene_cull.cpp): `_instance_pair`
+adds a geometry to an omni / spot light's set only when the light's cull mask meets the geometry's layer, `_instance_unpair` removes it only when
+they STILL meet; 276 moves Mario to layer 2 after he spawns, so the sweeps (every layer but 2) had paired his meshes on layer 1 and could never
+unpair them. `SmsLightTwin.SetLayers` / `SetCullMask` (used by `SmsCharacterLight` and `Make`): the change is made with the thing hidden for the
+instant -- same frame, nothing seen -- so it unpairs under the old masks and pairs again under the new. 0 BUG lines and no crash since, the casino ->
+rematch change in one run included. C# changed: PRESS BUILD.
+
+**Verified** -- `kingboo282.gd` (headless) 41/41 with 283's (below). GPU: `probe_lights282.gd` (eight casino renders: the wall black -> its own colour;
+the fill added; the intro ride awaited -- the centre disc comes down 27 m in ~17 s, then King Boo appears; the show's moment picked by scanning the
+sweeps' clock for two discs on the far wall in the fight camera's view) -> `shots282/compare282.png` (the game's painted room beside the lit one:
+the fight camera, high over the table, Mario, the wall, the ceiling).
+
+Knobs: the Environment; the DirectionalLight3D (the chandelier); FillLight; CasinoLights (SweepsOn, the three colours, SweepEnergy, SweepAngleDeg,
+SweepRange, SweepShadows, MountHeight, MountRadius, WallRadius, WallHeightLow/High, SweepPeriods, ClimbPeriods, SweepSpeed; LitDiscs and the
+finishes; LacquerRoughness / LacquerSpecular); BooLight (Energy, FadeSeconds, Breath, the omni range / colour); KingBooArena > BossWall > Lit (282)
+(LitRoom, WallAlbedoTint, WallSelfLit, StarGlow, WallRoughness, CeilingRoughness, CeilingPaintKept, WallShaderLit); MarioLight (276's). F6 this,
+then F6 `KingBooFight.tscn`, for the two side by side.
+
+### 283 -- THE REMATCH LIT THE GODOT WAY, its own scene: `RematchArenaLights.tscn` (code `5e39b79`, 2026-12-01 23:17 PST)
+
+**`assets/Sms/Rematch/RematchArenaLights.tscn`** INHERITS `RematchArena.tscn` (the sky, the fight, the intro, the Bomb Boos, the embers, the scorch
+marks, 209's lights-follow-the-sky all follow; the original untouched). ACES; the violet fill a notch lower ((0.4, 0.33, 0.66) x 0.5) so the shadows
+read; the glow a notch lower (0.5 over 0.9: King Boo's white and the bolts bloom, the lit floor does not); the thin violet fog as 210's. **The
+MOON**: the arena's sun turned to 55 deg up from the south-east (its light runs toward (-0.45, -0.82, -0.36): from behind the fight camera's side,
+so Mario and the Bomb Boos throw their shadows away from the camera; the arena's own came from 50 deg up the other way), blue-violet (0.62, 0.66, 1)
+x 0.9 (was 0.6), a half-degree disc, one orthogonal shadow map; `ArenaLighting` reads it as its BASE and adds the sky's flashes and the fire from
+there, as before. (The first turn wrote the Transform3D's nine numbers as columns and pointed the moon UP -- `probe_normals283.gd` caught it; the
+tscn's nine are the basis ROWS.) **LIGHTNING THAT THROWS SHADOWS** (`SmsStormLight.cs`, new): a `DirectionalLight3D` reading `ArenaLighting`'s
+FlashNow / FlashColorNow / FinalBlendRead / PeaceBlendRead; on the frame a flash rises past `StrikeAt` (0.08) it swings to a new place in the sky
+(a random heading, `BoltElevationMin..Max` 38..70 deg up; `Seed` 0 = a different storm each time), its energy = flash x `BoltEnergy` (2.2) x (1 -
+fire) x (1 - peace), the cloud's colour whitened 0.55, invisible between flashes (no shadow pass then): the rocks, Mario, King Boo and the Bomb Boos
+throw one hard shadow across the floor for the instant of the strike, each strike from somewhere else; none under the fire sky or the peaceful
+night. It skips Mario's layer and lights him by a shadowless twin. **King Boo's glow as a light**: `SmsGhostLight` on `KingBoo` (0.72, 0.72, 1) x 5
+over 24 m with a soft fall-off (1.4; at 10 the floor under him washed white and the moon's shadows drowned), out through his teleports and splits
+(his Model hidden). **Mario** the stylised way on LAYER 3 (`ActorLayer` 4) -- not 276's layer 2, which is `SmsScorchMarks`' floor layer there (the
+decals would stain him); the shade ray against the arena's broken wall (`m2`). The storm's and the moon's twins light layer 3.
+
+**Verified** -- `kingboo282.gd` (headless) 41/41 for both scenes: the casino's dark, the chandelier (68 deg, shadows), the fill (25 deg, none), the
+wall on BossWallLit with its knobs on the material, the ceiling's 2 surfaces per pixel with normals, 3 sweeps (shadows, Mario's layer skipped) with
+3 twins (shadowless, his layer alone, the same look) hung 42 m up on an 8 m ring, the clock running and the discs on the 32.9 m wall, each sweep
+aimed at its disc, 23 surfaces lit by kind, Mario stylised (11 shadow proxies), BooLight out while King Boo hides / on at his place when he shows /
+out when his Model goes / back when it returns, the exit at the lit rematch; the rematch's ACES, the sky kept, glow 0.5 / 0.9, the moon 55 deg up
+toward (-0.45, -0.82, -0.36) taken as ArenaLighting's base, Mario's 18 meshes on layer 3 with layer 2 still in the moon's mask, BooLight 5 / 24 /
+1.4 on KingBoo, the storm light found with its twin on layer 3, over 2886 frames the bolt's energy = flash x 2.2 x (1 - fire) x (1 - peace) every
+frame and invisible on all 1071 dark frames, strikes 6 -> 14 in 20 s each within 38..70 deg; the ORIGINALS: `KingBooFight.tscn` without the new
+nodes, its wall unshaded, its exit at `RematchArena.tscn`; `RematchArena.tscn`'s sun as it was, no StormLight / BooLight / MarioLight. `petey276.gd`
+46/46 and `plaza279.gd` 28/28 still (SmsCharacterLight changed). GPU: `probe_lights282.gd` (three rematch renders) -> `shots282/compare283.png`
+(the arena as it was beside the lit one: behind Mario, high, Mario close, and a strike beside the shared sky).
+
+Knobs: the Environment; the DirectionalLight3D (the moon); ArenaLighting (the flashes' strength, the fire's and the night's colours, as before);
+StormLight (BoltEnergy, Whiten, BoltElevationMin/Max, StrikeAt, Seed, CharacterLayer); BooLight (Energy, FadeSeconds, Breath, UseGlow, UseOpacity,
+the omni range / colour); MarioLight (276's). F6 this, then F6 `RematchArena.tscn`, for the two side by side. Not done: the originals' look (the game's
+painted rooms stay as they were); Petey and the piranhas lit by Godot; an SMS-painted sunset for PeteyFight; a hue-only paint blend; the hour on
+screen; the lives question; the seagulls; episode 5's flying Petey.
+
+### 282b -- THE CASINO'S TABLE SOFTENED: painted gold, matte marble, a gentler chandelier (code `ce6b0d2`, 2026-12-02 00:01 PST)
+
+**Jaysonn** (back from 282 / 283): "hmm for the casino fight i dont really like how the rotating platform looks it looks to metal and to light and
+dark idk i just dont like it ... so for casino lets do another pass".
+
+What he saw: 282's gold was FULL metal (metallic 1, roughness 0.35), so under the chandelier and the three sweeps it mirrored them -- chrome streaks
+along every trim, a white ring where a sweep's disc crossed the marble, and black where the drum's shadow fell. The finishes are PAINTED now, in
+`SmsCasinoLights.cs`'s defaults: **GOLD** metallic 1 -> 0.25, roughness 0.35 -> 0.55, specular 0.6 -> 0.4 (a sheen on paint, not a mirror);
+**MARBLE** roughness 0.45 -> 0.7, specular 0.5 -> 0.3 (an even cream, no hot spot); **STARS** metallic 0.7 -> 0.2, roughness 0.4 -> 0.6; the felt
+(0.95) and the slot machine's lacquer / drums as they were. **The SWEEPS** 100 -> 60 (`SweepEnergy`): their discs tint the table where they cross it
+instead of blowing it white; on the 32.9 m wall they read as before. And the room's contrast brought in, in `KingBooFightLights.tscn`: **the
+CHANDELIER** 1.15 -> 0.85, a 3-degree lamp (`light_angular_distance` 0.8 -> 3.0: soft shadow edges), `shadow_opacity` 0.7 (a shadow darkens, it does
+not black), `light_specular` 0.5 -> 0.3; **the FILL** 0.35 -> 0.5 and paler ((0.85, 0.74, 1) from (0.8, 0.66, 1)), specular 0.2 -> 0.1 -- the drum's
+dark side lifts; the ambient 0.5 -> 0.65; the glow 0.4 over 1.1 -> 0.3 over 1.3 (the gold stopped blooming). The two lights' directions (68 / 25 deg
+from the fight camera's side), the wall, the ceiling, King Boo's light and Mario's are unchanged. Rejected: keeping the metal and only dimming the
+lights -- a mirror dimmed is still a mirror; the streaks and the blown ring stayed until the gold was painted. C# changed: PRESS BUILD.
+
+**Verified** -- GPU `probe_lights282.gd` -> `shots282/lit_b/` and `shots282/compare282b.png` (282 beside 282b: the fight camera, high over the
+table, Mario on the table; the bottom row the rematch's strike at 2.2 beside 1.3): the gold reads painted, the marble an even cream with no blown
+ring, the shadows grey, the discs tint the table, Mario readable. `kingboo282.gd` (headless) at the new numbers 45/45 (four checks added: the gold
+0.25 / 0.55 / 0.4, the marble 0.7 / 0.3 and the stars 0.2 / 0.6 read off the lit surfaces, the sweeps at 60, the chandelier 0.85 as a 3-degree lamp
+with shadows 70% dark and specular 0.3, the fill 0.5 at (0.85, 0.74, 1), the ambient 0.65, glow 0.3 over 1.3), 0 BUG / unpair lines, no crash across
+the casino -> rematch change.
+
+### 283b -- THE REMATCH'S BOLT QUIETER (code `ce6b0d2`, 2026-12-02 00:01 PST)
+
+**Jaysonn**: "for remtach i like it! i just think the color light effects just need to be not as strong. make sense?"
+
+The one coloured light effect that is new in 283 is the storm light -- the bolt that throws the shadow; at 2.2 in the cloud's own colour it washed
+the whole floor white-magenta for the instant of a strike. In `RematchArenaLights.tscn`, the StormLight node only: **BoltEnergy 2.2 -> 1.3** (the
+strike still throws its shadow, the floor stays stone) and **Whiten 0.8** (the script's default is 0.55: the bolt is nearly white now instead of the
+cloud's magenta / cyan). Nothing else in the rematch touched -- the moon, King Boo's glow, the sky's flashes (209's ArenaLighting, the game's own
+colours) and Mario's light as in 283.
+
+**Verified** -- `compare282b.png`'s bottom row (a strike at 2.2 beside one at 1.3). `kingboo282.gd` 45/45: BoltEnergy 1.3, Whiten 0.8, the bolt's
+colour (0.8, 0.8, 0.8) with no channel under 0.8; over the 20 s sample the energy still = flash x 1.3 x (1 - fire) x (1 - peace) every frame and the
+light invisible on every dark frame. Knobs as 283's: StormLight (BoltEnergy, Whiten, BoltElevationMin/Max, StrikeAt, Seed); the sky's own flash
+strength lives on ArenaLighting as before, should he want those quieter too.
+
+### 284 -- THE BLUE SEE-THROUGH SHAPES ON MARIO IN THE CASINO FIGHT: his silhouette was on all fight long (code `b8eed66`, 2026-12-02 01:00 PST)
+
+**Jaysonn**: "can you fix the blue hollow points mario has while fighting casino?"
+
+**What they were.** His SILHOUETTE (263, TSilhouette: a deep-blue (0, 0x27, 0x77) overlay on every mesh of his, drawn with the depth test inverted --
+only where something is in front of a part of him -- for when he is hidden behind the map), ON through the whole casino fight while he stood in plain
+view. With it on, every part of him behind another part of HIM drew in that blue at alpha 0.5: the FLUDD through his cap, the water through the
+tank's shell, his arm through his body -- blue see-through shapes riding on Mario, in the game's casino and the lit one alike (the probe found the
+overlay on all 19 of his meshes in both rooms).
+
+**Why.** The camera's occlusion test (`SunshineCamera`, MARIO_FLAG_OCCLUDED: the game peeks the framebuffer at Mario's screen point; the port
+casts a ray from the eye to his waist (80 u up) against the camera's layer) ran from the EYE. The casino's fixed camera (KingBooArena's
+FightCamera, the game's teiten camera D2) stands 2450 u (32.9124 m) from the table's centre, and the room wall's collision (`BossWall`, a concave
+polygon with backface collision) is at 2449.95 u (32.9118 m): the eye sits 0.05 u -- 0.6 mm -- OUTSIDE the wall, so the ray crossed it at once, at
+the eye itself (`probe_sil284.gd`: the hit at (-0.0002, 8.06, -32.9118) from every spot on the table), and read him as occluded every frame of the
+fight; the silhouette's alpha climbed to its 128 and stayed. The intro ride was clean (its demo camera writes the view; no occlusion test runs under
+it), so the blue came on with the fight and never left.
+
+**Fix.** The ray starts at the camera's NEAR PLANE (the kind's NearClip, 10 u = 13.4 cm) along the eye -> waist line: what lies before the near plane
+is never drawn and so never covers him -- the same reason the game's framebuffer never held that wall. One place, `SunshineCamera.cs`; a waist nearer
+than the near plane reads as not occluded. The silhouette itself is untouched: a wall between the camera and him still brings it on, and it still
+fades out the game's slow way. C# changed: PRESS BUILD.
+
+**Verified** -- `sil284.gd` (headless, both casinos) 12/12: the fight on, the eye at 32.9124 m with the wall's collision at 32.9118 m (a ray from the
+eye itself still hits BossWall), MarioOccluded false and no overlay; Mario on the table in plain view, false; a StaticBody3D wall put between the eye
+and him, true with the overlay's alpha at 0.30 after 5 s; the wall gone, false with the alpha falling 0.22 -> 0.14 over 3 s. `waterdrive263.gd`
+28/28 still (the silhouette through a real wall in the Hillside Cave Secret, the water's silhouette pass with it). GPU: `probe_mario284.gd` before and
+after -> `shots284/compare284.png` (the fight camera on Mario, spraying, close from behind, beside King Boo): the FLUDD a pack again, Mario solid.
+Not changed: the FLUDD's own look under the lit room (its shell is the game's translucent one), the switch pads' blue glow while a disc turns (the
+game's TEVREG0 add, 153).
+
+### 282c -- THE CASINO, FLASHIER: the table darker, the sweeps' beams in a haze, the slot machine's marquee and follow spot (code `c7b8198`, 2026-12-02 02:07 PST)
+
+**Jaysonn**: "the lighting is alittle too bright on the roullte wheel ground and the slot machine could have some better lights on it. lets ake the
+lights that circle around a bit more pronouced. we want it to feel kinda flashy and casino like."
+
+**The table** (`KingBooFightLights.tscn`): the three lights that reach it come down a notch each -- ambient 0.65 -> 0.5, the chandelier 0.85 -> 0.7
+(its direction, its 3-degree lamp and its 70% shadows as 282b left them), the fill 0.5 -> 0.4. The table reads 13-19% darker in the renders (the game
+camera's lower half: mean 174 -> 150; from above: 157 -> 127), nothing blown (0.07% of the pixels at or over 245), the felt and the gold still read.
+The painted finishes of 282b are untouched.
+
+**The sweeps** (`SmsCasinoLights.cs` defaults): SweepEnergy 60 -> 75 (282's 100 blew the table white; under the darker table 75 reads strong and stays
+coloured), SweepEdgeSoftness 1 -> 0.6 (a crisper disc: spot_angle_attenuation), and a new SweepBeam 4 -- each sweep's light_volumetric_fog_energy, so
+the BEAMS show in the air. For that the scene's Environment carries a THIN HAZE: volumetric fog on, density 0.015, white, no emission / ambient / GI
+in it (it only scatters the lights), length 128 m (the room is 66). The chandelier and the fill get light_volumetric_fog_energy 0 (a directional light
+would whiten the whole haze); BooLight 0.35 (a faint glow round King Boo in the air). volumetric_fog_enabled off = the discs alone. `SmsLightTwin.Sync`
+now forces a twin's fog energy to 0: the fog ignores cull masks, so a twin carrying the source's fog energy drew the beam twice.
+
+**The slot machine's lights** (`SmsCasinoLights.cs`, a new export group "The slot machine's lights (in play)"; SlotLightsOn off = the machine as 282b
+left it). Built in _Ready once the Slot node (`KingBooArena/BossTelesa/Slot`) is found, its Frame and Drums meshes measured live in the machine's own
+space, its front the side toward the FightCamera's Eye:
+- a MARQUEE of 38 bulbs round the reels' window -- BulbsAcross 12 along the top band and the bottom band, BulbsDown 7 down each pillar -- one
+  MultiMeshInstance3D of unshaded 0.3 m spheres (BulbRadius) whose instance colours are the albedo; warm white (1, 0.86, 0.55) and red (1, 0.22, 0.18)
+  by turns; every third bulb LIT at x6 (BulbBrightness: over 1, so the glow blooms it), the rest at x0.3 (BulbDim: the dark bulbs still read as
+  bulbs); the lit set steps along at 6 Hz (MarqueeChaseHz) -- the classic chase. The bottom band sits 65% of the way from the frame's foot to the
+  drums' foot (the frame stands on a plinth). Children of the Slot node: they ride with it and hide with it.
+- two MARQUEE GLOWS: OmniLight3Ds at the window's top corners a little before the face (MarqueeGlowEnergy 3, MarqueeGlowRange 12, no shadows), pulsing
+  warm <-> red against each other over MarqueePulseSeconds 1.2 (energy 0.6..1 of 3): the frame and the table before it catch the bulbs' light. Children
+  of the Slot too.
+- a FOLLOW SPOT: a SpotLight3D hung MountHeight 42 m up on the MountRadius 8 m ring on the camera's side, aimed at the machine's centre every frame
+  wherever King Boo carries it (FollowSpotEnergy 45, FollowSpotAngleDeg 17, colour (1, 0.96, 0.88), FollowSpotShadows on with Mario's layer off its
+  mask and a shadowless FollowSpotTwin on his layer, FollowSpotBeam 3 in the haze). Fades out over 0.35 s while the Slot is hidden (invisible at 0),
+  back in when it shows. A child of CasinoLights; RebuildSweeps spares it.
+- Readouts: Bulbs, MarqueeStep, MarqueeGlows, FollowSpot, FollowSpotTarget, BulbColour(i), BulbLit(i).
+The game's own casino (`KingBooFight.tscn`) is untouched: no haze, no marquee there. C# changed: PRESS BUILD.
+
+**Verified** -- `kingboo282.gd` (headless) 61/61, 16 checks new: the ambient 0.5, the chandelier 0.7 and the fill 0.4 with no fog energy; the haze
+(density 0.015, white, no light of its own); the sweeps at 75 with edge 0.6 and beam 4, their twins at beam 0; BooLight 0.35; the marquee's 38 bulbs
+under the Slot node as one unshaded MultiMesh, warm / red by turns, 12 or 13 lit at x6 and the rest at x0.3 (the instance buffer itself is not
+readable under the headless renderer -- the dummy renderer's set/get_instance_transform and _color are no-ops -- the GPU renders show it), the
+chase stepping 6 times a second over 3 steps; the two glows at the window's corners (x +/-5.6, y 7.67 in the machine's space) pulsing 1.8..3.0 through
+12 colours; the follow spot 42 m up on the ring on the camera's side, 17 deg, 45, aimed within 1e-4 of the machine's centre (4.1 m from the Slot
+node's origin), its twin shadowless on Mario's layer, out while the Slot is hidden and back after; the game's casino without haze or marquee. 0
+SCRIPT ERROR / unpair / crash lines across the casino -> rematch -> originals change. GPU: `probe_lights282.gd` -> `shots282/lit_c2/` and
+`shots282/compare282c.png` (282b beside 282c from the game camera and from above; the machine close; looking up into the beams): the table darker,
+the marquee round the reels, the glows on the frame, the follow spot's pool on the plinth and its column in the haze, the sweeps' colour on the walls
+and in the air. Tuned once between renders: BulbRadius 0.17 -> 0.3, BulbBrightness 4 -> 6, FollowSpotBeam 1.2 -> 3, SweepBeam 1 -> 4, the fog's
+density 0.01 -> 0.015, the bottom band up the plinth (the first render's bulbs were small, the beams faint, the bottom bulbs under the frame).
+
+### 285 -- KING BOO THROWS THE SLOT MACHINE: his opener in the rematch, every fight (code `f4d0737`, 2026-12-02 21:15 PST)
+
+**Jaysonn**: "one more attack for rematch. one where he throws the slot machine as the first attack. this gives the vibe of i dont want mario to use a
+machine or king boo to use the machine. i also think it would be cool seeing the slot machine get thrown around and break. it would be king boos first
+attack everytime and then random from there on out." -- and, to the design (once; a jackpot of coins; the reels roll as hazards): "Build it now with
+those defaults".
+
+**The opener** (`SmsKingBooRematch.cs`, a new export group "The fight (285): the SLOT MACHINE THROW"; SlotThrowOn / SlotThrowFirst on). At the fight's
+start the casino's own slot machine (`TelesaSlot.tscn`: the srot_waku frame, 13 x 9 x 2.6 m, the three srotRulet reels, 2.7 m radius) rises out of the
+floor WITH him -- it follows his hold point through his spawn rise -- and hangs in his magic before him: SlotHoldDistance 10 m toward Mario, its bottom
+SlotHoldClearance 1.2 m over the floor, its front to Mario, easing after him with a slow bob. Its reels SPIN (the casino slot's own MoveStart) and stop
+on a JACKPOT (the casino's forced stop with Jackpot as the target: three of a kind -- he wins, then throws it anyway). His FIRST MOVE, every fight
+(`StartMove`, before the random pick while SlotFirstDue): a beat (SlotHeldBeat 0.4 s; he waits for the jackpot to land first, SlotJackpotWaitMax 3 s at
+most), the WIND-UP (the laugh clip and voice, SlotThrowClip / SlotThrowSe; the crown gold, SlotCrownColor, pulsing quicker as the smash's tell does) --
+the machine lifts SlotOverheadLift 6 m over his head over SlotWindupSeconds 0.9, leaning back -- then the THROW at Mario: where he stands plus
+SlotLeadSeconds 0.35 of his run, kept on the stone; SlotFlightSeconds 1.5 on an arc SlotArcHeight 6 m over the straight line, SlotTumbleTurns 1.25 end over
+end; a crown flash at the release; back to the wait SlotWatchSeconds 0.4 after it (the pieces run on alone). SlotThrowWeight 0 = never again (his opener
+alone); set it and a FRESH machine is conjured up out of the floor before him (SlotRiseSeconds 0.8 in black smoke and a ring), spins SlotSpinSeconds 1.6,
+and goes the same way -- one at a time. Copies never throw it. A hit on him while he holds one drops it where it hangs (CanBeHit includes the throw).
+Readouts: SlotThrows, SlotThrowHits, SlotThrow, SlotHeld, SlotStage, SlotFirstDue; signals SlotThrown, SlotLanded(hit).
+
+**The machine** (`SmsSlotThrow.cs`, new: a child of the scene King Boo drives and reads; it frees itself when its pieces are gone). From the release, the
+landing's marks on the floor: a dark SHADOW growing to SlotHitRadius 6 m and a GOLD RING pulsing at 3 Hz with a second ring inside -- a target
+(SlotMarkColor: the casino's gold, not the Sleepy Boo's white nor the Bomb Boos' yellow). The LANDING: Mario within SlotHitRadius (under SlotHitHeight 4 m)
+takes the common enemy hit (`Mario.TakeDamage`, the knock-back away from it); a ring of light races out (SlotRingColor), BLACK smoke bursts (SlotSmokeColor,
+the dark ghost's palette), the crash sounds (SlotCrashSe: the floor shatter's MSD_SE_OBJ_GLASS_BREAK), a scorch stays on the stone (`SmsScorchMarks.MarkBlast`
+at 0.8 x the hit radius). The BREAK: the machine gone and in its place SlotShards 12 boxes in the frame's black lacquer / red / gold, flung out of its volume
+and up, tumbling, bouncing once, lying 2.2-2.9 s, then shrinking away in a puff; its three REELS dropping out and ROLLING the throw's way SlotReelSpreadDeg
+35 apart at SlotReelSpeed 9 m/s fading over SlotReelRollSeconds 3.5 -- each its own plain mesh (the drums' triangles its bone carries, cut out of the skinned
+mesh at the summon: a bone collapsed to nothing dragged the blended rim into a cone in the first render) on an axle turning by the way over the radius, a
+wheel; a reel rolling on the floor, clear of the wreck and past a 1 s grace hurts Mario once; one off the stone's edge falls into the void; the rest shrink
+away in a puff -- and a JACKPOT: SlotCoins 12 yellow coins popped up and out the game's way (`SmsDropTable.Launch`, the item life). SlotLitFinish: the game
+paints the frame black and draws it unlit -- a hole in this dark arena -- so it gets the casino's glossy LACQUER (per pixel, roughness 0.28, specular 0.8)
+and matte drums, as SmsCasinoLights dresses the casino's; off = the game's paint. Nothing else of the fight changed; the casino's own machine untouched.
+C# changed: PRESS BUILD.
+
+**Verified** -- `slot285.gd` (headless, RematchArena.tscn, the intro run as it is) 27/27: the machine held at the fight's start (Held, not conjured;
+13.0 x 9.0 x 2.6 m, reels 2.69 m), its reels spinning, both climbing through his spawn rise (he 22 m, it 20 m), hanging 10.0 m before him toward Mario (dot
+1.000) with its bottom 1.67 m over the floor and its front to him; the reels stopping on a jackpot (3 3 3) 1.1 s after the hold, before the throw; his
+first move the throw (state SlotThrow, LastMove SlotThrow, SlotThrows 1, the first no longer due); the wind-up lifting it 4+ m over his node; thrown with
+the mark on the floor at the target on Mario, inside the stone, on the floor; mid-flight 6.0 m over the straight line and tumbled; landing ON Mario (HP 8
+-> 7, SlotThrowHits 1), breaking into 12 shards, 3 reels, 12 coins with the ring, the smoke and the scorch at the landing (0.00 m off); no reel hit counted
+at the wreck; the 3 reels rolling, turning as wheels (angle = way / 2.69 m), headings -39 / -5 / +36 deg about the throw's way, down on the floor at floor +
+radius; shards and reels gone and the node freed; the second move not the throw. B: the weight alone in the pool -- a second throw with its machine
+CONJURED (Rising, 10.5 m up in smoke, spinning), its wind-up lifting it before the release (the wind-up's clock now runs from its own start: in the first
+build the jackpot wait ate it and the throw came a frame after the lift began), a MISS with Mario carried 14 m off (HP unchanged), reel 1 running over
+Mario put in its path (HP down one, past the grace); a hit on him while he holds a third drops it where it hung (0.00 m off) and it breaks. 0 SCRIPT
+ERROR / unpair / crash lines. GPU: `probe_slot285.gd` on the lit rematch -> `shots285/compare285.png` (the hold, the jackpot, the wind-up, the throw,
+the mark, the crash, the shards and smoke, a reel rolling, the arena a second on) and `shots285/slot_thumb2.png` (the thumbnail candidate: the machine
+mid-air, King Boo behind it, Mario small below). Three rounds between renders: the lacquer finish (the frame read as a black hole), the reels cut out
+of the skin (the collapsed-bone reels were cones), the cameras kept on the stone and given a frame (a camera moved and read the same frame saw the
+old view).
+
+### 285b -- the slot machine throw after Jaysonn's notes: no opener after a death, the hold off the floor, the camera out, the clones face their camera, the break's weight (code `b49c8fa`, 2026-12-02 22:28 PST)
+
+**Jaysonn**: "if the player dies we need it so the slot machine attack wont happen because it spawns in weird and looks unnatural. also when the slot
+machine comes in its like bobbing up and down into the floor floating. if we keep the floating effect we need it to not sink back in. also lets have the
+fight start with the camera more out since when the fight starts the camera is too close to mario. lets take out the hassle of having the player zoom out
+since they will most likely do that anyways." Then: "when the king boo is spawning in his 2nd and 3rd clone they should be facing the camera not where mario
+is. right now it seems during those cutscenes king boo will face where mario is and when mario is in the middle of the arena it looks off." Then: "we need
+the machine breaking to have more weight. right now it kinda feels like its thrown and then breaks like meh. add some effect and maybe screen shake? making
+it feel like it has some weight behind it."
+
+**No opener after a death** (`SmsKingBooRematch.cs`, `SmsRematchIntro.cs`). The intro reads GameData.CameFromMiss and sets his new FightAfterMiss before
+his spawn; SlotFirstDue now also needs (SlotThrowAfterMiss || !FightAfterMiss). After a death -- no card, no cutscene, he spawns in place -- the fight opens
+with the roster and the machine never comes. New knob SlotThrowAfterMiss (off): on, it is conjured up out of the floor before him the way a later throw's
+is (he has no rise of his own there, so SummonSlot(rise: !_spawnRise)).
+
+**The hold off the floor.** Its height is now the FLOOR's -- fy + SlotHoldClearance + half its height (_slotHoldY) -- not a drop under his node, so his
+hover bob no longer carries it down into the stone (through his spawn rise it still rides under him and arrives at that height as he does).
+SlotHoldClearance 2.0 m from 1.2. Its own float (HoldBob) runs 0..HoldBob now: it only lifts from the hold, never under it.
+
+**The camera out at the fight's start** (`SunshineCamera.cs`, `SmsRematchIntro.cs`). SmsSetDistanceRatio(ratio, warp) sets the normal camera's distance
+ratio -- the state the stick's tilt moves (0 = the near end, the game's start; 1 = the far end): _cur / _prev / SavedRatio / _finalRatio and the pitch for
+it; warp puts the eye at that ratio's polar place about Mario at once (WarpPosAndAt), else the chase carries it there; nothing in the L, talk or fixed kinds.
+Readout DistanceRatio. The intro calls it before his spawn: new knob FightCameraRatio (1; under 0 = leave it), warped under the cutscene's cut, chased after
+a death (the camera is live then). XRotStart itself untouched -- every other level keeps the game's start.
+
+**The clones face their camera** (`SmsSplitCutscene.cs`, `SmsKingBooRematch.cs`). FaceAt (Vector3?): what he looks at instead of Mario while set;
+FaceTarget() feeds FaceNow / FaceTick; SplitFaceAt(at) sets it and turns him now, SplitFaceClear clears it, SplitEnd clears it. The split cutscene gives
+every one of him in the line its camera's place the frame it goes current: they look INTO the camera through the cutscene, then back on Mario as the world
+runs again.
+
+**The break's weight** (`SmsSlotThrow.cs`; the knobs on King Boo). The camera SHAKES (SmsCameraShake SuperHipDrop x SlotLandShake 1.6), a THUD under the
+glass break (SlotThudSe: Petey's body-slam landing MSD_SE_BS_BSPAKU_FALL_END, +SlotThudDb 6 dB), a FLASH on the floor (a white-gold ring 0.2 -> 1.7 x the
+hit radius in 0.22 s), the main ring wider (3.2 x from 2.4, 0.7 s), a grey DUST wave (40 puffs at 1.5 x the hit radius) under the 28 black puffs, the
+floor's own DEBRIS (SlotDebris 14 stone chips kicked up and out, tumbling like the shards, gone a little sooner), the shards flung harder (SlotShardKick
+1.35 x). Readout ShakesStarted. C# changed: PRESS BUILD.
+
+**Verified** -- `slot285.gd` 35/35 (headless): A the opener as 285 left it, plus the hold's bottom 1.96-2.19 m over the floor through 4 s of his hover
+(never under 2.0 - 0.08), the camera's distance ratio 1.00 after the cutscene, the crash's 14 debris + Thud + Crash + 2 rings + 2 smokes, ShakesStarted; B
+the conjured throw / the miss / the reel hit / the drop as before, and SplitFaceAt turning him onto a point (dot 1.000) then back (0.989); C the fight
+restarted after a death: no machine, his first move from the roster, the camera chased to 1.00; with SlotThrowAfterMiss on, the machine Rising then Held
+then thrown. 0 SCRIPT ERROR / unpair / crash lines. GPU: `probe_slot285.gd` -> `shots285/b/` and `shots285/compare285b.png` (the hold clear of the floor
+with its shadow under it; the crash with the dust wave, the chips and the shards flung high; the flash's quarter second fell between the probe's frames).
+
+### 285c -- the slot machine's landing shake halved (code `6dcabec`, 2026-12-02 22:48 PST)
+
+**Jaysonn**: "ok less screen shake." SlotLandShake (`SmsKingBooRematch.cs`) and `SmsSlotThrow.LandShake` default 0.8 from 1.6: the crash's camera shake is
+0.8 x the game's super hip-drop landing (1.6 x before). The scale multiplies the shake's angles only (`SmsCameraShake.Start` -> `Set`: amp x scale); its
+length is the game's. Nothing else of the landing changed (the thud, the flash, the dust wave, the stone chips, the shards as 285b left them); 0 = no shake.
+C# changed: PRESS BUILD. A default's change only -- `slot285.gd` reads ShakesStarted, not the scale; not re-run.
+
+### 285d -- the slot machine HURLED: the throw by speed, a quicker wind-up, a flatter arc, a whoosh (code `9727355`, 2026-12-02 23:11 PST)
+
+**Jaysonn**: "lets make it so the slot machine is a more quicker throw. its too easy to dodge and should be like a more 'OH SHOOT HES THORWING THAT AT ME'".
+
+**Why it was easy.** The flight took a fixed SlotFlightSeconds 1.5 s whatever the distance, and Mario runs 11.55 m/s (`Mario.RUN_SPEED`): a jog carried him 17 m,
+clear of the 6 m hit, with no decision to make.
+
+**The throw now** (`SmsKingBooRematch.cs`, the knobs in "The fight (285): the SLOT MACHINE THROW"). The WIND-UP SlotWindupSeconds 0.55 s (0.9): the lift over his
+head, his laugh and the gold crown still the tell, quicker. The flight by SPEED: new SlotThrowSpeed 30 m/s along the floor from over his head to the target --
+the time is the distance over the speed, never under SlotFlightMinSeconds 0.4 nor over SlotFlightSeconds 0.85 (the cap; before 285d that knob was the whole
+flight's time) -- a 20 m throw lands in 0.67 s, an 8 m one in 0.4; Mario has to CUT or turn back at the release, since running straight on meets the lead
+(SlotLeadSeconds 0.3, from 0.35). The arc flatter, SlotArcHeight 3 m over the line (6): a hurl, not a lob; the tumble as before. A WHOOSH at the release: new
+SlotFlySe (Petey's wings' rush, MSD_SE_BS_BSPAKU_FLY_NVOICE, 0.6 s) + SlotFlyDb 2, from the machine as it leaves his magic (`SmsSlotThrow.FlySe` / FlyDb;
+PlaySe takes a place now; a DROP after a hit makes none); readout FlightSeconds. Nothing else of the throw changed. C# changed: PRESS BUILD.
+
+**Verified** -- `slot285.gd` 37/37 (two checks added; the 285c shake check updated to 0.8, which the 285c pass had not re-run): the opener HURLED 18.0 m along
+the floor in 0.60 s (30 m/s, the speed's own time inside 0.40..0.85) with the whoosh playing (1 Fly), mid-flight 3 m over the line and tumbled, landing on
+Mario as before; B's conjured throw 8.1 m in 0.40 s (the floor); the drop 0.41 s with no whoosh. 0 SCRIPT ERROR / unpair / crash lines. No render: a timing
+and arc change; the look of the flight is 285's.
+
+### 286 -- the GMS HD texture pack on Mario, FLUDD, King Boo, the Boos and the casino: 36 textures swapped (code `2060bfc`, 2026-12-03 00:34 PST)
+
+**Jaysonn**: "i just downloaded an hd texture pack in my downloads called GMS could you also replace marios textures with these? so he looks better? and do
+it for king boo related stuff".
+
+**The pack** (`C:\Users\Jaysonn\Downloads\GMS\Textures\GMS`, a Dolphin custom texture pack) names its files by Dolphin's hash (`tex1_<w>x<h>_<hash>_<fmt>.dds`,
+BC7), not by the game's texture names, so each was matched to the project's PNGs by PICTURE: boxed down to its original size and compared against every
+project PNG of that size (RMSE over RGBA, `gms_match.py`), then checked by eye on contact sheets (`gms_sheet.png`, `gms_eyes.png`). Only textures the game LOADS
+were swapped (the probe lists the textures on the meshes in play); the unreferenced bti-named duplicates (L_*, srotRuret_dram ...) and the other characters'
+copies are untouched. Each DDS decoded and saved as RGBA PNG at the pack's size (`gms_apply.py`, the originals kept in the scratch's `gms_backup/`).
+
+**Swapped.** MARIO: the body 256 -> 1024 (`untitled_ma_mdl1_0.png` and the five hand glbs' `*_H_ma_new_main_s3tc.png`), the eye 32 -> 128
+(`H_ma_eye1_s3tc.png` open, `_shut.png` shut, `untitled_ma_mdl1_1.png`), the mouth 32x16 -> 512x256; NEW `H_ma_eye1_s3tc_hurt.png` (squeezed shut) and
+`_tired.png` (heavy-lidded) -- `Mario.cs` loads those names when they exist instead of deriving them, so the knockdown / shock and low-HP eyes are the
+pack's frames now. FLUDD: the tank 64x128 -> 512x1024 (`models/Koopa/.../wg_mdl1_0.png`, the one Fludd.tscn uses; the nozzles are not in the pack). KING BOO:
+the four eye textures open / half / close / roll (and `btelesa_0.png`); his body (`N_btelesa_body`) is not in the pack. THE BOOS: the eye 64 -> 256
+(`K_telesa_eye`, `telesa_1`, `telesablock`). THE CASINO: the slot DRUMS 128 -> 2048 (`srotrulet.png`), the marble, the red/green felt, the gold, the trim and
+the floor marble doubled (`rulet00_0..4`, `rulet01_0..4`, `rulet02_0..3`); the slot frame (8x8 flat black) has no HD. 6.5 MB of PNG. No code change, no
+Build: the editor re-imports the textures when it opens.
+
+**Verified** on the GPU (`probe_tex286.gd`, KingBooFightLights.tscn): the meshes in play carry the new sizes; `shots286/compare286.png` before / after --
+Mario's cap emblem, eye and moustache sharp, King Boo's eyes sharp, the drums' faces sharp, the marble and felt finer.
+
+### 287 -- the Bomb Boos hold until the first slot machine lands; the casino marquee on the thrown machine (code `5e9c251`, 2026-12-03 01:10 PST)
+
+**Jaysonn**: "ok the throw and looks are so good it made me laugh. however lets make it so the bomb boos dont start spawning until after the first slot
+machine attack to not distract from this moment" -- and: "the slot machine should have those cool lights you added in the original fight for the sake of
+keeping it consistent".
+
+**The supply holds** (`SmsBombBooSpawner.cs`, the Supply group). While King Boo's opener is due (his SlotFirstDue: the throw on, no death behind the fight)
+the supply no longer starts at FightReady -- it HOLDS (WaitingForSlot) and begins the moment the machine LANDS (his SlotLanded; a drop after a hit counts),
+the first spot AfterSlotDelay 2.5 s later. If the throw never comes (aborted with no landing, him gone, or SlotWaitMax 30 s) it starts anyway. After a death
+(no opener) nothing changes. Knobs WaitForSlotThrow (on), AfterSlotDelay, SlotWaitMax; readouts WaitingForSlot, SlotWaitTime.
+
+**The marquee on the thrown machine** (`SmsSlotMarquee.cs`, new; `SmsSlotThrow.Lights`; King Boo's SlotLightsOn / SlotLightsBulbBrightness /
+SlotLightsGlowEnergy / SlotLightsChaseHz). 282c's casino dressing as a node of its own, hung on the machine as it is summoned: 38 bulbs round the reels'
+window (12 along the top and the bottom band, 7 down each pillar; one MultiMesh of unshaded 0.3 m spheres, warm white and red by turns, every third LIT at
+x6 so the glow blooms it, the rest dim at x0.3, the lit set chasing at 6 Hz) and the two glows at the window's top corners pulsing warm <-> red over 1.2 s.
+A child of the machine: the lights ride through the hold, the lift and the throw and go out with it at the break. No follow spot (the rematch's rig is its
+own). The casino keeps its own copy of the code (`SmsCasinoLights.BuildSlotLights`, with the follow spot). C# changed: PRESS BUILD.
+
+**Verified** -- `slot285.gd` 41/41 (four checks added): the marquee on the held machine (38 bulbs in one MultiMesh under the machine, 13 lit of three, 2
+glows on its front, the chase through its 3 steps in 0.7 s); the supply HOLDING through the hold and the throw (waiting, not running, 0 spawned, 0 out, no
+fog); the landing starting it (running, the first spot in 2.45 s of the 2.5, none spawned yet), the marquee hidden with the machine; after a MISS the supply
+running from the start. 0 SCRIPT ERROR / unpair / crash lines. GPU: `probe_slot285.gd` -> `shots287/compare287.png` (the lit machine held, winding up and
+flying with its bulbs chasing; the first drive read of a bulb's MultiMesh transform came back zero -- headless keeps no per-instance data -- so the front is
+judged by the glows' position).
+
+### 288 -- the menus for the video: no Yoshi, King Boo alone, the black Boo stamped on the pick (code `2f89d5a`, 2026-12-03 02:29 PST)
+
+**Jaysonn**, redoing the video ("we only got 78 views so far and i feel what i made was not very good"): "1) char select should not show yoshi 2) level
+select should only show king boo for the video 3) instead of the shine drawing when picked it should draw the boo from one of the posters. its a wanted
+poster that has a black boo on it we should use that".
+
+**Video mode** -- one tick box, `CharacterSelect.VideoMode`, ON as shipped: the characters in its VideoHidden (Yoshi) are left off the Player Select, and
+the knob is written to `GameData.VideoMode` as the screen loads, so the Level Select reached through it follows with its `VideoLevels` (King Boo) in place
+of Levels. Untick it for the full menus. The Level Select has a VideoMode knob of its own for a run on its own; an empty VideoLevels falls back to Levels.
+Both screens now index the hand and the pick through the roster actually on the screen (a List built with the posters), not the full array, so a character
+left off (or a null slot) cannot shift the others onto the wrong poster. PosterCount readouts; build markers SMS288_SELECT_VIDEO / SMS288_LEVEL_SELECT_VIDEO.
+
+**The Boo stamp** (`Font/LevelSelect/StrokeBoo.png`, `KingBooEntry.tres`; `tools/make_boo_stroke.py`). The poster is Hotel Delfino's "Benvenuti! DOLPIC"
+tourist poster with a black Boo tagged over it in dripping paint (the GMS HD pack's 512 x 512 of it; the game's own is 128 x 128). The black paint is pulled
+off the photo as the stamp's shape -- the ring body, the two arms, the brow, lids and nose, the mouth line, the hanging tongue, the drips -- and given a
+brush route (the ring put down on the right and run round to lift at the top right, where the two scratches are; then the arms, the face, the tongue, the
+drips last), every pixel timed by its nearest path point: the same R = when / A = shape map the letters and the Shine use, so PaintReveal paints it on.
+Black (0.05) over the photo panel at 0.8 of the stamp's canvas, the name art left readable, the arms out to the frame's edges, the drips to its foot. The
+stamp is King Boo's ENTRY's, so his poster paints the Boo on the full Level Select too; the other levels keep the Shine (the Rematch could take it as well).
+
+**A thin light rim** so black paint reads over the dark casino photo: `PaintReveal.gdshader` rim_px / rim_color, drawn where a neighbour is painted and this
+pixel is not, at the same progress, so it grows with the stroke (eight taps a rim's width out). The alpha is rebuilt from the node's modulate carried by a
+varying: in fragment() COLOR arrives pre-multiplied by the map's alpha, 0 just outside the shape -- exactly where the rim goes -- which is why the first cut
+drew no rim at all. Per entry: CharacterEntry / LevelEntry StampRim (map pixels; 2.5 ~ one screen pixel; 0 = none, every other stamp) and StampRimColor;
+PaintReveal RimWidth / RimColor set by the poster. C# changed: PRESS BUILD.
+
+**Verified** -- `menu288.gd` 27/27 (windowed, GPU): the Player Select as shipped -- three posters (Mario, Luigi, Piantissimo), VideoHidden Yoshi alone,
+GameData.VideoMode true, the hand through the three and stopping at the last; the pick loading the Level Select with ONE poster (King Boo) mid-screen,
+InVideoMode through GameData with its own knob off, his stamp StrokeBoo.png 512 x 512 in black; the pick painting it (progress 1.000 at 1.05 s) and loading
+KingBooFight.tscn; then the knob OFF (set before the screen enters the tree): the four with Yoshi, GameData.VideoMode false, the six on the Level Select
+with King Boo third, his stamp the Boo and the others' the Shine, two right steps putting the hand on him. 0 SCRIPT ERROR / unpair / crash lines.
+`shots288/compare288.png` (both screens, on and off), `shots288/stamp288.png` (the Boo drawn on through 0.25 / 0.50 / 0.75 / 1.05 s). Lesson: the headless
+`--import` and `--script` runs need DOTNET_ROOT and dotnet on PATH in the same command, or the mono editor hangs on "dotnet: command not found".
+
+### 289 -- Mario's four colours on the HD atlas (code `353c803`, 2026-12-03 16:06 PST)
+
+**Jaysonn**: "for the different skin color marios we will need to make new textures for those right?" ... "Do the HD recolours only for now. and make sure to
+get the colors right. make the color changes and show me and then i ll say if they look good." (He looked and moved on: "ok cool".)
+
+Yellow, Blue, Green and Black were 256 x 256 recolours of the old atlas, so picking one on the Player Select put the soft old texture back on Mario while Red
+(the default) has worn the GMS pack's 1024 atlas since 286. `models/Mario/Colors/mario_<colour>.png` are now 1024 x 1024, same paths, so no scene or C#
+change (the editor re-imports the four textures). `tools/recolor_hd_atlas.py`: for each 4 x 4 cell of the old atlas, measure what his 256 recolour did to it
+(hue turn, saturation ratio -- additive for near-grey cells under 0.16 --, value ratio) and apply that to the matching 16 x 16 block of the HD atlas, each
+HD pixel taking the transform of the best colour-matching cell in a 3 x 3 window so cell edges off the 256 grid do not band. His colour choices carried
+over cell by cell; only the detail is new. Gloves, eyes, buttons and belt unchanged. The hair is the pack's own darker hair on all five colours (Red too).
+His 256 originals are kept in scratch, not the repo; `swap.sh 256` puts them back.
+
+**Verified** -- `colors289.gd` (GPU, 1920 x 1080), once on his 256 and once on the HD: 0 fails each; MarioEntry has five colours; the body wears
+`mario_<colour>.png` at 256 (his) / 1024 (HD) for each of the four, Red the default atlas at 1024; 0 SCRIPT ERROR / unpair / crash lines.
+`shots289/compare289_<colour>.png` (his 256 left three, HD right three: front, three-quarter, back) and `overview289.png` (the five on the HD).
+
+### 290 -- FLUDD's tank water: a shaded, rippling, sloshing body (code `9a72f48`, 2026-12-03 PST)
+
+**Jaysonn**: the tank water still read as a flat pale-blue cylinder cut at the fill line (the port's own stand-in, since the rip has no BTK for
+the game's scrolled waterline texture). Asked for it to look and move like real water.
+
+New: `assets/Sms/SmsTankWater.cs` (a `MeshInstance3D` subclass: `SetFill(frac)` sets the level, `Reset()` clears the slosh and ripple phase on
+respawn/warp) and `assets/Sms/SmsTankWater.gdshader` (the surface and body shading). The shader colours the body deeper blue toward the bottom
+and lighter near the top (a vertical gradient on the fill height), adds rising bubbles, soft vertical light streaks on the tank wall, a rippling
+surface with a screen-space-ish web of caustic light, and a foam edge where the surface meets the glass. Exposed knobs: colour, opacity, ripple
+height/speed.
+
+**The slosh.** `SmsTankWater` reads Mario's horizontal acceleration each frame and drives a damped spring (`SloshStrength` / `SloshSpring` /
+`SloshDamping`, clamped to `SloshMaxAngle`) that tilts the water's surface plane into the push, so the water leans back under acceleration,
+forward under braking or a sharp turn, and springs back level once Mario holds still. On by default; `SloshEnabled` turns it off for a flat,
+non-reactive surface if wanted.
+
+Wired into `Fludd.tscn` as `TankWater` under the tank's skeleton (`_fluddTankSkel`), so its knobs show in the inspector instead of being buried
+in code. `Mario.cs`'s `SmsFluddPoseWater()` no longer builds a flat cylinder mesh at runtime (the 290 diff removes that block): it now finds
+`TankWater` under the tank skeleton (or makes one if a scene lacks it) and calls `SetFill(frac)` with the real tank fraction every tick; `Reset()`
+is called alongside the existing FLUDD reset on respawn/warp so the slosh and ripple phase don't carry over a death or a pipe warp. A new
+`SmsSetWaterNow(int)` helper (clamped to the current nozzle's `AmountMax`) lets a drive script set the tank level directly for testing.
+
+**Verified** -- `tank290.gd` (GPU, 1080p): the tank's fill level and the shader's water level track together through a real spray (holding R
+drains both in step); the surface tilt changes under a burst of acceleration and relaxes back when Mario stops. Screenshots:
+`shots290/after_half_back.png` and `shots290/after_half_top.png` (the tank filled halfway, from the back and from above).
+
+### 290b -- the tank water sits in the POSED pot (code `2e58810`, 2026-12-03 PST)
+
+**Jaysonn**: "it looks like its still leaving the tank" -- with FLUDD stowed and posed, the 290 body (a cylinder on the tank's rest axis) poked
+out of the pot's side.
+
+`SmsTankWater` now builds the body from the tank SHELL'S OWN TRIANGLES (the mesh under `jnt_G_main`), rides that joint, and clips the surface to
+the pot's profile at the fill height, so the water is the pot's inside however FLUDD is posed. The slosh spring runs in WORLD space (the push
+Mario gives it, not the tank's tilted frame), capped at 18 deg (`SloshMaxAngle`), so a tilted pot cannot slosh its water out through the glass.
+
+**Verified** -- `tank290.gd`'s pot cases on the GPU (`shots290b/pot_full_side.png`, `pot_slosh_side.png`): the body stays inside the shell at full
+and under the hardest slosh, from the side and from above.
+
+### 291 -- the casino sweeps' DARK BANDS on the table (code `16a4eb0`, 2026-12-03 PST)
+
+**Jaysonn**: "the lights shining around the king boo fight have dark lines where the light shines."
+
+**Cause**: shadow ACNE from the sweeps' own shadow maps. The three sweeps and the follow spot hang 42 m up (`MountHeight`), their maps reach
+~45 m to the table, the shadow atlas is 16-bit, and Godot's default `shadow_bias` (0.03) is smaller than the depth step at that range, so the
+table shadowed ITSELF in stripes wherever a disc landed. Proved by subtraction: with the maps off (`SweepShadows` false) the lines are gone;
+with the beam (`SweepBeam` 0) or the volumetric fog off they stay. The depth bias is the cure: 0.1 is the least that clears the felt; the normal
+bias alone (2, 4) left a third of the bands; a 32-bit atlas alone did not clear them either.
+
+**Fix**: two knobs on `CasinoLights` (`SmsCasinoLights.cs`), pushed to the three sweeps AND the follow spot (and set on the follow spot as it is
+built): `SweepShadowBias` 0.15 (0..1) and `SweepShadowNormalBias` 2 (0..8). Trade-off: shadows under those lights start ~15 cm off their
+casters -- nothing on the table shows it. The `KingBooFightLights.tscn` CasinoLights note gained the sentence.
+
+**Verified** -- `lights291v.gd` (GPU, 1080p, the tree PAUSED for each compare so the table's spin and King Boo's bob do not count as bands;
+Godot's bias / the fix / the maps off as the reference; a pixel counts as banded when it is darker than the reference by over 12/255): the knobs
+read 0.15 / 2 on all four lights and reach them live; 16 m off a disc on the outer ring 2.6 % of the frame banded -> 0.0 %; from the fight
+camera's Eye at the worst moment of a 31 s round 2.3 % -> 0.0 %. Shots: `shots291/fix_close_{before,after,noshadow}.png`,
+`fix_eye_{before,after,noshadow}.png`, the pair `291_before_after.png`.
+
+### 292 -- the Boos take the FLUDD (code `8e16abe`, 2026-12-04 PST)
+
+**Jaysonn**: "i think next we need something for mario missing fludd in the rematch fight. any ideas how we should handle it?" -- of three beats
+offered (the Boos snatch it on the landing / lost in the casino's shatter / a line on the card) he picked the first: "yes do 1 thats good".
+
+**What**: Mario falls into the rematch WEARING the pack as a PROP -- `Mario.SmsFluddProp(bool)` shows the scene's hidden `SmsFluddAttach` seat
+(the Fludd under it) without building the pack: he never HAS it, no gauge, no pump, the Level's `HasFludd` stays off as the design doc has it.
+`SmsRematchIntro` shows it at his reveal (`PropShown`) and, `SnatchDelay` (0.8 s) after he lands, runs a new `Phase.Snatch` before the look-about:
+it hands his held controls to the new `FluddSnatch` node (`SmsFluddSnatch.cs`, a `Node3D` in `RematchArena.tscn`, so the lit scene inherits it).
+The snatch: a side camera of its own (off his right, 7 m out, 2.6 m up, 55 deg); `BooCount` 5 lesser Boos (the hotel Boo glb at `BooScale` 0.55 --
+full size they hid him and the pack) fade in 8 m behind him / 4.5 m up and swoop onto the pack over 1.3 s in a FAN behind it in the camera's
+plane (never through Mario, none between the camera and the pack); the TUG for 0.45 s (the pack still on him, shaking); then it comes away -- a
+copy of the scene's Fludd rides the swarm, the seat is hidden -- and they fly up and back 2.4 s (an orbit round the pack, a bob, the pack
+tumbling), fading over the last 0.5 s, King Boo's `MSD_SE_BS_TELESA_V_LAUGH2` from nowhere. Over the flight the camera cranes out (`CamFlyOut` 4 m,
+`CamFlyUp` 1.2 m), its aim follows the swarm `CamFollow` 0.45 of the way, and its view WIDENS as far as `CamFovMax` 75 (a fit of his feet, his head
+and the swarm's top and bottom with a 15 % margin, eased) -- 55 -> 71 deg by the fade, both in frame; before that the swarm climbed out of the top
+while he dropped out of the bottom. `Finished` -> the intro's long laugh, the cutscene and the look-about as before; the music's cue is untouched.
+After a miss (`CameFromMiss`): no prop, no snatch.
+Mario's clip: `ma_fludd_taken` (2.75 s, one-shot, a key every frame), a real Animation resource in `Player.tscn`'s library like the look-about's,
+GENERATED by `tools/anim/fluddtaken_curves.py` (edit the curves there, run it, re-bake with `tools/anim/bake_anim.gd`): pulled back a little
+through the tug, the JOLT forward as it tears off (chest 14, a nod, the arms flung back), the LOOK BACK over his right shoulder and up after them
+(head -75 world yaw, 22 up, the chest -26 behind it), the right hand round onto his bare back (upper arm back 24, twisted -80, tilted -55, the
+forearm bent 95 -- aimed by read-back probes in the baker: the hand lands at rig x 5, y 71, z -14, the spine where the tank sat), two pats, and
+home to the idle. No knee dip (a centre drop sinks the feet without the legs solved). `IdleClip` ma_wait plays while the swarm comes so his landing
+crouch does not freeze under the lock.
+The return: `SmsKingBooRematch` gained a `WinSceneOver` signal (the Shine out and settled, the appear demo done, the death camera handed back, once);
+on it, if Mario is without the pack, `ReturnBoos` 3 Boos bring the game's watergun item (`FluddItem.tscn`, an `SmsNozzleItem` -- new `Held` /
+`Drop` / `Airborne` / `Taken`) down from `ReturnFromHeight` 12 m (from 20 they faded in over the top of the fight camera's frame; it sits 23 m up)
+to `ReturnAhead` 3.5 m in front of him over 2.4 s, let it go 2.4 m up (it falls on the item physics and sits), and scatter; touching it gives him the
+pack back (getNozzle) for the way out. `Returned(item)` then.
+
+**Verified** -- `snatch292.gd` (GPU, 1080p, four runs; the last 47 checks, 0 fails): the prop on his back through the fall and his `HasFludd` off;
+the hand-over 0.8 s after the landing; 5 Boos, all in the side camera's frame at 60 % of the swoop (from 7 m up they dropped in only at the end);
+11.4 m off the pack on average at the start -> 1.0 m at the tug, the seat still shown through it; the clip playing from the tug
+(`ma_fludd_taken@0.02`); the seat hidden and the prop 0.21 m from where it sat as the flight starts; the laugh; the swarm 9+ m up by 1.9 s with
+Mario (feet and head) and the swarm both in the frame at 55 -> 71 deg; `Done` -> the look-about (5), the music's cue on its first frame, the intro's
+own camera; the fight without FLUDD; the hit (HitPoints 1) -> the win -> `WinSceneOver` -> the return in the player's frame at 25 / 50 / 75 % of the
+carry; the item let go, down and sitting 3.5 m from him 0.02 m off his floor height; the touch -> `HasFludd` true and the seat shown again. After a
+miss: no prop, no snatch, King Boo straight on. The beat as a sheet: `shots292/292_sheet.png` (the drive's frames: `snatch_{fall,approach,grab,
+flyoff_a,flyoff_b,flyoff_c,lookabout,return_carry_25/50/75,return_landed,pickup}.png`).

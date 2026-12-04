@@ -2123,7 +2123,7 @@ tree falls behind the branch.
 - 254's water: press the editor's Build once before exporting so the exported assembly is current (the export builds too, but the editor's preview of the
   scenes is what you see while you set the preset up).
 
-### #20 -- queued 2026-11-29 14:48 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/18 (SMS 267) -- the demo's freezes
+### #20 -- DONE 2026-11-29 -- https://github.com/JasonAbsolute/ProjectShine/pull/18 (SQUASH-merged by Jaysonn as 23bf131 on main) -- queued 2026-11-29 14:48 PST (Kiro) -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/18 (SMS 267) -- the demo's freezes
 SMS 267: Jaysonn, after the demo: "it seemed to freeze a couple times when loading things like bubbles, getting hit, rematch king boo getting hit."
 Measured on his PC with the shader caches emptied (a fresh laptop's first run): Mario's first hurt 1.4 s, the first hit on the Rematch boss 1.9 s
 -- Godot's first-use shader compiles. Fixed by the SmsWarmup autoload (new assets/Sms/SmsWarmup.cs; project.godot's autoload line): every effect
@@ -2134,3 +2134,163 @@ scene and shader loaded and drawn once at boot under a "Loading..." cover, the c
   effect's shaders compiling, once), a couple of seconds after -- then the Player Select. Then play: Mario's first hurt, the first bubbles, the first
   hit on the Rematch boss no longer freeze (the PC: 1.4 s and 1.9 s before, under 50 ms now). Knobs on the SmsWarmup autoload (Enabled, LoadingText,
   the lists). Skipped in headless runs. The PC (192.168.1.222) is on this branch, built.
+
+### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST, 290 added 2026-11-30, 290b + 291 added 2026-12-03, 292 added 2026-12-04 (Kiro; pushed by Kiro 2026-12-04 at his word "push to pc") -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-292) -- Petey Piranha, passes one to nine; the plaza lit; the hour, on T; King Boo's two rooms lit; the casino's blue silhouette bug; the slot machine throw; the HD textures; the video's menus; Mario's colours on the HD atlas; FLUDD's tank water (in the posed pot); the casino sweeps' dark bands; the Boos take the FLUDD in the rematch
+SMS 268: Jaysonn: "lets start the next boss battle of petey piranha". His room (the game's biancoBoss: the inside of the big windmill -- map, collision,
+sky) and Petey in it, ripped from the disc with MeltyTool on the PC: the fall-in, the wait with his head homing on Mario, the pivot, the bite (Mario
+thrown), the vomit's clips with the mouth weak point read out. A sixth Level Select poster, "Petey Piranha". New: assets/Sms/Enemy/SmsBossPakkun.cs,
+assets/Sms/Enemy/BossPakkun/ (BossPakkun.tscn, PeteyArena.tscn, PeteyFight.tscn), assets/Sms/Sky/SmsSkyBiancoBoss.gdshader + two .tres,
+assets/levels/PeteyEntry.tres, models/Eniemes/BossPakkun/, models/Sms/BiancoBoss/, Font/LevelSelect/art_petey.png + name_petey.png; LevelSelect.tscn.
+SMS 269 (same branch, same PR): the fight -- FLUDD into his open mouth (HeadPart, the spray-only layer 8) fills the water mark (250) and swells his belly
+(the game's overshooting Hermite on hip / hara2), he tumbles onto his back with the navel open (TumbleTime 1000 ticks), a ground pound on the navel is
+a hit (HP 3; he spits the 127 drops back out and deflates), three hits -> the melt on the end model bosspaku_end.glb (dressed in his skin) -> the
+Shine (ExitLevel). New: assets/Sms/Enemy/SmsBossPakkunHead.cs, models/Eniemes/BossPakkun/bosspaku_end.glb + B_RAK_choco2.png.
+SMS 270 (a / b / c, same branch): the room's POLLUTION LAYER over the whole floor (empty; h_ma_rak) and Petey's goop POUR stamped on it every frame
+(the game's white stamp model skinned in code), FLUDD cleaning it; the three FIXED PIRANHAS (TStayPakkun) that rise where goop lies on their spot
+and spit seeds, duck and clean their spot under FLUDD; Petey's TOON LOOK from his bmd's TEV. New: assets/Sms/Enemy/SmsStayPakkun.cs,
+assets/Sms/Enemy/StayPakkun/, assets/Sms/Enemy/BossPakkun/Petey*.tres, models/Eniemes/StayPakkun/, models/Eniemes/BossPakkun/bosspakupollut*.glb,
+models/Sms/BiancoBoss/biancoboss_goopfloor.res + h_ma_rak.png.
+SMS 271 (a-d, same branch): GOOBLES pop out of the goop near Mario (the conductor's generateEnemy with scene.bin's appear cylinder, 20 pooled, killed at
+Petey's death); his tumble's DUST ring and the struggle's puffs from the archive's jpa, a water mark per counted hit; the SOUNDS -- 36 waves baked from
+AudioRes and the bas clip tables of Petey (20 clips) and the piranha (6) through SmsActorSound; his BREATH during pollut_end blows FLUDD's water.
+New: assets/Sms/Enemy/Spawn/SmsPollutionSpawner.cs, assets/Sms/Enemy/BossPakkun/Fx/, assets/Sms/Sound/Enemy/*BSPAKU*/*PAKKUN* (+ HINO / WANWAN / DENNOKO /
+HANA waves).
+SMS 272 (same branch): the windmill's LIGHT SHAFTS (the map's ms_wmlin_light.jpa), the bite's dust, the water bursting on his mouth, his sweat (the rest
+of the ms_bopa jpa), the END MODEL'S DISSOLVE (his skin turning to goop by the bmd's TEV and the brk's konst keys), the vomit's 20 % bottle line.
+New: assets/Sms/Fx/WindmillLight.tscn, assets/Sms/Enemy/BossPakkun/Fx/Petey{Swing,WatHit,Ase}.tscn, PeteyEndDissolve.gdshader + PeteyEnd*.tres,
+models/Eniemes/BossPakkun/M_mask.png.
+SMS 274 (same branch): the room's MUSIC (the boss theme, stage 55's BGM, dipped at his death as the game drops a track, cut by the Shine's fanfare),
+the hit's RED DAMAGE FOG (SMS_AddDamageFogEffect: the bmd's fog colour pulled onto him at 4 Hz through StompReact / PreDie, on the EnemyToon
+shaders' new dmg_fog_* uniforms -- a no-op for every other enemy), the water RIDING the mouth splash (ms_bopa_wathit_w). New:
+assets/Sms/Enemy/BossPakkun/Fx/PeteyWatHitW.tscn.
+SMS 275 (same branch): the room's BAKED LIGHT -- the map's vertex colours (the game's only lighting there) back on its materials, the black roof
+with the sky's hole, and the bmd's three light sheets (the sun's pool and its cone, the shadow ring, the blue band) as GX multiplies of the frame
+(SmsMapLightPool / SmsMapShadeSheet); the FLUDD's two HINT BALLOONS (balloon.bmg 0 / 1) on the HUD's balloon, which now wraps. New:
+assets/Sms/Map/SmsMapLightPool.gdshader, SmsMapShadeSheet.gdshader.
+SMS 276 (same branch): PeteyFightLights.tscn -- the same fight (it inherits PeteyFight.tscn) in a room lit THE GODOT WAY: the paint off, one sun down
+the roof's hole with soft shadows (Mario and Petey cast real ones), SDFGI bounce, SSAO, a volumetric fog shaft, ACES; the glb got the normals Godot
+needs (map.bmd had none). A look test beside the painted room, nothing in PeteyFight / PeteyArena changed. 276b: Mario lit the STYLISED way there
+(assets/Sms/SmsCharacterLight.cs, the MarioLight node): no shadow map on his body, a shadow-only copy casts his shadow, a ray toward the sun dims him
+as a whole under the roof (276c: ShadeEnergy 0.7).
+SMS 277 (same branch): the fight's second bug pass after Jaysonn played it -- his MOUTH fills from the REAL spray now (the glb's constant col_head /
+col_body tracks were written as 0 by MeltyTool, so the head's hit body stood on the floor; the game's values written back; the cylinder is the game's
+base-up 350 x 580 u test volume; the bite tests the same pair), the GARGLE stops with the clip (a level sound the engine re-starts every frame, held
+and stopped on the clip change; the backward-direction 0x2 entries skipped), the LIGHT SHAFTS draw at their own depth (JpaDirectionAdd.gdshader, new:
+JPA's Direction quad in world space; the view-plane DirBillboard put the whole 44 m shaft at one depth, over Petey and the floor), and PeteyFightLights
+is lit the ODYSSEY way (one warm sun, crisp shadows, a flat bright ambient, glow, ACES, saturation 1.1 -- no SDFGI, no fog, no SSAO). 277b: the lit
+room's floor shade no longer follows the camera (the roof 60 m up fell in and out of the sun's shadow map; a shadows-only ring 20 m up casts its
+shadow instead, the shadow range 80 m, the pancake 40 m, Mario's shade probe reads the hall's ceiling too). 278: the lit room at SUNSET, moody
+(the sun 15 deg low and orange, the ring moved with it, a dusk-violet fill, a little bloom, the sky dome's gradient swapped for an evening one
+through a sunset_mix uniform the painted room leaves at 0). 279: THE PLAZA LIT THE ODYSSEY WAY beside the painted one -- assets/PlazaLights.tscn
+inherits Level.tscn (the test level) with the light swapped: one sun with real shadows, a sky-blue fill, ACES; the plaza's 42 surfaces on lit
+materials over Levels/Plaza/PlazaLit.res (the mesh with real normals; the glb's were noise), the painted shadow decals hidden
+(assets/Sms/Map/SmsHiddenSurface.gdshader), the env pipes metal, the sea bed's teal kept, MarioLight. 280: THE TIME OF DAY -- assets/Sms/SmsDayLight.cs,
+a DayLight node in both lit scenes: drag Hour (0..24) and the sun's direction, colour and energy, the fill and the sky follow (the plaza on an
+arc, noon = 279; the room leaning down its one heading, 12 = 277b, 18 = 278); Mario's CharacterSun copies the sun's colour each frame; Enabled
+off = hand-set. 281: T steps the hour in play (Shift+T back; DebugKey / DebugStepHours on the DayLight node) and prints the hour, the sun's
+elevation and heading, the blends and the sun's colour to the Output. 282 / 283: King Boo's CASINO and the REMATCH lit the Godot way, each its
+own INHERITED scene beside the untouched original (KingBooFightLights.tscn / RematchArenaLights.tscn): the casino's chandelier with shadows, the
+game's three painted drifting spots turned into three real sweeping spotlights, the wall and ceiling shaded (the wall keeps its own picture and
+glinting stars so it never goes black), the discs' marble / gold / felt finishes, the black slot machine lacquered, King Boo's glow as a light;
+the rematch's moon with shadows, lightning that throws a hard shadow from a new place in the sky each strike, King Boo's glow pooling on the
+floor; Mario stylised (276) in both. A Godot pairing bug (a layer changed under a masked spot light -> a crash at the fall-through) worked round
+in SmsLightTwin.SetLayers / SetCullMask. 282b / 283b (his look): the casino's table SOFTENED -- the gold painted instead of chrome, the marble
+matte, the sweeps' discs tinting the table instead of blowing it white, the chandelier gentler with soft-edged grey shadows, more fill; the
+rematch's bolt quieter (1.3 from 2.2) and nearly white. 284: the BLUE SEE-THROUGH SHAPES on Mario through the casino fight -- his silhouette (263)
+was on all fight long because the camera's occlusion ray ran from an eye 0.6 mm outside the room wall's collision; it starts at the near plane
+now (both casinos). 282c (his look again): the casino FLASHIER -- the table a notch darker (ambient 0.5, chandelier 0.7, fill 0.4), the sweeps
+stronger and crisper (75, edge 0.6) with their BEAMS in a thin haze (volumetric fog), and the SLOT MACHINE dressed -- a marquee of 38 chasing
+warm-white / red bulbs round its reels, two pulsing marquee glows on its frame, a follow spot from the ring that tracks it wherever King Boo
+takes it. 285 (his idea): KING BOO THROWS THE SLOT MACHINE -- his OPENER in the rematch, every fight: the casino's machine comes up out of the
+floor with him, hangs before him with its reels spinning to a jackpot, and his first move hurls it at Mario -- an arc, a tumble, a gold ring on the
+floor, the crash: the frame in shards, the three reels rolling off across the arena (hazards), a jackpot of coins, black smoke, a scorch. Then the
+roster as before. 286: the GMS HD TEXTURE PACK (his download) on Mario, FLUDD, King Boo's eyes, the Boos and the casino -- matched by picture to the
+game's textures. 287: the Bomb Boos HOLD until his first slot machine lands ("to not distract from this moment"); the thrown machine carries the
+casino's marquee ("for the sake of keeping it consistent"). 288: THE VIDEO'S MENUS -- one tick box (CharacterSelect's VideoMode, ON as shipped)
+hides Yoshi and leaves King Boo alone on the Level Select; his pick paints the black Boo off the hotel's "Benvenuti! DOLPIC" poster instead of the
+Shine (his entry's stamp, so on the full menu too). 289: MARIO'S FOUR COLOURS ON THE HD ATLAS (1024, his colour changes carried over cell by cell). 290:
+FLUDD'S TANK WATER -- the flat pale-blue cylinder cut at the fill line is now a shaded body of water (deeper blue toward the bottom, bubbles, light
+streaks on the wall, a rippling surface with caustics and a foam edge) that SLOSHES with Mario's acceleration and springs back to rest. New:
+assets/Sms/SmsTankWater.cs, assets/Sms/SmsTankWater.gdshader; wired into Fludd.tscn as TankWater under the tank skeleton; Mario.cs drives it from
+the real tank amount and resets it on respawn/warp. 290b ("still leaving the tank"): the body is built from the tank SHELL'S OWN TRIANGLES
+under jnt_G_main and rides that joint, the surface clipped to the pot's profile, so the water is the pot's inside however FLUDD is posed; the
+slosh spring runs in world space, capped at 18 deg. 291 ("dark lines where the light shines" round the King Boo fight): shadow ACNE from the
+sweeps' own shadow maps (42 m up, 16-bit atlas, Godot's 0.03 bias under the depth step) -- two knobs on CasinoLights, SweepShadowBias 0.15 and
+SweepShadowNormalBias 2, on the three sweeps and the follow spot; GPU-verified still frames: 2.6 % of a close frame banded -> 0.0 %, 2.3 % from
+the fight camera -> 0.0 %. 292 ("something for mario missing fludd in the rematch fight" -- his pick: the Boos snatch it on the landing): Mario
+FALLS INTO THE REMATCH WEARING THE PACK as a PROP (Mario.SmsFluddProp shows the scene's hidden Fludd; he never has it, the Level's HasFludd stays
+off); 0.8 s after he lands the intro's new Snatch phase hands over to a new FluddSnatch node (SmsFluddSnatch.cs, in RematchArena.tscn): five
+lesser Boos (the hotel Boo at 0.55) swoop in from behind under a side camera of its own, tug on the pack 0.45 s, it comes off his back and they
+carry it up into the dark and fade, King Boo's short laugh from nowhere over it; Mario plays a new editor clip ma_fludd_taken (the jolt, the look
+back over his right shoulder, his hand round onto his bare back, two pats; tools/anim/fluddtaken_curves.py -> bake_anim.gd, as the look-about);
+the camera cranes out and WIDENS (55 -> 71 deg) so he and the swarm both stay in frame till the fade; then the long laugh and the look-about
+as before, the music's cue untouched. THE RETURN: when the win's scene is over (King Boo's new WinSceneOver signal: the Shine out, the camera the
+player's) three Boos bring the game's watergun item (FluddItem.tscn) down to 3.5 m in front of him and let it go; touch it and the pack is his for
+the way out. After a miss: no prop, no snatch. New: assets/Sms/Rematch/SmsFluddSnatch.cs, assets/Mario/Anims/ma_fludd_taken.{pose.json,tres},
+tools/anim/fluddtaken_curves.py. Still open: the seagulls (not yet, per Jaysonn).
+- Branch `feature/petey-268` off `main` (23bf131, PR #18's squash) -- 268 code `807c2da`, 269 code `67fd63c` ("SMS 269: PETEY PIRANHA'S FIGHT ..."), 270 code `639ac98` / `c1d791d` / `51afdaf`, 271 code `56c553a` (271a the Goobles) / `45c3590` (271b the dust) / `1dbff32` (271c the sounds) / `84b89d0` (271d the breath), 274 code `3c5363b` (the music, the fog, the splash's water), 275 code `6c76a77` (the light, the balloons), 276 code `04535f9` (PeteyFightLights, the glb's normals) / `b9af108` (276b: Mario the stylised way) / `f1d1986` (276c: ShadeEnergy 0.7), 277 code `eb3390d` (the mouth for real, the gargle, the shafts' depth, the Odyssey light) / `8ca49ed` (WindmillLight.tscn's uid, the PC editor's) / `998aa89` (277b: the floor's shade from every camera) / `fbba2ed` (278: the lit room at sunset) / `3e58132` (279: the plaza lit the Odyssey way) / `cdcaec6` (280: the time-of-day knob) / `503598c` (281: T steps the hour) / `5e39b79` (282 / 283: King Boo's casino and the rematch lit, their own scenes) / `ce6b0d2` (282b / 283b: the table softened, the bolt quieter) / `f026573` (the two lit scenes' uids as the PC's editor re-stamped them) / `b8eed66` (284: the casino's silhouette bug -- the occlusion ray from the near plane) / `c7b8198` (282c: the table darker, the sweeps' beams, the slot machine's lights) / `f4d0737` (285: King Boo throws the slot machine -- his opener) / `b49c8fa` (285b: no opener after a death, the hold off the floor, the camera out, the clones face their camera, the break's weight) / `6dcabec` (285c: the landing shake halved) / `9727355` (285d: the throw by speed -- 30 m/s, a 0.55 s wind-up, a flatter arc, a whoosh) / `2060bfc` (286: the GMS HD textures on Mario, FLUDD, King Boo, the Boos, the casino) / `5e9c251` (287: the Bomb Boos hold for the first throw; the marquee on the thrown machine) / `2f89d5a` (288: the video's menus -- no Yoshi, King Boo alone, the black Boo stamp) / `353c803` (289: Mario's four colours on the HD atlas, no code) / `9a72f48` (290: FLUDD's tank water -- the shaded body, the ripples, the slosh) / `2e58810` (290b: the water in the posed pot) / `16a4eb0` (291: the casino sweeps' shadow bias knobs) / `8e16abe` (292: the Boos take the FLUDD -- the prop pack, the snatch, ma_fludd_taken, the return at the win), 272 code `d2eab07` (the light, the effects, the dissolve), then this file's own commit.
+- PR: https://github.com/JasonAbsolute/ProjectShine/pull/19 -> main. Squash-merge as the others were.
+- To try 268 + 269: press the editor's Build first (C# changed). The Level Select's fifth poster, PETEY PIRANHA: you drop into the windmill 12 m in
+  front of him as he crashes down; he gets up and waits, his head following you. Walk up to his face: the bite flings you. Stand behind him: he turns
+  and vomits (the goop itself is not poured yet, 270) -- while his mouth is open, spray into it from in front: he gulps (water_hit) and his belly
+  swells; keep it up (250 hits) and he keels over onto his back. Climb his belly and GROUND POUND the navel (the dimple on top): a hit (he spits the
+  water out and gets up); three hits and he melts into a goop puddle, then the Shine. Jumping off his belly makes him flinch; leave him 8 s and he
+  gets up by himself (the mark drains). Knobs on the BossPakkun node (WaterMarkLimit, TumbleTime, StartFalling, HeadHoming, SwingThrows, EndModelSkin
+  ...). 270: his vomit now POURS GOOP onto the floor (5..18 m in front of him, 22 m wide) -- you slip on it, FLUDD cleans it; where it reaches one
+  of the three spots ((-9.4, -9.4), (-1.3, 12.1), (12.1, -4.0) m) a PIRANHA PLANT rises when you come near and spits three seeds at you (they hurt);
+  spray it from close (the standing stream points down: 2 m) or stomp it and it ducks, cleaning its spot, back once goop returns. He is in his toon
+  look now (the bmd's TEV). 271: GOOBLES come up out of the goop around you every few seconds (as in the game -- clean the goop and they stop); he
+  raises dust when he keels over and while he struggles; he and the piranhas have their SOUNDS (the game's, from the disc's banks: the gargle as he
+  gulps your water, the thuds and groans of the tumble, the slap as he gets up, the piranhas' spit); his breath after a vomit blows your water back.
+  272: faint SHAFTS OF LIGHT drift down through the windmill; his bite kicks up dust, your water bursts on his mouth as he gulps, he sweats on his back;
+  when he dies his skin turns to goop before he sinks into the puddle. 274: the BOSS THEME plays in the room (it dips when he dies, the Shine's
+  fanfare cuts it); a ground pound on his navel turns him RED, flickering, through his reaction and again as he dies; the water you spray in his
+  mouth splashes AND sprays back out in drops. 275: the room is LIT as the game's -- dim teal walls, a cream pool of sun on the floor under the
+  roof's hole with the floor by the walls in blue shadow, a black roof when you look up; FLUDD's balloon tells you to spray the sludge after his
+  first pour and, if he gets up three times without a pound, to press L in the air. 276: open PeteyFightLights.tscn and Play Scene (F6) for the
+  same fight in a GODOT-LIT room -- a real sun pool under the hole, real shadows under you and Petey, bounce-lit brick, a light shaft in the haze
+  when you look up (a look test; the painted PeteyFight is untouched); Mario there is lit the Nintendo way -- no shadow edges on his body, a real
+  shadow under his feet, and he dims as a whole when he steps under the roof. 277: spray his open mouth for real (squat with R, aim up) and he
+  gulps -- the gargle stops when he keels over; the light shafts no longer paint over him or the floor; PeteyFightLights is lit like Odyssey now:
+  one warm sun, crisp shadows, a bright even fill, no haze; 277b: the floor's ring of shade is the same from every camera; 278: sunset -- the sun
+  low and orange, the shade dusk violet, an evening sky through the hole. 279: F6 assets/PlazaLights.tscn, then F6 assets/Level.tscn -- the same
+  plaza, the Odyssey light beside the game's painted one: real shadows off every building and off you, the stone statue and the lighthouse
+  shaded round, the shade sky-blue. 280: in either lit scene pick the DayLight node and drag Hour -- 7 is morning (long shadows one way), 12 noon,
+  17.5 sunset (the orange sun the other way, the violet shade), past 18 night; tick Running to let the day run in play. PRESS BUILD first
+  (C# changed in 280, 281, 282/283, 282b, 284, 282c, 285, 285b, 285c, 285d, 287 and 288, not in 289; also in 277). 281: in play press T -- the hour steps forward one hour (Shift+T back) and the Output prints the
+  hour and where the sun is; in the room 18 is the end of the day, so T there goes to night -- Shift+T walks back toward noon. 282 / 283: F6
+  assets/Sms/Enemy/BossTelesa/KingBooFightLights.tscn, then KingBooFight.tscn, for the casino side by side (the sweeps run from the start; the
+  fall through the table lands in the lit rematch); F6 assets/Sms/Rematch/RematchArenaLights.tscn, then RematchArena.tscn, for the rematch (wait
+  for a flash: the bolt's shadow). 282b / 283b: the same two scenes -- the casino's table painted and softer, the rematch's bolt quieter. 284: in
+  either casino, Mario is solid through the fight -- no blue see-through shapes on him (his silhouette comes on only when something really
+  stands between the camera and him). 282c: F6 KingBooFightLights.tscn again -- the table darker, the sweeps' beams in the haze, the slot
+  machine's chasing marquee, its glows and its follow spot (CasinoLights: SweepEnergy / SweepEdgeSoftness / SweepBeam and the group "The slot
+  machine's lights"; the haze is the Environment's volumetric fog). 285: F6 RematchArenaLights.tscn (or RematchArena.tscn) and play the intro
+  through -- the slot machine comes up with him and his first move is the throw (stand still to take it, run to dodge it, mind the reels); knobs on
+  the KingBoo node's group "The fight (285): the SLOT MACHINE THROW" (SlotThrowWeight > 0 brings it back later in the fight). 285b: the fight opens
+  with the camera out (RematchIntro's FightCameraRatio), the machine hangs 2 m clear of the floor and only floats UP, the crash shakes the screen
+  with a thud, a flash, a dust wave and stone chips; die once -- the restart opens with the roster, no machine (SlotThrowAfterMiss on brings it);
+  in the clone cutscenes every King Boo looks into the camera. 285c: the crash's shake halved (SlotLandShake 0.8). 285d: the throw is QUICK --
+  a 0.55 s wind-up, then hurled at 30 m/s (0.4-0.85 s) on a flat arc with a whoosh; running straight on meets it, cut or turn back at the release
+  (SlotThrowSpeed / SlotFlightMinSeconds / SlotFlightSeconds / SlotArcHeight / SlotLeadSeconds on KingBoo). PRESS BUILD first. 286: Mario, FLUDD's
+  tank, King Boo's eyes, the Boos' eye, the slot drums and the roulette table carry the GMS pack's HD textures (no Build; the editor re-imports them
+  on opening -- a moment the first time). Not in the pack: King Boo's body, the nozzles, the slot frame. 287: no Bomb Boo comes up until the first
+  slot machine has landed (BombBooSpawner: WaitForSlotThrow / AfterSlotDelay), and the thrown machine wears the casino's chasing marquee and glows
+  (KingBoo: SlotLightsOn and its three knobs). PRESS BUILD first. 288: F6 CharacterSelect.tscn -- VIDEO MODE is ON as shipped (the root's
+  VideoMode tick box): no Yoshi, and the Level Select after it shows King Boo alone; pick him and the black Boo from the hotel's defaced Dolpic
+  poster is painted on (with a thin light rim) instead of the Shine. Untick VideoMode on CharacterSelect's root for the full menus. PRESS BUILD first. 289: no Build, just let the editor re-import the four
+  textures; pick Yellow / Blue / Green / Black on the Player Select (X / Y) and look at Mario. 290: PRESS BUILD first -- spray yourself full (hold the
+  spray button) or press R to drain and watch FLUDD's tank through the HUD or up close: the water sloshes toward the back when you accelerate, toward
+  the front when you brake or turn, and settles level when you hold still; knobs on Fludd.tscn's TankWater node (Color, Opacity, RippleHeight,
+  RippleSpeed, and the "Slosh" group: SloshEnabled, SloshStrength, SloshSpring, SloshDamping, SloshMaxAngle). 290b: PRESS BUILD first -- stow
+  FLUDD and look at the pot from the side while you run and stop: the water stays inside the glass however the pot is tilted. 291: PRESS BUILD
+  first -- F6 KingBooFightLights.tscn and watch a sweep's disc cross the table: no dark lines in it (CasinoLights: SweepShadowBias /
+  SweepShadowNormalBias if you want to play with them -- lower and the lines come back, higher and shadows stand off their casters). 292: PRESS
+  BUILD first -- F6 RematchArenaLights.tscn (or RematchArena.tscn) and watch the intro: Mario falls in WITH FLUDD on his back; a moment after he
+  lands the camera cuts to his side and the Boos come swooping in from behind, mob the pack, tug it off him and fly up into the dark with it
+  while he spins round and pats his back (King Boo laughs); then the look-about and the fight as before, without FLUDD. Win the fight: once the
+  Shine is out, three Boos float down and drop the FLUDD item in front of you -- walk into it and the pack is back on (the water gauge comes
+  back) for the way out. Die and the restart skips it all (no pack, no snatch). Knobs: the FluddSnatch node (BooCount, BooScale, the timings,
+  the camera group CamSide / CamHeight / CamFov / CamFollow / CamFovMax, the sounds, the return group) and RematchIntro's Snatch tick box and
+  SnatchDelay; Mario's clip is ma_fludd_taken in his AnimationPlayer (scrub it in the Animation panel).
+  The PC (192.168.1.222) is on feature/petey-268 (last pulled at `685f079`; pull to `8e16abe` + this file's commit): F6 the four scenes above, then the rematch for 285 / 285b / 285c / 285d / 287 and its intro + win for 292, then either casino for 286 and 291, then CharacterSelect.tscn for 288 and the colours for 289, and FLUDD's pot for 290 / 290b.

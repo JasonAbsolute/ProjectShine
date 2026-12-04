@@ -619,8 +619,17 @@ public partial class SunshineCamera : Node3D
         if (_ibFrames > 0) _p.Inbetween(target, _ibFrames);
         else _p.CopyFrom(target);
         if (_autoChaseOff > _p.AutoChaseCompleteFrame) _autoChaseOff = _p.AutoChaseCompleteFrame;
-        // occlusion (MARIO_FLAG_OCCLUDED): the game reads the framebuffer at his screen point; a ray from the eye to his waist stands in
-        _occluded = RayHits(M(_posU), M(_md.PosU + new Vector3(0f, 80f, 0f)));
+        // occlusion (MARIO_FLAG_OCCLUDED): the game reads the framebuffer at his screen point; a ray from the eye to his waist stands in.
+        // 284: the ray starts at the NEAR PLANE, not at the eye -- what lies before the near plane is never drawn, so it never covers him. The
+        // casino's fixed eye (KingBooArena's FightCamera, 2450 u out) stands a hair OUTSIDE the room wall's collision (2449.95 u): a ray from the
+        // eye crossed the wall at once and read Mario as hidden through the whole fight, so his silhouette (263) lay deep blue over every part of
+        // him behind another part -- the FLUDD through his cap, his arm through his body (Jaysonn: "blue hollow points mario has while fighting casino").
+        {
+            Vector3 eyeM = M(_posU), waistM = M(_md.PosU + new Vector3(0f, 80f, 0f));
+            Vector3 toWaist = waistM - eyeM;
+            float reach = toWaist.Length(), nearM = M(_viewNearU);
+            _occluded = reach > nearM && RayHits(eyeM + toWaist * (nearM / reach), waistM);
+        }
         if (_deadDemo && !_hellDemo) CtrlNormalDeadDemo();   // 216: isNormalDeadDemo -> ctrlNormalDeadDemo_ in place of the mode's control (cameragc.cpp 910)
         else if (_mode == SmsCamKind.LNormal) CtrlL();
         else if (SmsCamKinds.IsTalkKind(_mode)) CtrlTalk();
@@ -775,6 +784,22 @@ public partial class SunshineCamera : Node3D
         CalcNowTargetFromPosAndAt(posU, atU);
         _prev = _cur;
         CrossToPolar(_atU, _posU, out _, out _finalPitch, out _finalYaw);
+    }
+
+    /// <summary>285b: the normal camera's DISTANCE ratio now (0 = the kind's near, low end -- the game's start, mXRotStart; 1 = its far, high end -- what the player's
+    /// stick tilt reaches), and a way to set it: the rematch opens its fight zoomed out (Jaysonn: "the camera is too close to Mario ... take out the hassle of
+    /// having the player zoom out"). The ratio is the state the stick moves (unk270's target), so a set one stays until the player tilts it; it is saved as the L
+    /// camera's return too. <paramref name="warp"/> puts the eye at that ratio's polar place about Mario at once (under a cut); else the chase carries it there.
+    /// Nothing happens in the L, talk or fixed-point kinds (their own ratios).</summary>
+    public float DistanceRatio => _cur.Ratio;
+    public void SmsSetDistanceRatio(float ratio, bool warp = true)
+    {
+        if (_mode == SmsCamKind.LNormal || SmsCamKinds.IsTalkKind(_mode) || SmsCamKinds.IsDefiniteKind(_mode)) return;
+        ratio = Mathf.Clamp(ratio, 0f, 1f);
+        _cur.Ratio = _prev.Ratio = _cur.SavedRatio = ratio; _finalRatio = ratio;
+        _cur.Pitch = LerpS(_p.XAngleMin, _p.XAngleMax, _cur.Ratio);
+        if (warp) WarpPosAndAt(ratio, _cur.Yaw);
+        if (_md.Debug) GD.Print($"[SMS camera] the distance ratio set to {ratio:F2} ({(warp ? "warped" : "chased")}): {LerpF(_p.DistMin, _p.DistMax, ratio):F0} u off the look-at");
     }
 
     /// <summary>warpPosAndAt(f32 ratio, s16 yaw) (CameraWarp.cpp 29): the eye at the kind's polar place about the usual look point for that

@@ -1,0 +1,58 @@
+[gd_scene load_steps=7 format=3 uid="uid://d272peteyase"]
+
+[ext_resource type="Shader" path="res://assets/Sms/Fx/JpaDirBillboard.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/Sms/Fx/tex/mizutama1_ia.png" id="2_tex"]
+
+[sub_resource type="Curve" id="Curve_ase_scale"]
+resource_name = "ms_bopa_ase ESP1 scale: 1 until 62.5 %, -> 0.4 at the end; x (1 +- 0.2)"
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.625, 1), 0.0, 0.0, 1, 1, Vector2(1, 0.4), 0.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_ase_scale"]
+curve = SubResource("Curve_ase_scale")
+
+[sub_resource type="Gradient" id="Gradient_ase"]
+resource_name = "alpha 0 -> 1 by 25 %, -> 0 from 87.5 %"
+offsets = PackedFloat32Array(0, 0.25, 0.875, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ase"]
+gradient = SubResource("Gradient_ase")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ase"]
+resource_name = "ms_bopa_ase: 1.75 drops a frame from the point (-132, -36, 0) u, 33 u/f down + 10 along the axis (spread 0.5), airResist 0.97 (8.9 m), gravity 0.6 u/f^2"
+lifetime_randomness = 0.2
+particle_flag_align_y = true
+emission_shape = 0
+direction = Vector3(0, -1, 0)
+spread = 30.0
+initial_velocity_min = 23.9383
+initial_velocity_max = 29.2579
+gravity = Vector3(0, -29.0161, 0)
+damping_min = 35.583
+damping_max = 35.583
+scale_min = 0.8
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_ase_scale")
+color_ramp = SubResource("GradientTexture1D_ase")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ase"]
+resource_name = "ms_bopa_ase: P_msm_mizutama1_ia lerp((179, 199, 219) -> white), mix"
+shader = ExtResource("1_shader")
+shader_parameter/prm = Vector4(1, 1, 1, 1)
+shader_parameter/env = Vector4(0.702, 0.7804, 0.8588, 1)
+shader_parameter/tex = ExtResource("2_tex")
+
+[sub_resource type="QuadMesh" id="QuadMesh_ase"]
+resource_name = "the game's DirBillboard 0.5 x 0.62 (25 x 31 u)"
+material = SubResource("ShaderMaterial_ase")
+size = Vector2(0.336, 0.416)
+
+[node name="PeteyAse" type="GPUParticles3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7776, -0.4854, 0)
+emitting = false
+amount = 55
+lifetime = 0.5
+process_material = SubResource("ParticleProcessMaterial_ase")
+draw_pass_1 = SubResource("QuadMesh_ase")
+metadata/_sms_note = "272: ms_bopa_ase -- Petey's sweat (down_loop / water_hit, bound to jnt_uwaago2, the upper jaw's tip): a running emitter under him moved to the bone, Emitting on those clips."

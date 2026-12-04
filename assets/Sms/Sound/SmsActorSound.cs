@@ -101,6 +101,9 @@ public partial class SmsActorSound : Node3D
 
     /// <summary>For the drives: every play, newest last ("tick actor/clip fN what").</summary>
     public static readonly List<string> PlayLog = new();
+    /// <summary>271: the global play count and the log's tail as instance readouts (a drive reads the node; statics are not reachable through Node.get).</summary>
+    public int PlayCountNow => PlayCount;
+    public string PlayLogTail => PlayLog.Count == 0 ? "" : string.Join(" | ", PlayLog.GetRange(Math.Max(0, PlayLog.Count - 6), Math.Min(6, PlayLog.Count)));
     public static int PlayCount;
     public static readonly List<SmsActorSound> All = new();
 
@@ -120,7 +123,8 @@ public partial class SmsActorSound : Node3D
     private readonly List<AudioStreamPlayer3D> _all = new();           // every player this node made (the curve goes on all of them)
     private readonly AudioStreamPlayer3D[] _se = new AudioStreamPlayer3D[4]; private int _seNext;
     private readonly Dictionary<string, AudioStreamPlayer3D> _loops = new();
-    private readonly Dictionary<string, AudioStreamPlayer3D> _held = new();  // the tables' 0x11 .. 0x12 sounds
+    private readonly Dictionary<string, AudioStreamPlayer3D> _held = new();  // the tables' 0x11 .. 0x12 sounds, and 277's level sounds held while their clip plays
+    private readonly Dictionary<string, float> _heldEnd = new();              // 277: a held sound's End frame (NaN = until the clip changes)
     private readonly Dictionary<AudioStreamPlayer3D, float> _base = new();
     private readonly Dictionary<AudioStreamPlayer3D, string> _seOf = new();   // 216: the sound each player holds (its category for the demo mode)
     private readonly List<(string name, AudioStreamPlayer3D p, bool was, float pos)> _slotWatch = new();   // the script's slot plays, logged as they start (or restart)
@@ -141,6 +145,8 @@ public partial class SmsActorSound : Node3D
         ["SmsBoolossus"] = "boolossus", ["SmsIceBlock"] = "iceblock", ["SmsBooCircle"] = "boocircle", ["SmsBooVolley"] = "volley",
         ["ShineSprite"] = "shine",                                            // 220: the Shine -- its appear (the chime and the fanfare), its hum while it is out, the chime at the touch
         ["Nail"] = "nail",                                                   // 248: the ground-poundable nail -- Play(se) by name (MSD_SE_OBJ_KUGI_IMPACT at each hit); no slot table
+        ["SmsBossPakkun"] = "bosspakkun",                                     // 271: Petey Piranha -- his bas tables (bosspaku_*) and the script's slots
+        ["SmsStayPakkun"] = "pakkun",                                         // 271: the fixed piranha -- pakkun's bas tables (pakun_*) and the script's slots
     };
     /// <summary>The script's sound slots and the game sound each stands for (the slot names are the species' own exports).</summary>
     private static readonly Dictionary<string, (string slot, string se)[]> Fill = new()
@@ -165,6 +171,17 @@ public partial class SmsActorSound : Node3D
         // 220: the Shine's appear fanfare (TShine::appearWithTime / appearSimple: MSBgm::startBGM(0x8001002D) = mSound.asn's MSD_BGM_SHINE_APPEAR, t_shine_appear.com,
         // 4.6 s) -- its own BGM track (2); startBGM cuts no music for it (only the miss's, the game over's and the shine get's). The chime and the hum are Play / Loop.
         ["shine"] = new[] { ("AppearSound", "MSD_BGM_SHINE_APPEAR") },
+        ["bosspakkun"] = new[]
+        {
+            ("FallSound", "MSD_SE_BS_BSPAKU_FALL"),               // the fall-in (TNerveBPFall: the stage-0x37 entrance; the game's BSPAKU_FALL is the flying fall's)
+            ("DownSound", "MSD_SE_BS_BSPAKU_DOWN"),               // gotHipDropDamage at 0 HP (PreDie)
+            ("DamageSound", "MSD_SE_BS_BSPAKU_DAMAGE"),           // gotHipDropDamage with HP left
+        },
+        ["pakkun"] = new[]
+        {
+            ("SeedSinkSound", "MSD_SE_EN_PAKKUN_SEED_SINK"),      // TPakkunSeed::rebirth for a stay piranha: the seed sinks
+            ("RipSound", "MSD_SE_EN_PAKKUN_RIP"),                 // TStayPakkun::setBehavior at 1 HP (not reached: it never dies here)
+        },
         ["telesa"] = new[]
         {
             ("FixSound", "MSD_SE_EN_TELESA_FIX"),               // changeByJuice: the box Boo into its block
@@ -411,13 +428,18 @@ public partial class SmsActorSound : Node3D
     }
     /// <summary>MAnmSound::animeLoop over the species' table for the clip the enemy plays: the entries between last tick's frame and this one fire; a
     /// new clip fires its entries up to the frame it is first seen at (setBckAnm starts the clip and its sound cursor at frame 0; the node sees it a
-    /// tick in) when it evidently just began, else skips its past; the 0x11 / 0x12 pairs hold a sound between their frames; a clip change stops them.</summary>
+    /// tick in) when it evidently just began, else skips its past. 277, from JAIAnimeSound (JAIAnimation.cpp): an entry's flag bit 2 means "not when
+    /// the clip runs forward" (bit 1: not backward) -- the bas pairs a sound once a direction, and the port's clips run forward, so the 0x2 / 0x12
+    /// entries never fire; a LEVEL sound (id bits 0xC00 clear) whose start frame is its end frame is re-started every frame of the clip by the engine
+    /// and stopped by the clip change (the gargle of water_hit: 0x1 at frame 0, held while the clip plays -- it looped for ever as a one-shot);
+    /// flag 0x10 holds a sound from its frame to its End frame. A clip change stops every held sound.</summary>
     private void AnimTick()
     {
         string clip = _enemy.BckName; float frame = _enemy.BckFrameNow;
         if (clip != _clip)
         {
             foreach (var kv in _held) if (kv.Value.Playing) { kv.Value.Stop(); Log("held-off " + kv.Key); }
+            _heldEnd.Clear();
             _clip = clip; _frame = frame;
             if (frame <= 6f && SmsActorSoundTable.Clips.TryGetValue(Actor + "/" + clip, out var start))
                 foreach (var e in start) if (e.Frame <= frame) Fire(e);
@@ -433,22 +455,33 @@ public partial class SmsActorSound : Node3D
         }
         else foreach (var e in evs) if (e.Frame > _lastFrame && e.Frame <= frame) Fire(e);
         _lastFrame = frame;
+        // the 0x10 holds end at their End frame (the game: unk10 & 0x10 and mEndFrame <= frame -> stop)
+        if (_heldEnd.Count > 0)
+        {
+            foreach (var kv in _heldEnd)
+                if (!float.IsNaN(kv.Value) && frame >= kv.Value && _held.TryGetValue(kv.Key, out var hp) && hp.Playing) { hp.Stop(); Log("held-end " + kv.Key); }
+        }
     }
     private void Fire(SmsMarioSoundTable.Ev e)
     {
-        if (!Enabled || !SmsMarioSoundTable.Sounds.ContainsKey(e.Se)) return;
+        if (!Enabled || !SmsMarioSoundTable.Sounds.TryGetValue(e.Se, out var info)) return;
+        if ((e.Flags & 0x2) != 0) return;                                        // 277: the clip's backward-direction entry (JAIAnimeSound: unk10 & 2 skips it forward)
         float tableDb = Mathf.LinearToDb(Mathf.Max(0.05f, e.Volume / 127f));   // the entry's own volume (0..127) over the sound's
         float db = MasterDb + SeDb(e.Se) + tableDb;
-        if ((e.Flags & 0x10) != 0)
+        bool held = (e.Flags & 0x10) != 0;                                       // 0x11: from its frame to its End frame
+        bool level = !held && (info.Id & 0xC00) == 0 && e.Frame == e.End;        // 277: a level sound the engine re-starts every frame of the clip: held until the clip changes
+        if (held || level)
         {
-            // 0x11 the start of a held sound, 0x12 its end (JAIAnimation: the entry pair shares the id; the sound runs between the two frames)
             if (!_held.TryGetValue(e.Se, out var p)) { p = Make("Held_" + e.Se); _held[e.Se] = p; _seOf[p] = e.Se; }
-            if ((e.Flags & 0xF) == 1) { var s = Stream(e.Se); if (s == null) return; p.Stream = s; SetBase(p, db); p.PitchScale = e.Pitch; p.Play(); Log("held " + e.Se); }
-            else if (p.Playing) { p.Stop(); Log("held-off " + e.Se); }
+            var s = Stream(e.Se); if (s == null) return;
+            if (held || !p.Playing) { p.Stream = s; SetBase(p, db); p.PitchScale = e.Pitch; p.Play(); Log("held " + e.Se); }   // a looping clip's frame 0 again: the level sound runs on
+            _heldEnd[e.Se] = held ? e.End : float.NaN;
             return;
         }
         Play(e.Se, tableDb, e.Pitch);
     }
+    /// <summary>277, for the drives: is this sound held (a 0x11 pair's, or a level sound) on this node right now?</summary></summary>
+    public bool IsHeld(string se) => _held.TryGetValue(se, out var p) && p.Playing;
     /// <summary>The continuous sounds the game keeps alive by state, per actor.</summary>
     private void StateTick()
     {

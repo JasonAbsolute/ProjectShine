@@ -59,6 +59,21 @@ public partial class SmsBossWall : StaticBody3D
     [Export(PropertyHint.Range, "0,2,0.05")] public float SpotStrength { get => _spotStrength; set { _spotStrength = value; PushLook(); } }
     [Export(PropertyHint.Range, "0,4,0.05")] public float Brightness { get => _brightness; set { _brightness = value; PushLook(); } }
 
+    /// <summary>282: the room LIT THE GODOT WAY (KingBooFightLights): the wall on WallShaderLit -- the same picture as its albedo, the scene's lights falling on
+    /// it (the chandelier, the sweeping spots, King Boo's glow), a share of the picture as its own light (WallSelfLit) and the gold stars glinting
+    /// (StarGlow) so it never goes black -- and the ceiling shaded per pixel with normals made for it (map.glb has none), the paint off. Off: the game's
+    /// unshaded room. The painted drifting spots are SpotStrength here as before (282's scene leaves them at 0: the real sweeps paint the wall).</summary>
+    [ExportGroup("Lit (282)")] [Export] public bool LitRoom { get => _lit; set { _lit = value; Rebuild(); } }
+    /// <summary>x the star texture's own colour as the lit wall's albedo (white = the texture as it is: a deep violet-blue; the game's dark register colour is not applied here -- the lights set the dark).</summary>
+    [Export] public Color WallAlbedoTint { get => _albedoTint; set { _albedoTint = value; PushLook(); } }
+    [Export(PropertyHint.Range, "0,2,0.05")] public float WallSelfLit { get => _selfLit; set { _selfLit = value; PushLook(); } }
+    [Export(PropertyHint.Range, "0,4,0.05")] public float StarGlow { get => _starGlow; set { _starGlow = value; PushLook(); } }
+    [Export(PropertyHint.Range, "0,1,0.05")] public float WallRoughness { get => _wallRough; set { _wallRough = value; PushLook(); } }
+    /// <summary>The lit ceiling's finish (the marble ring and the cap) and whether the game's vertex-colour paint (the cap's blue, the ring's shading) still multiplies the texture.</summary>
+    [Export(PropertyHint.Range, "0,1,0.05")] public float CeilingRoughness { get => _ceilRough; set { _ceilRough = value; Rebuild(); } }
+    [Export] public bool CeilingPaintKept { get => _ceilPaint; set { _ceilPaint = value; Rebuild(); } }
+    [Export] public Shader WallShaderLit { get => _shaderLit; set { _shaderLit = value; Rebuild(); } }
+
     [ExportGroup("Resources")] [Export] public Texture2D StarsTexture { get => _stars; set { _stars = value; PushLook(); } }
     [Export] public Texture2D SpotsTexture { get => _spots; set { _spots = value; PushLook(); } }
     [Export] public Shader WallShader { get => _shader; set { _shader = value; Rebuild(); } }
@@ -71,8 +86,13 @@ public partial class SmsBossWall : StaticBody3D
     private int _columns = 24, _tilesAround = 24, _tilesUp = 8;
     private Color _tint = new Color(96f / 255f, 73f / 255f, 96f / 255f), _k0 = new Color(111f / 255f, 0f, 24f / 255f), _k1 = new Color(96f / 255f, 96f / 255f, 0f), _k2 = new Color(24f / 255f, 0f, 72f / 255f);
     private float _spotSpeed = 1f, _spotStrength = 1f, _brightness = 1f;
+    private bool _lit, _ceilPaint = true; private float _selfLit = 0.15f, _starGlow = 0.35f, _wallRough = 0.85f, _ceilRough = 0.35f; private Shader _shaderLit;
+    private Color _albedoTint = Colors.White;
     private Texture2D _stars, _spots; private Shader _shader; private PackedScene _ceilingScene;
     private ShaderMaterial _wallMat; private bool _ready;
+    /// <summary>282, for the drives: the wall's shader in use is the lit one; the ceiling surfaces shaded per pixel.</summary>
+    public bool WallIsLit { get; private set; }
+    public int CeilingLitSurfaces { get; private set; }
 
     /// <summary>For the drives: the painted wall's triangles, the collision's, the ceiling trimesh's; the fraction of the painted triangles wound for Godot's
     /// clockwise front face seen from INSIDE (1 = all); the collision radius in metres.</summary>
@@ -141,9 +161,11 @@ public partial class SmsBossWall : StaticBody3D
         var arrays = new Godot.Collections.Array(); arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = verts; arrays[(int)Mesh.ArrayType.Normal] = nrm; arrays[(int)Mesh.ArrayType.TexUV] = uv; arrays[(int)Mesh.ArrayType.Index] = idx;
         var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        _wallMat = new ShaderMaterial { Shader = _shader };
+        WallIsLit = _lit && _shaderLit != null;                                     // 282: the lit shader when asked for and given; else the game's
+        Shader use = WallIsLit ? _shaderLit : _shader;
+        _wallMat = new ShaderMaterial { Shader = use };
         PushLook();
-        var mi = new MeshInstance3D { Name = "WallPaint", Mesh = mesh, MaterialOverride = _shader != null ? _wallMat : null, CastShadow = _shadows ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off };
+        var mi = new MeshInstance3D { Name = "WallPaint", Mesh = mesh, MaterialOverride = use != null ? _wallMat : null, CastShadow = _shadows ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off };
         mi.SetMeta(BuiltMeta, true);
         AddChild(mi);
     }
@@ -156,6 +178,43 @@ public partial class SmsBossWall : StaticBody3D
         _wallMat.SetShaderParameter("mat_color", new Vector3(_tint.R, _tint.G, _tint.B));
         _wallMat.SetShaderParameter("k0", new Vector3(_k0.R, _k0.G, _k0.B)); _wallMat.SetShaderParameter("k1", new Vector3(_k1.R, _k1.G, _k1.B)); _wallMat.SetShaderParameter("k2", new Vector3(_k2.R, _k2.G, _k2.B));
         _wallMat.SetShaderParameter("spot_speed", _spotSpeed); _wallMat.SetShaderParameter("spot_strength", _spotStrength); _wallMat.SetShaderParameter("brightness", _brightness);
+        if (WallIsLit)
+        {   // 282: the lit shader's own knobs
+            _wallMat.SetShaderParameter("self_lit", _selfLit); _wallMat.SetShaderParameter("star_glow", _starGlow); _wallMat.SetShaderParameter("roughness", _wallRough);
+            _wallMat.SetShaderParameter("albedo_tint", new Vector3(_albedoTint.R, _albedoTint.G, _albedoTint.B));
+        }
+    }
+
+    /// <summary>282: flat normals for a surface that has none (map.glb's ceiling) -- each triangle's own, so the lights can shade it; the arrays
+    /// come back de-indexed (one vertex a corner), the other channels carried along.</summary>
+    private static Godot.Collections.Array WithFlatNormals(Godot.Collections.Array arrays)
+    {
+        Vector3[] verts = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var idxV = arrays[(int)Mesh.ArrayType.Index];
+        int[] idx = idxV.VariantType != Variant.Type.Nil ? idxV.AsInt32Array() : System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Range(0, verts.Length));
+        var uvV = arrays[(int)Mesh.ArrayType.TexUV]; var colV = arrays[(int)Mesh.ArrayType.Color];
+        Vector2[] uvs = uvV.VariantType != Variant.Type.Nil ? uvV.AsVector2Array() : null;
+        Color[] cols = colV.VariantType != Variant.Type.Nil ? colV.AsColorArray() : null;
+        int n = idx.Length;
+        var v2 = new Vector3[n]; var n2 = new Vector3[n]; var uv2 = uvs != null ? new Vector2[n] : null; var c2 = cols != null ? new Color[n] : null;
+        for (int t = 0; t + 2 < n; t += 3)
+        {
+            Vector3 a = verts[idx[t]], b = verts[idx[t + 1]], c = verts[idx[t + 2]];
+            Vector3 nm = (b - a).Cross(c - a);                                      // Godot's front face is clockwise seen from the front: (b-a) x (c-a) points at the viewer
+            nm = nm.LengthSquared() > 1e-12f ? nm.Normalized() : Vector3.Up;
+            for (int k = 0; k < 3; k++)
+            {
+                int src = idx[t + k];
+                v2[t + k] = verts[src]; n2[t + k] = nm;
+                if (uv2 != null) uv2[t + k] = uvs[src];
+                if (c2 != null) c2[t + k] = cols[src];
+            }
+        }
+        var outArr = new Godot.Collections.Array(); outArr.Resize((int)Mesh.ArrayType.Max);
+        outArr[(int)Mesh.ArrayType.Vertex] = v2; outArr[(int)Mesh.ArrayType.Normal] = n2;
+        if (uv2 != null) outArr[(int)Mesh.ArrayType.TexUV] = uv2;
+        if (c2 != null) outArr[(int)Mesh.ArrayType.Color] = c2;
+        return outArr;
     }
 
     /// <summary>map.col's wall: the same 24-gon at the collision radius and heights, a concave polygon that collides on both sides.</summary>
@@ -187,17 +246,35 @@ public partial class SmsBossWall : StaticBody3D
         inst.SetMeta(BuiltMeta, true);
         AddChild(inst);
         var faces = new System.Collections.Generic.List<Vector3>();
+        CeilingLitSurfaces = 0;
         foreach (Node node in inst.FindChildren("*", "MeshInstance3D", true, false))
         {
             if (node is not MeshInstance3D mi || mi.Mesh == null) continue;
             mi.CastShadow = _shadows ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
             Transform3D rel = GlobalTransform.AffineInverse() * mi.GlobalTransform;
+            if (_lit)
+            {   // 282: map.glb carries no normals -- a copy of the mesh with flat ones, so the lights can shade the ring and the cap
+                var lit = new ArrayMesh();
+                for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
+                {
+                    lit.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, WithFlatNormals(mi.Mesh.SurfaceGetArrays(s)));
+                    lit.SurfaceSetMaterial(s, mi.Mesh.SurfaceGetMaterial(s));
+                    if (mi.Mesh is ArrayMesh am) lit.SurfaceSetName(s, am.SurfaceGetName(s));
+                }
+                mi.Mesh = lit;
+            }
             for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
             {
                 if (mi.GetActiveMaterial(s) is StandardMaterial3D sm)
                 {
                     var m = (StandardMaterial3D)sm.Duplicate();
-                    m.ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded; m.VertexColorUseAsAlbedo = true; m.VertexColorIsSrgb = true;
+                    if (_lit)
+                    {   // 282: shaded per pixel; the game's paint (its vertex colours: display values) as much as CeilingPaint says
+                        m.ShadingMode = BaseMaterial3D.ShadingModeEnum.PerPixel; m.Roughness = _ceilRough; m.Metallic = 0f; m.MetallicSpecular = 0.5f;
+                        m.VertexColorUseAsAlbedo = _ceilPaint; m.VertexColorIsSrgb = true;
+                        CeilingLitSurfaces++;
+                    }
+                    else { m.ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded; m.VertexColorUseAsAlbedo = true; m.VertexColorIsSrgb = true; }
                     mi.SetSurfaceOverrideMaterial(s, m);
                 }
                 if (editor) continue;

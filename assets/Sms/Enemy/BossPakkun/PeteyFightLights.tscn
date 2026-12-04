@@ -1,0 +1,184 @@
+[gd_scene load_steps=20 format=3 uid="uid://d276fightlit"]
+
+[ext_resource type="PackedScene" uid="uid://d268peteyfight" path="res://assets/Sms/Enemy/BossPakkun/PeteyFight.tscn" id="1_fight"]
+[ext_resource type="Texture2D" path="res://models/Sms/BiancoBoss/D_block01_IW.png" id="2_block"]
+[ext_resource type="Texture2D" path="res://models/Sms/BiancoBoss/D_wall01_IW.png" id="3_wall01"]
+[ext_resource type="Texture2D" path="res://models/Sms/BiancoBoss/D_wall00_IW.png" id="4_wall00"]
+[ext_resource type="Texture2D" path="res://models/Sms/BiancoBoss/D_rootPaku.png" id="5_root"]
+[ext_resource type="Script" uid="uid://dh26r8l4m8d0a" path="res://assets/Sms/SmsCharacterLight.cs" id="6_charlight"]
+[ext_resource type="Shader" path="res://assets/Sms/Sky/SmsSkyBiancoBoss.gdshader" id="7_skyshader"]
+[ext_resource type="Texture2D" path="res://models/Sms/BiancoBoss/B_cloud_dammy.png" id="8_cloudtex"]
+[ext_resource type="Script" uid="uid://t3fq3vb6cp54o" path="res://assets/Sms/SmsDayLight.cs" id="9_daylight"]
+
+[sub_resource type="ShaderMaterial" id="Sky_dome_sunset278"]
+resource_name = "278: the game's sky dome at SUNSET -- the bmd's blue gradient swapped for an evening one (sunset_mix 1: sunset_horizon orange at the horizon to sunset_zenith dusk violet overhead; the hole in the roof shows the overhead end). sunset_mix 0 = the painted room's sky."
+render_priority = -100
+shader = ExtResource("7_skyshader")
+shader_parameter/mode = 0
+shader_parameter/sunset_mix = 1.0
+shader_parameter/sunset_zenith = Vector3(0.42, 0.32, 0.6)
+shader_parameter/sunset_horizon = Vector3(1, 0.58, 0.3)
+
+[sub_resource type="ShaderMaterial" id="Sky_cloud_sunset278"]
+resource_name = "278: the thin clouds over the dome, lit pink-orange from below (sunset_cloud) instead of the bmd's white"
+render_priority = -99
+shader = ExtResource("7_skyshader")
+shader_parameter/mode = 1
+shader_parameter/tex0 = ExtResource("8_cloudtex")
+shader_parameter/sunset_mix = 1.0
+shader_parameter/sunset_cloud = Vector3(1, 0.72, 0.62)
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_lights276"]
+sky_top_color = Color(0.3, 0.2, 0.46, 1)
+sky_horizon_color = Color(0.98, 0.58, 0.36, 1)
+ground_bottom_color = Color(0.1, 0.08, 0.12, 1)
+ground_horizon_color = Color(0.8, 0.5, 0.4, 1)
+sun_angle_max = 30.0
+sun_curve = 0.15
+
+[sub_resource type="Sky" id="Sky_lights276"]
+sky_material = SubResource("SkyMat_lights276")
+
+[sub_resource type="Environment" id="Env_lights276"]
+resource_name = "278: SUNSET, moody (Jaysonn: 'make it look more like sunset? moody?') on 277's Odyssey recipe -- one strong sun, now low and orange; the flat fill now a dim dusk violet (the shade goes cool and dark against the warm pool); more glow with a little bloom so the pool and the lit wall band haze warm; ACES, saturation 1.15, contrast 1.05. No GI, no volumetric fog, no SSAO still (277's 'weird effects')."
+background_mode = 2
+sky = SubResource("Sky_lights276")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.44, 0.64, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.7
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_white = 6.0
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.05
+glow_hdr_threshold = 1.1
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.15
+
+[sub_resource type="StandardMaterial3D" id="Lit_wakka01"]
+resource_name = "276: the floor's tiles and the block details, LIT by Godot: D_block01_IW with the sun, the shadows and the bounce computed per pixel (no paint: tick Vertex Color > Use As Albedo to multiply the game's paint back in)"
+albedo_texture = ExtResource("2_block")
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Lit_wall01"]
+resource_name = "276: the lower wall, lit by Godot: D_wall01_IW"
+albedo_texture = ExtResource("3_wall01")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_wall02"]
+resource_name = "276: the upper wall, lit by Godot: D_wall00_IW"
+albedo_texture = ExtResource("4_wall00")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_root"]
+resource_name = "276: Petey's roots down the walls, lit by Godot: D_rootPaku"
+albedo_texture = ExtResource("5_root")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Lit_box"]
+resource_name = "276: the 'box' (the roof with the hole, the outer walls), lit by Godot: a dark grey, so the roof's underside takes a little bounce instead of the game's flat black; it CASTS the shadow that shapes the sun's pool"
+albedo_color = Color(0.09, 0.09, 0.1, 1)
+roughness = 1.0
+
+[node name="PeteyFightLights" instance=ExtResource("1_fight")]
+metadata/_sms_note = "Pass 276: PETEY'S FIGHT LIT THE GODOT WAY -- the same fight (this scene inherits PeteyFight.tscn: every change there follows), the room's light swapped. The game PAINTS its light (275: vertex colours x textures, three multiply sheets, no light source); here the paint is off and the room is lit the way Godot lights a room: one DirectionalLight3D (the sun, aimed down the roof's hole along the painted shaft's axis, 4.5 deg off vertical, soft-edged shadows) + a sky for the ambient + SDFGI bounce + SSAO + a volumetric fog the shaft shows in + ACES. The roof's box casts the shadow that shapes the pool, Mario and Petey cast real shadows, the walls shade round the drum (the glb got smooth normals this pass: map.bmd had none, nothing in the game needed them). The three sheets and the drifting light-shaft particles (272) are hidden: the sun and the fog do their job. Mario, Petey and the piranhas keep their game shading (their toon shaders carry their own sun; the floor shows their shadows). A LOOK TEST, not the game's look: judge it in play, flip the sheets / particles / Vertex Color > Use As Albedo back on per node to mix the two. 277: re-tuned toward Mario Odyssey -- SDFGI, the volumetric fog and SSAO are gone (their leaks, flicker and haze were the 'weird effects'), a flat sky-blue ambient fills the shade, the sun a little warmer and softer, the shadows sharp to 50 m, a touch of saturation. 277b: the roof's shadow on the floor comes from the RoofShadow stand-in 20 m up, not the roof itself (60 m up, it fell in and out of the sun's shadow map as the camera moved, so the floor's brightness followed the camera); shadows to 80 m, the pancake reach 40 m. 278 SUNSET (Jaysonn: 'make it look more like sunset? moody?'): the sun low (15 deg off vertical) and orange, the fill a dim dusk violet, more glow, the sky dome an evening gradient (the sky shader's sunset_mix) -- the painted room (PeteyFight.tscn) untouched."
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = SubResource("Env_lights276")
+
+[node name="DirectionalLight3D" parent="." index="1"]
+transform = Transform3D(-0.9777, -0.0326, 0.2071, 0.2096, -0.1518, 0.9659, 0, 0.9878, 0.1553, 0, 40, 0)
+light_color = Color(1, 0.62, 0.34, 1)
+light_energy = 2.0
+light_angular_distance = 1.2
+shadow_enabled = true
+shadow_normal_bias = 1.5
+directional_shadow_blend_splits = true
+directional_shadow_fade_start = 0.9
+directional_shadow_max_distance = 80.0
+directional_shadow_pancake_size = 40.0
+metadata/_sms_note = "277b: the shadow range 80 m with the fade from 72 m -- the room is 51 m across, so no shadow fades with the camera's distance (50 m faded the far floor from 40 m); the pancake reach 40 m (a caster that far above the camera's view still lands in the shadow map). 278 SUNSET: the sun comes in LOW -- 15 deg off vertical (was 4.5), down the same heading (toward -x, -z), so the pool slides 16 m across the floor to that side, the far side of the room lies in shade and the tower's inner wall on the -x -z side catches a warm band; orange (1, 0.62, 0.34) at 2.0 (the fill is dimmer, so the contrast grows), the disc 1.2 deg (a big low sun: softer shadow edges). Lower than this and the light through the roof's hole no longer reaches the floor."
+
+[node name="RoofShadow" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.66, 20, -6.5)
+cast_shadow = 3
+radius = 40.0
+height = 0.2
+sides = 64
+metadata/_sms_note = "277b (Jaysonn: 'the camera is determining what is bright'): the ROOF'S SHADOW, cast by a stand-in. The room's roof is the box's top at 60.4 m with the tower's opening (r 17.7 m) in it; Godot's directional shadow map only holds casters within the camera's view slices plus the pancake reach, so the box 57 m above a floor camera dropped out of the map as the camera moved -- the floor's outer ring flipped between sun and shade with the camera. This shadows-only ring (r 17.7 .. 40 m, the hole subtracted) sits 20 m up, well within reach from any camera, on the sun's own ray through the opening's centre ((60.4 - 20) m x the sun's lean), so its shadow lands where the box's would: the pool is the opening's disc, the ring round it is shade, from every camera. The box itself (batch 8) no longer casts. 278: the sun's lean is tan 15 deg = 0.268 toward (-0.8, -0.6), so 40.4 m x that = (-8.66, -6.50); the ring's outer radius 40 so it still covers the floor's far side; the lower hall's ceiling (batch 3, 20 m, r 17.8 ..) clips the slanted light's far edge as the real one would. MOVE THIS with the sun: offset = 40.4 x tan(tilt) along the sun's heading."
+
+[node name="Hole" type="CSGCylinder3D" parent="RoofShadow"]
+operation = 2
+radius = 17.7
+height = 1.0
+sides = 64
+
+[node name="batch 2" parent="PeteyArena/Map/Skeleton3D" index="0"]
+surface_material_override/0 = SubResource("Lit_wakka01")
+cast_shadow = 2
+
+[node name="batch 3" parent="PeteyArena/Map/Skeleton3D" index="1"]
+surface_material_override/0 = SubResource("Lit_wall01")
+cast_shadow = 2
+
+[node name="batch 4" parent="PeteyArena/Map/Skeleton3D" index="2"]
+surface_material_override/0 = SubResource("Lit_wall02")
+cast_shadow = 2
+
+[node name="batch 1" parent="PeteyArena/Map/Skeleton3D" index="3"]
+surface_material_override/0 = SubResource("Lit_wakka01")
+cast_shadow = 2
+
+[node name="batch 8" parent="PeteyArena/Map/Skeleton3D" index="4"]
+surface_material_override/0 = SubResource("Lit_box")
+cast_shadow = 0
+
+[node name="batch 0" parent="PeteyArena/Map/Skeleton3D" index="5"]
+surface_material_override/0 = SubResource("Lit_root")
+cast_shadow = 2
+
+[node name="batch 7" parent="PeteyArena/Map/Skeleton3D" index="6"]
+visible = false
+
+[node name="batch 5" parent="PeteyArena/Map/Skeleton3D" index="7"]
+visible = false
+
+[node name="batch 6" parent="PeteyArena/Map/Skeleton3D" index="8"]
+visible = false
+
+[node name="EffectLight" parent="PeteyArena" index="3"]
+visible = false
+
+[node name="SkyMesh" parent="PeteyArena/Sky" index="0"]
+gi_mode = 0
+surface_material_override/0 = SubResource("Sky_cloud_sunset278")
+surface_material_override/1 = SubResource("Sky_dome_sunset278")
+
+[node name="MarioLight" type="Node3D" parent="."]
+script = ExtResource("6_charlight")
+ShadeBatches = "batch 8,batch 1,batch 3"
+metadata/_sms_note = "276: Mario lit the STYLISED way (Jaysonn: 'mario has a lot of shadows casting on himself and looks odd'). The sun's shadow map never touches his body: his meshes move to visual layer 2, which the sun's cull mask drops; this node's CharacterSun (made in play) lights that layer from the sun's direction, no shadow map; shadow-only copies of his meshes cast his shadow on the floor for the sun; a ray from his chest toward the sun, against a collider built from the roof (batch 8) and the blocks round the top (batch 1) on physics layer 32, decides if he stands in the shade -- his direct light fades to ShadeEnergy there, the ambient stays. Enabled off = the plain Godot way, for comparing. Player.tscn is untouched. 277b: batch 3 (the lower hall's walls and its ceiling ring at 20 m, r 17.8 .. 25.5) joins the probe, so his shade edge is the floor's: on the far side the hall's ceiling shades the floor before the roof's opening does."
+
+[node name="DayLight" type="Node" parent="."]
+script = ExtResource("9_daylight")
+Hour = 18.0
+Path = 1
+NoonHeadingDeg = 53.13
+NoonElevationDeg = 85.5
+LowElevationDeg = 75.0
+NoonEnergy = 1.5
+LowEnergy = 2.0
+NoonAngularDeg = 0.8
+NoonAmbient = Color(0.64, 0.72, 0.88, 1)
+NoonAmbientEnergy = 0.9
+LowAmbientEnergy = 0.7
+NoonSkyTop = Color(0.27, 0.49, 0.86, 1)
+NoonSkyHorizon = Color(0.66, 0.72, 0.8, 1)
+SkySheets = NodePath("../PeteyArena/Sky/SkyMesh")
+Follower = NodePath("../RoofShadow")
+metadata/_sms_note = "280: THE TIME OF DAY (SmsDayLight) -- drag Hour and the room follows, in the editor and in play: 12 is 277b's noon (the sun 4.5 deg off vertical down the hole, warm white at 1.5, a sky-blue fill at 0.9, the game's blue sky through the roof), 18 is 278's sunset (the sun leaned 15 deg down the same heading, orange at 2.0, the dusk-violet fill at 0.7, the sky dome's evening gradient -- sunset_mix 1 on the SkyMesh's sheets), the hours between blend them, past 18 night falls. The room's hole only sees one heading, so Path is Tilt: the sun stays on heading 53.13 (its light runs toward (-0.8, -0.6)) and leans, never sweeping across the sky as the plaza's does. RoofShadow follows the lean (277b: MOVE THIS with the sun -- it does now: anchor (0, 20, 0) + the heading x 40.4 x tan(lean)). Enabled off = the knob lets go and the sun / fill / sky are yours to set by hand. The glow is not driven (278's 0.5 + a little bloom stays at every hour)."
+
+[editable path="PeteyArena"]

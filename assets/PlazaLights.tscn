@@ -1,0 +1,366 @@
+[gd_scene load_steps=74 format=3 uid="uid://d28apla0alit"]
+
+[ext_resource type="PackedScene" uid="uid://cwve1f1kpa2pf" path="res://assets/Level.tscn" id="1_level"]
+[ext_resource type="ArrayMesh" path="res://Levels/Plaza/PlazaLit.res" id="2_mesh"]
+[ext_resource type="Script" uid="uid://dh26r8l4m8d0a" path="res://assets/Sms/SmsCharacterLight.cs" id="3_charlight"]
+[ext_resource type="Shader" path="res://assets/Sms/Map/SmsHiddenSurface.gdshader" id="4_hidden"]
+[ext_resource type="Script" uid="uid://t3fq3vb6cp54o" path="res://assets/Sms/SmsDayLight.cs" id="5_daylight"]
+[ext_resource type="Texture2D" uid="uid://dtdhcpiprjm0d" path="res://Levels/Plaza/Plaza_map_0.png" id="tex_0"]
+[ext_resource type="Texture2D" uid="uid://bv25dkqpss23s" path="res://Levels/Plaza/Plaza_map_1.png" id="tex_1"]
+[ext_resource type="Texture2D" uid="uid://cg55p2rgkwnvd" path="res://Levels/Plaza/Plaza_map_2.png" id="tex_2"]
+[ext_resource type="Texture2D" uid="uid://cces1tot36jqo" path="res://Levels/Plaza/Plaza_map_3.png" id="tex_3"]
+[ext_resource type="Texture2D" uid="uid://bh4orni4uchr3" path="res://Levels/Plaza/Plaza_map_4.png" id="tex_4"]
+[ext_resource type="Texture2D" uid="uid://bwdsyxgfuilgd" path="res://Levels/Plaza/Plaza_map_5.png" id="tex_5"]
+[ext_resource type="Texture2D" uid="uid://b2rtrwu2jn3aq" path="res://Levels/Plaza/Plaza_map_6.png" id="tex_6"]
+[ext_resource type="Texture2D" uid="uid://5k32quvibl2e" path="res://Levels/Plaza/Plaza_map_7.png" id="tex_7"]
+[ext_resource type="Texture2D" uid="uid://ytkjg0g0i5l2" path="res://Levels/Plaza/Plaza_map_8.png" id="tex_8"]
+[ext_resource type="Texture2D" uid="uid://cu3rs7tuyvscw" path="res://Levels/Plaza/Plaza_map_9.png" id="tex_9"]
+[ext_resource type="Texture2D" uid="uid://8h811ui06ic0" path="res://Levels/Plaza/Plaza_map_10.png" id="tex_10"]
+[ext_resource type="Texture2D" uid="uid://dr8kxr06wq2vr" path="res://Levels/Plaza/Plaza_map_11.png" id="tex_11"]
+[ext_resource type="Texture2D" uid="uid://cx2o6ket5t2lu" path="res://Levels/Plaza/Plaza_map_12.png" id="tex_12"]
+[ext_resource type="Texture2D" uid="uid://b5bwmpvfchgqr" path="res://Levels/Plaza/Plaza_map_13.png" id="tex_13"]
+[ext_resource type="Texture2D" uid="uid://df66271l8l0fd" path="res://Levels/Plaza/Plaza_map_14.png" id="tex_14"]
+[ext_resource type="Texture2D" uid="uid://cvcolf4jqhvut" path="res://Levels/Plaza/Plaza_map_15.png" id="tex_15"]
+[ext_resource type="Texture2D" uid="uid://dl32w0nsieww" path="res://Levels/Plaza/Plaza_map_16.png" id="tex_16"]
+[ext_resource type="Texture2D" uid="uid://rbynwuvttamd" path="res://Levels/Plaza/Plaza_map_17.png" id="tex_17"]
+[ext_resource type="Texture2D" uid="uid://begklqxai2fge" path="res://Levels/Plaza/Plaza_map_18.png" id="tex_18"]
+[ext_resource type="Texture2D" uid="uid://bxf5lsjh30xjw" path="res://Levels/Plaza/Plaza_map_19.png" id="tex_19"]
+[ext_resource type="Texture2D" uid="uid://wavi73vndvra" path="res://Levels/Plaza/Plaza_map_20.png" id="tex_20"]
+[ext_resource type="Texture2D" uid="uid://c50hixohdlr2l" path="res://Levels/Plaza/Plaza_map_21.png" id="tex_21"]
+[ext_resource type="Texture2D" uid="uid://sgftha2ni261" path="res://Levels/Plaza/Plaza_map_22.png" id="tex_22"]
+[ext_resource type="Texture2D" uid="uid://d4jac38pd5fw3" path="res://Levels/Plaza/Plaza_map_23.png" id="tex_23"]
+[ext_resource type="Texture2D" uid="uid://c0ewcd00sxso5" path="res://Levels/Plaza/Plaza_map_24.png" id="tex_24"]
+[ext_resource type="Texture2D" uid="uid://bq7ltpb5s5q" path="res://Levels/Plaza/Plaza_map_25.png" id="tex_25"]
+[ext_resource type="Texture2D" uid="uid://dsvv7akn4lq48" path="res://Levels/Plaza/Plaza_map_26.png" id="tex_26"]
+[ext_resource type="Texture2D" uid="uid://6ad3bme66qon" path="res://Levels/Plaza/Plaza_map_27.png" id="tex_27"]
+[ext_resource type="Texture2D" uid="uid://bhcl5gc4jljux" path="res://Levels/Plaza/Plaza_map_28.png" id="tex_28"]
+
+[sub_resource type="ShaderMaterial" id="Hidden279"]
+resource_name = "279: NOT DRAWN -- the game's painted shadows (the kage decals: palm, lamp and railing shadows; the underpass sheets: the dark under the arcades and bridges) are off here, the sun casts the real ones. SmsHiddenSurface clips every triangle."
+shader = ExtResource("4_hidden")
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_lights279"]
+sky_top_color = Color(0.2, 0.44, 0.88, 1)
+sky_horizon_color = Color(0.68, 0.8, 0.95, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.2, 0.17, 0.13, 1)
+ground_horizon_color = Color(0.68, 0.8, 0.95, 1)
+sun_angle_max = 20.0
+sun_curve = 0.1
+
+[sub_resource type="Sky" id="Sky_lights279"]
+sky_material = SubResource("SkyMat_lights279")
+
+[sub_resource type="Environment" id="Env_lights279"]
+resource_name = "279: the ODYSSEY way outdoors, 277's recipe -- one strong sun with soft shadows; a flat sky-blue fill everywhere (no GI: no leaks, no flicker); glow; ACES; a touch of saturation. No SDFGI, no SSAO, no volumetric fog (277: the 'weird effects'). Knobs: ambient colour/energy = how bright and how blue the shade is; glow_intensity; adjustment_saturation."
+background_mode = 2
+sky = SubResource("Sky_lights279")
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.7, 0.92, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.4
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_white = 6.0
+glow_enabled = true
+glow_intensity = 0.35
+glow_bloom = 0.0
+glow_hdr_threshold = 1.3
+adjustment_enabled = true
+adjustment_saturation = 1.15
+
+[sub_resource type="StandardMaterial3D" id="Lit_51_objB"]
+resource_name = "279 lit: _51_objB -- palm trunks: Plaza_map_2 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_2")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m52_env"]
+resource_name = "279 lit: _m52_env -- an env-mapped metal in the game (the sphere map Plaza_map_3 x the vertex colour); here a METAL lit by the sun and the sky's reflection, the vertex colour kept as its hue"
+transparency = 4
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("tex_3")
+metallic = 1.0
+roughness = 0.3
+uv1_scale = Vector3(0.454102, 0.454102, 1)
+texture_repeat = false
+
+[sub_resource type="StandardMaterial3D" id="Lit_m52_kaidan"]
+resource_name = "279 lit: _m52_kaidan -- the lighthouse's stairs: Plaza_map_4 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_4")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m52_todai"]
+resource_name = "279 lit: _m52_todai -- the lighthouse's base: Plaza_map_5 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_5")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m52_white_wall"]
+resource_name = "279 lit: _m52_white_wall -- white walls: Plaza_map_6 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_6")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_51_objA"]
+resource_name = "279 lit: _51_objA -- palm leaves (alpha cut): Plaza_map_7 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("tex_7")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_51_objB_2"]
+resource_name = "279 lit: _51_objB(2) -- palm trunks: Plaza_map_2 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_2")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_51_objC"]
+resource_name = "279 lit: _51_objC -- foliage (alpha cut): Plaza_map_8 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("tex_8")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_king_storn_1"]
+resource_name = "279 lit: _king_storn_1 -- the Pianta statue's stone: Plaza_map_9 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_9")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m00billkabe2"]
+resource_name = "279 lit: _m00billkabe2 -- the buildings' details (alpha cut): Plaza_map_10 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("tex_10")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m00kabe"]
+resource_name = "279 lit: _m00kabe -- walls: Plaza_map_11 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_11")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m00suna"]
+resource_name = "279 lit: _m00suna -- the sand (the beach and the sea bed, out to the horizon): Plaza_map_12 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) KEPT -- here it is the sea's teal over the sand, a hue, not the game's shading"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("tex_12")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m00y3_1"]
+resource_name = "279 lit: _m00y3_1 -- the ground: Plaza_map_13 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_13")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m00yuka"]
+resource_name = "279 lit: _m00yuka -- the plaza's floor tiles: Plaza_map_14 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_14")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m06kabe"]
+resource_name = "279 lit: _m06kabe -- the buildings' walls and windows: Plaza_map_15 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_15")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_corona0"]
+resource_name = "279 lit: _m_corona0 -- Corona Mountain (the backdrop): Plaza_map_16 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_16")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_corona1_1"]
+resource_name = "279 lit: _m_corona1_1 -- Corona Mountain's top: Plaza_map_17 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_17")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_dokan_g_env"]
+resource_name = "279 lit: _m_dokan_g_env -- an env-mapped metal in the game (the sphere map Plaza_map_3 x the vertex colour); here a METAL lit by the sun and the sky's reflection, the vertex colour kept as its hue"
+transparency = 4
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("tex_3")
+metallic = 1.0
+roughness = 0.3
+uv1_scale = Vector3(0.454102, 0.454102, 1)
+texture_repeat = false
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_dokan_r_env"]
+resource_name = "279 lit: _m_dokan_r_env -- an env-mapped metal in the game (the sphere map Plaza_map_3 x the vertex colour); here a METAL lit by the sun and the sky's reflection, the vertex colour kept as its hue"
+transparency = 4
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("tex_3")
+metallic = 1.0
+roughness = 0.3
+uv1_scale = Vector3(0.576172, 0.576172, 1)
+uv1_offset = Vector3(0, 2.98023e-08, 0)
+texture_repeat = false
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_env"]
+resource_name = "279 lit: _m_env -- an env-mapped metal in the game (the sphere map Plaza_map_3 x the vertex colour); here a METAL lit by the sun and the sky's reflection, the vertex colour kept as its hue"
+transparency = 4
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("tex_3")
+metallic = 1.0
+roughness = 0.3
+uv1_scale = Vector3(0.454102, 0.454102, 1)
+texture_repeat = false
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_green01"]
+resource_name = "279 lit: _m_green01 -- the greenery: Plaza_map_18 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_18")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_ji"]
+resource_name = "279 lit: _m_ji -- the ground: Plaza_map_19 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) KEPT -- here it is the sea's teal over the sand, a hue, not the game's shading"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("tex_19")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_objA0"]
+resource_name = "279 lit: _m_objA0 -- palm leaves (alpha cut): Plaza_map_7 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("tex_7")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_objB0"]
+resource_name = "279 lit: _m_objB0 -- palm trunks: Plaza_map_2 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_2")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_objC"]
+resource_name = "279 lit: _m_objC -- foliage (alpha cut): Plaza_map_8 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("tex_8")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_objD"]
+resource_name = "279 lit: _m_objD -- the market stalls: Plaza_map_21 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_21")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_pos"]
+resource_name = "279 lit: _m_pos -- the WANTED posters: Plaza_map_22 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("tex_22")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_san0"]
+resource_name = "279 lit: _m_san0 -- the terraces: Plaza_map_23 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_23")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_ship2"]
+resource_name = "279 lit: _m_ship2 -- the ship: Plaza_map_24 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_24")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_tamari1"]
+resource_name = "279 lit: _m_tamari1 -- the puddles: Plaza_map_25 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+transparency = 4
+albedo_texture = ExtResource("tex_25")
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_todai0"]
+resource_name = "279 lit: _m_todai0 -- the lighthouse: Plaza_map_5 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_5")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_tuti0"]
+resource_name = "279 lit: _m_tuti0 -- the dirt and the slopes: Plaza_map_27 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_27")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_white_wall0"]
+resource_name = "279 lit: _m_white_wall0 -- white walls: Plaza_map_6 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_6")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_m_yane0"]
+resource_name = "279 lit: _m_yane0 -- the roof tiles: Plaza_map_28 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("tex_28")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Lit_o332"]
+resource_name = "279 lit: _o332 -- stairs: Plaza_map_4 with the sun, its shadows and the fill, per pixel; the paint (vertex colours) OFF -- tick Vertex Color > Use As Albedo to multiply it back in"
+albedo_texture = ExtResource("tex_4")
+roughness = 0.9
+
+[node name="PlazaLights" instance=ExtResource("1_level")]
+metadata/_sms_note = "Pass 279: THE PLAZA LIT THE ODYSSEY WAY (Jaysonn: 'lets make a second test level of plaza and compare the two lighting systems!'). This scene INHERITS Level.tscn -- the same test level, every edit there follows -- with the light swapped, as PeteyFightLights is to PeteyFight. The game PAINTS its light into dolpic's map (vertex colours x textures, shadow decals (kage), darkening sheets (underpass); the materials unshaded); here the paint is off and the plaza is lit by Godot: Level.tscn's own sun (its direction kept) made the one strong light with soft shadows to 150 m, a flat sky-blue fill for the shade, glow, ACES (the Environment), the 42 surfaces of Plaza/Mesh_0_003 on lit materials (per pixel, the game's textures; the painted shadows hidden; the env-mapped pipes real metal; the window/puddle glints and the far backdrop left painted), its mesh swapped for PlazaLit.res -- the same mesh with REAL normals (the export's were noise; bake_plaza_lit.gd remade them from the winding). Mario is lit the stylised way (MarioLight: SmsCharacterLight, 276b -- no shadow map on his body, a shade probe against the plaza). NPCs and enemies keep their toon look. Knobs: DirectionalLight3D (colour, energy, shadow reach), Env_lights279 (ambient = the shade's brightness and hue, glow, saturation), each surface's material (Mesh_0_003 > Surface Material Override). To compare: F6 this and F6 Level.tscn."
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = SubResource("Env_lights279")
+
+[node name="DirectionalLight3D" parent="." index="1"]
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 0.85
+light_angular_distance = 0.6
+shadow_enabled = true
+directional_shadow_mode = 2
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 150.0
+directional_shadow_fade_start = 0.85
+directional_shadow_pancake_size = 40.0
+metadata/_sms_note = "279: Level.tscn's sun (its direction is inherited: move it there and this follows), as the Odyssey sun -- warm white, energy 0.85 (dolpic's textures are bright -- the game darkened them with its paint; at 1.5 and 1.15 the floor and the white walls sat on ACES's shoulder, washed flat; 0.85 with the fill at 0.4 keeps the tile seams and the wall detail -- probe_expo279.gd's matrix), a 0.6 deg disc for soft shadow edges; four blended shadow splits out to 150 m (the plaza is ~250 m across; the fade from 128 m), the pancake reach 40 m so the lighthouse and the roofs stay in the shadow map from a street camera (277b). Mario's layer is dropped from its cull mask at runtime by MarioLight."
+
+[node name="Mesh_0_003" parent="Plaza" index="0"]
+mesh = ExtResource("2_mesh")
+cast_shadow = 2
+surface_material_override/0 = SubResource("Hidden279")
+surface_material_override/1 = SubResource("Hidden279")
+surface_material_override/2 = SubResource("Lit_51_objB")
+surface_material_override/3 = SubResource("Lit_m52_env")
+surface_material_override/4 = SubResource("Lit_m52_kaidan")
+surface_material_override/5 = SubResource("Lit_m52_todai")
+surface_material_override/6 = SubResource("Lit_m52_white_wall")
+surface_material_override/7 = SubResource("Hidden279")
+surface_material_override/8 = SubResource("Lit_51_objA")
+surface_material_override/9 = SubResource("Lit_51_objB_2")
+surface_material_override/10 = SubResource("Lit_51_objC")
+surface_material_override/11 = SubResource("Lit_king_storn_1")
+surface_material_override/12 = SubResource("Lit_m00billkabe2")
+surface_material_override/13 = SubResource("Lit_m00kabe")
+surface_material_override/14 = SubResource("Hidden279")
+surface_material_override/15 = SubResource("Lit_m00suna")
+surface_material_override/16 = SubResource("Lit_m00y3_1")
+surface_material_override/17 = SubResource("Lit_m00yuka")
+surface_material_override/18 = SubResource("Lit_m06kabe")
+surface_material_override/19 = SubResource("Lit_m_corona0")
+surface_material_override/20 = SubResource("Lit_m_corona1_1")
+surface_material_override/21 = SubResource("Lit_m_dokan_g_env")
+surface_material_override/22 = SubResource("Lit_m_dokan_r_env")
+surface_material_override/23 = SubResource("Lit_m_env")
+surface_material_override/24 = SubResource("Lit_m_green01")
+surface_material_override/25 = SubResource("Lit_m_ji")
+surface_material_override/27 = SubResource("Lit_m_objA0")
+surface_material_override/28 = SubResource("Lit_m_objB0")
+surface_material_override/29 = SubResource("Lit_m_objC")
+surface_material_override/30 = SubResource("Lit_m_objD")
+surface_material_override/31 = SubResource("Lit_m_pos")
+surface_material_override/32 = SubResource("Lit_m_san0")
+surface_material_override/33 = SubResource("Lit_m_ship2")
+surface_material_override/34 = SubResource("Lit_m_tamari1")
+surface_material_override/36 = SubResource("Lit_m_todai0")
+surface_material_override/37 = SubResource("Lit_m_tuti0")
+surface_material_override/38 = SubResource("Lit_m_white_wall0")
+surface_material_override/39 = SubResource("Lit_m_yane0")
+surface_material_override/41 = SubResource("Lit_o332")
+metadata/_sms_note = "279: the plaza's mesh with real normals (PlazaLit.res; plaza.tscn's export carried noise for normals) casting double-sided (the one-sided roofs and awnings shadow from either side), its surfaces on lit materials: 31 lit (per pixel, the paint off), 4 metal (the env pipes), 4 hidden (the painted shadows), 3 left painted (the glints, the far backdrop). Each is a knob here; clear an override to see the painted surface again."
+
+[node name="MarioLight" type="Node3D" parent="."]
+script = ExtResource("3_charlight")
+Actor = NodePath("../Mario")
+ShadeSource = NodePath("../Plaza")
+ShadeBatches = "Mesh_0_003"
+metadata/_sms_note = "276b/279: Mario lit the STYLISED way -- the sun's shadow map never touches his body (no self-shadow acne on a toon character): his meshes move to their own visual layer that the world sun drops, a CharacterSun on that layer lights him from the sun's direction, shadow-only proxies keep his shadow on the plaza, and a ray toward the sun against the whole plaza mesh (the shade probe) dims him to ShadeEnergy under arcades, awnings and behind buildings."
+
+[node name="DayLight" type="Node" parent="."]
+script = ExtResource("5_daylight")
+Hour = 12.0
+metadata/_sms_note = "280: THE TIME OF DAY (SmsDayLight) -- drag Hour and the plaza follows, in the editor and in play. The sun travels an equinox arc: up at 6 on one side, through Level.tscn's noon place at 12 (heading 150, elevation 60 -- the same direction Level.tscn's sun has, so noon here IS 279), down at 18 on the other side, night after. As it sinks below 25 deg the sun goes orange (278's), the fill dusk violet, the sky's gradient evening; below the horizon everything fades to the Night colours. Every colour, energy and angle is a knob on this node; MirrorPath swaps the sunrise side; Running makes the day pass in play (HoursPerSecond). Enabled off = the knob lets go and the sun / fill / sky are yours to set by hand (the DirectionalLight3D's direction is then Level.tscn's again on reload)."
+
+[editable path="Plaza"]

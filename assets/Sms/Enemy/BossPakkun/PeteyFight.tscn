@@ -1,0 +1,103 @@
+[gd_scene load_steps=17 format=3 uid="uid://d268peteyfight"]
+
+[ext_resource type="Script" uid="uid://3aw1w481iqnu" path="res://assets/Level.cs" id="1_level"]
+[ext_resource type="Script" uid="uid://bgx50vgdilhgc" path="res://assets/PlayerSpawner.cs" id="2_spawner"]
+[ext_resource type="PackedScene" uid="uid://d332ak3mwu1a1" path="res://assets/Mario.tscn" id="3_mario"]
+[ext_resource type="PackedScene" uid="uid://d268peteyarena" path="res://assets/Sms/Enemy/BossPakkun/PeteyArena.tscn" id="4_arena"]
+[ext_resource type="PackedScene" uid="uid://d268bosspakkun" path="res://assets/Sms/Enemy/BossPakkun/BossPakkun.tscn" id="5_boss"]
+[ext_resource type="Script" uid="uid://7apae2q1c8iq" path="res://assets/Sms/SmsDeathPlane.cs" id="6_death"]
+[ext_resource type="PackedScene" path="res://assets/Sms/Enemy/StayPakkun/StayPakkun.tscn" id="7_pakkun"]
+[ext_resource type="Script" path="res://assets/Sms/Enemy/Spawn/SmsPollutionSpawner.cs" id="8_spawner"]
+[ext_resource type="PackedScene" path="res://assets/Gooble.tscn" id="9_gooble"]
+[ext_resource type="AudioStreamWAV" path="res://assets/Sms/Sound/Music/MSD_BGM_BOSS.wav" id="10_bgm_boss"]
+[ext_resource type="Script" path="res://assets/Sms/Sound/SmsStageMusic.cs" id="11_stagemusic"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_fight"]
+sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+ground_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+
+[sub_resource type="Sky" id="Sky_fight"]
+sky_material = SubResource("ProceduralSkyMaterial_fight")
+
+[sub_resource type="Environment" id="Environment_fight"]
+background_mode = 2
+sky = SubResource("Sky_fight")
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.74, 0.78, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_death268"]
+size = Vector2(120, 120)
+
+[sub_resource type="StandardMaterial3D" id="Mat_death268"]
+resource_name = "268: the death plane's sheet -- the editor's only (hidden in play)"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.12, 0.08, 0.3)
+
+[node name="PeteyFight" type="Node3D"]
+script = ExtResource("1_level")
+MarioPath = NodePath("PlayerSpawner/Mario")
+ShowGoText = false
+StageName = "Bianco Hills"
+ScenarioName = "Down with Petey Piranha!"
+metadata/_sms_note = "Pass 268: PETEY PIRANHA'S FIGHT (the game's biancoBoss: Bianco Hills episode 2, Down with Petey Piranha!) as its own level scene, the King Boo fight's way (KingBooFight.tscn, 264). PeteyArena is the room (the map, its collision, the sky); BossPakkun stands where scene.bin places him, (9, 1953, 0) u = 26 m up, and FALLS in (StartFalling: the game's stage-0x37 entrance); the PlayerSpawner is the scene.bin Mario, (2, 1495, 900) u = 20 m up facing -Z, so he drops in too, 12 m in front of Petey. The level's own sky is the arena's mesh; the Environment here is the light and the tonemap. A death plane 30 m under the floor is a safety net (the room has none: the floor is sealed). No GO!: the game's boss rooms show none. 269: the fight; 270: the room's life and the Shine demo."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_fight")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866023, -0.433016, 0.250001, 0, 0.499998, 0.866027, -0.500003, 0.749999, -0.43301, 0, 0, 0)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="PeteyArena" parent="." instance=ExtResource("4_arena")]
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_bgm_boss")
+script = ExtResource("11_stagemusic")
+metadata/_sms_note = "274: the room's music -- the game's biancoBoss (stage 55) plays the BOSS theme, MSD_BGM_BOSS (MSoundMainSide.cpp 514), from the load (SmsStageMusic: the Music bus at the game's level). Petey's death dips it (the game stops the theme's track 1), the Shine's fanfare cuts it."
+
+[node name="BossPakkun" parent="." instance=ExtResource("5_boss")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1209, 26.2359, 0)
+StageMusic = NodePath("../Music")
+
+[node name="StayPakkun1" parent="." instance=ExtResource("7_pakkun")]
+transform = Transform3D(-0.7071068, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, -0.7071068, -9.4035, 0, -9.4035)
+metadata/_sms_note = "270: the three fixed piranhas of scene.bin, at (-700, 0, -700), (-100, 0, 900), (900, 0, -300) u, each turned to face the room's centre."
+
+[node name="StayPakkun2" parent="." instance=ExtResource("7_pakkun")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.3434, 0, 12.0903)
+
+[node name="StayPakkun3" parent="." instance=ExtResource("7_pakkun")]
+transform = Transform3D(0.316228, 0, 0.948683, 0, 1, 0, -0.948683, 0, 0.316228, 12.0903, 0, -4.0301)
+
+[node name="NamekuriArea" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2893, -9.9816, -0.2092)
+script = ExtResource("8_spawner")
+EnemyScene = ExtResource("9_gooble")
+Capacity = 20
+GenerateTime = 300
+RadiusUnits = 1500.0
+HeightUnits = 2500.0
+Probability = 1.2
+metadata/_sms_note = "271: TConductor::generateEnemy with scene.bin's AreaCylinder (the Namekuri appear area: (21.5, -743, -15.6) u, radius 1500 u, height 2500 u, rate 120 %) and the Namekuri manager's 20 Goobles: every 300 ticks a point 200..1000 u from Mario that lies on goop pops a Gooble out of it; Petey's PreDie kills them (killSmallEnemies)."
+
+[node name="PlayerSpawner" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0251, 20.0779, 12.0902)
+script = ExtResource("2_spawner")
+FallbackCharacter = ExtResource("3_mario")
+
+[node name="DeathPlane" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -30, 0)
+script = ExtResource("6_death")
+MarioPath = NodePath("../PlayerSpawner/Mario")
+metadata/_sms_note = "Pass 268: a safety net under Petey's room -- the game's biancoBoss map.col has no death plane (the floor is sealed, the walls 60 m up)."
+
+[node name="Preview" type="MeshInstance3D" parent="DeathPlane"]
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_death268")
+surface_material_override/0 = SubResource("Mat_death268")

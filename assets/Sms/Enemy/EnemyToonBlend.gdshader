@@ -12,6 +12,6 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = enemy_color(UV, UV2);
+	ALBEDO = damage_fog(enemy_color(UV, UV2), VERTEX);   // 274: the hit's red fog (a no-op till the script moves it)
 	ALPHA = texture(base_tex, UV).a;
 }

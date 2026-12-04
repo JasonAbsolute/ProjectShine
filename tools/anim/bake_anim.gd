@@ -148,7 +148,8 @@ func _run() -> int:
 		var fwd: Vector3 = (fk[head].basis * head_fwd0).normalized()
 		var yaw := rad_to_deg(atan2(fwd.x, fwd.z)); var pitch := rad_to_deg(asin(clamp(fwd.y, -1.0, 1.0)))
 		var hl := skel.find_bone("jnt_hand_L"); var hr := skel.find_bone("jnt_hand_R"); var fl := skel.find_bone("jnt_foot_L"); var fr := skel.find_bone("jnt_foot_R")
-		print("[BAKE] t=%.2f head yaw %+.0f (+ = his left) pitch %+.0f (+ = up); hands y L %.1f R %.1f z L %.1f R %.1f; feet y L %.1f R %.1f z L %.1f R %.1f; centre y %.1f" % [t, yaw, pitch, fk[hl].origin.y, fk[hr].origin.y, fk[hl].origin.z, fk[hr].origin.z, fk[fl].origin.y, fk[fr].origin.y, fk[fl].origin.z, fk[fr].origin.z, fk[centre].origin.y])
+		var waist := skel.find_bone("jnt_waist"); var elr := skel.find_bone("jnt_arm_R2")
+		print("[BAKE] t=%.2f head yaw %+.0f (+ = his left) pitch %+.0f (+ = up); hands y L %.1f R %.1f z L %.1f R %.1f x L %.1f R %.1f; feet y L %.1f R %.1f z L %.1f R %.1f; centre y %.1f; waist z %.1f; R elbow x %.1f y %.1f z %.1f" % [t, yaw, pitch, fk[hl].origin.y, fk[hr].origin.y, fk[hl].origin.z, fk[hr].origin.z, fk[hl].origin.x, fk[hr].origin.x, fk[fl].origin.y, fk[fr].origin.y, fk[fl].origin.z, fk[fr].origin.z, fk[centre].origin.y, fk[waist].origin.z if waist >= 0 else 0.0, fk[elr].origin.x if elr >= 0 else 0.0, fk[elr].origin.y if elr >= 0 else 0.0, fk[elr].origin.z if elr >= 0 else 0.0])   # 292: x too (a reach behind the back), the waist and the right elbow
 	mario.free()
 	return 0
 

@@ -10,10 +10,11 @@ using System.Collections.Generic;
 /// SplitLineSpacing apart, the real one in the middle -- from Mario's side (SplitCamDistance out, 0 = far enough to frame the line; SplitCamHeight up;
 /// SplitCamFov). The beats: King Boo vanishes in a poof where he was (0 s); comes back at his place in the line out of a boil of violet-black ghost mist
 /// (SplitMist) with the arrival's flash, fading in, and LAUGHS (the long laugh); his copies come in beside him one by one, SplitCopyEvery apart, each the
-/// same way (a copy already out teleports to its place; the new one is made here, SpawnCopyHeld); then all of them turn on Mario and LAUGH TOGETHER -- the
+/// same way (a copy already out teleports to its place; the new one is made here, SpawnCopyHeld); then all of them LAUGH TOGETHER -- the
 /// copies a shade off his pitch either way (SplitLaughSpread: a chorus of him) -- for SplitHoldSeconds, under a card line only when SplitLine2 / SplitLine3
 /// have text (189, Jaysonn: "no need for the text on the screen" -- none by default); the camera goes back, the world runs again and every one of them is in
-/// the wait at his place: all attacking.
+/// the wait at his place: all attacking. 285b (Jaysonn: "they should be facing the camera not where Mario is ... when Mario is in the middle of the arena it
+/// looks off"): through the cutscene every one of him FACES ITS CAMERA (SplitFaceAt), not Mario; SplitEnd turns them back on him.
 /// A (or space) skips to the end (SplitSkipAllowed). Signals Finished.
 /// </summary>
 public partial class SmsSplitCutscene : Node
@@ -110,6 +111,7 @@ public partial class SmsSplitCutscene : Node
         _cam.GlobalPosition = centre + toMario * dist + Vector3.Up * boss.SplitCamHeight;
         _cam.LookAt(centre + Vector3.Up * boss.SplitCamLookUp, Vector3.Up);                                         // 190: SplitCamLookUp over the hover (188's 4, the bodies' middle, sat them low)
         _cam.Current = true;
+        foreach (var b in _line) if (b != null && IsInstanceValid(b)) b.SplitFaceAt(_cam.GlobalPosition);           // 285b (Jaysonn: "they should be facing the camera not where Mario is"): every one of him looks into THIS camera through the cutscene (SplitEnd puts their eyes back on Mario)
         // the card: a line in the intro card's style, over the scene (no black); it fades in once the first of him is up
         string text = n >= 3 ? boss.SplitLine3 : boss.SplitLine2;
         if (!string.IsNullOrEmpty(text))

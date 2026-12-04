@@ -119,6 +119,10 @@ public partial class GameData : Node
     /// <summary>The scene a finished level returns to: <see cref="AfterLevelScene"/>, else <see cref="LevelSelectScene"/>, else "" (the level was
     /// run on its own: the callers reload it, the Plaza's decideNextStage).</summary>
     public string LevelWayBack => !string.IsNullOrEmpty(AfterLevelScene) ? AfterLevelScene : LevelSelectScene ?? "";
+    /// <summary>SMS 288: the menus cut down for a recording (Jaysonn's video: no Yoshi on the Player Select, only King Boo on the Level Select). The
+    /// Player Select's VideoMode knob writes it as that screen loads (on or off), so the Level Select reached through it follows with its VideoLevels.
+    /// Not saved -- the run's.</summary>
+    public bool VideoMode;
 
     /// <summary>The card save's write (TFlagManager::saveSuccess): the pause menu's SAVE, a shine's "Save and ...", a blue coin's "Save and Continue".</summary>
     public void SaveNow() => Save();

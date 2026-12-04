@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://cg0yindsiu05j" path="res://assets/Sms/Rematch/SmsArenaEmbers.cs" id="10_embers"]
 [ext_resource type="Script" uid="uid://4ttcs1ewjmgd" path="res://assets/Sms/Rematch/SmsScorchMarks.cs" id="11_scorch"]
 [ext_resource type="Script" uid="uid://7apae2q1c8iq" path="res://assets/Sms/SmsDeathPlane.cs" id="12_death"]
+[ext_resource type="Script" path="res://assets/Sms/Rematch/SmsFluddSnatch.cs" id="13_snatch"]
 
 [sub_resource type="Sky" id="Sky_arena"]
 sky_material = ExtResource("8_sky")
@@ -95,6 +96,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -8)
 
 [node name="RematchIntro" type="Node" parent="." unique_id=1651655003]
 script = ExtResource("6_intro")
+
+[node name="FluddSnatch" type="Node3D" parent="." unique_id=1771292001]
+script = ExtResource("13_snatch")
+metadata/_sms_note = "Pass 292: THE BOOS TAKE THE FLUDD (Jaysonn: 'something for mario missing fludd in the rematch fight'). Mario falls in wearing the pack (the scene's hidden Fludd shown as a prop -- he never has it, the Level's HasFludd stays off); after he lands, King Boo's Boos swoop in from the dark behind him, tug the pack off his back and fly up and away with it under King Boo's short laugh, while Mario jolts, looks back over his shoulder after them and pats his bare back (ma_fludd_taken); then the laugh and the look-about as before. When the fight is won (King Boo's WinSceneOver) the Boos bring the FLUDD back: the game's watergun item (FluddItem.tscn) carried down and let go in front of him; touch it for the pack. RematchIntro's Snatch / SnatchDelay switch it; the swarm, the camera, the clip, the sounds and the return have their knobs here."
 
 [node name="BombBooSpawner" type="Node3D" parent="." unique_id=21707022]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)

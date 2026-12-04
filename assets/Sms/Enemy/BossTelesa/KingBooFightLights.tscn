@@ -1,0 +1,96 @@
+[gd_scene load_steps=7 format=3 uid="uid://cplttj54t5pil"]
+
+[ext_resource type="PackedScene" uid="uid://d264kbfight" path="res://assets/Sms/Enemy/BossTelesa/KingBooFight.tscn" id="1_fight"]
+[ext_resource type="Script" uid="uid://dh26r8l4m8d0a" path="res://assets/Sms/SmsCharacterLight.cs" id="2_charlight"]
+[ext_resource type="Script" uid="uid://cv31s8n8pob11" path="res://assets/Sms/Enemy/BossTelesa/SmsCasinoLights.cs" id="3_casino"]
+[ext_resource type="Script" uid="uid://d0cagyalwmesq" path="res://assets/Sms/SmsGhostLight.cs" id="4_ghost"]
+[ext_resource type="Shader" uid="uid://dfjiobuy2umpt" path="res://assets/Sms/Enemy/BossTelesa/BossWallLit.gdshader" id="5_wallshader"]
+
+[sub_resource type="Environment" id="Env_casino282"]
+resource_name = "282: the casino's own dark -- no sky (the room is closed), a violet fill (the game's wall colour: the shade stays violet, nothing goes black; 282b: 0.65 from 0.5; 282c: 0.5 again -- Jaysonn: the table 'a little too bright'), ACES, a little glow on what is well over white (282b: 0.3 over 1.3 -- the gold stopped blooming; 282c: the marquee's bulbs and the beams bloom in it), saturation 1.1. 282c: a THIN HAZE (volumetric fog, density 0.015, white, no ambient in it) so the sweeps' and the follow spot's BEAMS show in the air -- 'flashy and casino like'; volumetric_fog_enabled off = the discs alone, no beams"
+background_mode = 1
+background_color = Color(0.02, 0.01, 0.045, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.52, 0.32, 0.6, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.5
+reflected_light_source = 1
+tonemap_mode = 3
+tonemap_white = 6.0
+glow_enabled = true
+glow_intensity = 0.3
+glow_bloom = 0.0
+glow_hdr_threshold = 1.3
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.015
+volumetric_fog_albedo = Color(1, 1, 1, 1)
+volumetric_fog_emission = Color(0, 0, 0, 1)
+volumetric_fog_emission_energy = 0.0
+volumetric_fog_gi_inject = 0.0
+volumetric_fog_anisotropy = 0.35
+volumetric_fog_length = 128.0
+volumetric_fog_detail_spread = 2.5
+volumetric_fog_ambient_inject = 0.0
+volumetric_fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_saturation = 1.1
+
+[node name="KingBooFightLights" instance=ExtResource("1_fight")]
+metadata/_sms_note = "282: KING BOO'S CASINO LIT THE GODOT WAY, beside the game's painted room -- this scene INHERITS KingBooFight.tscn (every edit there follows) and swaps the light: a dark violet room (no sky, a dim violet fill), one steep warm CHANDELIER (the DirectionalLight3D: real shadows off the drum, off Mario, off King Boo's fruit and the slot machine), the game's three painted drifting spots turned into three REAL SWEEPING SPOTLIGHTS (CasinoLights: red, amber, violet, each on its own slow round, up the star wall and across the table, over whoever stands there), King Boo's glow as a light that rides with him (BooLight), the wall and the ceiling shaded (the wall keeps a share of its painted picture and its gold stars glint so it never goes black), the roulette discs' marble glossy, their gold trims metal, their felt matte (CasinoLights' materials), Mario lit the stylised way (MarioLight, 276). The fall through the shattered table lands in the LIT rematch (RematchExit -> RematchArenaLights.tscn). F6 this, then F6 KingBooFight.tscn, for the two side by side. Knobs: the Environment (the fill's colour and strength, glow, saturation), the DirectionalLight3D, CasinoLights (the sweeps' colours, energy, size, speed, where they hang; the discs' finishes), BooLight (energy, range, colour, breath), KingBooArena > BossWall > Lit (WallSelfLit, StarGlow, the ceiling)."
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = SubResource("Env_casino282")
+
+[node name="DirectionalLight3D" parent="." index="1"]
+transform = Transform3D(-1, 0, 0, 0, 0.374607, 0.927184, 0, 0.927184, -0.374607, 0, 30, 0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 0.7
+light_volumetric_fog_energy = 0.0
+light_specular = 0.3
+light_angular_distance = 3.0
+shadow_enabled = true
+shadow_opacity = 0.7
+directional_shadow_mode = 0
+directional_shadow_max_distance = 120.0
+directional_shadow_fade_start = 0.9
+metadata/_sms_note = "282: the CHANDELIER -- the room's key light, warm, 68 deg up (its light runs toward +z: it comes from over the fight camera's side, so what faces the camera is lit and the shadows fall away from it; steep enough that the drum's shadow stays short, slanted enough that the drum's marble side takes some of it), real shadows (one orthogonal map over the room: the room is 66 m across, the camera never 120 m from anything). 282b (Jaysonn: the table 'too light and dark'): 0.85 from 1.15, a 3-degree lamp so the shadows' edges are soft, shadow_opacity 0.7 so a shadow darkens rather than blacks, specular 0.3 so the marble takes no hot spot. 282c (the table 'a little too bright'): 0.7; no fog from it (light_volumetric_fog_energy 0: a directional light would whiten the whole haze -- the beams are the sweeps' and the follow spot's). The game's room has no shadows: RoomCastsShadows on BossWall stays off so this light comes through the ceiling."
+
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0.906308, 0.422618, 0, 0.422618, -0.906308, 0, 20, 0)
+light_color = Color(0.85, 0.74, 1, 1)
+light_energy = 0.4
+light_volumetric_fog_energy = 0.0
+light_specular = 0.1
+shadow_enabled = false
+metadata/_sms_note = "282: the FILL -- a cool, low light from the fight camera's side (25 deg up, toward +z), no shadows: the marble drum's side and whatever faces the camera stay readable where the chandelier only grazes them (a casino's bounce off the table). It lights Mario too (no shadow map: no self-shadowing). 282b: 0.5 from 0.35, a notch paler, so the drum's dark side lifts. 282c: 0.4 (the table 'a little too bright'); no fog from it. Off = the chandelier, the fill colour and the sweeps alone."
+
+[node name="BossWall" parent="KingBooArena"]
+SpotStrength = 0.0
+LitRoom = true
+WallAlbedoTint = Color(1, 0.8, 0.45, 1)
+WallShaderLit = ExtResource("5_wallshader")
+
+[node name="RematchExit" parent="KingBooArena"]
+ArenaScene = "res://assets/Sms/Rematch/RematchArenaLights.tscn"
+
+[node name="MarioLight" type="Node3D" parent="."]
+script = ExtResource("2_charlight")
+ShadeSource = NodePath("../KingBooArena/Roulette01/Model/Node/Skeleton3D")
+ShadeBatches = "Mesh"
+metadata/_sms_note = "282: Mario lit the STYLISED way (276): the chandelier's shadow map never touches his body (his meshes on layer 2, which the chandelier and the sweeps skip; the sweeps light that layer with shadowless twins), his own CharacterSun copies the chandelier, shadow-only copies of his meshes throw his shadow on the table, a ray from his chest toward the light against the middle disc's drum tells his shade (at its foot, on the far side: 0.7 of the light)."
+
+[node name="CasinoLights" type="Node3D" parent="."]
+script = ExtResource("3_casino")
+metadata/_sms_note = "282: THE LIGHT SHOW -- three real spotlights (red, amber, violet: the game's three painted spot colours) hung 42 m up on an 8 m ring (MountHeight, MountRadius), each swinging round the room on its own period (20 / 28 / 31 s, the game's three texture animations) while its disc climbs the star wall and comes back down over the table (13 / 17 / 23 s), throwing shadows; Mario is lit by their shadowless twins. And the finishes: the discs' marble, gold, felt (painted, 282b), the stars; King Boo's slot machine, black in the game's swatch, a glossy LACQUER so it reads under real light. 282c (Jaysonn: 'flashy and casino like'): the sweeps' discs crisper and stronger (SweepEdgeSoftness 0.6, SweepEnergy 75) with their BEAMS in the room's haze (SweepBeam; the Environment's volumetric fog); and THE SLOT MACHINE'S LIGHTS -- a marquee of chasing warm-white and red bulbs round the reels (BulbsAcross / BulbsDown, BulbBrightness, MarqueeChaseHz), two marquee glows pulsing on the frame (MarqueeGlowEnergy), a FOLLOW SPOT from the ring on the camera's side that tracks the machine wherever King Boo takes it (FollowSpotEnergy, FollowSpotAngleDeg, FollowSpotBeam; dark while the machine is away). SweepsOn off = the chandelier alone; SweepSpeed 0 = the discs stand still where they are; SlotLightsOn off = the machine plain; LitDiscs off = the game's materials. 291 (the 'dark lines where the light shines'): a disc on the table drew dark bands across it -- shadow acne from the lights' distance on a 16-bit shadow map; SweepShadowBias 0.15 and SweepShadowNormalBias 2 (Godot's 0.03 / 1) clear them on the sweeps and the follow spot."
+
+[node name="BooLight" type="OmniLight3D" parent="."]
+light_color = Color(0.75, 0.82, 1, 1)
+light_volumetric_fog_energy = 0.35
+light_specular = 0.3
+omni_range = 22.0
+omni_attenuation = 1.0
+script = ExtResource("4_ghost")
+Energy = 8.0
+metadata/_sms_note = "282: KING BOO'S GLOW AS A LIGHT -- a pale blue-white light riding with BossTelesa (a little under his middle), lighting the table under him and whoever comes near; out while he hides (IsHidden), back over FadeSeconds when he appears; a slow breath. No shadows (a ghost's light throws none). 282c: a little of it in the haze (light_volumetric_fog_energy 0.35): a faint glow round him in the air."
+
+[editable path="KingBooArena"]

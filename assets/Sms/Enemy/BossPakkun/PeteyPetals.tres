@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://d270peteypetals"]
+
+[ext_resource type="Shader" path="res://assets/Sms/Enemy/EnemyToonCutoutTwoSided.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://models/Eniemes/BossPakkun/pakkun_nuki3.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/Sms/models/toon_2_4i.png" id="3_toon"]
+
+[resource]
+resource_name = "_nuki1 (bosspaku_model.bmd): the petals and leaves -- form 0 with C0 (594, 242, 347), konst 1/2, pakkun_nuki3 cut out at alpha 128; cull NONE."
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/s0_k = 0.5
+shader_parameter/s1_form = 0
+shader_parameter/c0 = Vector3(2.3294, 0.949, 1.3608)
+shader_parameter/c1 = Vector3(0.6784, 0.6314, 0.6627)
+shader_parameter/c2 = Vector3(1, 1, 1)
+shader_parameter/base_tex = ExtResource("2_tex")
+shader_parameter/toon_tex = ExtResource("3_toon")
+shader_parameter/dirt = 0.0
+shader_parameter/sun_dir = Vector3(0.348, 0.87, 0.348)
+shader_parameter/sun_color = Vector3(1, 1, 1)
+shader_parameter/ambient = Vector3(0.502, 0.502, 0.502)
+shader_parameter/ambient_a = 0.196
+shader_parameter/shininess = 50.0
