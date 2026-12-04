@@ -17613,3 +17613,35 @@ is called alongside the existing FLUDD reset on respawn/warp so the slosh and ri
 **Verified** -- `tank290.gd` (GPU, 1080p): the tank's fill level and the shader's water level track together through a real spray (holding R
 drains both in step); the surface tilt changes under a burst of acceleration and relaxes back when Mario stops. Screenshots:
 `shots290/after_half_back.png` and `shots290/after_half_top.png` (the tank filled halfway, from the back and from above).
+
+### 290b -- the tank water sits in the POSED pot (code `2e58810`, 2026-12-03 PST)
+
+**Jaysonn**: "it looks like its still leaving the tank" -- with FLUDD stowed and posed, the 290 body (a cylinder on the tank's rest axis) poked
+out of the pot's side.
+
+`SmsTankWater` now builds the body from the tank SHELL'S OWN TRIANGLES (the mesh under `jnt_G_main`), rides that joint, and clips the surface to
+the pot's profile at the fill height, so the water is the pot's inside however FLUDD is posed. The slosh spring runs in WORLD space (the push
+Mario gives it, not the tank's tilted frame), capped at 18 deg (`SloshMaxAngle`), so a tilted pot cannot slosh its water out through the glass.
+
+**Verified** -- `tank290.gd`'s pot cases on the GPU (`shots290b/pot_full_side.png`, `pot_slosh_side.png`): the body stays inside the shell at full
+and under the hardest slosh, from the side and from above.
+
+### 291 -- the casino sweeps' DARK BANDS on the table (code `16a4eb0`, 2026-12-03 PST)
+
+**Jaysonn**: "the lights shining around the king boo fight have dark lines where the light shines."
+
+**Cause**: shadow ACNE from the sweeps' own shadow maps. The three sweeps and the follow spot hang 42 m up (`MountHeight`), their maps reach
+~45 m to the table, the shadow atlas is 16-bit, and Godot's default `shadow_bias` (0.03) is smaller than the depth step at that range, so the
+table shadowed ITSELF in stripes wherever a disc landed. Proved by subtraction: with the maps off (`SweepShadows` false) the lines are gone;
+with the beam (`SweepBeam` 0) or the volumetric fog off they stay. The depth bias is the cure: 0.1 is the least that clears the felt; the normal
+bias alone (2, 4) left a third of the bands; a 32-bit atlas alone did not clear them either.
+
+**Fix**: two knobs on `CasinoLights` (`SmsCasinoLights.cs`), pushed to the three sweeps AND the follow spot (and set on the follow spot as it is
+built): `SweepShadowBias` 0.15 (0..1) and `SweepShadowNormalBias` 2 (0..8). Trade-off: shadows under those lights start ~15 cm off their
+casters -- nothing on the table shows it. The `KingBooFightLights.tscn` CasinoLights note gained the sentence.
+
+**Verified** -- `lights291v.gd` (GPU, 1080p, the tree PAUSED for each compare so the table's spin and King Boo's bob do not count as bands;
+Godot's bias / the fix / the maps off as the reference; a pixel counts as banded when it is darker than the reference by over 12/255): the knobs
+read 0.15 / 2 on all four lights and reach them live; 16 m off a disc on the outer ring 2.6 % of the frame banded -> 0.0 %; from the fight
+camera's Eye at the worst moment of a 31 s round 2.3 % -> 0.0 %. Shots: `shots291/fix_close_{before,after,noshadow}.png`,
+`fix_eye_{before,after,noshadow}.png`, the pair `291_before_after.png`.
