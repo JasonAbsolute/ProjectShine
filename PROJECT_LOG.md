@@ -17686,3 +17686,44 @@ own camera; the fight without FLUDD; the hit (HitPoints 1) -> the win -> `WinSce
 carry; the item let go, down and sitting 3.5 m from him 0.02 m off his floor height; the touch -> `HasFludd` true and the seat shown again. After a
 miss: no prop, no snatch, King Boo straight on. The beat as a sheet: `shots292/292_sheet.png` (the drive's frames: `snatch_{fall,approach,grab,
 flyoff_a,flyoff_b,flyoff_c,lookabout,return_carry_25/50/75,return_landed,pickup}.png`).
+
+### 293 -- the Boos HOLD the FLUDD; the arm; the glide; the early cues (code `104a030`, 2026-12-04 PST)
+
+**Jaysonn** (after playing 292): "the boos flying away with fludd are not looking ike they are carryinging him very good or aligned. same with the
+outro. and marios left arm looks like hes bending it the wrong way. and we need to transition alittle better from that scene to the next. since its
+a bit hard cut? it just seems eraly silent. maybe i need to find a new song with a longer start up?"
+
+**What**: THE CARRY (`SmsFluddSnatch.cs`, the "The carry (293)" group). The pack HANGS UNDER the Boos from its TOP: `HolderCount` 3 Boos sit on it --
+one on the nozzle bell (`NozzleTop` 0.35 m up the nozzle), two on the tank's shoulders (`GripSide` 0.55 m out, `GripUp` 0.1 m) -- and the rest fly
+ESCORT beside and above (`EscortOut` / `EscortUp` / `EscortAhead`). The top and the centre are BONE points (`nozzle_center`, `jnt_G_main`): Godot's
+skinned-mesh AABBs are the rig's rest bounds and read the nozzle a metre too high. It comes away in its worn orientation, then SWINGS to hang straight
+down over `HangSettleSeconds` 0.6 (a slerp about the carry origin), LEANS `LeanDeg` 18 into the flight with speed and SWAYS `SwayDeg` 6 at `SwayHz`
+0.9; the orbit and the tumble are gone (`OrbitRevSeconds`, `PackTumbleDegPerSec` removed). The return at the win hangs the item the same way, the
+three holders in a row ACROSS the flight (`_spreadAcross`) because the fight camera looks along it. `SmsSnatchBoo.PlaceAt` gained a pitch
+(`HolderPitch` 25, the holders lean over their grip) and `Bottom` (the Boo's own underside, so a holder's seat clears the pack whatever `BooScale`).
+THE ARM: he said his LEFT arm, but the arm that reaches round and pats is his RIGHT (`jnt_arm_R1/R2`; the left only swings `L_BACK`) -- 292 bent the
+elbow with a body-axis `forward` 95 after an `up` -80 twist, which bent it backward and sideways, and put the hand at rig z -14, 3 cm INSIDE his shirt
+(the back surface is z -17..-20 at y 70-80, `bones293.gd`). The baker (`tools/anim/bake_anim.gd`) gained JOINT-OWN axes: `along` (the bone's own
+length), `hinge` (the elbow's real axis, cross(parent bone, this bone) as posed; `acc * X` when they are parallel) and `hinge_up/left/forward`; a
+bone's deltas are now an ORDERED list of turns applied in the written order, accumulated down the chain (`_pose_chain`). `fluddtaken_curves.py`: the
+upper arm adducts `forward` 8, twists `along` -95 (in), swings `left` 38 back (the pats +16); the forearm `hinge` 70 (the pats 58). Aimed by a read-back
+grid (`probe293_grid.py` + `rank293.sh`): the hand at rig (-10, 73.5, -17) on the back surface, the elbow at (-21.5, 75, -19), the bend the natural
+way. `ma_fludd_taken.tres` re-baked.
+THE CUT: a new `Phase.Handover` -- when the flight is done the snatch camera keeps the picture and GLIDES over `HandoverSeconds` 0.9 onto the intro's
+look-about camera: the eye lerped, the aim from the flight's point to the point on the target's line of sight at Mario's distance (eased at s*1.5),
+the fov lerped; `SmsRematchIntro.PlaceCam` leaves `Current` alone through it; `EndHandover` then hands over as before. 0 = the old cut. A plain
+`Transform3D.InterpolateWith` looked off into the dark halfway.
+THE SILENCE: the default cue is unchanged (LookAbout, as 197: the Antasma rise is 7.5 s and from the landing its drop would fall in the look-about).
+Two earlier cues added to `BossMusicCues`: `Landing` (the song under the landing) and `Snatch` (under the Boos' entrance); the intro fires them where
+they fall and records `_earlyCueAt` on `_t` (`_sinceReveal` stands still through the snatch), and the look-about SUBTRACTS the lead (`MusicLeadSeconds`;
+`FightCueSeconds - lead`; `PlannedFightAt += lead`) so the fight still lands on its beat. Set `KingBoo.BossMusicCue = Landing` for the song under the
+whole stretch, or a new song with a ~12.5 s rise on LookAbout. THE TEAR: `TearSe` `MSD_SE_MA_HAT_STOLEN` as the pack comes off.
+
+**Verified** -- `snatch293.gd` (GPU, 1080p, six runs; the last 71 checks, 0 fails): no music under the snatch with the LookAbout cue; the three holders
+on the pack's top at the tug (0.46-0.56 m from the top point, at its height or over, none on his cap); the flight at 0.4 s (the pack still worn,
+settling) and 1.4 s (hung straight down, the holders over the top, the escorts beside); the return at 50 % the same; the arm probes (`s293_arm_back /
+arm_side / arm_pat`: the elbow bent the natural way, the glove on his back); the handover: state 8, the camera's distance to the look-about camera
+falling under 15 % of its start by the end, Mario in frame through the glide, `MusicLeadSeconds` 0; a third load with `BossMusicCue = Landing`: the
+music started at the landing, the look-about counted a lead of 4.97 s and planned the fight at 10.98 s of the song (FightCueSeconds 7.5). The pass as
+a sheet: `shots293/293_sheet.png` (the drive's frames: `s293_{fall,approach,grab,flyoff_a,flyoff_b,flyoff_c,arm_back,arm_side,arm_pat,handover_mid,
+lookabout,return_carry_25/50/75,return_close,return_landed,pickup}.png`).

@@ -2135,7 +2135,7 @@ scene and shader loaded and drawn once at boot under a "Loading..." cover, the c
   hit on the Rematch boss no longer freeze (the PC: 1.4 s and 1.9 s before, under 50 ms now). Knobs on the SmsWarmup autoload (Enabled, LoadingText,
   the lists). Skipped in headless runs. The PC (192.168.1.222) is on this branch, built.
 
-### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST, 290 added 2026-11-30, 290b + 291 added 2026-12-03, 292 added 2026-12-04 (Kiro; pushed by Kiro 2026-12-04 at his word "push to pc") -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-292) -- Petey Piranha, passes one to nine; the plaza lit; the hour, on T; King Boo's two rooms lit; the casino's blue silhouette bug; the slot machine throw; the HD textures; the video's menus; Mario's colours on the HD atlas; FLUDD's tank water (in the posed pot); the casino sweeps' dark bands; the Boos take the FLUDD in the rematch
+### #21 -- DONE 2026-12-04 -- https://github.com/JasonAbsolute/ProjectShine/pull/19 (SQUASH-merged by Jaysonn as bac45fe on main) -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST, 290 added 2026-11-30, 290b + 291 added 2026-12-03, 292 added 2026-12-04 (Kiro; pushed by Kiro 2026-12-04 at his word "push to pc") -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-292) -- Petey Piranha, passes one to nine; the plaza lit; the hour, on T; King Boo's two rooms lit; the casino's blue silhouette bug; the slot machine throw; the HD textures; the video's menus; Mario's colours on the HD atlas; FLUDD's tank water (in the posed pot); the casino sweeps' dark bands; the Boos take the FLUDD in the rematch
 SMS 268: Jaysonn: "lets start the next boss battle of petey piranha". His room (the game's biancoBoss: the inside of the big windmill -- map, collision,
 sky) and Petey in it, ripped from the disc with MeltyTool on the PC: the fall-in, the wait with his head homing on Mario, the pivot, the bite (Mario
 thrown), the vomit's clips with the mouth weak point read out. A sixth Level Select poster, "Petey Piranha". New: assets/Sms/Enemy/SmsBossPakkun.cs,
@@ -2294,3 +2294,24 @@ tools/anim/fluddtaken_curves.py. Still open: the seagulls (not yet, per Jaysonn)
   the camera group CamSide / CamHeight / CamFov / CamFollow / CamFovMax, the sounds, the return group) and RematchIntro's Snatch tick box and
   SnatchDelay; Mario's clip is ma_fludd_taken in his AnimationPlayer (scrub it in the Animation panel).
   The PC (192.168.1.222) is on feature/petey-268 (last pulled at `685f079`; pull to `8e16abe` + this file's commit): F6 the four scenes above, then the rematch for 285 / 285b / 285c / 285d / 287 and its intro + win for 292, then either casino for 286 and 291, then CharacterSelect.tscn for 288 and the colours for 289, and FLUDD's pot for 290 / 290b.
+
+### #22 -- queued 2026-12-04 17:05 PST (Kiro; pushed by Kiro 2026-12-04 at his word "pc is on you can push it to the pc") -- PUSH ONLY for now (SMS 293) -- the Boos HOLD the FLUDD; Mario's arm; the glide; the early music cues
+SMS 293 (branch feature/snatch-293, off main at bac45fe): Jaysonn, after playing 292: "the boos flying away with fludd are not looking ike they are
+carryinging him very good or aligned. same with the outro. and marios left arm looks like hes bending it the wrong way. and we need to transition
+alittle better from that scene to the next. since its a bit hard cut? it just seems eraly silent." The pack now HANGS UNDER the Boos from its top:
+three sit on it (one on the nozzle bell, two on the tank's shoulders), the rest fly escort; it swings to hang straight down as it comes away, leans
+into the flight and sways. The return at the win is hung the same way, the three in a row across the flight. Mario's reaching arm (his RIGHT -- the
+one that pats; the left only swings) rebuilt on joint-own axes: twisted in, the elbow hinged the natural way, the glove on his back surface instead
+of 3 cm inside his shirt. The snatch camera GLIDES onto the look-about camera over 0.9 s instead of cutting. Two earlier music cues (Landing, Snatch)
+on KingBoo's BossMusicCue, the look-about counting the lead so the fight still lands on its beat; the default is still LookAbout. The tear plays the
+hat-stolen sound. Changed: assets/Sms/Rematch/SmsFluddSnatch.cs, SmsRematchIntro.cs, SmsKingBooRematch.cs, tools/anim/bake_anim.gd,
+tools/anim/fluddtaken_curves.py, assets/Mario/Anims/ma_fludd_taken.pose.json + .tres.
+  Commits: `104a030` SMS 293 (code), then this file's commit.
+  To try: PRESS BUILD first (C# changed). F6 assets/Sms/Rematch/RematchArenaLights.tscn (or RematchArena.tscn) and watch the intro: the Boos settle
+  onto the pack's top, it comes away hanging under them and swings straight down, the others fly alongside; Mario reaches round with his right arm
+  (the elbow bends the natural way now) and pats his back; the camera slides from the side view onto the look-about instead of cutting. Win the fight:
+  the three Boos bring the item back hanging under them the same way. Knobs: the FluddSnatch node's group "The carry (293)" (HolderCount, GripUp /
+  GripSide / GripBack, HolderPitch, NozzleTop, HangSettleSeconds, EscortOut / EscortUp / EscortAhead, LeanDeg, SwayDeg, SwayHz), HandoverSeconds (0 =
+  the old cut), TearSe. The silence: pick the KingBoo node and set BossMusicCue to Landing (the song starts under the landing; the fight still hits its
+  beat) or Snatch (under the Boos' entrance); or keep LookAbout and find a song with a ~12.5 s rise (Antasma's is 7.5 s).
+  The PC (192.168.1.222) was on main at `bac45fe`; Kiro moves it onto feature/snatch-293 at this file's commit.
