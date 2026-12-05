@@ -17825,3 +17825,69 @@ landing and pickup chime all as before. A fourth load with `FlyOffSeconds` 2.0, 
 pass as a sheet: `shots295/295_sheet.png` (ten beats from the game's camera); the whole clip frame by frame: `shots295/s295_strip_cam.png` (the game's
 camera) and `s295_strip_close.png`, and the viewer's `view295/n_{side,back,front34}.png` (the drive's frames:
 `s295_{strain,tear,lookback,hopturn,reach1,reach2,yearn,sag,flinch,scaredhop,guard,lookabout,...}.png`).
+
+### 296 -- the look-about and the battle stance as whole-body clips; King Boo comes up out of the floor on one smooth path (code `2f91a1e`, 2026-12-05 PST)
+
+**Jaysonn**: "that looks so good. im amazed by it. i would like you to give that expession to the look around and battle stance animations also. and since
+you did a good job with that can you make king boo  appearing from the ground look a bit more smooth?"
+
+**What**: THE LOOK-ABOUT (`ma_lookabout`, still 2.0 s, so the music's cue and the fight's start do not move; `tools/anim/lookabout_curves.py` re-written with
+295's baker tools). 207's clip turned the head, the chest and the arms on a body that never moved; now the whole body looks, all of it in the clip: 0.00 the
+laugh's JOLT (a quick duck, the hands snatched up); 0.16 the head WHIPS to his RIGHT and up, the chest and the hips after it with less of the turn, the right
+foot stepped out and back onto it; 0.52 a second look that way, higher; 0.78 the slower SEARCH round to his left as the weight rolls across onto a step of
+the left foot, the right heel peeling, a peer down and out; 1.52 the FRONT, straightening, the feet stepping back in (left, then right), the idle on the last
+frame. RIGHT first because of the camera: after the snatch its side camera is 7 m off his right and glides round that side onto the look-about camera over
+the first 0.9 s, so his face turns TO it (left first showed the back of his head). The heading never turns (his "no whole-body rotation" of 199 / 207: the
+head leads, the chest follows about 0.15 s later with 40 % of the turn, the feet step), no head roll, the hunch a 0.15 s flinch. An arm is a direction in
+the chest's frame (so a guard stays in front of the chest as it turns) plus an elbow bend and a twist; the two arms are never keyed alike. Against his
+earlier "relaxed arms": the arms are active now (a guard on each look) and he takes four steps. THE STANCE (`tools/anim/stance_curves.py`, new; the POSE is
+262d's, fitted to his sprite sheets, untouched -- only motion is added). `ma_battle_stance_in`, 0.90 s (was 0.45): a dip, a JUMP (off the floor 0.15 s, the
+centre 18 units up at 0.29 s, the feet tucked 26 and 31 units, the fists whipping up), the landing at 0.44 s sunk well through the pose and sprung back,
+the loop's own motion faded in under the settle so its last frame is the loop's first moving as it moves. `ma_battle_stance`, 2.0 s (was 0.9): a fighter's
+bounce in four beats, the pose the top of each -- a bounce (7.0 units), a deeper wind-up (8.5), a small HOP off it (both feet off the floor 0.82..1.06 s),
+the landing sunk through (9.5), a small one (5.5) with a quick shake of the lead fist; the chest and the fists a beat after the hips, the rear heel popping,
+the lead fist rolling forward on each sink. The centre's height is one curve in each clip and the loop's curves are periodic, so there is no corner in the
+speed at a take-off, a landing or the seam. Neither clip's length times anything: the stand-off lasts as long as King Boo's rise, laugh and dive, and the
+fight starts `FightCueSeconds` after the music's start. THE WIRING (`SmsRematchIntro`): `ClipsOwnFeet` (on) sets `Mario.SmsDemoOwnFeet` after each play, so
+the idle's foot planting does not lay a peeled heel flat or hold a hop down; it lasts through the stance held after the cutscene until the first input, and
+a hit in the held stance clears it (`Mario.cs`). `StanceVoice` (on) = his jump call into the stance; off he hops in without a word. The steps sound
+(`SmsMarioSound.PortClips`: the look-about's four, the drop-in's push-off and two landings, the loop's soft hop). `StanceLookFloor` (4 m): in the stance his
+head follows King Boo (175's head-look, which REPLACES the clip's head) no lower than 4 m over the floor at King Boo's spot. He is under the stone through
+the tell and after his dive, and following him down there had Mario's head 34 to 45 degrees under level: the cap's brim came down into the raised lead fist
+and his face was hidden from the camera for the first second of the stand-off. This was 262's too; found here by replaying the head-look on the baked
+clips. -10 = the old way. KING BOO'S RISE (`SmsKingBooRematch`). Measured first (`riseprobe296.gd`): 198's cross-fade melted the tell's wait pose into the
+appear clip, so he showed WHOLE IN MID-AIR at the hover height, dipped 2.4 m and leapt -- he never came out of the floor -- and 182's damp bent the leap's
+speed where the body passed the hover (30 m/s to 16 in one frame going up, 13 to 22 coming down). Now the appear clip CUTS in (he is under the stone) and
+the body joint follows a monotone-cubic path, the node placed against the clip's own lift as each pose is applied (`AnimationMixer.mixer_applied`: no frame
+of lag): from `RiseStartDepth` 5 m under the floor (the top of his head just under the stone), swelling up out of the glow, launching, slowing into the
+leap's top (the hover + 4.44 m, as before), floating back down, a soft dip of `RiseSettleDip` 0.5 m as the crown lands, and to rest. The clip's spin,
+stretch and crown play as they did; the rise is as long as it was. The same path serves the intro's surface, the fight's spawn rise (the slot machine
+rides the path's climb: 285's node follow would have it start high and come down) and the ambush's eruption; his glow and stars are re-placed after the
+node moves. `RiseSmooth` off = 182's leap, still cut in.
+
+**Verified** -- `drive296.gd` (GPU, 1080p, the real intro at game speed, eight runs; the last 146 checks, 0 fails; three loads: the defaults with the snatch,
+every new knob off, and a hit in the held stance). THE LOOK-ABOUT, read every frame: 2.00 s at its own pace, the music's cue on its first frame; no snap
+into it (the head 0.001 m from the frame before); the heading moves 0.00 degrees; the head 78 degrees to his right first, then 78 to his left, the front by
+1.9 s; at 0.40 s the camera is 82 degrees round to his right and his face 78 -- within 38 degrees of it from 0.36 to 0.66 s; the feet the clip's (the foot
+planting's weight 0.00 from 0.5 s); the right foot 9.0 units out, the left 10.0, each lifted 4.3 to 5.6 units, both back under him at the end; the hips
+duck 7.4 units at the laugh and ride 9.5 low; the head's top speed between two frames 2.23 m/s (the jolt); 4 step sounds, no voice. THE STANCE: the drop-in
+hands over to the loop once with the head and the lead fist 0.000 m apart across it; a dip of 8.8 units, the hips 18.0 up, the feet 26.0 and 31.0 off the
+floor, the hips 19.0 under standing at the landing's bottom (the pose 9.95); the loop's hop lifts the lead foot 3.8 units and the rear 11.4 at 0.94 s; the
+hips travel 14.5 units (262's bob was 2); the seam 0.0007 m, the head's top speed in the loop 1.27 m/s; the push-off, his jump call and the two landings
+sound, 6 soft step sounds over two rounds; his head never under 2 degrees over level in the stand-off (the landing's dip: the head-look runs a beat behind
+the chest), 15 over at the tell's end, up to 31 on King Boo at his leap's top (with `StanceLookFloor` -10: 45 under, 34 under at the tell's end). The fight
+starts 7.52 s after the music's start (`FightCueSeconds` 7.5); 2.6 s into the fight with no input he is still in the loop, still hopping, the foot planting
+out; the first push of the stick ends it (the tree back, his feet the idle's again, the planting's weight 0.90); a hit instead (HP 8 to 7) ends it the same
+way. KING BOO, read every frame of the appear clip (196 frames, the intro's surface and the fight's spawn alike): under the stone through the tell (the body
+joint 6.56 to 7.32 m under); 4.99 m under on the clip's first frame; what is drawn is the path to 0.000 m; no step down on the way up (the old cross-fade:
+2.4 m); the top 12.94 m (the hover 8.50 + 4.44) 0.40 s into the clip; the dip 0.50 m under the hover (the old bounce: 1.28); at rest at 8.50; the biggest
+change of speed from one frame to the next 5.7 m/s per 1/60 s (the old leap: 14.5), 49 m/s up at most, 15 down. Knobs off: the foot planting stays on over
+the clips (its weight 1.00), no jump call (his three steps still sound), 182's leap (the path used in 0 of 196 frames, the top 12.95 m, the end 8.50). The
+ambush's eruption on the path: `riseprobe296.gd` run d. THE CLIPS in numbers (`clipprobe295.gd`, his mesh's own head, cap, trunk, hands and soles against
+every baked frame): no sole under the floor; with the head-look replayed on the clips (`look=`, 12 m ahead), the lead fist 11.0 to 12.3 units into the
+head's proxy and the forearm 6.9 to 8.2 when he looks 7.3 m under the floor, against 5.9 to 7.4 and 0 to 1.9 on the 4 m point (the clips' own head, as
+baked and viewed: 7.0 to 7.9 and 0 to 1.6); the brim in the fist and its absence are in `view296/hl_loop_front34.png` and `g_loop_front34.png`. The baker's
+regression (`regress295.sh`): the three clips and 295's `ma_fludd_taken` re-bake from their scripts to 0.0000 degrees. The snatch's regression: 295's drive
+with its look-about feet check made 296's (`snatch296r.gd`), 116 checks, 0 fails on the final build. Sheets: `shots296/296_rise.png` (before and after,
+1/30 s a cell), `296_look.png` and `296_stance.png` (the game's own camera), `s296h_{look_cam,stance_cam,standoff,spawn}.png`; the clips frame by frame:
+`view296/li_*`, `sd_*`.

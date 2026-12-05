@@ -2295,7 +2295,7 @@ tools/anim/fluddtaken_curves.py. Still open: the seagulls (not yet, per Jaysonn)
   SnatchDelay; Mario's clip is ma_fludd_taken in his AnimationPlayer (scrub it in the Animation panel).
   The PC (192.168.1.222) is on feature/petey-268 (last pulled at `685f079`; pull to `8e16abe` + this file's commit): F6 the four scenes above, then the rematch for 285 / 285b / 285c / 285d / 287 and its intro + win for 292, then either casino for 286 and 291, then CharacterSelect.tscn for 288 and the colours for 289, and FLUDD's pot for 290 / 290b.
 
-### #22 -- queued 2026-12-04 17:05 PST, 294 added 2026-12-04 18:20 PST, 295 added 2026-12-04 22:30 PST (Kiro; pushed by Kiro 2026-12-04 at his word "pc is on you can push it to the pc") -- PUSH ONLY for now (SMS 293 + 294 + 295) -- the Boos HOLD the FLUDD; Mario's arm; the glide; the early music cues; the snatch's beats and sounds, the thrown landing's thud, the pickup chime; Mario ACTS the snatch (the whole body, in his clip)
+### #22 -- queued 2026-12-04 17:05 PST, 294 added 2026-12-04 18:20 PST, 295 added 2026-12-04 22:30 PST, 296 added 2026-12-05 01:30 PST (Kiro; pushed by Kiro 2026-12-04 at his word "pc is on you can push it to the pc", 296 on 2026-12-05 at "can you push it to the pc?") -- PUSH ONLY for now (SMS 293 + 294 + 295 + 296) -- the Boos HOLD the FLUDD; Mario's arm; the glide; the early music cues; the snatch's beats and sounds, the thrown landing's thud, the pickup chime; Mario ACTS the snatch (the whole body, in his clip); the look-about and the battle stance as whole-body clips, King Boo up out of the floor on one smooth path
 SMS 293 (branch feature/snatch-293, off main at bac45fe): Jaysonn, after playing 292: "the boos flying away with fludd are not looking ike they are
 carryinging him very good or aligned. same with the outro. and marios left arm looks like hes bending it the wrong way. and we need to transition
 alittle better from that scene to the next. since its a bit hard cut? it just seems eraly silent." The pack now HANGS UNDER the Boos from its top:
@@ -2352,3 +2352,25 @@ assets/Mario/Anims/ma_fludd_taken.pose.json + .tres.
   stands). The performance itself: edit the numbers in tools/anim/fluddtaken_curves.py (the beats' times, the jumps' heights, each arm's keys), run it and
   re-bake (the two commands are in its header), or key ma_fludd_taken in the Animation panel; if a beat's time moves, FlyOffSeconds / LaughAt and the
   clip's sounds (SmsMarioSound.PortClips) move with it.
+SMS 296 (same branch; added 2026-12-05, pushed by Kiro): Jaysonn: "that looks so good. im amazed by it. i would like you to give that expession to the look
+around and battle stance animations also. and since you did a good job with that can you make king boo  appearing from the ground look a bit more smooth?".
+The look-about (ma_lookabout, still 2.0 s) is a whole-body performance now: the laugh's jolt, the head whipped to his RIGHT with a step out (the camera
+comes in round that side, so his face turns to it), a second look, the slower search round to his left with the weight rolled across onto another step,
+back to the front, the feet stepping in. The body's heading never turns and the head does not roll. He JUMPS into the battle stance (0.9 s) and the stance
+is a fighter's bounce with a small hop (2.0 s a round); the pose itself is the one from his sprite sheets. His steps and a jump call sound. King Boo now
+comes up OUT OF THE FLOOR on one smooth climb -- before, he showed whole in mid-air, dipped and leapt -- in the intro, at the fight's start and after an
+ambush; the rise is as long as it was and the music's cue is untouched. In the stance Mario's head no longer follows King Boo down through the floor (the
+cap's brim was dropping into his raised fist and hiding his face). Changed: assets/Mario.cs, assets/Sms/Rematch/SmsKingBooRematch.cs,
+assets/Sms/Rematch/SmsRematchIntro.cs, assets/Sms/Sound/SmsMarioSound.cs, tools/anim/lookabout_curves.py, tools/anim/stance_curves.py (new),
+assets/Mario/Anims/ma_lookabout + ma_battle_stance + ma_battle_stance_in (.pose.json + .tres), assets/Mario/Anims/README.md.
+  Commits: `2f91a1e` SMS 296 (code), then this file's commit.
+  To try: PRESS BUILD first (C# changed). F6 RematchArenaLights.tscn and watch the intro after the Boos take the pack: King Boo laughs and Mario jolts,
+  whips round to his right, looks again, searches round to his left, comes back to the front; on the cut he jumps into the stance and keeps bouncing,
+  with a little hop, while King Boo pushes up out of the glowing floor, climbs, floats back down and settles. Leave the stick alone when the fight starts:
+  he keeps bouncing until the first input. Knobs on the RematchIntro node: ClipsOwnFeet (on: these clips move his feet themselves; off pins them flat),
+  StanceVoice (his jump call into the stance), StanceLookFloor (4: how low, in metres over the floor at King Boo's spot, his head follows King Boo; -10 =
+  down through the floor as before). On the KingBoo node: RiseSmooth (off = the old leap), RiseStartDepth (5: how far under the floor his body starts;
+  deeper = he takes longer to show), RiseSettleDip (0.5: the soft dip under his hover height at the end; 0 = none). The performances themselves: edit the
+  numbers in tools/anim/lookabout_curves.py / stance_curves.py, run the file and re-bake (the commands are in each header), or key the clips in the
+  Animation panel; if a step's time moves, its sound in SmsMarioSound.PortClips moves with it. The look-about must stay 2.0 s (the music's cue counts from
+  its first frame); the stance clips can be any length.
