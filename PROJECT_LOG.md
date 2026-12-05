@@ -17727,3 +17727,46 @@ falling under 15 % of its start by the end, Mario in frame through the glide, `M
 music started at the landing, the look-about counted a lead of 4.97 s and planned the fight at 10.98 s of the song (FightCueSeconds 7.5). The pass as
 a sheet: `shots293/293_sheet.png` (the drive's frames: `s293_{fall,approach,grab,flyoff_a,flyoff_b,flyoff_c,arm_back,arm_side,arm_pat,handover_mid,
 lookabout,return_carry_25/50/75,return_close,return_landed,pickup}.png`).
+
+### 294 -- the snatch's beats and sounds; the thrown landing's thud; the pickup chime (code `40c08b4`, 2026-12-04 PST)
+
+**Jaysonn**: "when mario is thrown from the wind attack he makes no sound when landing. it should use the sound when mario is thrown landing sound. like when a
+pianta throws him. also we need some better sounds of the boos taking fludd away i think sunshine has some sounds we could use for that. and lets have it so
+when the boos take fludd he turns to them reaching out for fludd and then hears king boo and turns around to him that way we can keep the music queue the same
+but give this a more natural and cinematic battle. so when king boo laughs mario turns back around" -- and "fludd needs his pick up sound at the end of the fight".
+
+**What**: THE BEATS (`SmsFluddSnatch.cs`, the "Mario (294)" group; `TurnToBoos` on). As the pack lifts off Mario SPINS ROUND to his right to face the Boos
+(`TurnAt` 0.12 s into the flight, over `TurnSeconds` 0.5 -- his body is the snatch node's, `SmsDemoFace` each frame) and REACHES OUT after it; King Boo's
+short laugh now comes `LaughAt` 1.0 s into the flight (not at the tear) and `TurnBackDelay` 0.2 later he turns on round to his right again, back to King Boo's
+spot (the landing's facing), over `TurnBackSeconds` 0.55 -- a full circle, done before the swarm fades (the turn back is clamped to end 0.1 s before the
+flight does, so the look-about's own `SmsDemoFace` finds him already square: no snap). The music's cue stays the look-about's. The clip (`ma_fludd_taken`, 2.85 s
+now, `fluddtaken_curves.py` re-written, re-baked): the tug and the jolt as before; the HEAD LEADS each body turn over his right shoulder (-45, unwinding as the
+body comes round; the snap to -70 at the laugh, unwinding onto King Boo's spot); the REACH is the LEFT ARM'S -- after the half turn to the right it is the arm on
+the side camera's side (the right one, raised, hid behind his head) -- swung forward and up 100, drawn in 40, twisted 25, the elbow near straight, the chest
+LUNGING 12 after it, the face turned UP 50 to the pack 1-3 m over him (it rises nearly overhead), the right arm back 20 for balance; from the laugh the arm
+drops and everything is the idle by 2.4. Aimed by a read-back grid (`probe294_grid.py` / `rank294.sh`): raised steeper (130-150) this rig's short arm sat the
+glove against his head and read as a hand to the face; at 100 with the lunge the wrist is at (19, 86, 27) -- out ahead of his chin, clear of his face. 293's
+pat on the back is gone with the turn. THE SOUNDS: `SmsActorSound.ActorOf` gained `SmsFluddSnatch` -- 292 / 293 had called `Attach` and got null back (as the
+attacks had before 211): the Boos' appear / vanish and the hat-stolen tear had NEVER played; only King Boo's laugh (his own node) had. Now, each a knob: the
+Boos' whoops (`AppearSe`, the hotel Boo's) as a CHORUS -- one per Boo up to the pool's four, `AppearStagger` 0.09 s apart, the pitch spread `ChorusPitchSpread`
+0.08 across them -- as they come and (`GoneSe`) as they fade, the return's too; FLUDD's clasps RATTLE under the tug (`TugSes`, the four PO_GACHA clicks in turn
+every `TugRattleSeconds` 0.11); the tear is the hat-stolen sound (`TearSe`) with FLUDD's nozzle-off hiss (`PackOffSe`, PO_NOZZLE_OFF); King Boo's ESCAPE sweep
+(`FlySe`, BS_TELESA_ESCAPE) as they lift; the laugh (`LaughSe`) at `LaughAt`. Read-backs `TurnK`, `MarioFacing`, `LaughedAt`, `SoundsPlayed`. The lesser Boo's own
+flying sound (EN_TELESA_FLY) is a synth line the bake has no wave for. THE THROWN LANDING (`SmsMarioSound.OnThrownTouchdown`, called from `Mario.SmsTickThrown`
+at each bounce and `SmsThrownEndEnter`): soundMovement (MarioSound.cpp 218) plays MA_FALL_AFTER, the body's thud, each time the floor flag flips under
+THROWN_DOWN -- the two bounces and the last landing -- and the little damage grunt (MV03) at most once in 180 ticks (6 s); every thrower's (the wind's fling,
+a Pianta's TNpcThrow, the Cataquack's). The launch's MA_HANEAGARI is a sequence the bake has no wave for (still unported). THE PICKUP CHIME
+(`SmsMarioSound.OnGetItem` from `SmsNozzleItem.Take`): TMario::emitGetEffect's startSoundActor(0x1989) = MA_SHINING_EFF_CALM2 (resolved in mSound.asn; the
+chime that goes with the get sparkle whenever a nozzle item is taken, the helmet and the glasses too), BAKED with `sms_audio.py extract` (1.85 s) into
+`assets/Sms/Sound/Mario/` and in the table; the plaza's nozzle items chime too now (the sparkle scene's Sound slot had always been empty).
+
+**Verified** -- `snatch294.gd` (GPU, 1080p, five runs; the last 88 checks, 0 fails): the arrival chorus (4 whoops for 5 Boos, 0.09 s apart, pitches x0.96..1.04);
+3 GACHA clicks in the 0.45 s tug; the tear and the hiss together; no laugh at the tear; his body 51 % round at 0.37 s, to his RIGHT; facing the Boos (dot -1.00)
+by 0.7 s; the ESCAPE once; the reach: the left wrist 0.23 m ahead of the head bone, 0.04 m under it; the laugh at 1.1 s (LaughAt 1.0; the drive's shots stall a
+frame); on his way back round at 1.5 s; square to King Boo's spot (dot 1.00, TurnK 2.00) by 1.85 s and still at the hand-over; the vanishing chorus (4); the 293
+carry, handover and music checks all as before; the return's Boos whoop in and out (3 / 3); the pickup chimes (MA_SHINING_EFF_CALM2 in Mario's sound log);
+a throw as the wind flings him (SmsThrowMario at 85 u/tick): Thrown, two bounces, THROWN_END -- 3 FALL_AFTER thuds and the grunt once. One run logged two
+`Handle is not initialized` errors from `SmsKingBooRematch.MakeShineAhead`'s `PackedScene.Instantiate` at the second load (a Godot C# GC-handle flake at a
+scene reload; not seen in the other seven runs of 293 / 294, nothing of this pass's). The pass as a sheet: `shots294/294_sheet.png` (the drive's frames:
+`s294_{fall,approach,grab,turn_mid,flyoff_a,reach,reach_front,startle,flyoff_b,turnback_mid,faced_back,flyoff_c,handover_mid,lookabout,return_carry_25/50/75,
+return_close,return_landed,pickup,thrown_end}.png`).

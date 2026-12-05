@@ -2295,7 +2295,7 @@ tools/anim/fluddtaken_curves.py. Still open: the seagulls (not yet, per Jaysonn)
   SnatchDelay; Mario's clip is ma_fludd_taken in his AnimationPlayer (scrub it in the Animation panel).
   The PC (192.168.1.222) is on feature/petey-268 (last pulled at `685f079`; pull to `8e16abe` + this file's commit): F6 the four scenes above, then the rematch for 285 / 285b / 285c / 285d / 287 and its intro + win for 292, then either casino for 286 and 291, then CharacterSelect.tscn for 288 and the colours for 289, and FLUDD's pot for 290 / 290b.
 
-### #22 -- queued 2026-12-04 17:05 PST (Kiro; pushed by Kiro 2026-12-04 at his word "pc is on you can push it to the pc") -- PUSH ONLY for now (SMS 293) -- the Boos HOLD the FLUDD; Mario's arm; the glide; the early music cues
+### #22 -- queued 2026-12-04 17:05 PST, 294 added 2026-12-04 18:20 PST (Kiro; pushed by Kiro 2026-12-04 at his word "pc is on you can push it to the pc") -- PUSH ONLY for now (SMS 293 + 294) -- the Boos HOLD the FLUDD; Mario's arm; the glide; the early music cues; the snatch's beats and sounds, the thrown landing's thud, the pickup chime
 SMS 293 (branch feature/snatch-293, off main at bac45fe): Jaysonn, after playing 292: "the boos flying away with fludd are not looking ike they are
 carryinging him very good or aligned. same with the outro. and marios left arm looks like hes bending it the wrong way. and we need to transition
 alittle better from that scene to the next. since its a bit hard cut? it just seems eraly silent." The pack now HANGS UNDER the Boos from its top:
@@ -2314,4 +2314,21 @@ tools/anim/fluddtaken_curves.py, assets/Mario/Anims/ma_fludd_taken.pose.json + .
   GripSide / GripBack, HolderPitch, NozzleTop, HangSettleSeconds, EscortOut / EscortUp / EscortAhead, LeanDeg, SwayDeg, SwayHz), HandoverSeconds (0 =
   the old cut), TearSe. The silence: pick the KingBoo node and set BossMusicCue to Landing (the song starts under the landing; the fight still hits its
   beat) or Snatch (under the Boos' entrance); or keep LookAbout and find a song with a ~12.5 s rise (Antasma's is 7.5 s).
-  The PC (192.168.1.222) was on main at `bac45fe`; Kiro moves it onto feature/snatch-293 at this file's commit.
+  The PC (192.168.1.222) was on main at `bac45fe`; Kiro moved it onto feature/snatch-293 at `92851c1` (built, 0 errors).
+SMS 294 (same branch; added 2026-12-04, pushed by Kiro at Jaysonn's word): Jaysonn: "when mario is thrown from the wind attack he makes no sound when landing ...
+like when a pianta throws him"; "better sounds of the boos taking fludd away"; "when the boos take fludd he turns to them reaching out for fludd and then hears
+king boo and turns around to him ... so when king boo laughs mario turns back around"; "fludd needs his pick up sound at the end of the fight". As the pack lifts
+off Mario spins round to his right to face the Boos and reaches out after it (the left arm, his face up), King Boo's short laugh comes 1.0 s into the flight and
+he turns on round to King Boo's spot before they fade; the music's cue is untouched. The Boos whoop in and out as a chorus, FLUDD's clasps rattle under the tug,
+the tear has FLUDD's nozzle-off hiss with the hat-stolen sound, King Boo's escape sweep as they lift (the snatch node was never registered with the actor sound
+system: 292 / 293's Boo sounds had not played at all). A thrown Mario thuds at each bounce and the landing with a grunt (the game's FALL_AFTER / MV03) -- the
+wind's fling, a Pianta's throw, the Cataquack's. Touching a nozzle item chimes (the game's get-item chime, baked). Changed: assets/Mario.cs,
+assets/Sms/Rematch/SmsFluddSnatch.cs, assets/Sms/SmsNozzleItem.cs, assets/Sms/Sound/SmsActorSound.cs, SmsMarioSound.cs, SmsMarioSoundTable.cs,
+assets/Sms/Sound/Mario/MSD_SE_MA_SHINING_EFF_CALM2.wav (+ .import), tools/anim/fluddtaken_curves.py, assets/Mario/Anims/ma_fludd_taken.pose.json + .tres.
+  Commits: `40c08b4` SMS 294 (code), then this file's commit.
+  To try: PRESS BUILD first (C# changed). F6 RematchArenaLights.tscn and watch the intro: as the Boos lift the pack Mario spins round after them and reaches out,
+  King Boo laughs, he spins on round to face where the laugh came from, then the look-about as before -- and listen: the Boos' whoops coming in, the clasps
+  rattling as they tug, the tear's hiss, the escape sweep, the laugh, the whoops fading out. In the fight, get flung by the wind: a thud at each bounce and the
+  landing (the same for a Pianta's throw). Win and touch the FLUDD the Boos bring back: the get-item chime. Knobs: the FluddSnatch node's group "Mario (294)"
+  (TurnToBoos, TurnAt, TurnSeconds, TurnBackDelay, TurnBackSeconds -- the clip's reach is timed to the defaults) and "The sounds" (AppearSe / GoneSe /
+  AppearStagger / ChorusPitchSpread, TugSes / TugRattleSeconds, TearSe / PackOffSe, FlySe, LaughSe / LaughAt; "" = none).
