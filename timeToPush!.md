@@ -2295,7 +2295,7 @@ tools/anim/fluddtaken_curves.py. Still open: the seagulls (not yet, per Jaysonn)
   SnatchDelay; Mario's clip is ma_fludd_taken in his AnimationPlayer (scrub it in the Animation panel).
   The PC (192.168.1.222) is on feature/petey-268 (last pulled at `685f079`; pull to `8e16abe` + this file's commit): F6 the four scenes above, then the rematch for 285 / 285b / 285c / 285d / 287 and its intro + win for 292, then either casino for 286 and 291, then CharacterSelect.tscn for 288 and the colours for 289, and FLUDD's pot for 290 / 290b.
 
-### #22 -- queued 2026-12-04 17:05 PST, 294 added 2026-12-04 18:20 PST, 295 added 2026-12-04 22:30 PST, 296 added 2026-12-05 01:30 PST, 297 added 2026-12-05 03:50 PST (Kiro; pushed by Kiro 2026-12-04 at his word "pc is on you can push it to the pc", 296 on 2026-12-05 at "can you push it to the pc?", 297 the same day as this branch's routine) -- PUSH ONLY for now (SMS 293 + 294 + 295 + 296 + 297) -- the Boos HOLD the FLUDD; Mario's arm; the glide; the early music cues; the snatch's beats and sounds, the thrown landing's thud, the pickup chime; Mario ACTS the snatch (the whole body, in his clip); the look-about and the battle stance as whole-body clips, King Boo up out of the floor on one smooth path; his hands reach for FLUDD, the stance's light bounce, the camera glides to the stand-off
+### #22 -- queued 2026-12-04 17:05 PST, 294 added 2026-12-04 18:20 PST, 295 added 2026-12-04 22:30 PST, 296 added 2026-12-05 01:30 PST, 297 added 2026-12-05 03:50 PST, 298 added 2026-12-05 05:25 PST (Kiro; pushed by Kiro 2026-12-04 at his word "pc is on you can push it to the pc", 296 on 2026-12-05 at "can you push it to the pc?", 297 and 298 the same day as this branch's routine) -- PUSH ONLY for now (SMS 293 + 294 + 295 + 296 + 297 + 298) -- the Boos HOLD the FLUDD; Mario's arm; the glide; the early music cues; the snatch's beats and sounds, the thrown landing's thud, the pickup chime; Mario ACTS the snatch (the whole body, in his clip); the look-about and the battle stance as whole-body clips, King Boo up out of the floor on one smooth path; his hands reach for FLUDD, the stance's light bounce, the camera glides to the stand-off; his open hands drawn solid
 SMS 293 (branch feature/snatch-293, off main at bac45fe): Jaysonn, after playing 292: "the boos flying away with fludd are not looking ike they are
 carryinging him very good or aligned. same with the outro. and marios left arm looks like hes bending it the wrong way. and we need to transition
 alittle better from that scene to the next. since its a bit hard cut? it just seems eraly silent." The pack now HANGS UNDER the Boos from its top:
@@ -2393,3 +2393,15 @@ for the wrists), tools/anim/fluddtaken_curves.py, tools/anim/stance_curves.py, a
   leaves the top of the picture at his leap). In tools/anim/stance_curves.py, BOB (1.0: how much the stance moves; 0 = perfectly still, 2 = twice as
   much). In tools/anim/fluddtaken_curves.py, the HAND_L / HAND_R tables (where each hand's fingers and palm point at each moment) and HAND_MAX (55: the
   most a wrist may bend, in degrees). After changing a number in a tools/anim file, run the file and re-bake (the commands are in each header).
+SMS 298 (same branch; added 2026-12-05, pushed by Kiro): Jaysonn: "can you fix marios hands? it seems like there is wierd overlap? or masking? idk". His
+OPEN hands (the two gloves that are part of his body model) were drawn the see-through way, which has no notion of what is in front: a glove's far fingers
+showed across the back of the hand and one glove showed through the other. It was always so; 297's open, turned hands in the reaches and the look-about
+made it plain. They are drawn as solid surfaces now, like the rest of him, and they are still hidden when a fist or grip hand takes their place. Found on
+the way: while he flashes pink after a hit (and when frozen or covered in goop) the hidden open hand was drawn on top of his fists -- a run's fists with
+open fingers through them; fixed. One side effect: in the levels where his own model casts his shadow, his open hands cast a shadow now, as his fists
+do. Changed: assets/Mario.cs, assets/Sms/Fx/SmsBodyOverlay.cs, assets/Sms/Fx/BodyOverlay.tscn, assets/Sms/Fx/MarioFog.gdshaderinc,
+assets/Sms/Fx/MarioFogScissor.gdshader (new, with its .uid), assets/Sms/Fx/MarioFogAlpha.gdshader (a comment).
+  Commits: `ac1d9b9` SMS 298 (code), then this file's commit.
+  To try: PRESS BUILD first (C# changed). F6 RematchArenaLights.tscn. Watch his gloves as he jumps for the pack and as he looks around: each is one solid
+  glove, the near one in front of the far one. Then let King Boo hit him and run while he flashes pink: plain fists. Anywhere else his hands are open
+  they should look as they did, only solid. Knobs: none new.

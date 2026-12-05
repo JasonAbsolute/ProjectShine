@@ -17948,3 +17948,45 @@ half a unit (the left glove at his chest at 1.283 s, 2.6 against 1.9, four verti
 scripts in the repo, the pose scripts bake to the clips in the repo (0.0000 degrees), and 296's snatch script through 297's baker gives 296's clip exactly.
 Sheets: `report297/m1_reach_game.png` (the reaches before and after, the game's camera), `shots297/r297a_reach.png` (the reaches, 18 frames),
 `view297/r1_stance_loop.png` (the loop before and after), `shots297/s297d_glide.png` and `s297d_glide_cut.png` (the glide and the cut, the same moments).
+
+### 298 -- Mario's open hands are drawn solid: no glove showing through itself or the other, no open hand over a fist under the fog (code `ac1d9b9`, 2026-12-05 PST)
+
+**Jaysonn**: "can you fix marios hands? it seems like there is wierd overlap? or masking? idk"
+
+**What**: THE CAUSE. Looked for in the real game (`hands298.gd`; the clip viewer strips his script and with it the game's hand materials, so its strips
+cannot show this): the body mesh's two open-hand surfaces (`Mesh_0` surfaces 4 and 5, `_mat_head(5)` the right and `_mat_head(6)` the left) wear override
+materials that `setupHandSwaping` set to transparency ALPHA, so that `ApplyHandPose` can hide them with a zero albedo alpha while a fist or grip model is
+on the hand bone. A blended surface is drawn in the transparent pass, where nothing writes depth: a glove's triangles go down in mesh order whatever is
+nearer. So a glove's far fingers and far side were drawn across the back of the hand, and one glove through the other; and the open hands cast no shadow.
+It was always so, but the idle's half-curled hands at his sides hid it; 297 keyed the gloves open and turned in the reaches for the FLUDD, and the
+look-about holds them in front of him, close to the camera.
+THE FIX (`Mario.cs`): the two materials are alpha SCISSOR (`SmsOpenHandDraw`, threshold 0.5) -- an opaque draw with depth, like the rest of him. Alpha 1
+draws the whole glove, alpha 0 discards it, so the hiding works as it did. (Transparency DISABLED would not do: the hiding needs a material that reads
+alpha.)
+UNDER THE FOG (`SmsBodyOverlay.cs`), found on the way: while he flashes pink after a hit, is frozen or wears the goop, every body surface is swapped for a
+fog copy of its material, and the copy kept the albedo alpha it was made with (1). So under the fog the hidden open hand was drawn on top of whichever
+hand was selected: a run's fists with open fingers through them. `SyncAlbedo`, which already followed the base material's albedo texture (the eyes),
+follows its albedo COLOUR too -- only while the base is still the material the copy was made of (by instance id), so a surface some other code swapped
+(the cap off his head) is left as it was.
+THE FOG'S SHADER: `MarioFog.gdshaderinc` has a third static switch, `MARIO_FOG_SCISSOR` (writes ALPHA and ALPHA_SCISSOR_THRESHOLD; uniform
+`alpha_scissor`), the new `MarioFogScissor.gdshader` picks it with cull back, `BodyOverlay.tscn` carries it (`FogShaderScissor`). The overlay refuses,
+with its usual warning, scissor with no culling and scissor with alpha antialiasing (no variant for them; nothing of his uses either).
+SIDE EFFECT: where his own mesh casts his shadow (the levels without `SmsCharacterLight`; with it a shadow-only proxy casts for him from the mesh's own
+materials, unchanged) the open hands cast a shadow now, like his fists and the rest of him. Hidden, they cast none. No new knobs.
+
+**Verified** -- `hands298.gd` (GPU, the real intro in the arena; three 512 px close cameras at the game camera's place -- both hands, the left, the right
+-- with no TAA and no scaling; 36 samples of the snatch from 1.10 to 2.85 s, 20 of the look-about, 10 of the jump into the stance and the stance): on
+this build 12 checks, 0 fails; on 297's build the same drive fails 6 of the 12. MODES: the open-hand surfaces blended on 0 of the 57 samples with the open
+hands shown (297: 57 of 57); an open hand drawn under a fist or grip on 0 samples. CMP, at six moments (three of the reaches, three of the look-about):
+the game's frame against the same frame with the two surfaces swapped for fully opaque copies differs at 1 px at the most in any view, and a blended copy
+by up to 12608 px (4.8% of the view) -- on 297's build the game's frame WAS the blended one (up to 16880 px off the opaque one, 6.4%). (The copies are
+made ahead and swapped in as surface overrides: changing a material's transparency and drawing again in the same frame draws the same thing, the material
+flushes at the frame's end.) HURT: a hit in the held stance, then a run: the pink pulse on for 296 frames, 232 with the open hands and 64 with fists; the
+open hand over a fist on 0 frames, no hand at all on 0 (297: over both fists on all 66 of its fist frames); all 16 body surfaces take the fog, none
+skipped at Bind. DIRTY: under the goop the hands' fog copies are shown in the look-about and hidden in the stance.
+THE SHADOW PASS (`shadow298.gd`, a box over a floor under a sun, 8 checks, 0 fails): a scissor surface with alpha 1 is drawn and casts, with alpha 0 is
+neither drawn nor casts, and the same for the fog copy's shader; a blended one is drawn and casts nothing (297).
+297'S DRIVES on this build: the intro (`drive297.gd`: the glide, the cut, the knobs off, a hit in the stance) 226 checks, 0 fails; the snatch regression
+(`snatch297r.gd`) 124 checks, 0 fails; no clip changed. Mac build 0 errors.
+Sheets: `report298/298_gloves.png` (a reach and the look-about: the gloves blended as 297 drew them against the game now, the same frames),
+`report298/298_hit.png` (the run under the pink pulse, 297's build against this one), `shots298/h298h_*.png` (every sample, three views).
