@@ -17891,3 +17891,60 @@ regression (`regress295.sh`): the three clips and 295's `ma_fludd_taken` re-bake
 with its look-about feet check made 296's (`snatch296r.gd`), 116 checks, 0 fails on the final build. Sheets: `shots296/296_rise.png` (before and after,
 1/30 s a cell), `296_look.png` and `296_stance.png` (the game's own camera), `s296h_{look_cam,stance_cam,standoff,spawn}.png`; the clips frame by frame:
 `view296/li_*`, `sd_*`.
+
+### 297 -- three touch-ups: his hands reach for FLUDD, the battle stance bobs lightly, the camera glides to the stand-off (code `f71ef55`, 2026-12-05 PST)
+
+**Jaysonn**: "ok few fine touch ups: when mario is jumping for floor lets have his hands positioned alittle better like more liek hes reaching for flood they
+look kinda flat right now. when mario is in his battle stance lets not make him bob up and down so much. and instead of the hard cut to king boo and mario
+lets have the camera be more dynamic like the rest of the cut scene? what do you think?" ("floor" / "flood" = FLUDD.)
+
+**What**: HIS HANDS (`ma_fludd_taken`). Measured first (`handprobe297.gd`, `reachprobe297.gd`): 295's clip never keyed his wrists. They stayed as the idle
+has them (bent 32 degrees off the forearm on the left, 17 on the right) and rode the arm swing, and a glove is 35 units long -- longer than his whole arm
+(13.7 + 12.0) -- so where the hand points is most of what a reach reads as: in both reaches the gloves lay flat with the fingers out to the side (0.40 to
+0.47 "up", 1 = straight up). The baker (`tools/anim/bake_anim.gd`) has a new turn, `["hand", {"fingers": [left, up, forward], "palm": [...], "w": 0..1,
+"max": degrees}]`: the wrist is turned so the fingers and the palm point where the key says in his own frame, blended by `w` with what the arm gives it, and
+held within `max` of the forearm's line. `fluddtaken_curves.py` keys both wrists with it (`HAND_L` / `HAND_R`: time, fingers, palm, weight, curl;
+`HAND_MAX` 55): the hand trails the arm on the swing up, the fingers are thrown open UP at the pack at each reach, a small curl closes on nothing at each
+jump's top (the grab that misses), and the hands go limp again at the end. Two arm keys moved with it: the left arm reaches from under his chin's line (the
+glove turns up at the pack from there instead of lying across his face), and in the second reach the right arm is the higher one (it is the far arm from
+the snatch camera, so it cannot hide his face). The hand models are untouched (the open hands through the reaches, as before). THE STANCE
+(`tools/anim/stance_curves.py`). 296's loop moved his hips 14.5 units a round: four dips in 2 s and a hop off the floor. 262's bob was 3 units every 0.9 s
+on planted feet (the standing ask is a "subtle looping bounce"). The loop is two slow sinks a round now (3.4 units at 0.46 s, 2.6 at 1.46 s, the pose at
+0.00 and 1.00), both feet on the floor (the rear heel still lifts), the chest's and the fists' motion about two thirds of 296's, the lead fist's shake kept
+and smaller; the hop is gone and with it the loop's step sounds (`SmsMarioSound.PortClips["ma_battle_stance"]` removed). `BOB` (1.0) at the top of the file
+scales the whole loop's motion: 0 holds the pose still, 2 doubles it. Tried and dropped: four quick small bounces (the hips 3.2) -- still busy. The drop-in
+lands softer (the hips 17.5 under standing, was 19; no bounce back up past the pose). The pose, the jump into it, both clips' lengths and the hold until
+the first input are as they were. THE CAMERA (`SmsRematchIntro`). The snatch's camera glides into the look-about's (293's hand-over); the stand-off was a
+hard cut, 21.7 m in one frame. `StandoffGlideSeconds` (1.2; 0 = the cut as before): from the stand-off's first frame the eye and the aim go from where the
+look-about's camera stood, close on his face, to the live side two-shot on one smooth-step share (`PlaceCam`), so the two-shot's own slow push-in and its
+aim's follow of King Boo carry on underneath and the glide lands on them moving. It starts as Mario jumps into the stance and is over 0.18 s before King
+Boo tops his leap (1.38 s in). 1.2 s is the longest that keeps the leap framed as the cut framed it: at 1.3 and 1.4 s the camera is still too near and too
+low when he leaps and more of his head leaves the top of the frame; a faster upward follow of the aim to make up for it was added and taken out again (it
+came from a paper simulation with the wrong hover height). King Boo's beats, Mario's clips' timing and the music's cue are untouched.
+`StandoffGlideShare` reads the glide's progress for the drive.
+
+**Verified** -- `drive297.gd` (GPU, 1080p, the real intro at game speed, four runs; the last 226 checks, 0 fails; four loads: the defaults with the snatch,
+`StandoffGlideSeconds` 0, every knob off, a hit in the held stance). THE GLIDE, read every frame: on the stand-off's first frame the camera is 0.00 m from
+where the look-about left it (the cut: 21.7 m); its biggest move between two frames is 0.22 m, its top speed 28.1 m/s at 0.58 s; 4.9 m/s at most in its
+first 0.1 s, 5.6 in its last, 0.64 after it (the two-shot's push-in); 1.26 s in it is 21.7 m off Mario and 4.8 m over the floor; the view turns one way, 94
+degrees from his face round to his side, never back; Mario's head and feet are never nearer an edge than 21 % of the frame; King Boo's spot is in the
+picture from the moment he starts up out of the floor (0.72 s in), never nearer the frame's side than 23 % over the 196 frames of his rise; at his leap's
+top the top of his head is 105 % of the way from the middle to the frame's top edge with the glide and 105 % with the cut, his crown 118 % / 118 % (out of
+the top for a moment either way: the two-shot's own, as it has been). With 0 the camera cuts as it did. The music's cue fires on the look-about's first
+frame and the fight starts 7.51 s after it (`FightCueSeconds` 7.5). THE STANCE: the loop's lead ankle moves 0.02 units through a round, the rear 2.13 (296
+hopped 3.8 and 5); the hips travel 3.4 units (296: 14.5); two sinks a round; the head's top speed between two frames 0.28 m/s (296: 1.6); no step sound and
+no voice over two rounds; the seam 0.0003 m; the drop-in's landing 17.5 under standing, no pop into the loop (0.000 m). The generator prints the loop's seam
+and the drop-in-to-loop gap as 0.000. THE HANDS: 296's snatch regression with 297's checks added (`snatch297r.gd`, GPU, 1080p), 124 checks, 0 fails. In the
+game, per frame: at the first reach the left glove's fingers point 0.82 up (296: 0.40); at the second 0.82 and 0.88 (0.47 and 0.40); in the yearn after it
+0.80 and 0.65 (0.42 and 0.23); the fingers are 38 degrees off the line from the wrist to the tank at 1.46 s and 30 / 35 at 1.96 s; the wrists bend between
+3 and 32 degrees (left) and 9 and 53 (right) off the forearm (296: held at 32 and 17); what is drawn is the clip (the wrists at most 0.67 and 1.14 degrees
+off its keys from 1.0 to 3.6 s: nothing else turns his hands); the open hand models on all 181 frames from 1.2 to 2.7 s. NO NEW CLIPPING:
+`clipprobe295.gd` on the three clips reads no more than 0.2 units deeper than on 296's (`view297/before_*.tres`) anywhere, with and without the stand-off's
+head-look. That probe stands one ball for a hand, which no longer covers a keyed glove, so `gloveprobe297.gd` skins his whole body at each sample and tests
+every glove vertex for being inside the rest of him (the winding number of his triangles round it): over the whole clip at 60 a second, 111 samples with a
+glove more than 1 unit in his skin against 296's 115, the same parts with the deepest of each within 0.3 units (his chest, waist and legs, in the crouches
+and where the hands hang at his sides; the game's own idle reads 2.1), nothing at his head or cap in either; one sample is deeper than 296's by more than
+half a unit (the left glove at his chest at 1.283 s, 2.6 against 1.9, four vertices). THE CHAIN (`chain297.sh`): the four curves files write the pose
+scripts in the repo, the pose scripts bake to the clips in the repo (0.0000 degrees), and 296's snatch script through 297's baker gives 296's clip exactly.
+Sheets: `report297/m1_reach_game.png` (the reaches before and after, the game's camera), `shots297/r297a_reach.png` (the reaches, 18 frames),
+`view297/r1_stance_loop.png` (the loop before and after), `shots297/s297d_glide.png` and `s297d_glide_cut.png` (the glide and the cut, the same moments).
