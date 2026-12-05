@@ -22,6 +22,11 @@ using System.Collections.Generic;
 /// rattling under the tug (the GACHA clicks), its nozzle-off hiss with the hat-stolen tear, King Boo's ESCAPE sweep as they lift. The touch at the return
 /// chimes (SmsMarioSound.OnGetItem). Readouts for the drives: State, Boos, Carry, PackProp, Item, SeatHiddenAt, TakenClipUsed, LaughPlayed, LaughedAt,
 /// TurnK, MarioFacing, SoundsPlayed. Tags [SMS snatch].
+/// 295 (Jaysonn: "mario looks so robotic. its the right idea but we need mario to move more naturally ... give mario more character"): Mario's part is
+/// ALL IN HIS CLIP now (TakenClip, re-made: he runs on the spot against the tug, stumbles off the tear, hops round to the Boos, jumps after the pack
+/// twice, sags, flinches at the laugh and hops round to King Boo's spot) -- this node no longer turns him (TurnToBoos off), the flight is 3.3 s and the
+/// laugh 2.25 s in to give him the time, his feet are the clip's while it plays (Mario.SmsDemoOwnFeet), and the fly-off phase lasts until the clip is
+/// done even when the flight is set shorter (PhaseLength, FlightLength).
 /// </summary>
 public partial class SmsFluddSnatch : Node3D
 {
@@ -64,12 +69,28 @@ public partial class SmsFluddSnatch : Node3D
     [Export] public float GrabSeconds = 0.45f;
     /// <summary>The flight off with it: to this far behind him and this high (where they fade; 15: up to 20 they climbed out of even the widened frame before the
     /// fade), over this long; the escorts (and the whole carry, half as much) bob BobHeight at BobHz. (292's orbit round the pack and its tumble are gone -- 293:
-    /// the Boos HOLD it, see "The carry".)</summary>
-    [Export] public float FlyOffSeconds = 2.4f, AwayDistance = 8f, AwayHeight = 15f, BobHeight = 0.15f, BobHz = 1.5f;
+    /// the Boos HOLD it, see "The carry".) 295: 3.3 s (it was 2.4) -- the time Mario's clip has after the tear (the hop round, two jumps after the pack, the
+    /// yearn, the flinch, the scared hop: 3.75 s with the tug). Shorter and the Boos are simply gone sooner: the shot still waits for his clip to end before
+    /// it hands over.</summary>
+    [Export] public float FlyOffSeconds = 3.3f, AwayDistance = 8f, AwayHeight = 15f, BobHeight = 0.15f, BobHz = 1.5f;
+    /// <summary>295: HOW they fly it -- SNATCH, DANGLE, AWAY. The flight's path is 293's; this is its timing. They whip the pack up off his back (SnatchShare of
+    /// the way in SnatchSeconds: 0.13 = some 1.8 m up in 0.35 s -- the tank, a metre of it hanging under them, clear of his head before he straightens up and
+    /// hops round under it; on 293's slow start it went through his cap), then DANGLE it, drifting up just over him, until DangleSeconds into the flight
+    /// (DangleShare of the way by then: 0.25 = 3.4 m up -- his two jumps come up short of it), and then make off with it, faster and faster, to the fade.
+    /// The camera cranes out with the distance they have gone, not with the clock, so it stays near him through his jumps. DangleSeconds 0 = 293's single
+    /// ease (slow off the mark, then away).</summary>
+    [Export(PropertyHint.Range, "0.05,1,0.01")] public float SnatchSeconds = 0.35f;
+    [Export(PropertyHint.Range, "0.01,0.5,0.005")] public float SnatchShare = 0.13f;
+    [Export(PropertyHint.Range, "0,4,0.05")] public float DangleSeconds = 1.9f;
+    [Export(PropertyHint.Range, "0.02,0.9,0.01")] public float DangleShare = 0.25f;
     [ExportGroup("Mario")]
     /// <summary>The clip he plays from the tug (his own AnimationPlayer's; the custom ma_fludd_taken -- edit it in the Animation panel, or re-bake it from
-    /// assets/Mario/Anims/ma_fludd_taken.pose.json, which tools/anim/fluddtaken_curves.py generates): the jolt forward as it is torn off, the look back over his right
-    /// shoulder and up after them, two pats on the bare back, and back to his idle for the look-about. "" or a missing clip = he just stands.</summary>
+    /// assets/Mario/Anims/ma_fludd_taken.pose.json, which tools/anim/fluddtaken_curves.py generates). 295: the WHOLE performance is this clip, body and
+    /// all (it turns him, walks him, jumps him: his feet are its own while it plays, Mario.SmsDemoOwnFeet) -- yanked back, he runs on the spot against the
+    /// Boos; the pack tears off and he stumbles forward; the look back over his right shoulder; a hop round to face them; two jumps reaching up after the
+    /// pack; up on his toes, one arm still out, and the sag; King Boo's laugh: the flinch, a scared hop spinning on round to King Boo's spot, a low
+    /// guard, and up into his idle for the look-about. 3.75 s: the tug's 0.45 and FlyOffSeconds' 3.3; its flinch is at 2.70 s (LaughAt 2.25 into the
+    /// flight) -- retime those two with the clip. "" or a missing clip = he just stands.</summary>
     [Export] public string TakenClip = "ma_fludd_taken";
     /// <summary>The clip he stands in while the swarm comes (the game's idle; under the lock his landing crouch would freeze otherwise).</summary>
     [Export] public string IdleClip = "ma_wait";
@@ -90,12 +111,13 @@ public partial class SmsFluddSnatch : Node3D
     /// <summary>The Boos' arrival and their vanishing (the game's hotel Boo), King Boo's SHORT laugh from nowhere as they fly off with it (his LAUGH2, the mocking
     /// one; his LaughDb) -- his long laugh comes with the look-about after. 294: the arrival and the vanishing are a CHORUS, one call per Boo (as many as the
     /// pool plays, four), AppearStagger s apart and spread ChorusPitchSpread in pitch across them (the hotel Boo's whoop is 0.49 s: five on one beat read as
-    /// one Boo); and the laugh comes LaughAt s into the flight -- the cue Mario turns back to -- not at the tear.</summary>
+    /// one Boo); and the laugh comes LaughAt s into the flight -- the cue Mario turns back to -- not at the tear. 295: 2.25 (it was 1.0): after his two
+    /// jumps and the sag; his clip's flinch answers it (2.70 s of the clip: LAUGH in fluddtaken_curves.py -- move one, move the other).</summary>
     [Export] public string AppearSe = "MSD_SE_EN_TELESA_APPEAR", GoneSe = "MSD_SE_EN_TELESA_DISAPPEAR", LaughSe = "MSD_SE_BS_TELESA_V_LAUGH2";
     [Export] public bool LaughOn = true;
     [Export(PropertyHint.Range, "0,0.5,0.01")] public float AppearStagger = 0.09f;
     [Export(PropertyHint.Range, "0,0.3,0.01")] public float ChorusPitchSpread = 0.08f;
-    [Export(PropertyHint.Range, "0,3,0.05")] public float LaughAt = 1.0f;
+    [Export(PropertyHint.Range, "0,4,0.05")] public float LaughAt = 2.25f;
     /// <summary>293: the sound of it coming off his back -- the game's own "Mario's hat stolen" (Shadow Mario's snatch), at the tear; "" = none. 294 (Jaysonn: "better
     /// sounds of the boos taking fludd away ... sunshine has some sounds we could use"): with it PackOffSe, FLUDD's own nozzle-off hiss (the pack's latches letting
     /// go); through the TUG the pack's clasps RATTLE -- TugSes played in turn every TugRattleSeconds (FLUDD's four GACHA clicks); and as they lift off FlySe,
@@ -104,13 +126,20 @@ public partial class SmsFluddSnatch : Node3D
     [Export] public string PackOffSe = "MSD_SE_PO_NOZZLE_OFF", FlySe = "MSD_SE_BS_TELESA_ESCAPE";
     [Export] public string[] TugSes = { "MSD_SE_PO_GACHA1", "MSD_SE_PO_GACHA2", "MSD_SE_PO_GACHA3", "MSD_SE_PO_GACHA4" };
     [Export(PropertyHint.Range, "0.03,0.5,0.01")] public float TugRattleSeconds = 0.11f;
+    /// <summary>295: Mario's own VOICE through his clip -- his surprise at the yank, his jump calls on the two jumps after the pack, his fright at King Boo's
+    /// laugh (the clip's sound table, SmsMarioSound.PortClips: the game's own voice lines). Off = he says nothing; his feet still sound (the scrabble, the
+    /// stumble's steps, each push-off and landing).</summary>
+    [Export] public bool MarioVoices = true;
     [ExportGroup("Mario (294)")]
     /// <summary>294 (Jaysonn: "when the boos take fludd he turns to them reaching out for fludd and then hears king boo and turns around to him ... so when king boo
     /// laughs mario turns back around"): as they lift off he TURNS ROUND to his right to face them (TurnAt s into the flight, over TurnSeconds; the clip's reach
     /// goes with it -- fluddtaken_curves.py times its arm to these), then King Boo's short laugh (LaughAt) and TurnBackDelay later he turns on round to his right
     /// again, back to the way he landed facing (King Boo's spot), over TurnBackSeconds -- a full circle, his head leading each turn in the clip. His body's
-    /// turning is this node's (SmsDemoFace each frame), the reach and the looks are the clip's. Off = he stands square as 293 had him.</summary>
-    [Export] public bool TurnToBoos = true;
+    /// turning is this node's (SmsDemoFace each frame), the reach and the looks are the clip's. Off = he stands square as 293 had him.
+    /// 295 (Jaysonn: "mario looks so robotic ... we need mario to move more naturally"): OFF now -- this turned him like a turntable on frozen legs. The
+    /// shipped clip does both turns ITSELF, as hops (its heading goes round the full circle), so nothing here turns him. On only for a clip that stands
+    /// square and wants turning (294's).</summary>
+    [Export] public bool TurnToBoos = false;
     [Export] public float TurnAt = 0.12f, TurnSeconds = 0.5f, TurnBackDelay = 0.2f, TurnBackSeconds = 0.55f;
     [ExportGroup("The return")]
     /// <summary>The pack comes back when the fight is won (King Boo's WinSceneOver) if Mario is without it: ReturnBoos Boos carry the item down from ReturnFromHeight
@@ -155,6 +184,11 @@ public partial class SmsFluddSnatch : Node3D
     public Vector3 CarriedBottom { get { if (PackProp != null && BonePoint(_pack, CentreBone, out var c)) return c; return Item != null ? _item.GlobalPosition : Vector3.Zero; } }
     public Camera3D GlideTarget => _glideTo != null && IsInstanceValid(_glideTo) ? _glideTo : null;
     public float Clock => _t;
+    /// <summary>295, for the drives: how long the phase now running lasts, and the swarm's own flight within the fly-off (the phase waits for Mario's clip).</summary>
+    public float PhaseLength => _phaseLen;
+    public float FlightLength => _flyLen;
+    /// <summary>295, for the drives: how far along the flight's path the swarm is (0..1: the snatch, the dangle, away).</summary>
+    public float FlightShareNow => _flyShare;
     /// <summary>294, for the drives: how far round Mario's body has turned (0 the landing's facing, 1 facing the swarm, 2 back round to the landing's), the way he faces,
     /// the flight's clock when the laugh sounded (-1 not yet), and every sound this node has played (the sound clock, the name) since Begin.</summary>
     public float TurnK { get; private set; }
@@ -174,7 +208,7 @@ public partial class SmsFluddSnatch : Node3D
     private Vector3 _glideAimFrom, _glideAimTo;                                                                      // 293: the handover's aim, from the flight's to the look-about's
     private const string TopBone = "nozzle_center", CentreBone = "jnt_G_main";                                  // 293: the FLUDD tank's bones -- its top (the nozzle seat), its body
     private Camera3D _glideTo; private Transform3D _glideFrom; private float _glideFov;                           // 293: the handover glide
-    private float _t, _phaseLen; private bool _goneSounded;
+    private float _t, _phaseLen, _flyLen = 1f, _flyShare; private bool _goneSounded;                             // 295: _flyLen = the swarm's flight; the FlyOff phase may run longer (Mario's clip); _flyShare = how far along its path it is
     private float _soundClock; private readonly List<(float at, string se, float pitch)> _cues = new(); private readonly List<string> _played = new();   // 294: the staggered cues (the choruses) and the log
     private int _rattleIdx; private float _nextRattle; private float _turnBackAt; private bool _laughDue;                                            // 294: the tug's rattle, the turn back's clock, the laugh pending
     private PackedScene _booScene;
@@ -377,6 +411,26 @@ public partial class SmsFluddSnatch : Node3D
         _mario.SmsDemoFace(_face.Rotated(Vector3.Up, -MathF.PI * k));
     }
     private static float Ease01(float t, float at, float len) => len <= 0f ? (t >= at ? 1f : 0f) : Mathf.SmoothStep(0f, 1f, Mathf.Clamp((t - at) / len, 0f, 1f));
+    /// <summary>295: how far along the flight's path the swarm is t s in (0..1) -- SNATCH (whipped up off his back), DANGLE (a slow drift over him), AWAY
+    /// (faster and faster to the end): three cubic pieces, the speed continuous across them. With DangleSeconds 0 (or times that do not fit the flight):
+    /// 293's single ease.</summary>
+    private float FlightShare(float t)
+    {
+        float T = _flyLen, k = Mathf.Clamp(t / T, 0f, 1f);
+        float t1 = SnatchSeconds, t2 = DangleSeconds;
+        if (t2 <= 0f || t1 <= 0f || t1 >= t2 || t2 >= T - 0.1f) return Mathf.Lerp(k * k, k, 0.25f);                // slow off the mark, then away
+        float s1 = Mathf.Clamp(SnatchShare, 0.005f, 0.9f), s2 = Mathf.Clamp(DangleShare, s1, 0.95f);
+        float drift = (s2 - s1) / (t2 - t1);                                                                       // the dangle's speed (shares a second)
+        if (t <= t1) return Hermite(0f, s1, 1.6f * s1 / t1, drift, t / t1, t1);                                    // off his back at 1.6 times the piece's mean speed, slowing into the drift
+        if (t <= t2) return Hermite(s1, s2, drift, drift, (t - t1) / (t2 - t1), t2 - t1);
+        return Hermite(s2, 1f, drift, 2f * (1f - s2) / (T - t2), Mathf.Clamp((t - t2) / (T - t2), 0f, 1f), T - t2);   // out of the drift, still gathering speed at the fade
+    }
+    /// <summary>A cubic from p0 to p1 over dt with the speeds m0 and m1 at its ends; u = 0..1 along it.</summary>
+    private static float Hermite(float p0, float p1, float m0, float m1, float u, float dt)
+    {
+        float u2 = u * u, u3 = u2 * u;
+        return (2f * u3 - 3f * u2 + 1f) * p0 + (u3 - 2f * u2 + u) * dt * m0 + (-2f * u3 + 3f * u2) * p1 + (u3 - u2) * dt * m1;
+    }
 
     /// <summary>A frame of the camera: the drift over the whole shot (k of it), the crane out over the flight, the aim eased onto Aim(), and over the flight the view
     /// widened (eased, up to CamFovMax) to hold Mario and the swarm both.</summary>
@@ -384,7 +438,7 @@ public partial class SmsFluddSnatch : Node3D
     {
         if (_cam == null || !IsInstanceValid(_cam)) return;
         bool flight = State == Phase.FlyOff && _carry != null && IsInstanceValid(_carry);
-        float fly = flight ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp(_t / _phaseLen, 0f, 1f)) : 0f;
+        float fly = flight ? Mathf.SmoothStep(0f, 1f, _flyShare) : 0f;                                            // 295: with the way they have gone (near him while they dangle it), not the clock
         _cam.GlobalPosition = _camFrom.Lerp(_camTo, Mathf.SmoothStep(0f, 1f, k)) + (_side * CamFlyOut + Vector3.Up * CamFlyUp) * fly;
         float ease = 1f - MathF.Exp(-4f * (float)GetProcessDeltaTime());
         _camAt = _camAt.Lerp(Aim(), ease);                                                                        // eased onto the aim (the follow of the swarm)
@@ -451,7 +505,7 @@ public partial class SmsFluddSnatch : Node3D
         }
         else if (State == Phase.FlyOff)
         {
-            float e = Mathf.Lerp(k * k, k, 0.25f);                                                                 // slow off the mark, then away
+            float e = FlightShare(_t); _flyShare = e;                                                              // 295: the swarm's own flight (snatch, dangle, away) -- the phase runs on until Mario's clip is done
             Vector3 ctrl = _flyFrom + Vector3.Up * 7f - _face * 1.5f;
             Vector3 at = Bezier(_flyFrom, ctrl, _flyTo, e) + Vector3.Up * (Bob(0) * 0.5f);
             Vector3 vel = dt > 0f ? (at - _carryPrev) / dt : Vector3.Zero; _carryPrev = at;
@@ -464,7 +518,7 @@ public partial class SmsFluddSnatch : Node3D
                 var q = Quaternion.Identity.Slerp(_packSettle, s); var rb = new Basis(q);
                 _pack.Transform = new Transform3D(rb * _packLocal0.Basis, rb * _packLocal0.Origin);
             }
-            float alpha = FadeSeconds > 0f ? Mathf.Clamp((_phaseLen - _t) / FadeSeconds, 0f, 1f) : (k < 1f ? 1f : 0f);
+            float alpha = FadeSeconds > 0f ? Mathf.Clamp((_flyLen - _t) / FadeSeconds, 0f, 1f) : (_t < _flyLen ? 1f : 0f);
             if (!_goneSounded && alpha < 1f) { _goneSounded = true; Chorus(GoneSe, n); }                             // 294: one per Boo as they fade
             PlaceSwarm(at, cb, alpha, true);
             // 294: King Boo's short laugh LaughAt s in -- the cue Mario turns back to
@@ -524,14 +578,23 @@ public partial class SmsFluddSnatch : Node3D
         State = Phase.Grab; _t = 0f; _phaseLen = Mathf.Max(0.1f, GrabSeconds); _rattleIdx = 0; _nextRattle = 0f;
         PackTakenAt = PackCentre();
         _carry = new Node3D { Name = "Carry" }; AddChild(_carry); _carry.GlobalPosition = PackTop(); _carry.GlobalBasis = _formation;   // 293: the carry IS the pack's top
-        if (_mario != null && IsInstanceValid(_mario)) TakenClipUsed = _mario.SmsPlayDemoClip(TakenClip, 1f);
+        if (_mario != null && IsInstanceValid(_mario))
+        {
+            var voice = _mario.GetNodeOrNull<SmsMarioSound>("SmsSound");
+            if (voice != null) voice.ClipVoices = MarioVoices;                                                     // 295: his voice through the clip, or not (set back when the swarm is gone)
+            TakenClipUsed = _mario.SmsPlayDemoClip(TakenClip, 1f);
+            if (TakenClipUsed) _mario.SmsDemoOwnFeet = true;                                                       // 295: the clip walks, tiptoes and jumps him: its feet, not the idle's foot IK
+        }
         if (DebugPrint) GD.Print($"[SMS snatch] {Name}: the TUG at the pack on his back ({PackTakenAt}; its top {_carry.GlobalPosition}) for {GrabSeconds} s; Mario {(TakenClipUsed ? $"plays {TakenClip}" : $"has no clip {TakenClip}")}");
     }
     /// <summary>It comes away: the pack onto the swarm (a copy of the scene's Fludd where it sat, hung from the carry by its top; the seat hidden) and off with it, up
     /// and away behind him, the hat-stolen sound at the tear, King Boo's short laugh from nowhere.</summary>
     private void FlyOff()
     {
-        State = Phase.FlyOff; _t = 0f; _phaseLen = Mathf.Max(0.3f, FlyOffSeconds); _goneSounded = false; _lean = 0f;
+        State = Phase.FlyOff; _t = 0f; _flyLen = Mathf.Max(0.3f, FlyOffSeconds); _flyShare = 0f; _goneSounded = false; _lean = 0f;
+        // 295: the phase is the flight, or the rest of Mario's clip when that is longer (it began with the tug): the shot never hands over on a clip cut short
+        float clipLeft = TakenClipUsed && _mario != null && IsInstanceValid(_mario) ? _mario.SmsClipLength(TakenClip) - GrabSeconds : 0f;
+        _phaseLen = Mathf.Max(_flyLen, clipLeft);
         var fludd = SeatFludd;
         if (fludd != null && _carry != null)
         {
@@ -569,6 +632,12 @@ public partial class SmsFluddSnatch : Node3D
         if (_carry != null && IsInstanceValid(_carry)) _carry.QueueFree();
         _carry = null; _pack = null;
         if (_gameCam != null && IsInstanceValid(_gameCam) && _gameCam.IsInsideTree()) _gameCam.Current = true;
+        if (_mario != null && IsInstanceValid(_mario))
+        {
+            _mario.SmsDemoOwnFeet = false;                                                                         // 295: his feet are the idle's again (the clip has ended in it)
+            var voice = _mario.GetNodeOrNull<SmsMarioSound>("SmsSound");
+            if (voice != null) voice.ClipVoices = true;
+        }
         if (DebugPrint) GD.Print($"[SMS snatch] {Name}: gone -- the pack is King Boo's; the intro goes on");
         EmitSignal(SignalName.Finished);
         var next = GetViewport().GetCamera3D();

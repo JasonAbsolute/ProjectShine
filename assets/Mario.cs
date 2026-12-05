@@ -10488,6 +10488,7 @@ public partial class Mario : CharacterBody3D
             FootIKEnabled
             && IsOnFloor()
             && !sittingOrAsleep
+            && !(SmsDemoOwnFeet && _smsDemoClip != "")   // 295: a demo clip that walks and jumps on the spot keeps its own feet
             && (stateOfMario == MarioState.idle || stateOfMario == MarioState.pivot
                 // SMS: the foot callbacks act in every WAITING-type status -- the squat, the landing recoveries (JUMP_END, SEC_JUMP_END,
                 // LAND_END, HIP_ATTACK_END), not only the idle; never while running, sleeping or in BRAKE_END (MarioDraw.cpp 524)
@@ -10504,6 +10505,8 @@ public partial class Mario : CharacterBody3D
         _footIKWeight = Mathf.MoveToward(_footIKWeight, wants ? 1f : 0f, FootIKEaseSpeed * delta);
         _footIK.Weight = _footIKWeight;
     }
+    /// <summary>295, for the drives: how much of the idle's foot IK is on (0 = the clip's own feet, 1 = laid on the ground).</summary>
+    public float SmsFootIkWeight => _footIKWeight;
 
     private void UpdateHeadLock(float delta)
     {
@@ -18034,6 +18037,11 @@ public partial class Mario : CharacterBody3D
 
     // ---- 176: demo clips ---------------------------------------------------------------------------------------------------------------------
     private string _smsDemoClip = "", _smsDemoThen = ""; private bool _smsDemoHold;
+    /// <summary>295: the demo clip now playing OWNS HIS FEET -- the idle's foot IK (FootIK: the feet laid flat on the ground under them) eases out for
+    /// as long as it plays. For a clip that walks, tiptoes and jumps on the spot (the snatch's ma_fludd_taken): laid flat, a foot pushing off its toes
+    /// hovers level in the air. The game has no foot control in a demo either. Set it AFTER SmsPlayDemoClip; the next demo clip, or the end of this
+    /// one, clears it.</summary>
+    public bool SmsDemoOwnFeet { get; set; }
     /// <summary>176b: keep the demo clip on after the cutscene hands the controls back, until the player's FIRST input (the stick or a button) --
     /// the rematch intro's battle stance held until he moves. A hit, or anything else that takes the tree back, ends it too.</summary>
     public void SmsHoldDemoClipUntilInput() { _smsDemoHold = _smsDemoClip != ""; }
@@ -18053,6 +18061,7 @@ public partial class Mario : CharacterBody3D
         animPlayer.SpeedScale = speed;
         animPlayer.Play(name);
         _smsDemoClip = name; _smsDemoThen = !string.IsNullOrEmpty(thenPlay) && animPlayer.HasAnimation(thenPlay) ? thenPlay : "";
+        SmsDemoOwnFeet = false;   // 295: a new clip: the feet are the foot IK's again unless its caller says otherwise
         return true;
     }
     /// <summary>176: the demo clip is over -- the player stopped, the tree back on (its state's clip takes over on the next frame; a camera cut
@@ -18060,7 +18069,7 @@ public partial class Mario : CharacterBody3D
     public void SmsEndDemoClip()
     {
         if (_smsDemoClip == "") return;
-        _smsDemoClip = ""; _smsDemoThen = ""; _smsDemoHold = false;
+        _smsDemoClip = ""; _smsDemoThen = ""; _smsDemoHold = false; SmsDemoOwnFeet = false;
         if (animPlayer != null) { animPlayer.SpeedScale = 1f; animPlayer.Stop(false); }
         if (animTree != null) animTree.Active = true;
     }
