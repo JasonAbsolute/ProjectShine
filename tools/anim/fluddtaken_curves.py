@@ -147,16 +147,16 @@ ARM_L = [(0.00, None, 0),
          (1.13, (0.86, -0.28, 0.42), -16),
          (1.24, (0.42, -0.90, -0.06), -4),     # down by his side: the jump's wind-up
          (1.35, (0.48, -0.05, 0.88), -30),     #   ...swung up through the front as he pushes off (the arm leads the legs)
-         (1.46, (0.40, 0.66, 0.64), -44),      # REACH 1: stretched UP and out after the pack -- forward of his face (he leans back under it)
-         (1.60, (0.40, 0.68, 0.62), -46),
+         (1.46, (0.40, 0.56, 0.73), -50),      # REACH 1: stretched out and UP after the pack, the elbow straight -- 297: UNDER his chin's line, the glove (HAND_L) turning up at the pack from there
+         (1.60, (0.40, 0.58, 0.71), -52),
          (1.72, (0.46, 0.40, 0.79), -28),      # the landing: it dips -- he never takes it off the pack
-         (1.80, (0.44, 0.52, 0.73), -36),
-         (1.93, (0.40, 0.68, 0.62), -44),      # REACH 2
-         (2.04, (0.38, 0.73, 0.57), -48),      #   the stretch at the top
-         (2.16, (0.44, 0.58, 0.69), -40),      #   falling: still up at it
+         (1.80, (0.44, 0.50, 0.75), -36),
+         (1.93, (0.40, 0.58, 0.71), -48),      # REACH 2
+         (2.04, (0.38, 0.60, 0.70), -53),      #   the stretch at the top
+         (2.16, (0.42, 0.54, 0.73), -44),      #   falling: still up at it
          (2.27, (0.48, 0.22, 0.85), -18),      # the landing's dip
-         (2.40, (0.40, 0.66, 0.64), -46),      # the YEARN: still reaching, on his toes
-         (2.48, (0.40, 0.65, 0.65), -44),
+         (2.40, (0.40, 0.57, 0.72), -50),      # the YEARN: still reaching, on his toes
+         (2.48, (0.40, 0.56, 0.73), -48),
          (2.58, (0.44, -0.10, 0.89), -32),     # ...and it SINKS, down through the front
          (2.68, (0.30, -0.90, 0.30), -24),     #   limp (a beat after the right)
          (2.76, (0.30, -0.91, 0.28), -24),
@@ -183,9 +183,9 @@ ARM_R = [(0.00, None, 0),
          (1.70, (0.38, -0.66, -0.65), -8),     # the wind-up: down and back
          (1.78, (0.40, -0.90, 0.12), -8),      #   ...swung through under the shoulder as he pushes off
          (1.86, (0.48, -0.12, 0.87), -28),     #   up the front
-         (1.94, (0.48, 0.50, 0.72), -40),      # REACH 2: both -- the right a little lower
-         (2.03, (0.48, 0.54, 0.69), -44),
-         (2.15, (0.60, 0.36, 0.72), -35),
+         (1.94, (0.46, 0.66, 0.60), -44),      # REACH 2: both -- 297: the right the HIGHER (it is the far one from the snatch's camera: behind his face, it cannot hide it, and its glove shows past his nose)
+         (2.04, (0.44, 0.72, 0.53), -50),
+         (2.15, (0.54, 0.48, 0.69), -38),
          (2.265, (0.45, -0.40, 0.80), 5),      # the landing: down in front of him for balance (the left still held out)
          (2.41, (0.60, 0.40, 0.69), -30),      # the yearn: the right up too, lower and wider
          (2.49, (0.60, 0.36, 0.71), -28),
@@ -211,6 +211,67 @@ def arm_curves(keys, idle):
 
 
 ARM_L_AT = arm_curves(ARM_L, IDLE_L); ARM_R_AT = arm_curves(ARM_R, IDLE_R)
+
+# ---------------------------------------------------------------------------------------------------------------- the hands (297)
+# Jaysonn, of the two jumps: "have his hands positioned a little better, more like he's reaching for FLUDD -- they look kinda flat right now". His glove is 35
+# long -- longer than his whole arm (13.7 + 12.0) -- so where the HAND points is most of what a reach reads as, and until now the wrists were nobody's: left
+# as the idle has them (bent 32 degrees off the forearm) they were carried round by whatever swung the arm, and in the reaches the gloves lay flopped back
+# beside his head with the fingers out sideways. Now the hands are keyed through the reaches (the baker's "hand" turn). A key: (time, the FINGERS' way, the
+# PALM's way -- both (out from his middle, up, forward) --, how much of it over the hand as the arm carries it (0..1), a CURL in degrees: + = the fingers
+# tipped toward the palm, the SNATCH at the pack at each jump's top; - = thrown back open, the stretch). None = whatever the next key says (at weight 0 it
+# does not show). The fingers go a little steeper than the arm (up at the pack: the glove tops his cap); the palms face in and down at it, the left's more
+# in, the right's more down -- never the same hand twice. On each swing up the hand DRAGS (it trails the arm, the fingers still down) and whips past.
+HAND_L = [(0.00, None, None, 0.0, 0),
+          (1.22, (0.30, -0.80, 0.52), (-0.80, -0.10, 0.58), 0.0, 0),      # hanging by his side in the wind-up: the idle's own
+          (1.30, (0.30, -0.62, 0.72), (-0.60, -0.50, 0.62), 0.5, 0),      # the swing up: the hand trails the arm
+          (1.38, (0.28, 0.10, 0.95), (-0.55, -0.75, 0.36), 1.0, -8),      #   ...whipped up after it
+          (1.46, (0.22, 0.76, 0.61), (-0.58, -0.50, 0.64), 1.0, -10),     # REACH 1: past the arm's line, up at the pack, the fingers thrown open
+          (1.52, (0.22, 0.73, 0.65), (-0.58, -0.52, 0.63), 1.0, 22),      #   the SNATCH at the top: closing on the air
+          (1.60, (0.22, 0.72, 0.66), (-0.58, -0.53, 0.62), 1.0, 6),
+          (1.72, (0.26, 0.50, 0.83), (-0.58, -0.66, 0.48), 1.0, 0),       # the landing: it dips with the arm, still out at it
+          (1.80, (0.24, 0.62, 0.75), (-0.58, -0.60, 0.55), 1.0, -4),
+          (1.93, (0.22, 0.76, 0.61), (-0.58, -0.50, 0.64), 1.0, -10),     # REACH 2: the stretch
+          (2.03, (0.20, 0.75, 0.63), (-0.58, -0.50, 0.64), 1.0, 24),      #   the snatch -- the bigger one
+          (2.13, (0.22, 0.72, 0.66), (-0.58, -0.53, 0.62), 1.0, 8),
+          (2.27, (0.28, 0.36, 0.89), (-0.55, -0.76, 0.34), 1.0, 0),       # the landing's dip
+          (2.40, (0.22, 0.75, 0.62), (-0.58, -0.51, 0.63), 1.0, -8),      # the YEARN: stretched after it, the fingers spread
+          (2.48, (0.22, 0.74, 0.64), (-0.58, -0.52, 0.63), 1.0, 4),
+          (2.58, (0.30, 0.30, 0.90), (-0.50, -0.78, 0.38), 0.8, 26),      # ...and it SINKS: the hand trails the arm down, the fingers folding
+          (2.68, None, None, 0.0, 0), (LENGTH, None, None, 0.0, 0)]       #   limp: the idle's own again
+HAND_R = [(0.00, None, None, 0.0, 0),
+          (1.74, (0.30, -0.70, 0.64), (-0.50, -0.50, 0.70), 0.0, 0),      # (reach 1: back and out for balance, as the arm carries it)
+          (1.82, (0.30, -0.50, 0.81), (-0.62, -0.60, 0.50), 0.6, 0),      # swung through under the shoulder: trailing
+          (1.89, (0.34, 0.24, 0.91), (-0.66, -0.68, 0.32), 1.0, -8),
+          (1.96, (0.26, 0.86, 0.44), (-0.76, -0.30, 0.57), 1.0, -8),      # REACH 2: steeper than the left, its open palm turned in (to the snatch's camera)
+          (2.07, (0.24, 0.87, 0.43), (-0.76, -0.29, 0.58), 1.0, 20),      #   its snatch, a beat after the left's
+          (2.15, (0.34, 0.66, 0.67), (-0.72, -0.44, 0.54), 1.0, 6),
+          (2.265, (0.34, -0.22, 0.91), (-0.20, -0.95, 0.24), 1.0, 0),     # the landing: down in front of him for balance, the palm to the floor
+          (2.41, (0.42, 0.62, 0.66), (-0.66, -0.48, 0.58), 1.0, -5),      # the yearn: up too, lower and wider
+          (2.49, (0.42, 0.58, 0.70), (-0.66, -0.50, 0.56), 1.0, 5),
+          (2.60, None, None, 0.0, 0), (LENGTH, None, None, 0.0, 0)]       # limp (a beat before the left)
+HAND_MAX = 55      # the most the fingers bend off the forearm's line (the baker pulls them back toward it past this)
+
+
+def hand_curves(keys):
+    """A hand's curves from its keys: f(t) -> (the fingers' way, the palm's way, the weight) with the curl worked in (the fingers tipped toward the palm)."""
+    filled = []
+    for i, k in enumerate(keys):                                                              # a None borrows the nearest key that says a way (the next, else the last)
+        if k[1] is not None: filled.append(k); continue
+        j = next((x for x in keys[i:] if x[1] is not None), None) or next(x for x in reversed(keys[:i]) if x[1] is not None)
+        filled.append((k[0], j[1], j[2], k[3], k[4]))
+    fing = [pchip([(k[0], k[1][i]) for k in filled]) for i in range(3)]
+    palm = [pchip([(k[0], k[2][i]) for k in filled]) for i in range(3)]
+    wt = pchip([(k[0], k[3]) for k in filled]); curl = pchip([(k[0], k[4]) for k in filled])
+    def f(t):
+        fv = [c(t) for c in fing]; n = math.sqrt(sum(x * x for x in fv)) or 1.0; fv = [x / n for x in fv]
+        pv = [c(t) for c in palm]; d = sum(a * b for a, b in zip(pv, fv)); pv = [a - d * b for a, b in zip(pv, fv)]      # square to the fingers
+        n = math.sqrt(sum(x * x for x in pv)) or 1.0; pv = [x / n for x in pv]
+        a = math.radians(curl(t)); ca = math.cos(a); sa = math.sin(a)
+        return [ca * x + sa * y for x, y in zip(fv, pv)], [ca * y - sa * x for x, y in zip(fv, pv)], clamp01(wt(t))
+    return f
+
+
+HAND_L_AT = hand_curves(HAND_L); HAND_R_AT = hand_curves(HAND_R)
 
 
 def heading(t): return -180.0 * turn(t, T1) - 180.0 * turn(t, T2)
@@ -252,6 +313,7 @@ def build():
         sh = shake(t)
         cl, cf = body(CX(t), 0.0, -1.5 * sh)
         (ld, le) = ARM_L_AT(t); (rd, re) = ARM_R_AT(t)
+        (lhf, lhp, lhw) = HAND_L_AT(t); (rhf, rhp, rhw) = HAND_R_AT(t)                                 # 297: the hands through the reaches
         pose = {
             "center": [["move_up", r2(cy)], ["move_forward", r2(cf)], ["move_left", r2(cl)]],
             "jnt_waist": [["up", r2(WAIST_YAW(t))]],
@@ -261,6 +323,8 @@ def build():
             "jnt_arm_R1": [["aim", [r3(-rd[0]), r3(rd[1]), r3(rd[2])]]],
             "jnt_arm_R2": [["hinge", r2(re)]],
         }
+        if lhw > 0.004: pose["jnt_hand_L"] = [["hand", {"fingers": [r3(lhf[0]), r3(lhf[1]), r3(lhf[2])], "palm": [r3(lhp[0]), r3(lhp[1]), r3(lhp[2])], "w": r3(lhw), "max": HAND_MAX}]]
+        if rhw > 0.004: pose["jnt_hand_R"] = [["hand", {"fingers": [r3(-rhf[0]), r3(rhf[1]), r3(rhf[2])], "palm": [r3(-rhp[0]), r3(rhp[1]), r3(rhp[2])], "w": r3(rhw), "max": HAND_MAX}]]
         key = {"t": round(t, 4), "heading": r2(hd), "pose": pose, "feet": feet,
                "knees": r2(min(14.0, max(0.0, -0.9 * CENTRE_UP(t))) + 12.0 * arc(t, T2) + 4.0 * arc(t, T1) + 6.0 * bump(t, T2[1], T2[1] + 0.06, 3.45, 3.62)),
                "look": {"yaw": r2(LOOK_YAW(t)), "pitch": r2(LOOK_PITCH(t)), "w": r2(min(ramp(t, 0.0, 0.10), 1.0 - ramp(t, LENGTH - 0.25, LENGTH - 0.03))), "max_up": 55}}

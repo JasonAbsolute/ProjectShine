@@ -30,6 +30,14 @@
 ##       where the joints above have it: an upper arm reached up and out at a thing, hung straight down under a leaning chest. Follow it with "along"
 ##       (the twist about its own length) and the elbow's "hinge".
 ##   "look": {"yaw", "pitch", "w", ...} -- the head's gaze held in the world (see _look_head).
+##
+## 297 -- the HANDS. His glove is 35 units long -- longer than the upper arm and the forearm together (13.7 + 12.0) -- so WHERE THE HAND POINTS is most of
+## what a reach reads as, and a wrist left as the idle has it (bent 32 degrees off the forearm, carried round by whatever swung the arm) points the glove
+## anywhere: flopped back beside his head in a reach up. A wrist joint's turn (jnt_hand_L / jnt_hand_R)
+##   ["hand", {"fingers": [left, up, forward], "palm": [left, up, forward], "w": 0..1, "max": degrees}]
+## turns the hand so its FINGERS point that way in the body's frame and its PALM faces as near the second way as it can (square to the fingers): "w" blends
+## it over the hand as the arm carries it (0 = the idle's wrist, 1 = this); "max" (default 60) is the most the fingers may bend off the forearm's line --
+## past it they are pulled back toward the forearm (a wrist does not fold in half). Leave "fingers" or "palm" out to keep that one as it is.
 extends SceneTree
 
 const AXES := {"up": Vector3(0, 1, 0), "left": Vector3(1, 0, 0), "forward": Vector3(0, 0, 1)}
@@ -37,6 +45,12 @@ const AXES := {"up": Vector3(0, 1, 0), "left": Vector3(1, 0, 0), "forward": Vect
 ## "hinge" turns about the joint's OWN hinge in the base pose -- the axis square to the bone above (its parent toward this joint) and to this bone (this
 ## joint toward its first child), as the joints above have carried it: an elbow's bend (+ = flexion, the forearm folding toward the upper arm).
 const HINGES := {"hinge_up": Vector3(0, 1, 0), "hinge_left": Vector3(1, 0, 0), "hinge_forward": Vector3(0, 0, 1), "along": Vector3.ZERO, "hinge": Vector3.ZERO}
+## 297: the wrist joints' own axes on this rig (measured off the open hands' skin): the fingers lie along +X; the palm's normal is -Z on the left hand and
+## +Z on the right (the two are mirror images); the thumb is on the -Y side of both. A "hand" turn poses by these.
+const HANDS := {
+	"jnt_hand_L": {"fingers": Vector3(1, 0, 0), "palm": Vector3(0, 0, -1)},
+	"jnt_hand_R": {"fingers": Vector3(1, 0, 0), "palm": Vector3(0, 0, 1)},
+}
 ## translations along the body's axes (a lowered centre for a crouch), in the rig's units (Mario stands 117 of them: the game's)
 const MOVES := {"move_up": Vector3(0, 1, 0), "move_left": Vector3(1, 0, 0), "move_forward": Vector3(0, 0, 1)}
 ## 295: the bone groups a borrowed clip's pose is taken for ("from")
@@ -129,7 +143,7 @@ func _run() -> int:
 				push_error("no bone " + joint); mario.free(); return 8
 			var turns := []; var mv := Vector3.ZERO
 			for pair in pose[joint]:
-				if AXES.has(pair[0]) or HINGES.has(pair[0]) or pair[0] == "aim": turns.append(pair)   # turned down the chain, where the joints above are known (293: the hinge axes; 295: the aim)
+				if AXES.has(pair[0]) or HINGES.has(pair[0]) or pair[0] == "aim" or pair[0] == "hand": turns.append(pair)   # turned down the chain, where the joints above are known (293: the hinge axes; 295: the aim; 297: the hand)
 				elif MOVES.has(pair[0]): mv += MOVES[pair[0]] * float(pair[1])
 				else:
 					push_error("unknown axis " + str(pair[0]) + " on " + joint); mario.free(); return 8
@@ -270,6 +284,29 @@ func _pose_chain(skel: Skeleton3D, b: int, parent_g: Transform3D, acc: Basis, fr
 					var to_a: Vector3 = (frame * Vector3(float(want_a[0]), float(want_a[1]), float(want_a[2]))).normalized()
 					var cross_a := now_a.cross(to_a)
 					if cross_a.length() > 1e-6: R = Basis(cross_a.normalized(), now_a.angle_to(to_a)) * R
+					continue
+				if pair[0] == "hand":
+					# 297: a HAND turned to where it reaches -- its fingers pointed a way in the body's frame, its palm faced as near another as it can be,
+					# blended over the hand as the arm carries it; the fingers no further than "max" off the forearm's own line
+					var hn := skel.get_bone_name(b)
+					if not HANDS.has(hn) or typeof(pair[1]) != TYPE_DICTIONARY: push_error("'hand' is a wrist joint's turn ({fingers, palm, w, max}): " + hn); continue
+					var hs: Dictionary = pair[1]
+					var hw := clampf(float(hs.get("w", 1.0)), 0.0, 1.0)
+					if hw <= 0.0: continue
+					var cur_h: Basis = (R * g.basis).orthonormalized()                               # the hand as the joints above and this joint's earlier turns have it
+					var lf: Vector3 = HANDS[hn]["fingers"]; var lp: Vector3 = HANDS[hn]["palm"]
+					var fa: Vector3 = (g.origin - parent_g.origin).normalized()                      # the forearm's line: the elbow to the wrist, as posed
+					var f_a: Array = hs.get("fingers", []); var p_a: Array = hs.get("palm", [])
+					var f_h: Vector3 = (frame * Vector3(float(f_a[0]), float(f_a[1]), float(f_a[2]))).normalized() if f_a.size() >= 3 else (cur_h * lf).normalized()
+					var lim := deg_to_rad(float(hs.get("max", 60.0))); var bend := fa.angle_to(f_h)
+					if bend > lim and bend > 1e-4: f_h = fa.slerp(f_h, lim / bend).normalized()
+					var p_h: Vector3 = (frame * Vector3(float(p_a[0]), float(p_a[1]), float(p_a[2]))) if p_a.size() >= 3 else (cur_h * lp)
+					p_h -= f_h * p_h.dot(f_h)                                                         # square to the fingers
+					if p_h.length() < 1e-4: p_h = (cur_h * lp) - f_h * (cur_h * lp).dot(f_h)          # asked to face along its own fingers: the palm as it is
+					if p_h.length() < 1e-4: continue
+					p_h = p_h.normalized()
+					var want_h: Basis = Basis(f_h, p_h, f_h.cross(p_h)) * Basis(lf, lp, lf.cross(lp)).inverse()
+					R = Basis(Quaternion.IDENTITY.slerp((want_h * cur_h.inverse()).get_rotation_quaternion(), hw)) * R
 					continue
 				if AXES.has(pair[0]): axis = frame * AXES[pair[0]]
 				elif pair[0] == "along" or pair[0] == "hinge":

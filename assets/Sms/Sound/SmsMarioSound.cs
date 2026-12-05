@@ -410,8 +410,9 @@ public partial class SmsMarioSound : Node3D
     /// x 60; move a beat there, move its entry here): his feet scrabbling against the tug (ma_push's own steps at the pace the clip plays its legs), the
     /// stumble's two steps, each jump's push-off step and its landing on both feet (as ma_jump / ma_jmped have them), the guard's feet stepping in; and his
     /// VOICE -- the surprise at the yank, his jump calls on the two reaches, the fright at King Boo's laugh (ClipVoices). 296: the intro's other three clips move
-    /// his feet now -- the look-about's four steps (ma_lookabout), the stance's jump in with his jump call and its two feet landing (ma_battle_stance_in), the
-    /// loop's little hop (ma_battle_stance); their generators (tools/anim/lookabout_curves.py, stance_curves.py) name the times.</summary>
+    /// his feet now -- the look-about's four steps (ma_lookabout), the stance's jump in with his jump call and its two feet landing (ma_battle_stance_in);
+    /// their generators (tools/anim/lookabout_curves.py, stance_curves.py) name the times. 297: the stance's loop (ma_battle_stance) has no entries any more
+    /// -- its little hop is gone (Jaysonn: "lets not make him bob up and down so much"), its feet stay on the floor.</summary>
     private static readonly Dictionary<string, SmsMarioSoundTable.Ev[]> PortClips = new()
     {
         ["ma_fludd_taken"] = new[]
@@ -456,13 +457,6 @@ public partial class SmsMarioSound : Node3D
             new SmsMarioSoundTable.Ev(9.6f, 0f, "MSD_SE_MV21_JUMP_SMALL_01", 127, 0x0u),                //   his jump call (SmsRematchIntro.StanceVoice)
             new SmsMarioSoundTable.Ev(26.4f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 127, 0x0u),             // 0.44: down in the lunge -- the lead heel
             new SmsMarioSoundTable.Ev(27.9f, 0f, "MSD_SE_MA_WALK_STONE_L_TIP", 120, 0x0u, 0.95f),       //   ...and the ball of the rear foot
-        },
-        // 296: the stance's loop -- its little hop (off the floor 0.82 .. 1.06 s), soft: it goes round until the fight starts and on to the player's first input
-        ["ma_battle_stance"] = new[]
-        {
-            new SmsMarioSoundTable.Ev(49.2f, 0f, "MSD_SE_MA_WALK_STONE_L_TIP", 60, 0x0u, 1.1f),         // 0.82 s: off the toes
-            new SmsMarioSoundTable.Ev(63.6f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 80, 0x0u),              // 1.06: down
-            new SmsMarioSoundTable.Ev(64.8f, 0f, "MSD_SE_MA_WALK_STONE_L_TIP", 70, 0x0u),
         },
     };
     /// <summary>295: a clip's sound table -- the game's, else the port's own.</summary>

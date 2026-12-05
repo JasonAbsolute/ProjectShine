@@ -7,29 +7,31 @@ arm bent and chambered at the chest's side, the head up on the enemy. 262 held i
 296 (Jaysonn, of 295's snatch: "that looks so good ... give that expression to the look around and battle stance animations also"): it MOVES now, with 295's
 baker tools (tools/anim/bake_anim.gd: the legs solved onto the floor under a centre that sinks, rocks and hops).
 
-  ma_battle_stance (the loop, 2.0 s: a fighter's bounce in four beats -- the pose above is the TOP of each):
-    0.00  a bounce: he SINKS into the lead knee and at the enemy and springs back (7.0 units at 0.20 s: he stands 145 to the cap's top)
-    0.46  a deeper one (8.5 at 0.68) -- the wind-up -- and he HOPS off it: both feet off the floor (0.82 .. 1.06, the centre 5 over the pose at 0.94),
-          the fists pulled in, the chest up
-    1.06  he LANDS and sinks through it (9.5 at 1.26), the fists driven forward, and springs back
-    1.50  a small one (5.5 at 1.74), the lead fist tightening -- a quick shake -- and round again
-    Through all of it: the chest leans in with each sink a beat after the hips and its right shoulder comes forward; the rear heel pops as the rear knee
-    gives; the lead fist ROLLS (pushed forward at the enemy on the sink, back to the chin on the rise -- no nearer his face than the pose has it, but for
-    a touch at the hop's top) and the rear elbow pumps back against it; the head stays on the enemy.
+  ma_battle_stance (the loop, 2.0 s: a fighter's bounce in four beats -- the pose above is the TOP of each). 297 (Jaysonn: "when mario is in his battle
+  stance lets not make him bob up and down so much"): 296's loop took his hips through 14.5 units a round -- 9.5 under the pose, 5 over it in a hop with
+  both feet off the floor, four dips every two seconds -- which at the stand-off's distance is all that reads of it. Now it is 262's own measure again
+  (262: 3 units every 0.9 s, both feet planted -- the "subtle looping bounce" he had settled on) with 296's manner kept: the FEET STAY ON THE FLOOR, he
+  sinks TWICE a round, slowly, and the hips go 3.4 units at the most:
+    0.00  the pose; he sinks into the lead knee and at the enemy (3.4 units at 0.46 s: he stands 145 to the cap's top) and comes back up to it
+    1.00  the pose; a lighter one (2.6 at 1.46), the lead fist tightening as he rises -- a quick shake -- and round again
+    Through all of it: the chest leans in with each sink a beat after the hips and its right shoulder comes forward; the rear heel lifts a little as the
+    rear knee gives; the lead fist ROLLS (pushed forward at the enemy on the sink, back to the chin on the rise -- no nearer his face than the pose has
+    it) and the rear elbow pumps back against it; the head stays on the enemy. The life is in the fists and the shoulders, not in the hips.
+    BOB below scales the whole loop's motion (1 = as written; 0 = the pose held still).
   ma_battle_stance_in (the drop-in, 0.90 s):
     0.00 a quick dip (the wind-up, wound a little the other way), 0.15 he JUMPS (the centre 18 units over the idle's at 0.29 s, the feet tucked 26 and
     31 off the floor) -- the fists whipping up, the right first, the legs tucked and scissoring under him (the right foot forward, the left back) as he
-    turns -- 0.44 he LANDS in the lunge, heel first in front, on the ball of the rear foot, sinks through the pose (19 under the idle's at 0.57 s: the
-    pose is 9.95 under; the chest and the fists a beat after the hips) and springs back up to it; the loop's own motion is faded in under the settle:
+    turns -- 0.44 he LANDS in the lunge, heel first in front, on the ball of the rear foot, sinks through the pose (17.5 under the idle's at 0.57 s: the
+    pose is 9.95 under; the chest and the fists a beat after the hips) and comes back up to it; the loop's own motion is faded in under the settle:
     the last frame IS the loop's first, moving as it moves.
 
 Edit the numbers, run this file from the project root (python tools/anim/stance_curves.py), then bake both:
     godot --headless -s tools/anim/bake_anim.gd -- res://assets/Mario/Anims/ma_battle_stance_in.pose.json res://assets/Mario/Anims/ma_battle_stance_in.tres
     godot --headless -s tools/anim/bake_anim.gd -- res://assets/Mario/Anims/ma_battle_stance.pose.json res://assets/Mario/Anims/ma_battle_stance.tres
 What goes WITH these: the clips OWN his feet (SmsRematchIntro.ClipsOwnFeet sets Mario.SmsDemoOwnFeet: the idle's foot IK would lay the rear heel flat and
-hold the hops down); the drop-in's SOUNDS -- the push-off, the jump's call (SmsRematchIntro.StanceVoice), the two feet landing -- in
-SmsMarioSound.PortClips["ma_battle_stance_in"], and the loop's hop -- its toe-off and its landing -- in PortClips["ma_battle_stance"] (a frame there = a
-time here x 60); the fists are the hand table's (Mario.cs, by the clips' names). Neither length times anything in the intro: the stand-off lasts as long
+hold the drop-in's jump down); the drop-in's SOUNDS -- the push-off, the jump's call (SmsRematchIntro.StanceVoice), the two feet landing -- in
+SmsMarioSound.PortClips["ma_battle_stance_in"] (a frame there = a time here x 60; the loop has none since 297: its feet do not leave the floor); the
+fists are the hand table's (Mario.cs, by the clips' names). Neither length times anything in the intro: the stand-off lasts as long
 as King Boo's rise, laugh and dive do, and the fight starts SmsRematchIntro.FightCueSeconds after the music's start.
 A key every frame (30 a second) so the baker's cubic has nothing to overshoot. Angles in degrees, lengths in the rig's units. Axes: "up" + = turn to HIS
 left; "left" + = nod / tip forward; "forward" + = roll toward his left shoulder. A foot is where its ankle is from the idle's place -- (to his left, up,
@@ -41,7 +43,7 @@ FPS = 30
 LOOP_LEN = 2.0     # s: four beats
 IN_LEN = 0.90      # s: the drop-in
 HOP = (0.15, 0.44, 18.0)   # the drop-in's jump: leaves the floor, lands, how high the centre goes over the idle's (its top, at 0.29 s)
-LOOP_HOP = (0.82, 1.06)    # the loop's hop: both feet off the floor
+BOB = 1.0                  # 297: how much the LOOP moves -- every curve of it below is scaled by this (1 = as written: the hips 3.4 units at the most; 0 = the pose held still; 2 = twice as much)
 
 # ---------------------------------------------------------------------------------------------------------------- the pose (262d's; the bounce's TOP)
 DROP = -9.95           # the centre under the idle's
@@ -99,25 +101,24 @@ def ploop(points, length=LOOP_LEN):
 
 
 # ---------------------------------------------------------------------------------------------------------------- the loop: what moves, off the pose
-# (seconds of the 2.0 s loop). The pose is the TOP of each bounce: everything sinks from it and comes back. The tops: 0.00, 0.46, the hop's 0.94, 1.50;
-# the bottoms: 0.20, 0.68 (the wind-up), 1.26 (the landing), 1.74.
-# the centre DOWN (- = above the pose: the hop): quick through each bottom, floating at the top
-SINK = ploop([(0.00, 0), (0.09, 1.6), (0.20, 7.0), (0.32, 2.0), (0.46, 0), (0.56, 2.2), (0.68, 8.5), (0.76, 3.6), (LOOP_HOP[0], -0.5), (0.94, -5.0),
-              (LOOP_HOP[1], -0.8), (1.14, 4.2), (1.26, 9.5), (1.38, 2.8), (1.50, 0), (1.60, 1.5), (1.74, 5.5), (1.87, 1.5)])
-FWD = ploop([(0.02, -0.6), (0.22, 3.6), (0.48, -0.6), (0.70, 4.4), (0.94, -2.0), (1.28, 4.8), (1.52, -0.6), (1.76, 3.0)])           # ...and forward at the enemy with each sink, back with the rise
-LEAN_X = ploop([(0.06, -1.5), (0.26, 5.0), (0.52, -1.5), (0.74, 6.0), (0.96, -5.0), (1.32, 7.0), (1.56, -1.5), (1.80, 3.6)])         # the chest leans in, a beat after the hips; up off it in the hop
-CYAW_X = ploop([(0.05, -2.5), (0.25, 3.6), (0.51, -2.5), (0.73, 4.4), (0.95, -4.0), (1.31, 5.0), (1.55, -2.5), (1.79, 3.0)])         # ...its right shoulder forward on the sink
+# (seconds of the 2.0 s loop). The pose is the TOP of each bounce: everything sinks from it and comes back. 297 (Jaysonn: "lets not make him bob up and
+# down so much"): TWO slow sinks a round -- the tops at 0.00 and 1.00, the bottoms at 0.46 and 1.46 -- where 296 had four quick ones and a hop; the feet
+# stay on the floor; the hips' sizes are a third of 296's, the fists' and the chest's about two thirds (they carry the life now).
+# the centre DOWN: eased out of the top, through the bottom, and back
+SINK = ploop([(0.00, 0), (0.14, 0.25), (0.28, 1.5), (0.38, 2.9), (0.46, 3.4), (0.56, 2.7), (0.68, 1.2), (0.82, 0.25),
+              (1.00, 0), (1.14, 0.2), (1.28, 1.1), (1.38, 2.2), (1.46, 2.6), (1.56, 2.1), (1.68, 0.9), (1.82, 0.2)])
+FWD = ploop([(0.02, -0.3), (0.48, 1.8), (1.02, -0.3), (1.48, 1.4)])                # ...and forward at the enemy with each sink, back with the rise
+LEAN_X = ploop([(0.08, -0.8), (0.56, 3.0), (1.08, -0.8), (1.56, 2.2)])              # the chest leans in, a beat after the hips
+CYAW_X = ploop([(0.07, -1.2), (0.55, 2.6), (1.07, -1.2), (1.55, 2.0)])              # ...its right shoulder forward on the sink
 # the lead forearm's extra fold: - = it OPENS, the fist pushed forward at the enemy (on each sink, a beat late), + = folded up to the chin (the pose is as
-# near his face as it goes but for a touch at the hop's top)
-PUMP = ploop([(0.05, 0.5), (0.25, -8.0), (0.51, 0.5), (0.73, -9.0), (0.96, 2.0), (1.31, -10.0), (1.55, 0.5), (1.79, -6.0)])
-R_SWING_X = ploop([(0.00, 0.5), (0.18, -5.0), (0.44, 0.5), (0.66, -6.0), (0.92, 4.0), (1.24, -6.5), (1.48, 0.5), (1.72, -4.0)])       # the lead upper arm: lifted forward ahead of the fist's push (the fist rolls), dropped in the hop
-L_SWING = ploop([(0.06, 0), (0.26, 8.0), (0.52, 0), (0.74, 9.0), (0.96, -5.0), (1.32, 10.0), (1.56, 0), (1.80, 6.0)])               # the rear elbow pumps back against it
-L_FOLD = ploop([(0.08, 0), (0.28, -5.0), (0.54, 0), (0.76, -6.0), (0.98, 5.0), (1.34, -7.0), (1.58, 0), (1.82, -4.0)])              # ...its forearm folding
-HEEL_X = ploop([(0.00, 0), (0.20, 10.0), (0.46, 0), (0.68, 12.0), (0.84, 17.0), (0.94, 20.0), (LOOP_HOP[1], 10.0), (1.26, 13.0), (1.50, 0), (1.74, 8.0)])  # the rear heel pops as the rear knee gives; off its toes into the hop and back onto its ball
-SHRUG = ploop([(0.04, 0), (0.24, 1.5), (0.50, 0), (0.72, 2.0), (0.94, 3.0), (1.30, 2.2), (1.54, 0), (1.78, 1.2)])                   # the shoulders ride up a touch on each sink, and in the hop
-LOOP_LIFT = (5.0, 3.8)                                                                                                             # the hop: how high the rear and the lead ankle come off the floor
-LOOP_TOES = 8.0                                                                                                                    # ...the lead foot's toes dipped in the air
-SHAKE_AT = (1.54, 1.92); SHAKE_HZ = 6.0; SHAKE_DEG = 3.2                                                                           # the last beat: he tightens the lead fist -- a quick shake
+# near his face as it goes)
+PUMP = ploop([(0.07, 0.5), (0.56, -6.5), (1.07, 0.5), (1.56, -5.0)])
+R_SWING_X = ploop([(0.00, 0.5), (0.44, -4.0), (1.00, 0.5), (1.44, -3.0)])           # the lead upper arm: lifted forward ahead of the fist's push (the fist rolls)
+L_SWING = ploop([(0.08, 0), (0.58, 6.0), (1.08, 0), (1.58, 4.5)])                   # the rear elbow pumps back against it
+L_FOLD = ploop([(0.10, 0), (0.60, -3.8), (1.10, 0), (1.60, -2.8)])                  # ...its forearm folding
+HEEL_X = ploop([(0.00, 0), (0.46, 6.0), (1.00, 0), (1.46, 4.5)])                    # the rear heel lifts as the rear knee gives (the ball of the foot stays down)
+SHRUG = ploop([(0.06, 0), (0.54, 1.2), (1.06, 0), (1.54, 0.9)])                     # the shoulders ride up a touch on each sink
+SHAKE_AT = (1.50, 1.92); SHAKE_HZ = 6.0; SHAKE_DEG = 2.6                           # the second rise: he tightens the lead fist -- a quick shake
 
 
 def shake(tau):
@@ -127,9 +128,9 @@ def shake(tau):
 
 def extras(tau, with_shake=True):
     tau %= LOOP_LEN
-    air = arc(tau, LOOP_HOP)
-    return dict(sink=SINK(tau), fwd=FWD(tau), lean=LEAN_X(tau), cyaw=CYAW_X(tau), pump=PUMP(tau) + (shake(tau) if with_shake else 0.0), r_swing=R_SWING_X(tau),
-                l_swing=L_SWING(tau), l_fold=L_FOLD(tau), heel=HEEL_X(tau), shrug=SHRUG(tau), lift_l=LOOP_LIFT[0] * air, lift_r=LOOP_LIFT[1] * air, toes_r=LOOP_TOES * air)
+    e = dict(sink=SINK(tau), fwd=FWD(tau), lean=LEAN_X(tau), cyaw=CYAW_X(tau), pump=PUMP(tau) + (shake(tau) if with_shake else 0.0), r_swing=R_SWING_X(tau),
+             l_swing=L_SWING(tau), l_fold=L_FOLD(tau), heel=HEEL_X(tau), shrug=SHRUG(tau))
+    return {k: BOB * v for k, v in e.items()}                                                                                      # 297: the one knob for all of it
 
 
 def toes_need(p):                                                                             # how far the ankle must be up for a foot pitched p not to dip under the floor
@@ -166,13 +167,13 @@ def loop_channels(tau, with_shake=True, k=1.0):
     return dict(up=DROP - k * e["sink"], fwd=k * e["fwd"], byaw=BODY_YAW, lean=LEAN + lean_x, cyaw=CHEST_YAW + cyaw_x,
                 hpitch=HEAD_PITCH - 0.8 * lean_x, hyaw=HEAD_YAW - cyaw_x, sldr=SLDR + k * e["shrug"],
                 r1_left=R1[0] + k * e["r_swing"], r1_up=R1[1], r2_left=R2 - pump, pump=pump, hand_w=1.0,
-                l1_left=L1[0] + k * e["l_swing"], l1_fwd=L1[1], l2_left=L2 + k * e["l_fold"], heel=HEEL + k * e["heel"],
-                lift_l=k * e["lift_l"], lift_r=k * e["lift_r"], toes_r=k * e["toes_r"])
+                l1_left=L1[0] + k * e["l_swing"], l1_fwd=L1[1], l2_left=L2 + k * e["l_fold"], heel=HEEL + k * e["heel"])
 
 
 def loop_feet(c):
-    return {"L": {"at": [r2(FOOT_L[0]), r2(toes_need(c["heel"]) + c["lift_l"]), r2(FOOT_L[1])], "pitch": r2(c["heel"]), "yaw": FOOT_YAW},
-            "R": {"at": [r2(FOOT_R[0]), r2(max(c["lift_r"], toes_need(c["toes_r"]))), r2(FOOT_R[1])], "pitch": r2(c["toes_r"]), "yaw": FOOT_YAW}}
+    """The loop's feet: both on the floor (297: no hop) -- the rear one on its ball, its heel up as far as the channel says; the lead one flat."""
+    return {"L": {"at": [r2(FOOT_L[0]), r2(toes_need(c["heel"])), r2(FOOT_L[1])], "pitch": r2(c["heel"]), "yaw": FOOT_YAW},
+            "R": {"at": [r2(FOOT_R[0]), 0.0, r2(FOOT_R[1])], "pitch": 0.0, "yaw": FOOT_YAW}}
 
 
 def build_loop():
@@ -184,7 +185,7 @@ def build_loop():
         keys.append(key_for(t, c, loop_feet(c)))
     return {
         "name": "ma_battle_stance",
-        "comment": "SMS 262 / 296 -- GENERATED by tools/anim/stance_curves.py (edit the curves THERE, run it, re-bake): Mario's BATTLE STANCE, the loop. The pose is 262d's (Jaysonn's sprite sheets): a deep lunge, the RIGHT foot forward, the hips low, the body turned 18 to his left and leaning in so the right shoulder leads, the RIGHT fist up in front of his face, the LEFT arm chambered at the chest's side, the head up on the enemy. 296: it moves -- a fighter's bounce in four beats over 2.0 s, the pose the top of each: a bounce (he sinks into the lead knee and at the enemy and springs back), a deeper one that he HOPS off (both feet off the floor, the fists pulled in), the landing sunk through and sprung back from, and a small one with a quick tightening shake of the lead fist. The chest and the fists a beat after the hips, the rear heel popping, the lead fist rolling forward at the enemy on each sink and the rear elbow pumping back against it. The first and the last frame are the same pose moving the same way: it loops. The legs solved onto the floor. ma_battle_stance_in drops him into it. Axes: up (+ = his left), left (+ = nod / tip forward), forward (+ = roll to his left shoulder). Degrees; the rig's units.",
+        "comment": "SMS 262 / 296 / 297 -- GENERATED by tools/anim/stance_curves.py (edit the curves THERE, run it, re-bake): Mario's BATTLE STANCE, the loop. The pose is 262d's (Jaysonn's sprite sheets): a deep lunge, the RIGHT foot forward, the hips low, the body turned 18 to his left and leaning in so the right shoulder leads, the RIGHT fist up in front of his face, the LEFT arm chambered at the chest's side, the head up on the enemy. 296: it moves -- a fighter's bounce in four beats over 2.0 s, the pose the top of each. 297 (Jaysonn: 'lets not make him bob up and down so much'): a LIGHT, SLOW bounce -- the feet stay on the floor (296's hop is gone), he sinks twice a round where 296 dipped four times, and the hips go 3.4 units at the most (296: 9.5 under the pose and 5 over it; 262: 3): a sink into the lead knee and back, a lighter one with a quick tightening shake of the lead fist as he rises. The chest and the fists a beat after the hips, the rear heel lifting a little, the lead fist rolling forward at the enemy on each sink and the rear elbow pumping back against it. The first and the last frame are the same pose moving the same way: it loops. The legs solved onto the floor. ma_battle_stance_in drops him into it. Axes: up (+ = his left), left (+ = nod / tip forward), forward (+ = roll to his left shoulder). Degrees; the rig's units.",
         "base_clip": "ma_wait", "base_frame": 0, "fps": FPS, "length": LOOP_LEN, "loop": True, "legs": "ik", "quiet_readback": True, "keys": keys,
     }
 
@@ -197,8 +198,8 @@ IN_LEAN = pchip([(0.00, 0), (0.10, 11), (T0 + 0.04, 3), (0.32, 10), (T1 + 0.03, 
 IN_CYAW = pchip([(0.00, 0), (0.11, -5), (T0 + 0.05, 1), (T1 + 0.02, 15), (0.59, 22), (0.75, 17.5), (IN_LEN, 18)])
 # the centre's height off the idle's, ONE curve (no corner in its speed where the feet leave or meet the floor): the wind-up's dip, up through the
 # take-off, the jump's top, down through the landing INTO the lunge -- well past the pose (the squash) -- back up over it, and onto it
-IN_UP = pchip([(0.00, 0), (0.09, -9.0), (T0, 1.0), (0.21, 12.0), (0.29, HOP[2]), (0.37, 11.0), (T1, -7.5), (0.51, -17.0), (0.57, -19.0), (0.66, -11.5), (0.74, -8.4),
-               (0.84, DROP), (IN_LEN, DROP)])
+IN_UP = pchip([(0.00, 0), (0.09, -9.0), (T0, 1.0), (0.21, 12.0), (0.29, HOP[2]), (0.37, 11.0), (T1, -7.5), (0.51, -16.0), (0.57, -17.5), (0.66, -11.8), (0.74, -9.3),
+               (0.84, DROP), (IN_LEN, DROP)])                                                    # 297: the landing's sink a little shallower (17.5: was 19) and no bounce back up past the pose (was 1.5 over it)
 IN_FWD = pchip([(0.00, 0), (0.09, -2), (T0, 0), (T1, 0), (0.57, 3.0), (0.72, 0.4), (IN_LEN, 0)])
 # the feet: (to his left, forward) from the idle's places, eased through the air (under him as he leaves, apart by the top, set down where they stand);
 # lifted with the jump and TUCKED up under him (the lead foot more: it kicks forward), pitched off the toes and onto the heel (the lead) or the ball (the rear)
@@ -237,8 +238,8 @@ def build_in():
                  sldr=IN_SLDR(t) + (lc["sldr"] - SLDR), r1_left=IN_R1_LEFT(t) + (lc["r1_left"] - R1[0]), r1_up=IN_R1_UP(t), r2_left=IN_R2(t) - lc["pump"],
                  pump=lc["pump"], hand_w=IN_HAND_W(t), l1_left=IN_L1_LEFT(t) + (lc["l1_left"] - L1[0]), l1_fwd=IN_L1_FWD(t), l2_left=IN_L2(t) + (lc["l2_left"] - L2),
                  knees=6.0 * air)
-        pr = IN_PITCH_R(t) + lc["toes_r"]; pl = IN_PITCH_L(t) + (lc["heel"] - HEEL)
-        lift_l = IN_LIFT[0] * air + lc["lift_l"]; lift_r = IN_LIFT[1] * air + lc["lift_r"]
+        pr = IN_PITCH_R(t); pl = IN_PITCH_L(t) + (lc["heel"] - HEEL)
+        lift_l = IN_LIFT[0] * air; lift_r = IN_LIFT[1] * air
         feet = {"L": {"at": [r2(lerp_air(t, 0.0, FOOT_L[0])), r2(max(lift_l, toes_need(pl))), r2(lerp_air(t, 0.0, FOOT_L[1]))], "pitch": r2(pl), "yaw": r2(IN_YAW(t))},
                 "R": {"at": [r2(lerp_air(t, 0.0, FOOT_R[0])), r2(max(lift_r, toes_need(pr))), r2(lerp_air(t, 0.0, FOOT_R[1]))], "pitch": r2(pr), "yaw": r2(IN_YAW(t))}}
         keys.append(key_for(t, c, feet))
@@ -272,6 +273,7 @@ if __name__ == "__main__":
     la, lb = drop_in["keys"][-1]["pose"], loop["keys"][0]["pose"]
     hand = max(abs(x[1] - y[1]) for j in la for x, y in zip(la[j], lb[j]))
     sinks = [SINK(i / 100) for i in range(int(LOOP_LEN * 100))]
+    sinks = [BOB * s for s in sinks]
     print(f"wrote ma_battle_stance ({len(loop['keys'])} keys, {LOOP_LEN} s) and ma_battle_stance_in ({len(drop_in['keys'])} keys, {IN_LEN} s) into {ANIMS}: "
-          f"the loop's centre goes {max(sinks):.1f} under the pose and {-min(sinks):.1f} over it (the hop, feet off {LOOP_HOP[0]}..{LOOP_HOP[1]} s); "
+          f"the loop's centre goes {max(sinks):.1f} under the pose and {-min(sinks):.1f} over it (BOB {BOB}; the feet stay on the floor); "
           f"the loop's seam {seam:.3f} deg / units apart; the drop-in's last key to the loop's first {hand:.3f}; the drop-in's jump {T0}..{T1} s, {HOP[2]} high")
