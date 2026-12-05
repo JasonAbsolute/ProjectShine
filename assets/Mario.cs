@@ -16671,7 +16671,8 @@ public partial class Mario : CharacterBody3D
     /// <summary>receiveMessage(HIT_MESSAGE_THROWN) (MarioReceiveMsg.cpp 123): changePlayerStatus(THROWN_DOWN, 0, false), then TMario::throwMario
     /// (MarioMove.cpp 711): the vector normalised (a zero vector = straight up), mFaceAngle.y = matan(z, x) + 0x8000 -- he FACES BACK along the
     /// flight, at the thrower -- mForwardVel = -speed x |xz| (negative: he moves along the vector, backwards), mVel.y = speed x y. ANIM_THROWN
-    /// loops until the second bounce (thrownDowning). Speed in units a tick; the sound (MA_HANEAGARI) is not ported.</summary>
+    /// loops until the second bounce (thrownDowning). Speed in units a tick; the launch's sound (MA_HANEAGARI, a sequence the bake has no wave for) is not
+    /// ported; 294: the landings are -- SmsMarioSound.OnThrownTouchdown at each bounce and the last landing (soundMovement's FALL_AFTER and the grunt).</summary>
     public void SmsThrowMario(Vector3 dir, float speedUnitsPerTick, Node thrower)   // pass 128: any thrower (an NPC's TNpcThrow, the Cataquack's TNervePoihanaThrow)
     {
         if (stateOfMario == MarioState.dead || _smsGameOver)
@@ -16737,10 +16738,12 @@ public partial class Mario : CharacterBody3D
                 _smsTrueVyValid = false;
                 _smsNoLandFrames = 3;
                 SmsDownApplyVelocity();
+                GetNodeOrNull<SmsMarioSound>("SmsSound")?.OnThrownTouchdown();   // 294: the body's thud at each bounce (soundMovement: FALL_AFTER as the floor flag flips under THROWN_DOWN)
                 if (SmsDebugPrint)
                     GD.Print($"[SMS thrown] bounce {_smsThrownBounces}: vy {_smsThrownVy:F1} ({SmsUnits.SpeedToMps(_smsThrownVy):F1} m/s), fwd {_smsDownFwd:F1}");
                 return;
             }
+            GetNodeOrNull<SmsMarioSound>("SmsSound")?.OnThrownTouchdown();       // 294: and at the last landing (the status is still THROWN_DOWN as the floor is met)
             SmsThrownEndEnter();
             return;
         }

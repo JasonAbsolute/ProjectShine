@@ -247,6 +247,23 @@ public partial class SmsMarioSound : Node3D
     public override void _ExitTree() { _nodes.Remove(this); }
     /// <summary>The TAKE (Mario.SmsCarryTo with a facing: King Boo's ride, the gates): MARIO_STATUS_TAKEN's voice, MV06_DAMAGE_WATER (soundMovement).</summary>
     public void OnTaken() { if (JumpVoices) PlayVoice(Pick("MSD_SE_MV06_DAMAGE_WATER_0", 3)); }
+    /// <summary>294 (Jaysonn: "when mario is thrown from the wind attack he makes no sound when landing. it should use the sound when mario is thrown landing sound.
+    /// like when a pianta throws him"): a THROWN Mario meets the floor -- each of his two bounces and the last landing (Mario.SmsTickThrown / SmsThrownEndEnter).
+    /// soundMovement (MarioSound.cpp 218): the status was THROWN_DOWN and the floor flag flipped -> MA_FALL_AFTER, the body's thud, and the little damage grunt
+    /// (MV03_DAMAGE_LITLE) at most once in 180 game ticks (6 s; its unk24). Every thrower's -- a Pianta's, the Cataquack's, the rematch's Ghost Wind.</summary>
+    public void OnThrownTouchdown()
+    {
+        if (!ActionSounds) return;
+        PlaySe("MSD_SE_MA_FALL_AFTER");
+        if (JumpVoices && _tick >= _thrownGruntAt) { PlayVoice(Pick("MSD_SE_MV03_DAMAGE_LITLE_0", 4)); _thrownGruntAt = _tick + 6 * Mathf.Max(1, Engine.PhysicsTicksPerSecond); }
+    }
+    private int _thrownGruntAt;
+    /// <summary>294 (Jaysonn: "fludd needs his pick up sound at the end of the fight"): TMario::emitGetEffect's chime (MarioParticle.cpp 115: startSoundActor(0x1989)
+    /// = MA_SHINING_EFF_CALM2, baked for this) -- the game plays it with the get sparkle whenever a nozzle item is taken (getNozzle), the helmet and the glasses
+    /// too. SmsNozzleItem.Take calls it: the plaza's nozzle items and the rematch's returned FLUDD alike (the sparkle scene's own Sound slot stays empty).</summary>
+    public void OnGetItem() { if (ActionSounds) PlaySe("MSD_SE_MA_SHINING_EFF_CALM2"); }
+    /// <summary>For the drives (GDScript cannot read the List): the last n lines of PlayLog.</summary>
+    public string[] RecentPlays(int n = 12) { int c = Math.Min(n, PlayLog.Count); return PlayLog.GetRange(PlayLog.Count - c, c).ToArray(); }
 
     /// <summary>JAISound::setDistanceVolumeCommon, curve 0 for the effects and 2 for the voices (the fade's range x 4): the volume factor at
     /// the camera's distance from Mario, as dB. Only when Positional; 0 otherwise.</summary>
