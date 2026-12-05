@@ -10,10 +10,16 @@
 ## positive = tip forward / nod down, negative = look UP), "forward" (+Z: positive = roll toward his left shoulder) -- applied in order AT the
 ## joint, its children following (the parent's turn carries the child, then the child's own). Joints not named hold the base clip's pose at
 ## base_frame (default 0). Posed joints get a rotation key at every key time (cubic); every other bone gets one key at 0 so the clip is whole.
+## 293: "hinge_left" / "hinge_up" / "hinge_forward" turn about the body axis AS THE JOINTS ABOVE HAVE TURNED IT in this key (the parents' own
+## deltas composed) -- an elbow's bend about its real hinge once the upper arm is swung and twisted, where a plain body-axis turn bends it sideways.
 ## The baked clip is a normal Animation: edit, re-time or add keys in the editor, or re-bake from the script (the bake OVERWRITES the .tres).
 extends SceneTree
 
 const AXES := {"up": Vector3(0, 1, 0), "left": Vector3(1, 0, 0), "forward": Vector3(0, 0, 1)}
+## 293: "along" turns about the BONE'S OWN LENGTH (this joint toward its first child, as posed by the joints above): an upper arm's twist in or out.
+## "hinge" turns about the joint's OWN hinge in the base pose -- the axis square to the bone above (its parent toward this joint) and to this bone (this
+## joint toward its first child), as the joints above have carried it: an elbow's bend (+ = flexion, the forearm folding toward the upper arm).
+const HINGES := {"hinge_up": Vector3(0, 1, 0), "hinge_left": Vector3(1, 0, 0), "hinge_forward": Vector3(0, 0, 1), "along": Vector3.ZERO, "hinge": Vector3.ZERO}
 ## translations along the body's axes (a lowered centre for a crouch), in the rig's units (Mario stands 117 of them: the game's)
 const MOVES := {"move_up": Vector3(0, 1, 0), "move_left": Vector3(1, 0, 0), "move_forward": Vector3(0, 0, 1)}
 
@@ -94,17 +100,18 @@ func _run() -> int:
 			var b := skel.find_bone(joint)
 			if b < 0:
 				push_error("no bone " + joint); mario.free(); return 8
-			var R := Basis(); var mv := Vector3.ZERO
+			var turns := []; var mv := Vector3.ZERO
 			for pair in pose[joint]:
-				if AXES.has(pair[0]): R = Basis(AXES[pair[0]], deg_to_rad(float(pair[1]))) * R
+				if AXES.has(pair[0]) or HINGES.has(pair[0]): turns.append(pair)   # turned down the chain, where the joints above are known (293: the hinge axes)
 				elif MOVES.has(pair[0]): mv += MOVES[pair[0]] * float(pair[1])
 				else:
 					push_error("unknown axis " + str(pair[0]) + " on " + joint); mario.free(); return 8
-			deltas[b] = R; posed[b] = true
+			if not turns.is_empty(): deltas[b] = turns
+			posed[b] = true
 			if mv != Vector3.ZERO: moves[b] = mv; moved[b] = true
 		var locals := []; locals.resize(n)
 		for root in skel.get_parentless_bones():
-			_pose_chain(skel, root, Transform3D.IDENTITY, base_local, deltas, moves, locals)
+			_pose_chain(skel, root, Transform3D.IDENTITY, Basis(), base_local, deltas, moves, locals)
 		key_locals.append(locals)
 
 	# the animation
@@ -154,17 +161,39 @@ func _run() -> int:
 	return 0
 
 ## The key's pose down a chain: the bone under its posed parent, its own body-axis turn applied at its origin and its move added; the children under that.
-func _pose_chain(skel: Skeleton3D, b: int, parent_g: Transform3D, base_local: Array, deltas: Dictionary, moves: Dictionary, out: Array) -> void:
+## acc = the deltas of the joints above, composed (293: a "hinge_*" turn is about a body axis carried by acc -- the parent's swing and twist).
+func _pose_chain(skel: Skeleton3D, b: int, parent_g: Transform3D, acc: Basis, base_local: Array, deltas: Dictionary, moves: Dictionary, out: Array) -> void:
 	var local: Transform3D = base_local[b]
 	var g := parent_g * local
+	var acc_here := acc
 	if deltas.has(b) or moves.has(b):
-		var basis: Basis = deltas[b] * g.basis if deltas.has(b) else g.basis
+		# the joint's turns IN THE ORDER WRITTEN: a body axis is fixed; a hinge axis is the body axis as the joints above (acc) and this joint's
+		# earlier turns (R so far) have carried it; "along" is the bone's own length as posed so far
+		var R := Basis()
+		if deltas.has(b):
+			for pair in deltas[b]:
+				var axis: Vector3
+				if AXES.has(pair[0]): axis = AXES[pair[0]]
+				elif pair[0] == "along" or pair[0] == "hinge":
+					var kids := skel.get_bone_children(b)
+					if kids.is_empty(): push_error("'" + pair[0] + "' on a bone with no child: " + skel.get_bone_name(b)); continue
+					var down: Vector3 = (g * base_local[kids[0]]).origin - g.origin                     # this bone, as the joints above have posed it
+					if pair[0] == "along": axis = (R * down).normalized()
+					else:
+						var up: Vector3 = g.origin - parent_g.origin                                      # the bone above
+						var h := up.cross(down)
+						if h.length_squared() < 1e-9: h = acc * Vector3(1, 0, 0)                          # a straight joint: the lateral axis, carried
+						axis = (R * h).normalized()
+				else: axis = (R * (acc * HINGES[pair[0]])).normalized()
+				R = Basis(axis, deg_to_rad(float(pair[1]))) * R
+		var basis: Basis = R * g.basis
 		var origin: Vector3 = g.origin + (moves[b] if moves.has(b) else Vector3.ZERO)
 		g = Transform3D(basis, origin)
 		local = parent_g.affine_inverse() * g
+		acc_here = R * acc
 	out[b] = local
 	for c in skel.get_bone_children(b):
-		_pose_chain(skel, c, g, base_local, deltas, moves, out)
+		_pose_chain(skel, c, g, acc_here, base_local, deltas, moves, out)
 
 ## Forward kinematics of a saved clip at a time (null = the base pose): the global (skeleton-space) transform per bone, the rotation and position
 ## tracks sampled, scales the base's.

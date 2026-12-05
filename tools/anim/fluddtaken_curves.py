@@ -3,14 +3,16 @@
 King Boo's Boos tug the pack on his back for 0.45 s (SmsFluddSnatch.GrabSeconds: the clip starts with the tug), it TEARS OFF at TEAR, and they fly up and away
 behind him. The clip: pulled back a little through the tug (the chest and head lean back, the arms drift forward), the JOLT forward as it comes free (the chest
 tips 14, the head nods, both arms fly back, a knee dip), the recovery, then the LOOK BACK over his RIGHT shoulder and UP after them (head -75 world yaw, 22 up;
-the chest follows with -26), the right hand reaching round onto his back where the pack was and PATTING it twice (the upper arm back and twisted in, the forearm bent across), and
+the chest follows with -26), the right hand reaching round onto his back where the pack was and PATTING it twice (the upper arm turned in and swung back, the forearm bent at its hinge across the back), and
 everything back to the idle for the look-about that follows. One-shot, 2.75 s. No shrug, no head cock.
 
 Edit the numbers, run this file from the project root (python tools/anim/fluddtaken_curves.py), then bake:
     godot --headless -s tools/anim/bake_anim.gd -- res://assets/Mario/Anims/ma_fludd_taken.pose.json res://assets/Mario/Anims/ma_fludd_taken.tres
 A key every frame (30 a second) so the baker's cubic has nothing to overshoot. Angles in degrees. Axes (the body's, at the joint): "up" + = turn to HIS left;
 "left" + = nod / tip forward (- = look up / lean back), and on an arm + swings it BACK; "up" on an arm twists it about the vertical (- = clockwise from above);
-"forward" + = roll toward his left shoulder (on a twisted right forearm: the hand across the back). The head's yaw is its WORLD yaw (the chest's turn is taken out of it for the head's own key).
+"forward" + = roll toward his left shoulder (on the right upper arm: drawn in toward vertical). 293's joint-own axes (bake_anim.gd): "along" = a turn
+about the bone's own length (- on the right arm = turned IN), "hinge" = the joint's own hinge in the idle, carried by the turns above (+ = flexion).
+The head's yaw is its WORLD yaw (the chest's turn is taken out of it for the head's own key).
 """
 import json, math, os
 
@@ -28,17 +30,24 @@ HEAD_YAW = [(0.00, 0), (0.45, 0), (0.57, 8), (0.90, 5), (1.30, -72), (1.80, -75)
 CHEST_YAW = [(0.00, 0), (0.65, 0), (1.40, -24), (1.95, -26), (2.35, -18), (2.75, 0)]
 # the hips: no dip (a centre drop sinks the feet into the floor without the legs solved; the jolt is the chest's and the arms')
 HIP_DROP = [(0.00, 0), (2.75, 0)]
-# the RIGHT upper arm about the lateral axis (+ = back): forward a touch in the tug, flung back at the jolt, settles, then BACK (24) for the reach, and down.
-# The reach was measured by the bake's read-back with the chest turned -26: back 24 + twist -80 + the forearm tilted -55 and bent 95 puts the hand at
-# x 5, y 71, z -14 in the rig's units -- on the spine at mid-back height (where the tank sat), a unit or two off the back's surface (about z -12 there)
-R_BACK = [(0.00, 0), (0.20, -6), (0.42, -8), (0.55, 18), (0.75, 10), (1.20, 8), (1.50, 24), (2.05, 24), (2.40, 10), (2.65, 0), (2.75, 0)]
-# the right upper arm TWISTED inward about the vertical (- = clockwise from above: the elbow swings round behind his back toward the spine)
-R_TWIST = [(0.00, 0), (1.20, 0), (1.55, -80), (2.05, -80), (2.45, -20), (2.75, 0)]
-# the right forearm TILTED forward about the lateral axis (-: toward the back's surface), applied before the bend; the two PATS are the hand lifting off the
-# back (-40) and landing on it again (-55)
-R_TILT = [(0.00, 0), (1.20, 0), (1.55, -55), (1.65, -55), (1.72, -40), (1.80, -55), (1.90, -40), (2.00, -55), (2.30, -25), (2.65, 0), (2.75, 0)]
-# the right forearm bent at the elbow about the body's forward axis (+ = the hand across toward the spine and up, once the arm is twisted)
-R_BEND = [(0.00, 0), (1.20, 0), (1.55, 95), (2.05, 95), (2.40, 30), (2.70, 0), (2.75, 0)]
+# the RIGHT arm. 293 (Jaysonn: the arm "looks like he's bending it the wrong way"): 292 twisted the arm OUT about the world's vertical (the arm's front
+# facing away from him) and bent the forearm toward the spine about a body axis -- the ELBOW BENT BACKWARD and SIDEWAYS. Now the arm reaches the way a
+# real one does, with the baker's 293 axes: the upper arm is drawn in a little toward vertical ("forward" +: the idle hangs it 45 deg out), TURNED IN
+# about its OWN length ("along" -: its front comes round to face his back), and swung BACK ("left" +); the forearm bends about the ELBOW'S OWN HINGE
+# ("hinge" +: flexion, toward the arm's front -- across the back). Found by the bake's read-back grid (probe293_grid.py) with the chest turned -26:
+# in 8 + turn -95 + back 38 + bend 70 puts the hand at x -10, y 73.5, z -17 -- ON the back's surface (the mesh's shirt is z -17..-20 there, the
+# overalls' bib -16; 292's hand at z -14 was inside him), on the right half of the upper back, the elbow behind him at (-21.5, 75, -19).
+# About the lateral axis (+ = back): forward a touch in the tug, flung back at the jolt, settles, then BACK (R_REACH) for the reach; the two PATS are the
+# whole arm swinging back a few degrees more (the hand lifts straight off the back) and down onto it again; then down.
+R_REACH = 38
+R_BACK = [(0.00, 0), (0.20, -6), (0.42, -8), (0.55, 18), (0.75, 10), (1.20, 8), (1.55, R_REACH), (1.65, R_REACH), (1.72, R_REACH + 16), (1.80, R_REACH),
+          (1.90, R_REACH + 16), (2.00, R_REACH), (2.05, R_REACH), (2.40, 10), (2.65, 0), (2.75, 0)]
+# drawn in toward vertical (+) for the reach
+R_IN = [(0.00, 0), (1.20, 0), (1.55, 8), (2.05, 8), (2.45, 2), (2.75, 0)]
+# turned in about its own length (- = the right arm's front comes round to face his back)
+R_TWIST = [(0.00, 0), (1.20, 0), (1.55, -95), (2.05, -95), (2.45, -25), (2.75, 0)]
+# the forearm bent at the elbow's own hinge (+ = flexion); a touch less at each pat so the hand comes off the back with the swing
+R_BEND = [(0.00, 0), (1.20, 0), (1.55, 70), (1.65, 70), (1.72, 58), (1.80, 70), (1.90, 58), (2.00, 70), (2.05, 70), (2.40, 25), (2.70, 0), (2.75, 0)]
 # the LEFT upper arm: the tug and the jolt only, then it swings with the chest's turn as the idle's arms do
 L_BACK = [(0.00, 0), (0.20, -6), (0.42, -8), (0.55, 16), (0.75, 6), (1.05, 0), (2.75, 0)]
 ARM_SWING = 0.2
@@ -70,7 +79,7 @@ def pchip(points):
 
 def build():
     chest_tip = pchip(CHEST_TIP); head_up = pchip(HEAD_UP); head_yaw = pchip(HEAD_YAW); chest_yaw = pchip(CHEST_YAW); hip = pchip(HIP_DROP)
-    r_back = pchip(R_BACK); r_twist = pchip(R_TWIST); r_tilt = pchip(R_TILT); r_bend = pchip(R_BEND); l_back = pchip(L_BACK)
+    r_back = pchip(R_BACK); r_in = pchip(R_IN); r_twist = pchip(R_TWIST); r_bend = pchip(R_BEND); l_back = pchip(L_BACK)
     keys = []
     n = int(round(LENGTH * FPS))
     for i in range(n + 1):
@@ -83,9 +92,9 @@ def build():
             # the head rides on the chest (at yaw c, and tipped with it: the jolt carries the head too): undo the yaw, pitch about its own lateral axis, then yaw
             # to its world heading y
             "jnt_head": [["up", round(-c, 2)], ["left", round(-p, 2)], ["up", round(y, 2)]],
-            # the right arm: back (+), twisted in about the vertical, the forearm bent across the back
-            "jnt_arm_R1": [["left", round(r_back(t) - swing, 2)], ["up", round(r_twist(t), 2)]],
-            "jnt_arm_R2": [["left", round(r_tilt(t), 2)], ["forward", round(r_bend(t), 2)]],
+            # the right arm (293): drawn in toward vertical, turned in about its own length, swung back; the forearm bent at the elbow's own hinge
+            "jnt_arm_R1": [["forward", round(r_in(t), 2)], ["along", round(r_twist(t), 2)], ["left", round(r_back(t) - swing, 2)]],
+            "jnt_arm_R2": [["hinge", round(r_bend(t), 2)]],
             # the left arm: the tug, the jolt, the idle's swing with the chest
             "jnt_arm_L1": [["left", round(l_back(t) + swing, 2)]],
         }
@@ -95,7 +104,7 @@ def build():
         keys.append({"t": round(t, 4), "pose": pose})
     return {
         "name": "ma_fludd_taken",
-        "comment": "SMS 292 -- GENERATED by tools/anim/fluddtaken_curves.py (edit the curves THERE, run it, re-bake): King Boo's Boos take the FLUDD off Mario's back in the rematch intro (SmsFluddSnatch). The tug for 0.45 s (pulled back a little), the JOLT forward as it tears off (the chest 14, a nod, the arms flung back, a knee dip), the LOOK BACK over his right shoulder and up after them (head -75 world yaw, 22 up, the chest -26), the right hand round onto his back where the pack was, two pats, and back to the idle for the look-about. One-shot, 2.75 s, a key every frame. Axes: up (+ = his left), left (+ = nod / tip forward, on an arm + = back), forward (+ = roll to his left shoulder: the right arm in). Degrees; center in rig units.",
+        "comment": "SMS 292 / 293 -- GENERATED by tools/anim/fluddtaken_curves.py (edit the curves THERE, run it, re-bake): King Boo's Boos take the FLUDD off Mario's back in the rematch intro (SmsFluddSnatch). The tug for 0.45 s (pulled back a little), the JOLT forward as it tears off (the chest 14, a nod, the arms flung back, a knee dip), the LOOK BACK over his right shoulder and up after them (head -75 world yaw, 22 up, the chest -26), the right hand round onto his back where the pack was (293: the arm turned in about its own length and the elbow bent on its own hinge, the hand on the back's surface), two pats, and back to the idle for the look-about. One-shot, 2.75 s, a key every frame. Axes: up (+ = his left), left (+ = nod / tip forward, on an arm + = back), forward (+ = roll to his left shoulder), along (the bone's length), hinge (the joint's own). Degrees.",
         "base_clip": "ma_wait",
         "base_frame": 0,
         "fps": FPS,

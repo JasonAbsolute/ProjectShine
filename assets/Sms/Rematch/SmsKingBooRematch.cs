@@ -654,7 +654,12 @@ public partial class SmsKingBooRematch : Node3D
     /// assets/Sms/Sound/Music/), else the casino theme his sound node fills in (MSD_BGM_BOSS). A file or a hand-set stream loops (BossMusicLoop) back to
     /// BossMusicLoopOffset (7.5 s: past the song's quiet rise, to where it is going) and plays at SmsActorSound.MusicDb + BossMusicDb + BossMusicStreamDb (-1.3: the
     /// Antasma mp3 sits 1.2 dB under the casino theme's render -- RMS -19.5 against -18.3 dBFS -- so the two come out alike); the casino theme at its own level + BossMusicDb.</summary>
-    public enum BossMusicCues { Fight, StanceCut, LookAbout }
+    /// <summary>293 (Jaysonn: the snatch "seems early silent -- maybe I need a new song with a longer start-up"): two EARLIER cues -- Landing: the song starts the moment
+    /// Mario lands (the snatch runs under its start-up; the look-about comes about 5 s in, the fight about 12.5 s in -- a song whose quiet rise is that long fits);
+    /// Snatch: as the Boos appear (0.8 s later). The intro counts what has played before the look-about into FightCueSeconds, so the fight still lands at
+    /// FightCueSeconds of the song where the trims allow. With the Antasma track (its rise 7.5 s) LookAbout stays right: from the landing its drop would come in the
+    /// look-about.</summary>
+    public enum BossMusicCues { Fight, StanceCut, LookAbout, Landing, Snatch }
     [Export] public BossMusicCues BossMusicCue = BossMusicCues.LookAbout;
     [Export] public AudioStream BossMusicStream;
     [Export] public string BossMusicFile = "res://assets/Sms/Sound/Music/AntasmaFinalBattle.mp3";

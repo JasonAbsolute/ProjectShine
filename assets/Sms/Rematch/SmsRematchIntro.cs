@@ -84,6 +84,8 @@ public partial class SmsRematchIntro : Node
     /// fight time from the cue, the trim applied to the look-about (CueTrim) and to the laugh (LaughTrim; 1 = none), the look-about's natural and played lengths;
     /// 207: how far into the look-about we are (seconds, -1 outside it).</summary>
     public float MusicCueAt { get; private set; } = -1f;
+    /// <summary>293, for the drives: how far into the song the look-about began (0 with the LookAbout cue; the landing-to-look-about stretch with Landing / Snatch).</summary>
+    public float MusicLeadSeconds { get; private set; }
     public float FightStartAt { get; private set; } = -1f;
     public float PlannedFightAt { get; private set; } = -1f;
     public float CueTrim { get; private set; } = 1f;
@@ -141,7 +143,7 @@ public partial class SmsRematchIntro : Node
     public SmsRematchCard Card { get; private set; }
 
     private Mario _mario; private Node3D _marioSpawn, _booSpawn; private SmsKingBooRematch _boo; private SmsArenaFloor _floor;
-    private float _t, _sinceReveal, _landedAt = -1f; private bool _booSpawned;
+    private float _t, _sinceReveal, _landedAt = -1f, _earlyCueAt = -1f; private bool _booSpawned;   // 293: _earlyCueAt -- _t when a Landing / Snatch cue started the music (_sinceReveal stands still through the snatch)
     // 174: the cutscene
     private Camera3D _cam, _gameCam; private float _cut, _sunkAt = -1f, _faceYaw, _lookLen; private Vector3 _surfaceSpot, _camFrom, _camAt, _camTo; private bool _cutsceneRan, _cutsceneSkipped, _lookClipUsed, _stanceUsed; private int _looks;
     /// <summary>176, for the drives: the look-about ran on the LookClip (else the head modifier), how long it runs; the stance clips played on the cut.</summary>
@@ -204,7 +206,11 @@ public partial class SmsRematchIntro : Node
         if (State == Phase.Falling || State == Phase.Spawned)
         {
             _sinceReveal += dt;
-            if (_landedAt < 0f && _mario != null && IsInstanceValid(_mario) && _mario.IsOnFloor()) _landedAt = _sinceReveal;
+            if (_landedAt < 0f && _mario != null && IsInstanceValid(_mario) && _mario.IsOnFloor())
+            {
+                _landedAt = _sinceReveal;
+                if (_boo != null && !_boo.BossMusicStarted) { _boo.MusicCue(SmsKingBooRematch.BossMusicCues.Landing, "the landing"); if (_boo.BossMusicStarted) _earlyCueAt = _t; }   // 293: an early cue
+            }
             // 292: the snatch comes first -- SnatchDelay after the landing; a fall off the edge is the 157 timeout as before (the prop goes down with him)
             if (State == Phase.Falling && Snatch && !CameFromMiss && _snatch != null && PropShown && !_snatchRan)
             {
@@ -227,6 +233,7 @@ public partial class SmsRematchIntro : Node
         _snatchRan = true; State = Phase.Snatch;
         _snatch.Finished += OnSnatchFinished;
         _snatch.Begin(_mario, _prop, Flat(_mario.SmsFacingDir()));
+        if (_boo != null && !_boo.BossMusicStarted) { _boo.MusicCue(SmsKingBooRematch.BossMusicCues.Snatch, "the Boos appear"); if (_boo.BossMusicStarted) _earlyCueAt = _t; }   // 293: an early cue
         if (DebugPrint) GD.Print($"[SMS rematch intro] SNATCH: Mario landed at {_mario.GlobalPosition}; the Boos come for the pack ({_snatch.Name})");
     }
     private void OnSnatchFinished()
@@ -265,7 +272,9 @@ public partial class SmsRematchIntro : Node
         _camFrom = mp + face * 3.6f + side * 0.4f + Vector3.Up * 1.45f; _camAt = mp + Vector3.Up * 1.15f;
         _camTo = mp + face * 4.1f + side * 0.5f + Vector3.Up * 1.55f;
         PlaceCam(0f); _cam.Current = true;
-        MusicCueAt = 0f; _sinceCue = 0f; _boo.MusicCue(SmsKingBooRematch.BossMusicCues.LookAbout, "the look-about's first frame");   // 197: the music's cue; its own clock runs from here
+        float lead = _earlyCueAt >= 0f ? Mathf.Max(0f, _t - _earlyCueAt) : 0f;                               // 293: the song already this far in (a Landing / Snatch cue)
+        MusicCueAt = 0f; _sinceCue = lead; _boo.MusicCue(SmsKingBooRematch.BossMusicCues.LookAbout, "the look-about's first frame");   // 197: the music's cue; its own clock runs from here
+        MusicLeadSeconds = lead;
         _boo.PlayVoice(_boo.LaughSe, _boo.LaughDb);                                                        // the laugh, from nowhere
         // 176: the look-about is a CLIP of his (the custom ma_lookabout; 207: a glance left, a sweep right and back, after the game's own idle, in 2.0 s), played
         // outside the tree for its length, his body standing where he landed; no such clip = 175's head look-about (a modifier turning his head: a beat, left, right, ahead)
@@ -278,7 +287,7 @@ public partial class SmsRematchIntro : Node
         float laughNatural = _boo.IntroLaughSeconds, trim = 1f, laughTrim = 1f; _afterSink = AfterSinkSeconds; _boo.IntroLaughOverride = float.NaN;
         if (FightCueSeconds > 0f)
         {
-            float fixedT = _boo.IntroFixedSeconds + AfterSinkSeconds, left = FightCueSeconds - fixedT, want = lookNatural + laughNatural;
+            float fixedT = _boo.IntroFixedSeconds + AfterSinkSeconds, left = FightCueSeconds - lead - fixedT, want = lookNatural + laughNatural;   // 293: less what an early cue has played
             if (left < want)
             {
                 if (LookKeepsPace)
@@ -292,7 +301,7 @@ public partial class SmsRematchIntro : Node
             }
             else _afterSink = AfterSinkSeconds + Mathf.Min(left - want, CueSlackMax);
             _boo.IntroLaughOverride = laughNatural * laughTrim;
-            PlannedFightAt = fixedT - AfterSinkSeconds + _afterSink + lookNatural * trim + laughNatural * laughTrim;
+            PlannedFightAt = lead + fixedT - AfterSinkSeconds + _afterSink + lookNatural * trim + laughNatural * laughTrim;
         }
         else PlannedFightAt = -1f;
         CueTrim = trim; LaughTrim = laughTrim;
@@ -318,7 +327,7 @@ public partial class SmsRematchIntro : Node
         if (_cam == null) return;
         _cam.GlobalPosition = _camFrom.Lerp(_camTo, k);
         _cam.LookAt(_camAt, Vector3.Up);
-        if (!_cam.Current) _cam.Current = true;
+        if (!_cam.Current && !(_snatch != null && IsInstanceValid(_snatch) && _snatch.State == SmsFluddSnatch.Phase.Handover)) _cam.Current = true;   // 293: the snatch's camera glides onto this one first
     }
     private void CutsceneTick(float dt)
     {
