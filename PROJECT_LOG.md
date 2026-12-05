@@ -17770,3 +17770,58 @@ a throw as the wind flings him (SmsThrowMario at 85 u/tick): Thrown, two bounces
 scene reload; not seen in the other seven runs of 293 / 294, nothing of this pass's). The pass as a sheet: `shots294/294_sheet.png` (the drive's frames:
 `s294_{fall,approach,grab,turn_mid,flyoff_a,reach,reach_front,startle,flyoff_b,turnback_mid,faced_back,flyoff_c,handover_mid,lookabout,return_carry_25/50/75,
 return_close,return_landed,pickup,thrown_end}.png`).
+
+### 295 -- Mario ACTS the snatch: the whole body, in his clip; the Boos snatch, dangle and make off (code `fa973a0`, 2026-12-04 PST)
+
+**Jaysonn**: "no marios looks so robotic. its the right idea but we need mario to move more naturally please do it to give mario more charecter"
+
+**What**: 294 turned him by code (`SmsDemoFace` each frame: a turntable on frozen legs) with only the chest, the head and two arms moving. Now THE WHOLE
+PERFORMANCE IS HIS CLIP (`ma_fludd_taken`, 3.75 s, `tools/anim/fluddtaken_curves.py` re-written as motion curves with a key every frame, re-baked) -- the
+same choreography, the music's cue untouched. The beats (seconds of the clip): 0.00 the YANK (hauled back, the chest arched, the arms thrown up in front);
+0.10 the STRAIN (he leans in and RUNS ON THE SPOT against the Boos -- the game's own `ma_push` legs at 2.5 times its pace -- the arms pumping); 0.45 the TEAR
+(he pitches forward off the pull, two stumbling steps, 17 units forward); 0.62 "huh?" (the head round over his right shoulder and up, the chest after it);
+0.92 a HOP-TURN round to his right to face them (wound up to the left first, the arms swung out loose); 1.32 REACH 1 (straight out of the landing's crouch
+into a jump after the pack, the left arm stretched up at it, the right back for balance, the game's `ma_jump` legs); 1.80 REACH 2 (a bigger jump, both arms,
+arched, the heels kicked up behind); 2.30 the YEARN (up on his toes, still reaching) and the SAG (the arms drop, the right a beat before the left); 2.70 King
+Boo's laugh: the FLINCH (ducked, the hands snatched in); 2.86 a SCARED HOP (knees up, arms and legs flung wide) spinning on round to King Boo's spot; 3.14
+the GUARD (low and wide), the feet stepping back in, the idle by 3.75. Every jump is a parabola with a crouch before it and a squash after, off the toes and
+onto them; he travels (the stumble forward, the hop and the jumps back), so the feet step and plant; the waist winds up against each turn and overshoots
+after it; the two arms are never keyed alike. The clip's heading ends at -360 -- the way he began -- so NOTHING OUTSIDE IT TURNS HIM: `TurnToBoos` is off
+(kept for a clip that stands square). THE BAKER (`tools/anim/bake_anim.gd`) grew the whole-body tools the clip is written in, per key: `"heading"` (the whole
+body turned on the root bone; every body axis of the key carried by it); `"legs": "ik"` with `"feet"` (each ankle SOLVED onto its place on the floor under a
+centre that crouches, travels and jumps; the foot's yaw and pitch; "short" logged when it cannot reach) and `"knees"` (bowed out); `"from"` (the key's base
+pose blended toward a clip of the game's for named bone groups: legs, arms, chest, head, waist, centre); `"look"` (the head holds a GAZE in the world while
+the body turns under it, within the neck's limits); and the joint turn `"aim"` (the bone POINTED a way in the body's frame: an upper arm reached at a thing).
+The three other custom clips and 294's script re-bake to their committed files exactly. THE ARMS: an arm is written as the upper arm's direction and an
+elbow bend. His head is as tall as his arm is long and wider than his shoulders, so a raised arm cannot get over it: a reach goes forward of his face, about
+45 degrees up, with the body arched back under it. (The first bakes had the left elbow's bend negated -- the baker's `hinge` is flexion on either arm -- and
+the forearm folded over his face in both reaches; found by measuring the baked arms, `armprobe295.gd`, and fixed: the reaching elbows are 10-14 degrees off
+straight.) HIS FEET ARE THE CLIP'S (`Mario.SmsDemoOwnFeet`, set by the snatch after `SmsPlayDemoClip`, cleared by the next demo clip or this one's end): the
+idle's foot IK laid a foot pushing off its toes flat in the air, so it eases out while such a clip plays. THE BOOS' FLIGHT is the same path with a new
+timing -- SNATCH, DANGLE, AWAY (`SnatchSeconds` 0.35, `SnatchShare` 0.13, `DangleSeconds` 1.9, `DangleShare` 0.25; three cubic pieces, the speed continuous):
+they whip the pack 1.8 m up off his back (on 293's slow start the tank went through his cap as he straightened and hopped round), dangle it just over his
+two jumps, 2.5 to 3.4 m up, then make off with it; the camera cranes out with the distance they have gone, not the clock, so it stays near him through the
+jumps; `DangleSeconds` 0 = 293's single ease. `FlyOffSeconds` 3.3 (was 2.4) and `LaughAt` 2.25 (was 1.0) give the clip its time: the intro is 0.9 s longer.
+The fly-off phase lasts the flight or the rest of his clip, whichever is longer, so a shorter flight never cuts him off. HIS SOUNDS through the clip
+(`SmsMarioSound.PortClips`, the port's own clips' tables beside the game's generated ones): 20 footsteps (the scrabble, the stumble, each push-off and
+landing, the guard's feet stepping in) and his VOICE -- the surprise at the yank (MV27), a jump call on each reach (MV21, MV22), the fright at the laugh
+(MV30); `MarioVoices` off = he says nothing, his feet still sound (`SmsMarioSound.ClipVoices`).
+
+**Verified** -- the clip in numbers (`clipprobe295.gd`: his mesh's own head, cap, trunk, hands and soles against the 113 baked frames): no frame with a note;
+a sole at most 1.0 of the rig's units (he stands 145) under the floor, the hands 0.0 into the head, a forearm at most 1.7 (the tolerance 3.5), a hand at most
+3.6 into the trunk's proxy (4.0). The baker's regression (`regress295.sh`): `ma_lookabout`, `ma_battle_stance`, `ma_battle_stance_in` and 294's
+`ma_fludd_taken` re-baked from their scripts match the committed `.tres` to 0.0000 degrees. `snatch295.gd` (GPU, 1080p, eight runs; the last 116 checks, 0
+fails), sampled EVERY FRAME from the tug to the hand-over (447 samples): nothing outside the clip turns him (his held facing the landing's throughout, TurnK
+0); the body's yaw 0 at 0.5 s, -90 mid-air at 1.05 s (to his right), 180 at 1.5 and 2.6 s (facing the Boos through both reaches and the sag), 90 at 3.0 s,
+0 at 3.6 s; four jumps -- the centre rises 0.28, 0.60, 0.81 and 0.44 m; the ankles 0.85 m up at the reaches' tops and within 0.010 m of standing between
+them; the centre 0.17 m under standing in the crouches; the foot IK's weight 0.00 from 0.4 s and 1.00 again in the look-about; King Boo's laugh 2.26 s into
+the flight = 2.70 s of the clip; the clip ran to 3.74 of 3.75 before the hand-over; no snap at the hand-off (the head moves at most 0.006 m between frames
+across it, the left hand 0.009 m) and no pop inside the clip (the head's biggest step 0.094 m, at the scared hop's push-off); the pack 1.75 m up at 0.3 s,
+2.52 m at 1.05 s, 3.40 m at 1.9 s, 8.7 m by 2.9 s; from 0.70 s its body never nearer than 0.91 m to his head or his cap; his left wrist comes within 1.57 m
+of the tank at the first reach's top (out of reach); 20 steps and one of each voice line; the 293 carry, glide and music checks and the 294 sounds, thrown
+landing and pickup chime all as before. A fourth load with `FlyOffSeconds` 2.0, `DangleSeconds` 0 and `MarioVoices` off: the flight 2.00 s, the phase still
+3.30 s (the shot waits for his clip), 293's ease (0.317 of the way at 1.0 s), no voice lines, 20 steps, `ClipVoices` back on after. The last run logged the
+`Handle is not initialized` flake twice at the second load (`SmsKingBooRematch.MakeShineAhead`, as 294's entry has it; not in the two runs before it). The
+pass as a sheet: `shots295/295_sheet.png` (ten beats from the game's camera); the whole clip frame by frame: `shots295/s295_strip_cam.png` (the game's
+camera) and `s295_strip_close.png`, and the viewer's `view295/n_{side,back,front34}.png` (the drive's frames:
+`s295_{strain,tear,lookback,hopturn,reach1,reach2,yearn,sag,flinch,scaredhop,guard,lookabout,...}.png`).

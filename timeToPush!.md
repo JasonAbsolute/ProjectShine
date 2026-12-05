@@ -2295,7 +2295,7 @@ tools/anim/fluddtaken_curves.py. Still open: the seagulls (not yet, per Jaysonn)
   SnatchDelay; Mario's clip is ma_fludd_taken in his AnimationPlayer (scrub it in the Animation panel).
   The PC (192.168.1.222) is on feature/petey-268 (last pulled at `685f079`; pull to `8e16abe` + this file's commit): F6 the four scenes above, then the rematch for 285 / 285b / 285c / 285d / 287 and its intro + win for 292, then either casino for 286 and 291, then CharacterSelect.tscn for 288 and the colours for 289, and FLUDD's pot for 290 / 290b.
 
-### #22 -- queued 2026-12-04 17:05 PST, 294 added 2026-12-04 18:20 PST (Kiro; pushed by Kiro 2026-12-04 at his word "pc is on you can push it to the pc") -- PUSH ONLY for now (SMS 293 + 294) -- the Boos HOLD the FLUDD; Mario's arm; the glide; the early music cues; the snatch's beats and sounds, the thrown landing's thud, the pickup chime
+### #22 -- queued 2026-12-04 17:05 PST, 294 added 2026-12-04 18:20 PST, 295 added 2026-12-04 22:30 PST (Kiro; pushed by Kiro 2026-12-04 at his word "pc is on you can push it to the pc") -- PUSH ONLY for now (SMS 293 + 294 + 295) -- the Boos HOLD the FLUDD; Mario's arm; the glide; the early music cues; the snatch's beats and sounds, the thrown landing's thud, the pickup chime; Mario ACTS the snatch (the whole body, in his clip)
 SMS 293 (branch feature/snatch-293, off main at bac45fe): Jaysonn, after playing 292: "the boos flying away with fludd are not looking ike they are
 carryinging him very good or aligned. same with the outro. and marios left arm looks like hes bending it the wrong way. and we need to transition
 alittle better from that scene to the next. since its a bit hard cut? it just seems eraly silent." The pack now HANGS UNDER the Boos from its top:
@@ -2332,3 +2332,23 @@ assets/Sms/Sound/Mario/MSD_SE_MA_SHINING_EFF_CALM2.wav (+ .import), tools/anim/f
   landing (the same for a Pianta's throw). Win and touch the FLUDD the Boos bring back: the get-item chime. Knobs: the FluddSnatch node's group "Mario (294)"
   (TurnToBoos, TurnAt, TurnSeconds, TurnBackDelay, TurnBackSeconds -- the clip's reach is timed to the defaults) and "The sounds" (AppearSe / GoneSe /
   AppearStagger / ChorusPitchSpread, TugSes / TugRattleSeconds, TearSe / PackOffSe, FlySe, LaughSe / LaughAt; "" = none).
+SMS 295 (same branch; added 2026-12-04, pushed by Kiro): Jaysonn: "no marios looks so robotic. its the right idea but we need mario to move more naturally
+please do it to give mario more charecter". Mario's part of the snatch is re-made as a whole-body performance, all in his clip (ma_fludd_taken, 3.75 s):
+yanked back, he runs on the spot against the Boos; the pack tears off and he stumbles forward; he looks back over his shoulder, hops round to face them and
+jumps after the pack twice (one arm stretched up, then both), stretches up on his toes and sags; King Boo laughs: he flinches, jumps and spins on round to
+King Boo's spot, lands in a guard and eases into his idle. Nothing turns him by code any more (TurnToBoos off: that was the turntable). The Boos whip the
+pack up clear of his head, dangle it just over his jumps, then make off with it. His footsteps and his voice (a surprise, two jump calls, a fright) play
+through the clip. The intro is 0.9 s longer (FlyOffSeconds 2.4 -> 3.3, LaughAt 1.0 -> 2.25); the music's cue is untouched. Changed: assets/Mario.cs,
+assets/Sms/Rematch/SmsFluddSnatch.cs, assets/Sms/Sound/SmsMarioSound.cs, tools/anim/bake_anim.gd, tools/anim/fluddtaken_curves.py,
+assets/Mario/Anims/ma_fludd_taken.pose.json + .tres.
+  Commits: `fa973a0` SMS 295 (code), then this file's commit.
+  To try: PRESS BUILD first (C# changed). F6 RematchArenaLights.tscn and watch the intro: the Boos tug and he runs against them; it tears off and he
+  stumbles, looks back, hops round, jumps up after the pack twice while they dangle it over him, sags as they carry it off; King Boo laughs and he jumps
+  out of his skin, spinning round to face him; then the look-about as before -- and listen for his feet and his voice. Knobs on the FluddSnatch node:
+  FlyOffSeconds (how long the Boos take to fly off; shorter and they are gone sooner, the shot still waits for Mario's clip to end), LaughAt (when King Boo
+  laughs, seconds into the flight; the clip's flinch is timed to 2.25), SnatchSeconds / SnatchShare (how fast and how far they whip the pack up at the
+  start), DangleSeconds / DangleShare (until when they dangle it over him and how far along it has drifted by then; DangleSeconds 0 = 293's plain flight),
+  MarioVoices (off = he says nothing, his feet still sound), TurnToBoos (off; on only for a clip that stands square), TakenClip (his clip; "" = he just
+  stands). The performance itself: edit the numbers in tools/anim/fluddtaken_curves.py (the beats' times, the jumps' heights, each arm's keys), run it and
+  re-bake (the two commands are in its header), or key ma_fludd_taken in the Animation panel; if a beat's time moves, FlyOffSeconds / LaughAt and the
+  clip's sounds (SmsMarioSound.PortClips) move with it.
