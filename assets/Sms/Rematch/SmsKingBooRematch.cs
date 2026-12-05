@@ -120,6 +120,20 @@ public partial class SmsKingBooRematch : Node3D
     /// is missing.</summary>
     [Export(PropertyHint.Range, "0.2,2,0.05")] public float IntroAppearClipSpeed = 0.6f;
     [Export(PropertyHint.Range, "0,1,0.05")] public float RiseLeapDamp = 0.6f;
+    /// <summary>296 (Jaysonn: "can you make king boo appearing from the ground look a bit more smooth?"): the rise's PATH. Measured (riseprobe296): 198's
+    /// cross-fade had been melting the tell's wait pose into the appear clip, so he showed WHOLE IN MID-AIR at the hover height, dipped 2.4 m and leapt -- he
+    /// never came out of the floor at all -- and 182's damp bent the leap's speed where the body passed the hover (30 m/s to 16 in a frame going up, 13 to 22
+    /// coming down, then the clip's hard bounce under it). Now the appear clip CUTS in (he is under the stone: nothing to blend from) and his body follows a
+    /// smooth path, the node placed against the clip's own lift each frame as the pose is applied (the player's mixer_applied: no frame of lag): from
+    /// RiseStartDepth under the floor (5 m: the top of his head just under the stone), SWELLING up out of the glow for a tenth of a second, launching (the
+    /// floor's burst as he does; the body out of the stone in about fourteen frames -- the clip's own start crossed it in four, at 86 m/s), slowing into the
+    /// top of the leap (the clip's 11 m over the hover less RiseLeapDamp, as before), floating back down, a soft dip of RiseSettleDip m under the hover as the
+    /// crown lands on him, and up to rest -- no corner in its speed anywhere. The clip's spin, stretch and crown play as they did and when they did: the rise
+    /// is as long as it was (IntroFixedSeconds, the music's cue untouched). The fight's spawn and the ambush's eruption rise the same way. Off = 182's leap as
+    /// the clip plays it (still cut in, never cross-faded).</summary>
+    [Export] public bool RiseSmooth = true;
+    [Export(PropertyHint.Range, "3,12,0.1")] public float RiseStartDepth = 5f;
+    [Export(PropertyHint.Range, "0,2,0.05")] public float RiseSettleDip = 0.5f;
     /// <summary>The laugh clip carries his body 3.6 m up over his node (the crown 9.6): through the intro's laugh the node is lowered by that (smoothed over
     /// IntroLaughHoldSeconds, so the clip's own bounce stays) and his body laughs at the hover height, where it rose to.</summary>
     [Export] public bool IntroLaughBodyHeld = true;
@@ -948,7 +962,7 @@ public partial class SmsKingBooRematch : Node3D
             }
         }
         else GD.PushWarning($"[SMS kingboo] {GetPath()}: no Model child (btelesa.glb)");
-        if (_anim != null) _anim.AnimationFinished += OnClipEnd;
+        if (_anim != null) { _anim.AnimationFinished += OnClipEnd; _anim.MixerApplied += OnMixerApplied; }   // 296: the rise's path is placed as each pose is applied
         AddToGroup("sms_rematch_boo");                                                   // 177: every King Boo on the field, the real one and his copies (the Bomb Boos' targets)
         if (IsCopy) RemoveFromGroup("sms_rematch_boss");                                 // 177: the boss group is the REAL one's alone (the supply, the intro, the Bomb Boos' default)
         EyeOpen ??= LoadTex("res://models/Eniemes/BossTelesa/N_nbtelesa_eye_open.png");
@@ -1056,7 +1070,7 @@ public partial class SmsKingBooRematch : Node3D
         if (State != Phase.IntroRise && State != Phase.IntroLaugh && State != Phase.IntroSink) return;
         Position = new Vector3(Position.X, _introFloorY - IntroSinkDepth, Position.Z);
         if (_model != null) _model.Visible = false;
-        State = Phase.Hidden; _glowBoost = 1f; RiseFxEnd(); _riseClipPending = false;
+        State = Phase.Hidden; _glowBoost = 1f; RiseFxEnd(); _riseClipPending = false; _risePathOn = false;
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: INTRO cut short -- under the floor");
         EmitSignal(SignalName.IntroSunk);
     }
@@ -1272,24 +1286,82 @@ public partial class SmsKingBooRematch : Node3D
     private void StartAppearClip()
     {
         _riseClipPending = false;
-        PlayClip(BckAppear);
-        if (_anim != null && _anim.HasAnimation(BckAppear))
+        bool has = _anim != null && _anim.HasAnimation(BckAppear);
+        _riseClipStarted = has; _risePathOn = has && RiseSmooth;
+        PlayClip(BckAppear, cut: true);                                                    // 296: a CUT -- he is under the stone; a cross-fade from the tell's wait pose showed him whole at the hover height
+        if (has)
         {
             _anim.SpeedScale *= Mathf.Max(0.1f, IntroAppearClipSpeed);
             _riseLen = (float)(_anim.GetAnimation(BckAppear).Length / Mathf.Max(0.01f, _anim.SpeedScale));
-            _riseClipStarted = true;
-            Position = _introTop;
+            if (_risePathOn) RisePathPlace(); else Position = _introTop;
         }
-        else _riseClipStarted = false;
         if (_sound != null && !string.IsNullOrEmpty(ArriveSe)) _sound.Play(ArriveSe);
     }
     /// <summary>182: the node through the rise -- at the hover height, dropped by RiseLeapDamp of the clip's lift of the body over it, so the leap's overshoot is
-    /// damped and the body lands at the hover as the clip settles (the lift read off the pose: the body joint over the node).</summary>
+    /// damped and the body lands at the hover as the clip settles (the lift read off the pose: the body joint over the node). 296: with RiseSmooth the node is
+    /// placed on the path as the pose is applied (OnMixerApplied -> RisePathPlace), not here; once the appear clip is over it rests at the hover.</summary>
     private void RiseNodeTick()
     {
-        float lift = BodyPoint.Y - GlobalPosition.Y;
-        Position = new Vector3(_introTop.X, _introTop.Y - RiseLeapDamp * Mathf.Max(0f, lift), _introTop.Z);
+        if (RiseSmooth) { if (!_risePathOn) Position = _introTop; }
+        else
+        {
+            float lift = BodyPoint.Y - GlobalPosition.Y;
+            Position = new Vector3(_introTop.X, _introTop.Y - RiseLeapDamp * Mathf.Max(0f, lift), _introTop.Z);
+        }
         if (BodyPoint.Y > RiseLeapTopY) RiseLeapTopY = BodyPoint.Y;
+    }
+    // ---- 296: the rise's smooth path
+    private bool _risePathOn;
+    /// <summary>The appear clip's own leap: its body joint's top over the node (metres; btelesa_appear at 0.37 s).</summary>
+    private const float AppearClipLeap = 11.1f;
+    // the path in the appear clip's own time (seconds of its 0.967): up to the top (RiseKeyTop) each value is a share of the climb from the start depth to the
+    // leap's top; after it a share of the leap's height over the hover, or -- under 0 -- of the settle's dip under the hover. The top sits at 0.40 s (the
+    // clip's at 0.37), the dip's bottom at 0.72 (the crown lands on his head at 0.68), at rest from 0.88.
+    private static readonly float[] RiseKeyT = { 0f, 0.06f, 0.12f, 0.20f, 0.28f, 0.34f, 0.40f, 0.47f, 0.54f, 0.60f, 0.66f, 0.72f, 0.80f, 0.88f, 0.9667f };
+    private static readonly float[] RiseKeyV = { 0f, 0.07f, 0.24f, 0.58f, 0.85f, 0.96f, 1f, 0.86f, 0.50f, 0.20f, 0.02f, -1f, -0.55f, 0f, 0f };
+    private const int RiseKeyTop = 6;
+    /// <summary>296, for the drives: a rise is on the smooth path now; the path's height for the body joint over the floor at a time of the appear clip.</summary>
+    public bool RisePathOn => _risePathOn && RisingNow;
+    public float RisePathHeight(float clipSeconds)
+    {
+        float hover = _hoverOverFloor, over = (1f - RiseLeapDamp) * AppearClipLeap, top = hover + over, depth = RiseStartDepth;
+        Span<float> ys = stackalloc float[RiseKeyT.Length];
+        for (int i = 0; i < ys.Length; i++)
+        {
+            float v = RiseKeyV[i];
+            ys[i] = i <= RiseKeyTop ? -depth + v * (top + depth) : v >= 0f ? hover + v * over : hover + v * RiseSettleDip;
+        }
+        return Pchip(RiseKeyT, ys, clipSeconds);
+    }
+    private bool RisingNow => State == Phase.IntroRise || (State == Phase.Appear && _spawnRise) || (State == Phase.Ambush && _ambushStage == 3);
+    /// <summary>The player has just applied a pose (AnimationMixer.mixer_applied: after this node's own _Process in the frame): through a rise on the path the
+    /// node is placed against that very pose, so what is drawn is the path to the millimetre whatever the frame's length.</summary>
+    private void OnMixerApplied() { if (_risePathOn && RisingNow) { RisePathPlace(); PlaceFx(); } }   // his glow and stars after the node (they were placed in _Process, before it moved)
+    private void RisePathPlace()
+    {
+        if (_anim == null) return;
+        float lift = BodyPoint.Y - GlobalPosition.Y;                                        // the clip's own lift of the body joint over the node, as posed now
+        float floorY = _introTop.Y - _hoverOverFloor;
+        Position = new Vector3(_introTop.X, floorY + RisePathHeight((float)_anim.CurrentAnimationPosition) - lift, _introTop.Z);
+    }
+    /// <summary>A monotone cubic through (xs, ys) at x -- Fritsch-Carlson tangents, flat at both ends: no overshoot, the speed continuous.</summary>
+    private static float Pchip(ReadOnlySpan<float> xs, ReadOnlySpan<float> ys, float x)
+    {
+        int n = xs.Length;
+        if (x <= xs[0]) return ys[0];
+        if (x >= xs[n - 1]) return ys[n - 1];
+        int i = 0; while (i < n - 2 && x > xs[i + 1]) i++;
+        float h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+        float m0 = PchipSlope(xs, ys, i), m1 = PchipSlope(xs, ys, i + 1);
+        return (2f * t3 - 3f * t2 + 1f) * ys[i] + (t3 - 2f * t2 + t) * h * m0 + (-2f * t3 + 3f * t2) * ys[i + 1] + (t3 - t2) * h * m1;
+    }
+    private static float PchipSlope(ReadOnlySpan<float> xs, ReadOnlySpan<float> ys, int i)
+    {
+        if (i <= 0 || i >= xs.Length - 1) return 0f;
+        float h0 = xs[i] - xs[i - 1], h1 = xs[i + 1] - xs[i], d0 = (ys[i] - ys[i - 1]) / h0, d1 = (ys[i + 1] - ys[i]) / h1;
+        if (d0 * d1 <= 0f) return 0f;
+        float w1 = 2f * h1 + h0, w2 = h1 + 2f * h0;
+        return (w1 + w2) / (w1 / d0 + w2 / d1);
     }
     /// <summary>181: a rise begins (the intro's surface, the fight's spawn): the glow on the stone where he will come up and the wisps seeping out of it.</summary>
     private void RiseFxBegin(Vector3 floorSpot)
@@ -1865,15 +1937,16 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>A clip from its top at the bck's own rate. 198 (Jaysonn: "a setting for King Boo's animations to blend together a little better?"): the new clip
     /// CROSS-FADES from the pose he is in over ClipBlendSeconds (AnimationPlayer's custom blend: the old pose fades out as the new clip plays from its first frame) --
     /// the game cuts between bcks hard; 0 = that cut. The first clip of all, and any clip starting while he is unseen, cuts (nothing to blend from).</summary>
-    private void PlayClip(string name)
+    private void PlayClip(string name, bool cut = false)
     {
+        if (name != BckAppear) _risePathOn = false;                                         // 296: the rise's path is the appear clip's
         if (_anim == null || !_anim.HasAnimation(name)) { if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: no clip {name}"); CallDeferred(nameof(OnClipEnd), new StringName(name)); return; }
         var clip = _anim.GetAnimation(name);
         var (frames, loop) = Clips.TryGetValue(name, out var c) ? c : (60, false);
         clip.LoopMode = loop ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
         float rate = clip.Length > 0f ? frames / (float)clip.Length : 60f;
         bool seen = _model != null && _model.Visible && _opacityShown > 0.02f;
-        double blend = ClipBlendSeconds > 0f && _clipsPlayed > 0 && seen ? ClipBlendSeconds : -1.0;
+        double blend = !cut && ClipBlendSeconds > 0f && _clipsPlayed > 0 && seen ? ClipBlendSeconds : -1.0;   // 296: cut = a rise's appear clip (he is under the floor, whatever the model's flag says)
         if (blend > 0.0) { _anim.Play(name, blend); ClipBlends++; }
         else { _anim.Play(name); _anim.Seek(0f, true); }
         _clipsPlayed++;
@@ -1897,6 +1970,7 @@ public partial class SmsKingBooRematch : Node3D
     private void OnClipEnd(StringName name)
     {
         string n = name;
+        if (n == BckAppear) _risePathOn = false;                                            // 296: the appear clip is over -- the rise's path with it (the node rests at the hover)
         if (State == Phase.Appear && n == BckAppear)
         {
             if (_spawnQuiet)                                                                       // 174: the intro had the laugh -- the wait (the rise finishes under it)
@@ -3041,19 +3115,32 @@ public partial class SmsKingBooRematch : Node3D
         if (!IsInstanceValid(t) || t.State == SmsSlotThrow.Phase.Done) { _slotThrow = null; return; }
         _slotHoldY = fy + SlotHoldClearance + t.MachineSize.Y * 0.5f;
         _slotHoldDrop = (_spawnRise ? _introTop.Y : Position.Y) - _slotHoldY;
+        _slotRiseDepth = SlotHoldClearance + t.MachineSize.Y + 1f;                                                            // 296: its top a metre under the floor
         t.Landed += hit => { if (!IsInstanceValid(this) || IsQueuedForDeletion()) return; if (hit) SlotThrowHits++; if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the slot machine has landed -- {(hit ? "ON Mario" : "a miss")}"); EmitSignal(SignalName.SlotLanded, hit); };
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the SLOT MACHINE {(rise ? "is conjured up out of the floor" : "comes up with him")} -- held {SlotHoldDistance:F0} m before him, its bottom {SlotHoldClearance:F1} m over the floor (y {fy:F2})");
     }
     /// <summary>Where the machine's centre hangs this frame: SlotHoldDistance toward Mario from him; its height the floor's (SlotHoldClearance under its bottom) --
-    /// through his spawn rise it is _slotHoldDrop under his node instead, so it comes up out of the floor with him and arrives at that height as he does.</summary>
+    /// through his spawn rise it is _slotHoldDrop under his node instead, so it comes up out of the floor with him and arrives at that height as he does.
+    /// 296: on the rise's smooth path his node no longer rises with him (it is placed against the clip's lift: it starts 10 m up and comes down), so the
+    /// machine rides the path's own climb -- under the floor through the tell (its top a metre under the stone), up out of it as he comes up, easing into its
+    /// height as he tops his leap (285's node follow had it snap into place with his pop in mid-air).</summary>
     private Vector3 SlotHoldPoint()
     {
         var m = M();
         Vector3 d = m != null ? m.GlobalPosition - GlobalPosition : -GlobalBasis.Z; d.Y = 0f;
         d = d.LengthSquared() > 1e-4f ? d.Normalized() : Vector3.Back;
         Vector3 p = GlobalPosition + d * SlotHoldDistance;
-        p.Y = _spawnRise ? GlobalPosition.Y - _slotHoldDrop : _slotHoldY;
+        p.Y = !_spawnRise ? _slotHoldY : RiseSmooth ? _slotHoldY - (1f - RiseClimbShare()) * _slotRiseDepth : GlobalPosition.Y - _slotHoldDrop;
         return p;
+    }
+    private float _slotRiseDepth = 11f;
+    /// <summary>296: how far up the rise's climb he is -- 0 under the floor (the tell), 1 at the top of his leap and after: the path's own share.</summary>
+    private float RiseClimbShare()
+    {
+        if (!_riseClipStarted || _anim == null) return 0f;                                  // the tell
+        if (!_risePathOn) return 1f;                                                        // the appear clip over
+        float c = (float)_anim.CurrentAnimationPosition;
+        return c >= RiseKeyT[RiseKeyTop] ? 1f : Pchip(RiseKeyT.AsSpan(0, RiseKeyTop + 1), RiseKeyV.AsSpan(0, RiseKeyTop + 1), c);
     }
     private float SlotHoldYaw()
     {

@@ -2173,7 +2173,7 @@ public partial class Mario : CharacterBody3D
         if (_smsDemoHold)
         {
             bool taken = _smsDemoClip == "" || stateOfMario != MarioState.idle || (animTree != null && animTree.Active);
-            if (taken) { _smsDemoHold = false; _smsDemoClip = ""; _smsDemoThen = ""; }
+            if (taken) { _smsDemoHold = false; _smsDemoClip = ""; _smsDemoThen = ""; SmsDemoOwnFeet = false; }   // 296: the held stance owns his feet -- not once a hit has taken him out of it
             else if (SmsPlayerInputNow()) { _smsDemoHold = false; SmsEndDemoClip(); }
             else
             {

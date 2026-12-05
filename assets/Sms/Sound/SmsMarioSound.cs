@@ -409,7 +409,9 @@ public partial class SmsMarioSound : Node3D
     /// of the clip), the sound, its volume, its pitch. ma_fludd_taken (the rematch intro's snatch, tools/anim/fluddtaken_curves.py -- its beats' times
     /// x 60; move a beat there, move its entry here): his feet scrabbling against the tug (ma_push's own steps at the pace the clip plays its legs), the
     /// stumble's two steps, each jump's push-off step and its landing on both feet (as ma_jump / ma_jmped have them), the guard's feet stepping in; and his
-    /// VOICE -- the surprise at the yank, his jump calls on the two reaches, the fright at King Boo's laugh (ClipVoices).</summary>
+    /// VOICE -- the surprise at the yank, his jump calls on the two reaches, the fright at King Boo's laugh (ClipVoices). 296: the intro's other three clips move
+    /// his feet now -- the look-about's four steps (ma_lookabout), the stance's jump in with his jump call and its two feet landing (ma_battle_stance_in), the
+    /// loop's little hop (ma_battle_stance); their generators (tools/anim/lookabout_curves.py, stance_curves.py) name the times.</summary>
     private static readonly Dictionary<string, SmsMarioSoundTable.Ev[]> PortClips = new()
     {
         ["ma_fludd_taken"] = new[]
@@ -438,6 +440,29 @@ public partial class SmsMarioSound : Node3D
             new SmsMarioSoundTable.Ev(189.9f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 127, 0x0u),
             new SmsMarioSoundTable.Ev(215.4f, 0f, "MSD_SE_MA_WALK_STONE_L_TIP", 80, 0x0u),              // 3.59: the guard's feet stepping back in
             new SmsMarioSoundTable.Ev(220.8f, 0f, "MSD_SE_MA_WALK_STONE_R_TIP", 80, 0x0u),
+        },
+        // 296: the rematch intro's look-about steps now (tools/anim/lookabout_curves.py: each step's landing x 60)
+        ["ma_lookabout"] = new[]
+        {
+            new SmsMarioSoundTable.Ev(24.0f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 105, 0x0u),             // 0.40 s: the right foot out and back, onto it
+            new SmsMarioSoundTable.Ev(67.8f, 0f, "MSD_SE_MA_WALK_STONE_L_HEEL", 100, 0x0u, 0.95f),      // 1.13: the left foot out as the weight comes across
+            new SmsMarioSoundTable.Ev(100.8f, 0f, "MSD_SE_MA_WALK_STONE_L_TIP", 85, 0x0u),              // 1.68: ...and back in under him
+            new SmsMarioSoundTable.Ev(110.4f, 0f, "MSD_SE_MA_WALK_STONE_R_TIP", 85, 0x0u),              // 1.84: the right after it
+        },
+        // 296: the battle stance's drop-in is a jump (tools/anim/stance_curves.py: off the floor at 0.15 s, down in the lunge at 0.44)
+        ["ma_battle_stance_in"] = new[]
+        {
+            new SmsMarioSoundTable.Ev(9.0f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 115, 0x0u, 1.11f),       // 0.15 s: the push-off (ma_jump's step)
+            new SmsMarioSoundTable.Ev(9.6f, 0f, "MSD_SE_MV21_JUMP_SMALL_01", 127, 0x0u),                //   his jump call (SmsRematchIntro.StanceVoice)
+            new SmsMarioSoundTable.Ev(26.4f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 127, 0x0u),             // 0.44: down in the lunge -- the lead heel
+            new SmsMarioSoundTable.Ev(27.9f, 0f, "MSD_SE_MA_WALK_STONE_L_TIP", 120, 0x0u, 0.95f),       //   ...and the ball of the rear foot
+        },
+        // 296: the stance's loop -- its little hop (off the floor 0.82 .. 1.06 s), soft: it goes round until the fight starts and on to the player's first input
+        ["ma_battle_stance"] = new[]
+        {
+            new SmsMarioSoundTable.Ev(49.2f, 0f, "MSD_SE_MA_WALK_STONE_L_TIP", 60, 0x0u, 1.1f),         // 0.82 s: off the toes
+            new SmsMarioSoundTable.Ev(63.6f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 80, 0x0u),              // 1.06: down
+            new SmsMarioSoundTable.Ev(64.8f, 0f, "MSD_SE_MA_WALK_STONE_L_TIP", 70, 0x0u),
         },
     };
     /// <summary>295: a clip's sound table -- the game's, else the port's own.</summary>
