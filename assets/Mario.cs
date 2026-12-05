@@ -5453,10 +5453,15 @@ public partial class Mario : CharacterBody3D
             RightHandMeshClosed.SetSurfaceOverrideMaterial(0, RightHandClosedMaterial);
         }
 
+        // 298: the open hands are hidden by a zero albedo alpha (ApplyHandPose), which needs a material that reads alpha -- but not a BLENDED
+        // one. Transparency ALPHA put these two surfaces in the transparent pass, where nothing writes depth: a glove's triangles went down
+        // in mesh order whatever was nearer (its far fingers and far side drawn across the back of the hand, one glove through the other),
+        // and they cast no shadow. ALPHA SCISSOR is an opaque draw that discards under the threshold: alpha 1 draws the whole glove with its
+        // depth, like the rest of him; alpha 0 draws nothing. (Jaysonn, of 297's reach for the FLUDD: "wierd overlap? or masking?")
         if (RightHandMaterial != null)
-            RightHandMaterial.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+            SmsOpenHandDraw(RightHandMaterial);
         if (LeftHandMaterial != null)
-            LeftHandMaterial.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+            SmsOpenHandDraw(LeftHandMaterial);
 
         // Remember the open-hand albedo so ShowOpenHands() can restore it after
         // the closed-hand swap zeroes it out.
@@ -5466,6 +5471,14 @@ public partial class Mario : CharacterBody3D
             _leftHandOpenAlbedo = LeftHandMaterial.AlbedoColor;
 
         GD.Print("Hand materials successfully duplicated and assigned.");
+    }
+
+    /// <summary>298: how an open-hand surface of the body mesh is drawn -- alpha scissor (see setupHandSwaping). SmsBodyOverlay restates it
+    /// under the damage fog and the goop skin with MarioFogScissor.gdshader.</summary>
+    private static void SmsOpenHandDraw(StandardMaterial3D m)
+    {
+        m.Transparency = BaseMaterial3D.TransparencyEnum.AlphaScissor;
+        m.AlphaScissorThreshold = 0.5f;
     }
 
     /// <summary>
@@ -7066,7 +7079,9 @@ public partial class Mario : CharacterBody3D
     ///
     /// The open hands are SURFACES on Mario's main mesh rather than separate
     /// nodes, so they're hidden by zeroing their albedo alpha instead of a
-    /// Visible flag; the other two are instanced scenes on the hand bones.</summary>
+    /// Visible flag; the other two are instanced scenes on the hand bones.
+    /// 298: their material is alpha SCISSOR (SmsOpenHandDraw), so alpha 0
+    /// discards the surface and alpha 1 draws it as a solid one.</summary>
     private void ApplyHandPose(HandPose pose)
     {
         if (_handPose == pose)
