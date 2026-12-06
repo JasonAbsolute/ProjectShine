@@ -23,6 +23,7 @@ A pose's parts (what is not named is as in his wait):
     jaw_up, jaw_low     the upper and the lower jaw opened, degrees (his wait's mouth is already open)
     tongue              how far each of its four joints is lifted out and up off its hang, degrees (root .. tip)
     tongue_side         ...and swung to his left (+), degrees, shared down its length
+    tongue_len          the tongue's length (x its own): under 1 it is drawn up into his mouth, thinning as it goes -- as the casino's spit draws it in
     tail                the tail lifted (+), degrees a joint
     tail_side           ...and swung to his left (+), degrees, shared down its length
     crown_tip, crown_hop   the crown tipped forward (+), degrees; hopped up off his head (rig units)
@@ -38,7 +39,8 @@ TONGUE_JOINTS = ("jnt_mouth", "jnt_sita_1", "jnt_sita_2", "jnt_sita_3", "jnt_sit
 
 REST = dict(wide=1.0, tall=1.0, front=1.0, pitch=0.0, roll=0.0, rise=0.0, ahead=0.0, aside=0.0,
             arm_r=(-1.0, 0.0, 0.28), arm_l=(1.0, 0.0, 0.28), len_r=1.0, len_l=1.0, hand_r=1.0, hand_l=1.0,
-            jaw_up=0.0, jaw_low=0.0, tongue=(0.0, 0.0, 0.0, 0.0), tongue_side=0.0, tail=0.0, tail_side=0.0, crown_tip=0.0, crown_hop=0.0, heading=0.0, lap=0.0)
+            jaw_up=0.0, jaw_low=0.0, tongue=(0.0, 0.0, 0.0, 0.0), tongue_side=0.0, tongue_len=1.0, tail=0.0, tail_side=0.0, crown_tip=0.0, crown_hop=0.0,
+            heading=0.0, lap=0.0)
 
 
 def pose(**parts):
@@ -136,6 +138,9 @@ def key_at(t, c):
         p["jnt_tail_%d" % (i + 1)] = [["left", r3(v["tail"])]]
         if abs(v["tail_side"]) > 0.0005: p["jnt_tail_%d" % (i + 1)].append(["up", r3(v["tail_side"] * (0.3, 0.35, 0.35)[i])])   # (302; a clip without it is written as before)
     for i in range(4): p["jnt_sita_%d" % (i + 1)] = [["left", r3(-v["tongue"][i])], ["up", r3(v["tongue_side"] * (0.15, 0.25, 0.3, 0.3)[i])]]
+    if abs(v["tongue_len"] - 1.0) > 0.0005:                                   # (306; a clip without it is written as before)
+        n = max(0.03, v["tongue_len"])
+        p["jnt_sita_1"].append(["scale", [r3(n), r3(0.77 + 0.23 * n), 1]])     # (the spit's own numbers: drawn in to a twentieth, it is three quarters as thick)
     key = {"t": round(t, 4), "heading": r3(v["heading"]), "pose": p}
     if v["lap"] > 0.001:
         key["from"] = [{"clip": WAIT_CLIP, "t": round(t % WAIT_LEN, 4), "w": r3(min(1.0, v["lap"])), "bones": list(TONGUE_JOINTS)}]
@@ -375,7 +380,96 @@ def ring_stir():
     return dict(name="btelesa_ring_stir", length=length, score=score, markers={"ring": t_ring}, curves=swing, fps=60)
 
 
-CLIPS = [walls_clap, smash_call, wind_whirl, fire_pop, boo_spit, ring_stir]
+# ------------------------------------------------------------------------------------------------------------------------------------------------
+# 306 -- THE FREEZE BREATH: he fills himself to bursting, and BLOWS himself empty.
+#   0       .. "blow"   0.70  the tell: he rears back and up, swelling as he draws it in -- jaws wide, his tongue sucked up into his mouth with
+#                             the air, then the mouth clamped shut on it, cheeks full (the casino spit's own drawn breath, on a bigger bag) --
+#                             and lunges, tipped at the floor before him, the mouth bursting open: landing on "blow" as the cold leaves it,
+#                             and the cold blows his tongue back out of him
+#   "blow"  .. "spent"  1.60  the sweep: his cheeks go down as it leaves him (1.28 wide to 0.86), and he TREMBLES with the strain of it, harder as
+#                             he empties (11 times a second) -- arms thrown back, the crown rattling, the tongue streaming out along the cold
+#                             and fluttering in it
+#   "spent" .. end      0.30  his watch: spent, he sags, and comes up into his wait's pose
+# HIS MOUTH IS THE ATTACK'S REACH: the cold leaves from his mouth (the tongue's root) every frame, and is aimed by its height as it starts. So from
+# "blow" to "spent" the mouth is KEPT where the old pose (the casino's spit, held at its 50th frame) had it -- his body moves under it as it empties
+# -- and the breath sweeps the floor it always swept.
+MOUTH = (158.5, 17.3)         # his mouth from his body joint as he blows (jaws wide), rig units: ahead of it (the rig's rest), above it (read off
+#                               the drive: with the rest's 85.6 the mouth rose 0.10 m through the blow as his height went down under it)
+
+
+def mouth_at(v):
+    """Where a pose's parts put his mouth: (ahead, up) of where his body joint hangs in his wait, rig units."""
+    p = math.radians(v["pitch"])
+    return (v["ahead"] + v["front"] * MOUTH[0] * math.cos(p) + v["tall"] * MOUTH[1] * math.sin(p),
+            v["rise"] + v["tall"] * MOUTH[1] * math.cos(p) - v["front"] * MOUTH[0] * math.sin(p))
+
+
+def breath_blow():
+    # (he gasps: the jaws wider, the tongue starting up into his mouth with the air, the arms out -- gently: the game is still fading in from his wait)
+    DRAW = pose(wide=1.10, tall=1.05, front=1.06, pitch=-3, rise=16, ahead=-22, len_r=1.2, len_l=1.2, jaw_up=10, jaw_low=4,
+                tongue=(8, 6, 2, 0), tongue_len=0.86, tail=6, **both((0.9, 0.3, 0.35)))
+    # (FULL is the casino spit's own drawn breath -- the mouth SHUT on it, 50 degrees up from where his wait hangs it, the tongue drawn right in --
+    # on a bigger bag, risen, the arms flung up and back. The tongue's root is turned so that it comes out along the cold as the jaw drops under it)
+    FULL = pose(wide=1.30, tall=1.12, front=1.14, pitch=-5, rise=42, ahead=-58, len_r=1.3, len_l=1.3, hand_r=1.2, hand_l=1.2, jaw_up=-2, jaw_low=-50,
+                tongue=(-30, 16, 6, 0), tongue_len=0.05, tail=12, crown_hop=8, **both((0.85, 0.5, -0.4)))
+    BRIM = mix(FULL, FULL, 0.0, wide=1.34, tall=1.13, front=1.16, rise=46)    # (the held beat: still filling, to the brim)
+    # (tipped at the floor before him, where the cold goes; the tongue lies out along the cold, clear of the floor)
+    # (rise, ahead and aside here are what puts his mouth where the old pose had it -- read off the drive, attack300.gd's breath line)
+    BLOW = pose(wide=1.28, tall=1.06, front=1.10, pitch=14, rise=9.2, ahead=34.7, aside=-14, len_r=1.45, len_l=1.45, hand_r=1.25, hand_l=1.25,
+                jaw_up=16, jaw_low=20, tongue=(46, 16, 6, 0), tail=-12, crown_tip=6, **both((0.8, -0.1, -0.8)))
+    # (the lower jaw carries the tongue's root -- the mouth -- so it stays as it is through the blow: the upper one sinks. Emptied and still tipped
+    # at the floor, his tongue would swing down at it: it stays out)
+    SPENT = mix(BLOW, BLOW, 0.0, wide=0.86, tall=0.95, len_r=1.1, len_l=1.1, hand_r=1.0, hand_l=1.0, jaw_up=8,
+                tongue=(32, 12, 4, 0), tail=6, crown_tip=12, **both((0.9, -0.4, 0.2)))
+    R = pose()
+    t_draw, t_full, t_brim, t_blow, t_spent, length = 0.26, 0.46, 0.54, 0.70, 2.30, 2.60
+    score = [
+        (0.00, pose(lap=1.0)), (0.06, pose(lap=1.0)),
+        (t_draw, mix(R, DRAW, 1.0, lap=0.25)),
+        (t_full, FULL), (t_brim, BRIM),                                       # full, the mouth shut on it: a held beat, still filling ...
+        (t_blow - 0.08, mix(BRIM, BLOW, 0.30, tongue_len=0.16)),
+        (t_blow, mix(BLOW, BLOW, 0.0, tongue_len=0.45)),                      # ... and the lunge, the mouth bursting open: landing as the cold leaves
+        (t_blow + 0.05, mix(BLOW, BLOW, 0.0, tongue_len=0.62)),               # (the cold blows his tongue out of him: it is still coming as the cold starts)
+        (t_blow + 0.25, mix(BLOW, SPENT, 0.10)),
+        (t_blow + 0.55, mix(BLOW, SPENT, 0.30)),                              # (he empties slowly at first, as a full bag does, then faster)
+        (t_blow + 1.10, mix(BLOW, SPENT, 0.68)),
+        (t_spent, SPENT),
+        (t_spent + 0.10, mix(SPENT, R, 0.10, rise=-10, tongue=(32, 12, 4, 0))),   # spent: he sags (the tongue still out, off the floor) ...
+        (t_spent + 0.24, mix(SPENT, R, 0.90)), (length, R),                   # ... and comes up into his wait
+    ]
+    base = curves(score)
+    parts = lambda t: {k: base[k](t) for k in ("pitch", "ahead", "rise", "front", "tall")}
+    target = mouth_at(parts(t_blow))
+
+    def keep(i):    # how far the mouth has strayed (0: ahead, 1: up) from where it was at "blow" -- made up through the blow, and let go after it
+        def f(t):
+            if t <= t_blow: return 0.0
+            k = 1.0 if t <= t_spent else max(0.0, 1.0 - (t - t_spent) / 0.2)
+            return (target[i] - mouth_at(parts(min(t, t_spent)))[i]) * k * k * (3.0 - 2.0 * k)
+        return f
+
+    # the strain: how much he trembles (none as the cold starts, most as he empties), and the tongue's flutter in the cold (most as it starts)
+    strain = pchip([(0.0, 0), (t_blow, 0), (t_blow + 0.2, 0.45), (t_spent - 0.15, 1.0), (t_spent, 0.7), (t_spent + 0.1, 0), (length, 0)])
+    gale = pchip([(0.0, 0), (t_blow - 0.03, 0), (t_blow + 0.12, 1.0), (t_spent - 0.3, 0.55), (t_spent + 0.05, 0), (length, 0)])
+
+    def shake(amount, hz, phase=0.0, of=strain): return lambda t: amount * of(t) * math.sin(2.0 * math.pi * hz * (t - t_blow) + phase)
+
+    def plus(part, *offsets): return lambda t: tuple(a + f(t) for a, f in zip(base[part](t), offsets))
+
+    def add(part, f): return lambda t: base[part](t) + f(t)
+
+    nil = lambda t: 0.0
+    blow = {
+        "ahead": add("ahead", keep(0)), "rise": add("rise", keep(1)),
+        "roll": add("roll", shake(1.3, 11.0)), "crown_tip": add("crown_tip", shake(4.0, 11.0, 1.3)), "tail": add("tail", shake(4.0, 11.0, 2.1)),
+        "arm_r": plus("arm_r", nil, shake(0.05, 11.0, 0.6), nil), "arm_l": plus("arm_l", nil, shake(0.05, 11.0, 0.6), nil),
+        "tongue_side": add("tongue_side", shake(5.0, 6.0, 0.0, gale)),
+        "tongue": plus("tongue", shake(3.0, 6.0, 1.0, gale), shake(4.0, 6.0, -0.8, gale), shake(4.0, 6.0, -2.4, gale), nil),
+    }
+    return dict(name="btelesa_breath_blow", length=length, score=score, markers={"blow": t_blow, "spent": t_spent}, curves=blow, fps=60)
+
+
+CLIPS = [walls_clap, smash_call, wind_whirl, fire_pop, boo_spit, ring_stir, breath_blow]
 
 
 def write(make):

@@ -491,6 +491,14 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public float BreathTellSeconds = 0.7f, BreathWatchSeconds = 0.3f;
     [Export] public string BreathClip = "btelesa_spit";
     [Export] public int BreathHoldFrame = 50;
+    /// <summary>306: HIS OWN CLIP for the breath (a clip of the rematch's own, played by its markers as 300's is): through the tell he rears back, swelling
+    /// as he draws it in -- his tongue sucked up into his mouth with the air, the mouth shut on it -- and lunges, the mouth bursting open, as the cold
+    /// leaves it and blows his tongue back out (the start .. "blow", in BreathTellSeconds); through the sweep he
+    /// BLOWS HIMSELF EMPTY -- his cheeks going down, trembling with the strain, the tongue fluttering in the cold ("blow" .. "spent", in the sweep's
+    /// seconds); then, spent, he sags and comes up into his wait ("spent" .. the end, through his watch). The cold leaves from his mouth, so through
+    /// the blow the clip keeps the mouth where the old pose had it: the breath sweeps the floor it always swept. "" = BreathClip held at
+    /// BreathHoldFrame through the sweep, as before 306.</summary>
+    [Export] public string BreathOwnClip = "btelesa_breath_blow";
     /// <summary>The sweep (SmsGhostBreath's knobs, set here as a template): the arc (degrees, about the way to Mario), its seconds, which way (as Mario sees it,
     /// facing King Boo; Random: a coin), how far under level the cold is aimed (degrees); the cold's speed (m/s), how long a puff of it lives (the reach is the two
     /// multiplied), a puff's size as it leaves the mouth and at its end (metres across); how high over the floor the cold reaches (a Mario whose feet are higher is
@@ -2783,8 +2791,13 @@ public partial class SmsKingBooRematch : Node3D
         State = Phase.Breath; _breathT = 0f; _breathWatchT = 0f; _breathLaunched = false; _breathSwept = false; _breathClipHeld = false; _pulsePhase = 0f; _crownFlashT = 0f; MovesMade++; BreathsMade++; Position = _home;
         FaceNow(); _breathYawCentre = _yaw;
         _breathSide = SmsGhostBreath.SideFor(SweepWay, _breathYawCentre, _rng);
-        PlayClip(BreathClip);
-        if (_anim != null && BreathTellSeconds > 0.05f) _anim.SpeedScale *= Mathf.Clamp(BreathHoldFrame / 60f / BreathTellSeconds, 0.2f, 4f);   // the thrust lands at the tell's end
+        _breathSpent = false;
+        _breathOwn = OwnStretch(BreathOwnClip, "", "blow", BreathTellSeconds);                                                              // 306: the tell: he draws it in, swelling, and lunges -- landing as the cold leaves
+        if (!_breathOwn)
+        {
+            PlayClip(BreathClip);
+            if (_anim != null && BreathTellSeconds > 0.05f) _anim.SpeedScale *= Mathf.Clamp(BreathHoldFrame / 60f / BreathTellSeconds, 0.2f, 4f);   // the thrust lands at the tell's end
+        }
         SetCrownGlow(BreathCrownColor, 0f);
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: BREATH {BreathsMade} -- the crown glows {BreathCrownColor} (the cold in {BreathTellSeconds:F2} s, sweeping from Mario's {(_breathSide > 0 ? "left" : "right")})");
         EmitSignal(SignalName.BreathStarted);
@@ -2818,6 +2831,7 @@ public partial class SmsKingBooRematch : Node3D
                 b.Swept += hit => { if (!IsInstanceValid(this) || IsQueuedForDeletion()) return; if (hit) BreathHits++; _breathSwept = true; _crownFlashT = CrownFlashSeconds * 0.7f; EmitSignal(SignalName.Breathed, hit); };
                 b.Finished += () => { if (_breath == b) _breath = null; };
                 b.Begin(m, fy, () => MouthPoint, _breathYawCentre, _breathSide);
+                if (_breathOwn) { OwnStretch(BreathOwnClip, "blow", "spent", b.SweepSeconds); BreathBlows++; }                              // 306: he blows himself empty through the sweep
                 float frame = ClipFrameNow(BreathClip);
                 if (_anim != null && _anim.IsPlaying() && _anim.CurrentAnimation == BreathClip) { _anim.Pause(); _breathClipHeld = true; }   // the thrust held through the sweep
                 _breath = b; _breathLaunched = true; _crownFlashT = CrownFlashSeconds;
@@ -2828,11 +2842,15 @@ public partial class SmsKingBooRematch : Node3D
         {
             var b = Breath;
             if (b != null && b.State == SmsGhostBreath.Phase.Blow) { _yaw = b.YawNow; Rotation = new Vector3(0f, _yaw, 0f); }   // the body turns with the sweep
+            else if (_breathOwn && !_breathSpent) { _breathSpent = true; OwnStretch(BreathOwnClip, "spent", "", BreathWatchSeconds); }   // 306: the sweep over: spent, he sags and comes up into his wait
             else if (_breathClipHeld && _anim != null) { _anim.Play(); _breathClipHeld = false; }                                   // the sweep over: the clip runs on
             if (_breathSwept) { _breathWatchT += dt; if (_breathWatchT >= BreathWatchSeconds) EndBreath(); }
             else if (b == null) EndBreath();
         }
     }
+    private bool _breathOwn, _breathSpent;
+    /// <summary>306, for the drives: how many breaths his own clip has blown.</summary>
+    public int BreathBlows { get; private set; }
     private void EndBreath()
     {
         SetCrownGlow(_crownGlowColor, 0f); _breathWatchT = 0f;
