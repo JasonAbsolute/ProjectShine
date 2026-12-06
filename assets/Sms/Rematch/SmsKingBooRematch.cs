@@ -521,6 +521,12 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public float FireballTellSeconds = 0.6f, FireballWatchSeconds = 0.4f;
     [Export] public string FireballClip = "btelesa_spit";
     [Export] public int FireballHoldFrame = 50;
+    /// <summary>303: HIS OWN CLIP for the fireballs (a clip of the rematch's own, played by its markers as 300's is). The balls pop out of his CROWN, so
+    /// his body is the mortar under it: through the tell he crouches and SWELLS tall, loaded (the start .. "ready", in FireballTellSeconds); each pop
+    /// punches him DOWN and wide, nodding it at Mario, the crown kicked up off his head, and he swells again for the next ("ready" .. "again", in the
+    /// time between pops); after the last ("last" .. the end, through his watch) he comes down into his wait. "" = FireballClip held at
+    /// FireballHoldFrame (the mouth's spit), as before 303.</summary>
+    [Export] public string FireballOwnClip = "btelesa_fire_pop";
     /// <summary>The pops (SmsFireballs' knobs, set here as a template; 172): how many POPS out of the crown and how many lava balls each, the time between
     /// pops, how high over the crown they lob (metres), how far about Mario they come down (metres; one of each pop lands within 1.5 m of him), how fast a
     /// landed ball rolls on (m/s), a ball's size at birth (metres across), how long one lives (shrinking to nothing), how high over the floor the fire reaches
@@ -2829,8 +2835,13 @@ public partial class SmsKingBooRematch : Node3D
     private void BeginFireballs()
     {
         State = Phase.Fireballs; _fireT = 0f; _fireWatchT = 0f; _fireLaunched = false; _fireShot = false; _fireClipHeld = false; _pulsePhase = 0f; _crownFlashT = 0f; MovesMade++; FireballVolleys++; Position = _home;
-        PlayClip(FireballClip);
-        if (_anim != null && FireballTellSeconds > 0.05f) _anim.SpeedScale *= Mathf.Clamp(FireballHoldFrame / 60f / FireballTellSeconds, 0.2f, 4f);   // the thrust lands at the tell's end
+        _firePopsSeen = 0;
+        _fireOwn = OwnStretch(FireballOwnClip, "", "ready", FireballTellSeconds);                                                           // 303: the tell: he crouches and swells tall, loaded
+        if (!_fireOwn)
+        {
+            PlayClip(FireballClip);
+            if (_anim != null && FireballTellSeconds > 0.05f) _anim.SpeedScale *= Mathf.Clamp(FireballHoldFrame / 60f / FireballTellSeconds, 0.2f, 4f);   // the thrust lands at the tell's end
+        }
         SetCrownGlow(FireballCrownColor, 0f);
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: FIREBALLS {FireballVolleys} -- the crown glows {FireballCrownColor} ({FireballCount} lava balls in {FireballPops} pops from {FireballTellSeconds:F2} s, {FireballPopSeconds:F2} s apart, out of the crown)");
         EmitSignal(SignalName.FireballsStarted);
@@ -2863,6 +2874,7 @@ public partial class SmsKingBooRematch : Node3D
                 f.Burned += () => { if (!IsInstanceValid(this) || IsQueuedForDeletion()) return; FireballBurns++; EmitSignal(SignalName.FireballBurned); };
                 f.Finished += () => { if (!IsInstanceValid(this) || IsQueuedForDeletion()) return; int burns = f.Burns; if (_fireballs == f) _fireballs = null; EmitSignal(SignalName.FireballsDone, burns); };
                 f.Begin(m, fy, () => CrownFxPoint, yawTo, _arenaCentre, _arenaRadius);                                                        // 172: out of the crown
+                if (_fireOwn) FireballKick(f);                                                                                              // 303: the first pop leaves as the volley begins
                 float frame = ClipFrameNow(FireballClip);
                 if (_anim != null && _anim.IsPlaying() && _anim.CurrentAnimation == FireballClip) { _anim.Pause(); _fireClipHeld = true; }   // the thrust held through the volley
                 _fireballs = f; _fireLaunched = true; _crownFlashT = CrownFlashSeconds;
@@ -2872,11 +2884,25 @@ public partial class SmsKingBooRematch : Node3D
         else
         {
             var f = Fireballs;
+            if (_fireOwn && f != null && f.PopsMade > _firePopsSeen) FireballKick(f);                                                     // 303: another pop has left the crown
             if (f != null && f.State == SmsFireballs.Phase.Volley) { }                                                                    // the clip held through the volley
             else if (_fireClipHeld && _anim != null) { _anim.Play(); _fireClipHeld = false; }                                   // the volley over: the clip runs on
             if (_fireShot) { _fireWatchT += dt; if (_fireWatchT >= FireballWatchSeconds) EndFireballs(); }
             else if (f == null) EndFireballs();
         }
+    }
+    private bool _fireOwn; private int _firePopsSeen;
+    /// <summary>303, for the drives: how many pops have kicked his own clip.</summary>
+    public int FireballKicks { get; private set; }
+    /// <summary>303: a pop leaves the crown and KICKS him down -- and he swells for the next ("ready" .. "again", in the pops' own spacing), or comes down
+    /// into his wait after the last ("last" .. the end, through his watch). The first is called as the volley begins (its first pop leaves at once), so
+    /// his clip and the pops count the same seconds from the same frame -- a long frame as the balls are built does not put them out of step.</summary>
+    private void FireballKick(SmsFireballs f)
+    {
+        _firePopsSeen++;
+        if (_firePopsSeen >= f.Pops) OwnStretch(FireballOwnClip, "last", "", FireballWatchSeconds);
+        else OwnStretch(FireballOwnClip, "ready", "again", f.PopSeconds);
+        FireballKicks++;
     }
     private void EndFireballs()
     {

@@ -251,16 +251,48 @@ def wind_whirl():
                 curves={"heading": lambda t: heading(t) if t < length - 1e-6 else 720.0})
 
 
-CLIPS = [walls_clap, smash_call, wind_whirl]
+# ------------------------------------------------------------------------------------------------------------------------------------------------
+# 303 -- THE FIREBALLS: the lava balls pop out of his CROWN, so his body is the mortar under it -- he swells up with each charge and is punched
+# down by each shot, the crown kicked up off his head.
+#   0       .. "ready"  0.60  the tell: he crouches, gathering, then SWELLS tall, leaning at Mario, arms raised -- loaded
+#   "ready" .. "again"  0.45  a pop (they are 0.45 s apart): the shot leaves the crown and he is punched DOWN and wide by it (at the bottom a tenth
+#                             of a second on), nodding it at Mario, arms slapped down, the crown thrown up off his head; he rebounds and swells for
+#                             the next ("again" is "ready"'s pose)
+#   "last"  .. end      0.40  the last pop: the same kick (from "last", "ready"'s pose), then down into his wait's pose through his watch
+# The kick is a BLOW -- a tenth of a second from loaded to flat -- so this clip is keyed at 60 a second (at 30 a blow is three keys, and jerks).
+def fire_pop():
+    CROUCH = pose(wide=1.12, tall=0.88, front=1.04, pitch=3, rise=-22, len_r=0.9, len_l=0.9, jaw_low=-2, tail=8, **both((0.75, -0.3, 0.45)))
+    # (swollen tall and leaning at Mario his tongue hangs a metre longer: it is lifted off its hang a little, clear of the floor)
+    READY = pose(wide=0.94, tall=1.12, front=0.98, pitch=6, rise=25, len_r=1.3, len_l=1.3, hand_r=1.25, hand_l=1.25, jaw_up=4, jaw_low=2,
+                 tongue=(12, 8, 2, 0), tail=-8, **both((0.85, 0.55, 0.15)))
+    # (nodded forward and squashed, his tongue would swing at the floor: it kicks out and up with the shot)
+    KICK = pose(wide=1.18, tall=0.80, front=1.10, pitch=12, rise=-45, len_r=1.45, len_l=1.45, hand_r=1.35, hand_l=1.35, jaw_up=12, jaw_low=14,
+                tongue=(18, 12, 4, 0), tail=14, crown_tip=-10, crown_hop=12, **both((0.9, -0.45, 0.25)))
+    R = pose()
+    t_ready, t_again, t_last, length = 0.60, 1.05, 1.20, 1.60
+
+    def pop(t0, after):     # the kick from a second on: at the bottom by t0 + 0.10, the crown at the top of its hop at t0 + 0.18 -- and where it goes after
+        return [(t0 + 0.10, KICK), (t0 + 0.18, mix(KICK, READY, 0.22, crown_hop=75, crown_tip=-6))] + after
+
+    score = [(0.00, pose(lap=1.0)), (0.08, pose(lap=1.0)), (0.30, mix(R, CROUCH, 1.0, lap=0.3)), (t_ready, READY)]
+    score += pop(t_ready, [(t_ready + 0.29, mix(KICK, READY, 0.88, crown_hop=22)), (t_ready + 0.36, mix(KICK, READY, 1.06, crown_hop=0)),   # the crown lands as he tops out
+                           (t_again, READY), (t_again + 0.06, READY)])
+    score += [(t_last - 0.02, READY), (t_last, READY)]
+    score += pop(t_last, [(t_last + 0.27, mix(KICK, R, 0.80, crown_hop=18)), (t_last + 0.34, mix(KICK, R, 0.97)), (length, R)])   # ... and down into his wait
+    return dict(name="btelesa_fire_pop", length=length, score=score, markers={"ready": t_ready, "again": t_again, "last": t_last}, fps=60)
+
+
+CLIPS = [walls_clap, smash_call, wind_whirl, fire_pop]
 
 
 def write(make):
     d = make()
     c = curves(d["score"])
     c.update(d.get("curves", {}))                                             # (302: a part drawn some other way than through the score's poses)
-    n = int(round(d["length"] * FPS))
-    keys = [key_at(i / FPS, c) for i in range(n + 1)]
-    script = {"name": d["name"], "length": d["length"], "fps": FPS, "loop": False, "base_clip": WAIT_CLIP, "base_frame": 0, "quiet_readback": True,
+    fps = d.get("fps", FPS)                                                   # (303: a clip with a blow in it -- a tenth of a second long -- is keyed twice as fine)
+    n = int(round(d["length"] * fps))
+    keys = [key_at(i / fps, c) for i in range(n + 1)]
+    script = {"name": d["name"], "length": d["length"], "fps": fps, "loop": False, "base_clip": WAIT_CLIP, "base_frame": 0, "quiet_readback": True,
               "markers": d["markers"], "keys": keys}
     out = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "Sms", "Rematch", "Anims", d["name"] + ".pose.json"))
     os.makedirs(os.path.dirname(out), exist_ok=True)
