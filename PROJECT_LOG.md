@@ -18260,3 +18260,23 @@ the most; he was 1.25 wide as it left and 0.84 as it ended; 34 trembles, 1.2 deg
 a hand 4.4 m from it at the nearest; the hardest pull 1201 m/s2 (the tongue's tip, blown out), 682 as the wait takes over (limit 1500). On the
 GPU (run p3): 3 checks, 0 fails. With the knob emptied (run p2, on the GPU): the spit plays as before, 2 checks, 0 fails (its tongue 0.1 m INTO
 the floor at its lowest, as it always was; the new clip's is 1.7 m over it). Sheets: `report299/306_breath.png`, `shots300/a300p3_zoom.png`.
+
+### 300 to 306 -- the batch's end: the regressions, and a gesture cut short by a hit (no code, 2026-12-06 PST)
+
+**Jaysonn**: "do them all and then i can judge theme". The seven are in (300 .. 306, one commit each); pushed and built together, for him to judge
+together. `timeToPush!.md` #22 carries the note for all seven.
+
+**What**: nothing new in the game. One question the batch raised, answered by a drive (`cut306.gd`): a Bomb Boo can burst on him in the MIDDLE of a
+gesture, and the hurt clip then takes over. The rematch's own clips move things the casino's clips never name (all of him turned about on the root
+joint -- the whirl, the swing -- the arms' lengths, the hands' sizes). Would a gesture cut short leave him standing turned, or long-armed?
+NO, AND NO CODE IS NEEDED FOR IT. Godot's player gives a joint the rig's REST for any track the clip it plays does not name, and cross-fades to that
+as it does to the rest of the pose. Hit mid-whirl (turned 136 degrees about, an arm joint 0.64 off its size), mid-swing of the slot machine (110
+degrees) and mid-breath (the tongue drawn in to a twentieth), all of it was gone 0.20 s after the hit -- the cross-fade's quarter second at the hurt
+clip's speed -- by 13 degrees a frame at the most: eased, not snapped. (`kbscale306.gd` lists which tracks the casino's clips carry: every one of
+them scales the tongue's root and the body, none turns the root joint or scales an arm.) So a new clip may key any joint.
+
+**Verified** (Mac, the tree as committed at `ffd74b2`): `attack300.gd` headless, each of the seven with his own clip (runs r1 .. r7): 5 checks, 0
+fails each; with its knob emptied (runs s1 .. s7): 2 checks, 0 fails each -- the old clip plays and he is back in his wait as before. `cut306.gd`
+(hit mid-gesture; the seven and the slot machine's swing, runs a .. h): 4 checks, 0 fails each. `slot299.gd` (run p): 47 checks, 0 fails.
+`kbclips299.gd`: the eight clips' tracks all found on his rig (36 of 36 each; the swing 34 of 34). `regress297drive.sh` (run d): 124 checks, 0
+fails. `drive297.sh` on the GPU (run g): 226 checks, 0 fails.

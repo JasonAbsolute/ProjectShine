@@ -2295,7 +2295,7 @@ tools/anim/fluddtaken_curves.py. Still open: the seagulls (not yet, per Jaysonn)
   SnatchDelay; Mario's clip is ma_fludd_taken in his AnimationPlayer (scrub it in the Animation panel).
   The PC (192.168.1.222) is on feature/petey-268 (last pulled at `685f079`; pull to `8e16abe` + this file's commit): F6 the four scenes above, then the rematch for 285 / 285b / 285c / 285d / 287 and its intro + win for 292, then either casino for 286 and 291, then CharacterSelect.tscn for 288 and the colours for 289, and FLUDD's pot for 290 / 290b.
 
-### #22 -- queued 2026-12-04 17:05 PST, 294 added 2026-12-04 18:20 PST, 295 added 2026-12-04 22:30 PST, 296 added 2026-12-05 01:30 PST, 297 added 2026-12-05 03:50 PST, 298 added 2026-12-05 05:25 PST, 299 added 2026-12-06 02:55 PST (Kiro; pushed by Kiro 2026-12-04 at his word "pc is on you can push it to the pc", 296 on 2026-12-05 at "can you push it to the pc?", 297 and 298 the same day as this branch's routine, 299 on 2026-12-06 after he played it on the Mac: "ok amazing attack looks great") -- PUSH ONLY for now (SMS 293 + 294 + 295 + 296 + 297 + 298 + 299) -- the Boos HOLD the FLUDD; Mario's arm; the glide; the early music cues; the snatch's beats and sounds, the thrown landing's thud, the pickup chime; Mario ACTS the snatch (the whole body, in his clip); the look-about and the battle stance as whole-body clips, King Boo up out of the floor on one smooth path; his hands reach for FLUDD, the stance's light bounce, the camera glides to the stand-off; his open hands drawn solid; King Boo swings the slot machine round himself and hurls it
+### #22 -- queued 2026-12-04 17:05 PST, 294 added 2026-12-04 18:20 PST, 295 added 2026-12-04 22:30 PST, 296 added 2026-12-05 01:30 PST, 297 added 2026-12-05 03:50 PST, 298 added 2026-12-05 05:25 PST, 299 added 2026-12-06 02:55 PST, 300 to 306 added 2026-12-06 12:55 PST (Kiro; pushed by Kiro 2026-12-04 at his word "pc is on you can push it to the pc", 296 on 2026-12-05 at "can you push it to the pc?", 297 and 298 the same day as this branch's routine, 299 on 2026-12-06 after he played it on the Mac: "ok amazing attack looks great", 300 to 306 the same day at "do them all and then i can judge theme") -- PUSH ONLY for now (SMS 293 + 294 + 295 + 296 + 297 + 298 + 299 + 300 to 306) -- the Boos HOLD the FLUDD; Mario's arm; the glide; the early music cues; the snatch's beats and sounds, the thrown landing's thud, the pickup chime; Mario ACTS the snatch (the whole body, in his clip); the look-about and the battle stance as whole-body clips, King Boo up out of the floor on one smooth path; his hands reach for FLUDD, the stance's light bounce, the camera glides to the stand-off; his open hands drawn solid; King Boo swings the slot machine round himself and hurls it; his whole body does each of his other seven attacks
 SMS 293 (branch feature/snatch-293, off main at bac45fe): Jaysonn, after playing 292: "the boos flying away with fludd are not looking ike they are
 carryinging him very good or aligned. same with the outro. and marios left arm looks like hes bending it the wrong way. and we need to transition
 alittle better from that scene to the next. since its a bit hard cut? it just seems eraly silent." The pack now HANGS UNDER the Boos from its top:
@@ -2423,3 +2423,26 @@ numbers), tools/anim/bake_anim.gd (the baker works on King Boo's rig, with squas
   Knobs (King Boo, "The fight (299): the slot machine SWUNG and hurled"): `SlotSwingOn` (off = the old throw), `SlotSwingSpeed` (the whole swing faster or
   slower), `SlotSwingGap` / `SlotSwingLift` / `SlotSwingTiltDeg` (how the machine sits on his hand), `SlotSwingSpinCarry` / `SlotSwingSpeedCarry` (how much
   of the swing's spin and speed it keeps in flight), `SlotSwingSwishSe` / `SlotSwingSwishDb` (the swish and its volume).
+SMS 300 to 306 (same branch; added 2026-12-06, pushed by Kiro): Jaysonn, after 299: "can you look at the other attacks and tell me what you think should
+be improved to better match the attacks?" then "do them all and then i can judge theme". Four of his attacks looped his laugh while the attack happened
+somewhere else, and three froze him on one frame of the spit. Now each of the seven has an animation of his whole body doing it, one commit an attack:
+the thunder walls (300, `btelesa_walls_clap`: he swells wide as the walls stand and claps himself shut as they close); the Sleepy Boo smash (301,
+`btelesa_smash_call`: he rears up calling them and casts each one down as it comes); the tornados (302, `btelesa_wind_whirl`: he coils and spins two
+turns like a top, at full spin as they break the floor); the fireballs (303, `btelesa_fire_pop`: he swells tall, and each ball leaving his crown kicks
+him down); the Bomb Boo volley (304, `btelesa_boo_spit`: he rears back blown up full and spits each one, the thrust landing as the Boo leaves); the Boo
+circle (305, `btelesa_ring_stir`: he stirs the ring up with his whole body, gathers small and bursts open as it appears); the freeze breath (306,
+`btelesa_breath_blow`: he sucks his tongue in, shuts his mouth blown up full, lunges, and blows himself empty, trembling). The attacks themselves are
+untouched: the same tells, effects and lengths, so the dodges are the same. The game plays each animation by the flags on its timeline (the stretch
+between two flags for as long as that beat of the attack lasts), so his body stays on the attack whatever the attack's knobs say. The lick and the
+ambush were body-driven already and are as they were. Changed: assets/Sms/Rematch/SmsKingBooRematch.cs, assets/Sms/Rematch/KingBooRematch.tscn (the
+seven clips in the `Clips` player), assets/Sms/Rematch/Anims/ (new: each clip and its pose script; the README's table of them),
+tools/anim/kbattack_curves.py (new: the seven clips' numbers).
+  Commits: `40dad44` SMS 300, `50e326c` SMS 301, `f5e5758` SMS 302, `292f1c4` SMS 303, `7f7cd69` SMS 304, `3847b22` SMS 305, `ffd74b2` SMS 306 (code;
+  each followed by its log commit), then this file's commit.
+  To try: PRESS BUILD first (C# changed). F6 RematchArenaLights.tscn and fight him: every attack but the lick and the ambush has its new animation. To
+  see one attack over and over, set the other attacks' weights to 0 on King Boo (`LickWeight`, `SmashWeight`, `LightningWeight`, `BreathWeight`,
+  `FireballWeight`, `WindWeight`, `VolleyWeight`, `AmbushWeight`, `CircleWeight`) and turn `SlotThrowOn` off. To edit an animation: open
+  assets/Sms/Rematch/KingBooRematch.tscn, select the `Clips` node and pick the clip in the Animation panel; the flags on its timeline are the beats the
+  game reads, and dragging one moves that beat's pose (assets/Sms/Rematch/Anims/README.md lists each clip's flags).
+  Knobs (King Boo, one in each attack's own group; each is that attack's OFF SWITCH -- empty it and the attack plays as it did before):
+  `LightningOwnClip`, `SmashOwnClip`, `WindOwnClip`, `FireballOwnClip`, `VolleyOwnClip`, `CircleOwnClip`, `BreathOwnClip`.
