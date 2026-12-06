@@ -18050,3 +18050,36 @@ Regressions: the snatch (`regress297drive`) 124 checks, 0 fails; the intro (`dri
 `slot299.gd` checks with the swing off. Not run on this build: `hands298`.
 Sheets: `report299/299_swing.png` (the swing in eight beats from the game camera), `report299/299_before.png` (285's throw, the same camera),
 `shots299/w299c_*.png` (every sample, three views).
+
+### 300 -- the thunder walls: King Boo swells wide and claps himself shut as they close; a clip played by its markers (code `40dad44`, 2026-12-06 PST)
+
+**Jaysonn**: (after 299's swing) "ok amazing attack looks great can you look at the other attacks and tell me what you think should be improved to better
+match the attacks?" -- the answer: four attacks (the lightning, the smash, the wind, the Boo circle) loop his laugh while the attack happens somewhere
+else, three (the breath, the fireballs, the Bomb Boo volley) hold one frame of his spit; the lick and the ambush are his body's already. Then: "do them
+all and then i can judge theme". 300-306 are that batch, one attack a pass; 300 is the lightning and the machinery the rest use.
+
+**What**: THE CLIP, `btelesa_walls_clap` (2.65 s). Through the tell he rises and swells WIDE (1.20 across, the arms flung out and back); as a wall stands
+each side of Mario he draws back and fills (1.27); as they close he squeezes NARROW and tall (0.76 across, 1.16 tall) and lunges at Mario, the arms
+swung in, the tongue thrown out off his front -- shut as the walls meet; through the flash and the pause he springs open again for the next squeeze;
+after the last he comes down into his wait's pose. He is seen from below, so the wind-up is a drawing back and up, not a lean (tipped back more than a
+few degrees his eyes go out of sight); and his arms are short flappers that never reach his front (the game's own clips only flap them), so the
+gesture is his whole body -- its girth, its height, the lunge -- with the arms as the accent.
+A CLIP PLAYED BY ITS MARKERS (`OwnStretch`, `OwnStretchTick` in `SmsKingBooRematch.cs`). An attack's beats last what its knobs say, so its clip is not
+played straight through: each beat plays the stretch between two markers in that beat's time, and the stretch's last frame is held if the beat runs
+on (he is put ON the marker a frame early, never carried past it). A stretch asked for while he is still short of its start plays on through and makes
+up the time; a stretch that starts elsewhere is jumped to (two markers on one pose are a loop's two ends). The lightning's beats drive it: the tell
+start .. `wide`, Warn `wide` .. `set`, Close `set` .. `clap` (in WallGap / 2 WallSpeed seconds), Meet `clap` .. `open` -- and at the last squeeze
+`clap_out` .. end, in the flash's and his watch's time, so he is in the wait's pose as the wait takes over.
+`LightningOwnClip` names the clip ("" = the laugh looped, as before 300). The lightning itself and the attack's length are untouched.
+THE GENERATOR, `tools/anim/kbattack_curves.py`: a clip as a few named poses (wide / tall / front, pitch, roll, rise, ahead, each arm's aim and length,
+the hands, the jaws, the tongue, the tail, the crown, the heading) and a score (which pose at which second); every part a monotone cubic through the
+score, a key every 30th of a second; baked on `btelesa.glb` by `bake_anim.gd`.
+Tools (outside the repo): `attack300.gd` / `attack300.sh <tag> <attack> [gpu]` -- one attack in the real rematch, his own clip read every frame (and the
+pictures on the GPU); `kbrange300.gd` -- what the game's own clips do with each joint; `kbbake300.sh <clip>`; `cells300.py` (report strips).
+
+**Verified**: Mac build 0 errors. `attack300.gd` lightning, headless (run f): 5 checks, 0 fails -- his own clip is on him from the attack's start to the
+wait (10 stretches, back in his wait 5.75 s on); at each of the 3 squeezes he stood 1.24 wide with his hands 12.5 m apart and was 0.75 wide, 6.6 m,
+as the walls met (narrowest 0.07 s after); his tongue 1.8 m over the floor at its lowest, a hand 3.1 m from it at the nearest; the hardest pull
+1165 m/s2 (the clap's own stop), 944 as the wait takes over. With the knob emptied (run h, on the GPU): the laugh plays as before, 3 checks, 0 fails.
+The swing (`slot299.gd`) on this build: 47 checks, 0 fails. Sheets: `report299/300_walls.png` (the laugh against the clap, the same beats, from the
+game camera's place), `shots300/a300g_zoom.png` / `a300g_game.png` (every sample).
