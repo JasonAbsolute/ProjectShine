@@ -89,6 +89,7 @@ Each attack has one knob that names its clip. Empty it and the attack plays its 
 | attack | clip | knob | the stretches |
 |---|---|---|---|
 | thunder walls (300) | `btelesa_walls_clap` | `LightningOwnClip` | start .. `wide`: the tell, he swells wide. `wide` .. `set`: the walls stand, he draws back. `set` .. `clap`: they close, he squeezes shut. `clap` .. `open`: the flash and the pause, he springs open (`open` is `wide`'s pose, for the next squeeze). `clap_out` .. end: after the last squeeze, down into his wait. |
+| Sleepy Boo smash (301) | `btelesa_smash_call` | `SmashOwnClip` | start .. `up`: the tell, he rears up tall, arms high, calling them. `up` .. `back`: one Boo comes and he casts it down, then rises again (`back` is `up`'s pose, for the next Boo). `last` .. end: he casts the last Boo down and sinks into his wait. |
 
 `tools/anim/kbattack_curves.py` writes each clip as a few named POSES (how wide, tall and deep he is, his tip and roll, where his arms point,
 his jaw, tongue, tail and crown) and a SCORE (which pose at which second). To change one, edit its poses or its score, then:

@@ -439,6 +439,10 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public Color SmashCrownColor = new Color(1f, 1f, 1f);
     [Export] public float SmashTellSeconds = 0.6f, CrownPulseHz = 6f, SmashWatchSeconds = 1f;
     [Export] public string SmashClip = "btelesa_laugh";
+    /// <summary>301: HIS OWN CLIP for the smash (a clip of the rematch's own, played by its markers as 300's is): through the tell he rears up tall, arms
+    /// thrown up, CALLING them; as each one comes he CASTS it down at Mario -- his whole body chopped forward and down, and up again for the next
+    /// ("up" .. "back", in SmashStagger); after the last ("last" .. the end, through his watch) he comes down into his wait. "" = SmashClip looped.</summary>
+    [Export] public string SmashOwnClip = "btelesa_smash_call";
     [Export] public string SmashSe = "MSD_SE_BS_TELESA_V_LAUGH2";
     /// <summary>165: how many Boolossi a smash makes, how far apart in time, and their approach directions (the first at random, the rest this many
     /// degrees on; SmashFromKingBoo: the first from where he stands).</summary>
@@ -2631,7 +2635,8 @@ public partial class SmsKingBooRematch : Node3D
         State = Phase.Smash; _smashT = 0f; _smashLaunched = false; _smashClipEnded = false; _smashLaunchedCount = 0; _smashNextAt = SmashTellSeconds; _pulsePhase = 0f; _crownFlashT = 0f; MovesMade++; SmashesMade++; Position = _home;
         var m0 = M();
         _smashBaseAngle = SmashFromKingBoo && m0 != null ? MathF.Atan2(GlobalPosition.X - m0.GlobalPosition.X, GlobalPosition.Z - m0.GlobalPosition.Z) : (float)(_rng.NextDouble() * Math.Tau);
-        PlayClip(SmashClip);
+        _smashOwn = OwnStretch(SmashOwnClip, "", "up", SmashTellSeconds);                                                                   // 301: the tell: he rears up, calling them
+        if (!_smashOwn) PlayClip(SmashClip);
         if (_sound != null && !string.IsNullOrEmpty(SmashSe)) _sound.Play(SmashSe);
         SetCrownGlow(SmashCrownColor, 0f);
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: SMASH {SmashesMade} -- the crown glows {SmashCrownColor} ({SmashCount} Boolossi from {SmashTellSeconds:F2} s, {SmashStagger:F2} s apart)");
@@ -2666,11 +2671,20 @@ public partial class SmsKingBooRematch : Node3D
                 b.Begin(m, fy, _lastApproach);
                 _boolossus = b; _smashLaunched = true; _smashLaunchedCount++; _smashNextAt += SmashStagger;
                 _crownFlashT = CrownFlashSeconds * 0.7f;
+                if (_smashOwn)                                                                                                               // 301: he CASTS it down at Mario -- and up again for the next, or down into his wait after the last
+                {
+                    if (_smashLaunchedCount >= SmashCount) OwnStretch(SmashOwnClip, "last", "", SmashWatchSeconds);
+                    else OwnStretch(SmashOwnClip, "up", "back", SmashStagger);
+                    SmashCasts++;
+                }
                 if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: Boolossus {_smashLaunchedCount} of {SmashCount} dives in from {_lastApproach} at Mario {m.GlobalPosition}");
             }
         }
         else if (_smashT >= _smashNextAt - SmashStagger + SmashWatchSeconds || _smashClipEnded) EndSmash();
     }
+    private bool _smashOwn;
+    /// <summary>301, for the drives: how many times his own clip has cast a Boolossus down.</summary>
+    public int SmashCasts { get; private set; }
     /// <summary>166: the lightning -- the crown red through the tell, then the three squeezes about Mario, watched to their end.</summary>
     private void BeginLightning()
     {

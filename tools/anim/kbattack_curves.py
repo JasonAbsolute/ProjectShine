@@ -163,7 +163,32 @@ def walls_clap():
                 markers={"wide": t_wide, "set": t_set, "clap": t_clap, "open": t_open, "clap_out": t_out})
 
 
-CLIPS = [walls_clap]
+# ------------------------------------------------------------------------------------------------------------------------------------------------
+# 301 -- THE SLEEPY BOO SMASH: he rears up, calling them down out of the dark, and CASTS each one at Mario.
+# (He is back in his wait a second after the last one is out -- before most of them land -- so his body goes with their coming, not their landing.)
+#   0    .. "up"    0.60  the tell: he rears up TALL, arms thrown up, mouth wide: the call
+#   "up" .. "back"  0.50  one comes (they are half a second apart): he chops his whole body forward and DOWN at Mario -- at its lowest 0.22 s in,
+#                         as the Boo has faded in and starts its dive -- and is up again ("back" is "up"'s pose) for the next
+#   "last" .. end   1.00  the last one: the same cast (from "last", "up"'s pose), then down into his wait's pose through his watch
+def smash_call():
+    UP = pose(wide=0.90, tall=1.18, front=0.96, pitch=-5, rise=85, ahead=-10, len_r=1.7, len_l=1.7, hand_r=1.4, hand_l=1.4,
+              jaw_up=14, jaw_low=10, tongue=(6, 4, 0, 0), tail=-10, crown_hop=20, **both((0.45, 0.9, 0.1)))
+    CAST = pose(wide=1.16, tall=0.84, front=1.08, pitch=22, rise=-35, ahead=55, len_r=1.9, len_l=1.9, hand_r=1.5, hand_l=1.5,
+                jaw_up=10, jaw_low=18, tongue=(34, 26, 10, -2), tail=16, **both((0.55, -0.55, 0.65)))
+    R = pose()
+    t_up, t_back, t_last, length = 0.60, 1.10, 1.25, 2.25
+
+    def cast(t0, back):     # the chop from a second on: down by t0 + 0.22, and where it goes after
+        return [(t0 + 0.11, mix(UP, CAST, 0.42)), (t0 + 0.22, CAST), (t0 + 0.28, mix(CAST, UP, -0.05))] + back
+
+    score = [(0.00, pose(lap=1.0)), (0.08, pose(lap=1.0)), (0.32, mix(R, UP, 0.6, lap=0.3)), (t_up, UP)]
+    score += cast(t_up, [(t_up + 0.40, mix(CAST, UP, 0.78)), (t_back, UP), (t_back + 0.06, UP)])                 # ... and up again
+    score += [(t_last - 0.02, UP), (t_last, UP)]
+    score += cast(t_last, [(t_last + 0.50, mix(CAST, R, 0.70)), (t_last + 0.78, mix(CAST, R, 0.96)), (length, R)])   # ... and down into his wait
+    return dict(name="btelesa_smash_call", length=length, score=score, markers={"up": t_up, "back": t_back, "last": t_last})
+
+
+CLIPS = [walls_clap, smash_call]
 
 
 def write(make):
