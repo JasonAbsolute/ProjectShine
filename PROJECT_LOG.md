@@ -18083,3 +18083,28 @@ as the walls met (narrowest 0.07 s after); his tongue 1.8 m over the floor at it
 1165 m/s2 (the clap's own stop), 944 as the wait takes over. With the knob emptied (run h, on the GPU): the laugh plays as before, 3 checks, 0 fails.
 The swing (`slot299.gd`) on this build: 47 checks, 0 fails. Sheets: `report299/300_walls.png` (the laugh against the clap, the same beats, from the
 game camera's place), `shots300/a300g_zoom.png` / `a300g_game.png` (every sample).
+
+### 301 -- the Sleepy Boo smash: King Boo rears up calling them and casts each one down (code `50e326c`, 2026-12-06 PST)
+
+**Jaysonn**: "do them all and then i can judge theme" (the second of the seven attack gestures from the review after 299).
+
+**What**: he looped his laugh while the Sleepy Boos dropped in from somewhere else. The smash now has a clip of his own, `btelesa_smash_call`
+(`assets/Sms/Rematch/Anims`, baked on `btelesa.glb`, in the `Clips` player's library), played by its markers as 300's is:
+the tell (start .. `up`, in `SmashTellSeconds`) -- he rears up tall, arms thrown high, mouth wide, CALLING them; each Boo that comes (`up` ..
+`back`, in `SmashStagger`) -- his whole body chops forward and down, CASTING it at Mario, and up again (`back` is `up`'s pose, the loop's two ends);
+the last Boo (`last` .. the end, through `SmashWatchSeconds`) -- the cast, then down into his wait's pose.
+His body goes with each Boo's COMING and not its landing: he is back in his wait about a second after the last one is out, before most have landed,
+so a slam per landing would have had no body left to play on. The cast's bottom is 0.22 s after the launch.
+Two poses in `tools/anim/kbattack_curves.py` (`smash_call()`): UP (0.90 wide, 1.18 tall, risen, arms high, jaws open, tipped back 5 degrees only -- his
+eyes stay in sight from below) and CAST (1.16 wide, 0.84 tall, tipped 22 degrees forward, lunged ahead and down, arms chopped down and forward, the
+tongue thrown out and up so it does not swing at the floor).
+`SmashOwnClip` names the clip ("" = the laugh looped, as before 301). The smash itself is untouched: the tell, the stagger, the Boos, their shadows and
+landing circles, and the attack's length (3.06 s to his wait with the clip, 3.07 s without).
+The drive: `attack300.gd` has the smash's readout (`_tick_smash` / `_report_smash`): each `Boolossus*` node's coming against his body's height.
+
+**Verified**: Mac build 0 errors. `attack300.gd` smash, headless (run a2): 5 checks, 0 fails -- his own clip is on him from the attack's start to the
+wait (4 stretches, 2 held at their last frame, back in his wait 3.06 s on); 3 of 3 Boos seen and 3 casts counted, each time he stood 1.20 tall and
+was 0.84 at the bottom of the cast 0.25 .. 0.28 s after the Boo appeared; his tongue 1.7 m over the floor at its lowest, a hand 4.7 m from it at the
+nearest; the hardest pull 1412 m/s2 (a hand, at a cast's stop), 746 as the wait takes over (limit 1500). On the GPU (run b1): 3 checks, 0 fails.
+With the knob emptied (run b2, on the GPU): the laugh plays as before, 3 checks, 0 fails.
+Sheets: `report299/301_smash.png` (the laugh against the call and cast, the same moments, from the game camera's place), `shots300/a300b1_zoom.png`.
