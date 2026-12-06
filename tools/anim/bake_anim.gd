@@ -38,6 +38,13 @@
 ## turns the hand so its FINGERS point that way in the body's frame and its PALM faces as near the second way as it can (square to the fingers): "w" blends
 ## it over the hand as the arm carries it (0 = the idle's wrist, 1 = this); "max" (default 60) is the most the fingers may bend off the forearm's line --
 ## past it they are pulled back toward the forearm (a wrist does not fold in half). Leave "fingers" or "palm" out to keep that one as it is.
+##
+## 299 -- ANOTHER RIG (King Boo's). Pass the rig's scene as the 3rd argument (a glb works: res://models/Eniemes/BossTelesa/btelesa.glb): its AnimationPlayer
+## at the scene's root and its first Skeleton3D are used, and the track paths come from the base clip as before. "from" takes a bone's own NAME as well as
+## a group (the groups are Mario's). A joint's pair ["scale", [x, y, z]] squashes or stretches it along its own axes, times the base pose's scale (a ghost's
+## body: the joints under it follow), keyed at every key time. Mario's read-back lines mean nothing on another rig: set "quiet_readback": true.
+## The script's "markers": {name: seconds} become the Animation's markers (the flags on the editor's timeline) -- beats the game reads off the clip by
+## name, so re-timing one is dragging its flag.
 extends SceneTree
 
 const AXES := {"up": Vector3(0, 1, 0), "left": Vector3(1, 0, 0), "forward": Vector3(0, 0, 1)}
@@ -95,8 +102,11 @@ func _run() -> int:
 	var mario := packed.instantiate()
 	var ap := mario.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	var skel := mario.get_node_or_null("Armature/Skeleton3D") as Skeleton3D
+	if skel == null:   # 299: another rig (King Boo's glb: Node/Skeleton3D) -- the scene's first skeleton
+		var found := mario.find_children("*", "Skeleton3D", true, false)
+		if not found.is_empty(): skel = found[0] as Skeleton3D
 	if ap == null or skel == null:
-		push_error("the scene has no AnimationPlayer / Armature/Skeleton3D"); mario.free(); return 5
+		push_error("the scene has no AnimationPlayer / Skeleton3D"); mario.free(); return 5
 	if not ap.has_animation(base_clip):
 		push_error("no base clip " + base_clip + " in the player (" + str(ap.get_animation_list().size()) + " clips)"); mario.free(); return 6
 	var base: Animation = ap.get_animation(base_clip)
@@ -134,8 +144,10 @@ func _run() -> int:
 	if length <= 0.0: length = float(keys[-1]["t"])
 	var key_locals := []   # per key: Array of local transforms per bone
 	var short_notes := []  # 295: keys whose ankle could not reach its place
+	var key_scales := []   # 299: per key: {bone: scale} for the joints a "scale" pair squashed or stretched
+	var scaled := {}       # 299: the bones any key scaled
 	for k in keys:
-		var deltas := {}; var moves := {}
+		var deltas := {}; var moves := {}; var key_scale := {}
 		var pose: Dictionary = k.get("pose", {})
 		for joint in pose.keys():
 			var b := skel.find_bone(joint)
@@ -145,6 +157,11 @@ func _run() -> int:
 			for pair in pose[joint]:
 				if AXES.has(pair[0]) or HINGES.has(pair[0]) or pair[0] == "aim" or pair[0] == "hand": turns.append(pair)   # turned down the chain, where the joints above are known (293: the hinge axes; 295: the aim; 297: the hand)
 				elif MOVES.has(pair[0]): mv += MOVES[pair[0]] * float(pair[1])
+				elif pair[0] == "scale":   # 299: a squash or stretch along the joint's own axes, times the base pose's scale
+					var sv: Array = pair[1]
+					if sv.size() < 3:
+						push_error("'scale' needs [x, y, z] on " + joint); mario.free(); return 8
+					key_scale[b] = Vector3(float(sv[0]), float(sv[1]), float(sv[2]))
 				else:
 					push_error("unknown axis " + str(pair[0]) + " on " + joint); mario.free(); return 8
 			if not turns.is_empty(): deltas[b] = turns
@@ -162,6 +179,11 @@ func _run() -> int:
 			if w <= 0.0: continue
 			var cl := _clip_locals(ap.get_animation(cname), skel, float(f.get("t", 0.0)), base_local)
 			for grp in f.get("bones", []):
+				if not GROUPS.has(grp) and skel.find_bone(grp) >= 0:   # 299: a bone by its own name (another rig has no groups)
+					var bone1 := skel.find_bone(grp)
+					var qn0: Quaternion = key_base[bone1].basis.get_rotation_quaternion(); var qn1: Quaternion = cl[bone1].basis.get_rotation_quaternion()
+					key_base[bone1] = Transform3D(Basis(qn0.slerp(qn1, w)).scaled(base_local[bone1].basis.get_scale()), key_base[bone1].origin)
+					continue
 				if not GROUPS.has(grp):
 					push_error("unknown bone group " + str(grp)); mario.free(); return 8
 				if grp == "centerpos":
@@ -192,6 +214,12 @@ func _run() -> int:
 					locals[bb] = Transform3D(Basis(qa.slerp(qb, float(pl[1]))).scaled(locals[bb].basis.get_scale()), locals[bb].origin)
 		# 295: the head turned to look a way in the world, whatever the body under it does
 		if k.has("look"): _look_head(skel, locals, base_g, float(k.get("heading", 0.0)), k["look"])
+		# 299: the squash and stretch, on the joint's own axes (rotation x scale, as a bone's pose composes them); the joints under it follow
+		for sb in key_scale.keys():
+			var st: Transform3D = locals[sb]
+			locals[sb] = Transform3D(Basis(st.basis.get_rotation_quaternion()) * Basis.from_scale(scl[sb] * (key_scale[sb] as Vector3)), st.origin)
+			scaled[sb] = true
+		key_scales.append(key_scale)
 		key_locals.append(locals)
 	# which bones any key turned or moved off the base pose
 	var posed := {}; var moved := {}
@@ -226,8 +254,17 @@ func _run() -> int:
 			for ki in keys.size(): anim.position_track_insert_key(tm, float(keys[ki]["t"]), key_locals[ki][b].origin)
 		elif has_pos[b]:
 			var tp := anim.add_track(Animation.TYPE_POSITION_3D); anim.track_set_path(tp, NodePath(path_of[b])); anim.position_track_insert_key(tp, 0.0, pos[b])
-		if has_scl[b]:
+		if scaled.has(b):   # 299: a scale key at every key time (the base pose's scale where a key leaves the joint alone)
+			var tk := anim.add_track(Animation.TYPE_SCALE_3D); anim.track_set_path(tk, NodePath(path_of[b])); anim.track_set_interpolation_type(tk, Animation.INTERPOLATION_CUBIC)
+			for ki in keys.size():
+				var ks: Dictionary = key_scales[ki]
+				anim.scale_track_insert_key(tk, float(keys[ki]["t"]), scl[b] * (ks[b] as Vector3) if ks.has(b) else scl[b])
+		elif has_scl[b]:
 			var ts := anim.add_track(Animation.TYPE_SCALE_3D); anim.track_set_path(ts, NodePath(path_of[b])); anim.scale_track_insert_key(ts, 0.0, scl[b])
+	# 299: the script's "markers" {name: seconds} as the Animation's own markers (the flags on the editor's timeline): beats the game reads off the clip
+	var marks: Dictionary = script.get("markers", {})
+	for mname in marks.keys():
+		anim.add_marker(StringName(mname), float(marks[mname]))
 	anim.resource_name = String(script.get("name", out_path.get_file().get_basename()))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_path.get_base_dir()))
 	var err := ResourceSaver.save(anim, out_path)

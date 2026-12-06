@@ -628,6 +628,34 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public float SlotWindupSeconds = 0.55f, SlotOverheadLift = 6f, SlotThrowSpeed = 30f, SlotFlightMinSeconds = 0.4f, SlotFlightSeconds = 0.85f, SlotArcHeight = 3f, SlotTumbleTurns = 1.25f, SlotLeadSeconds = 0.3f, SlotWatchSeconds = 0.4f;
     [Export] public string SlotFlySe = "MSD_SE_BS_BSPAKU_FLY_NVOICE";
     [Export(PropertyHint.Range, "-12,12,0.5")] public float SlotFlyDb = 2f;
+    [ExportGroup("The fight (299): the slot machine SWUNG and hurled")]
+    /// <summary>299 (Jaysonn: "make it seem like king boo is throwing it rather than it just being launched ... hurl it around himself and making an animation
+    /// of king boo swinging it around himself throwing it at mario"): the throw's wind-up is HIS -- a clip of his whole body (SlotSwingClip, in the scene's
+    /// Clips player: assets/Sms/Rematch/Anims/btelesa_slot_swing.tres, made from tools/anim/slotswing_curves.py) with the machine ON HIS RIGHT HAND: it comes
+    /// round his right side to the hand, he winds back with it, HEAVES it once round himself -- leaning away from it, the arm pulled long -- and lets go
+    /// as it comes out on his right with its own heading on Mario; then the flight as before, the machine keeping the swing's turn and its speed off the
+    /// hand. The clip's four markers are the beats the game reads ("take" / "caught": the machine leaves where it hung and is on the hand; "release" /
+    /// "release_by": the window he may let go in -- he does when the machine is heading at Mario, or at the window's end). SlotSwingOn off = 285's
+    /// throw (the machine lifted over his head on its own, his laugh clip, launched from there: SlotWindupSeconds, SlotOverheadLift).</summary>
+    [Export] public bool SlotSwingOn = true;
+    [Export] public string SlotSwingClip = "btelesa_slot_swing";
+    /// <summary>How fast the swing's clip plays (1 = as made: 2.1 s to the release; 1.3 = a quicker swing, the machine quicker in his hand with it).</summary>
+    [Export(PropertyHint.Range, "0.5,2,0.05")] public float SlotSwingSpeed = 1f;
+    /// <summary>The carry: the machine's back is to SlotSwingHand (a joint of his), SlotSwingGap metres off it past its reels, SlotSwingLift over it; its
+    /// bottom swings OUT with the turn, SlotSwingTiltDeg at 300 degrees a second.</summary>
+    [Export] public string SlotSwingHand = "jnt_rhand2";
+    [Export(PropertyHint.Range, "0,4,0.1")] public float SlotSwingGap = 0.3f;
+    [Export(PropertyHint.Range, "-4,4,0.1")] public float SlotSwingLift = 0f;
+    [Export(PropertyHint.Range, "0,40,1")] public float SlotSwingTiltDeg = 16f;
+    /// <summary>The flight after a swing: SlotSwingSpinCarry of the swing's own turn kept about the vertical (1 = it goes on turning as it turned in his
+    /// hand; 0 = only 285's end-over-end tumble), and how much quicker than the flight's even speed it may leave his hand (SlotSwingSpeedCarry: it
+    /// slows from that and lands at the same moment, so the dodge is the same; 1 = the even speed whatever the swing's).</summary>
+    [Export(PropertyHint.Range, "0,1.5,0.05")] public float SlotSwingSpinCarry = 1f;
+    [Export(PropertyHint.Range, "1,2,0.05")] public float SlotSwingSpeedCarry = 1.5f;
+    /// <summary>A rush of air each time the machine goes by in front of him and behind him (the release's whoosh is SlotFlySe as before); empty = none.</summary>
+    [Export] public string SlotSwingSwishSe = "MSD_SE_BS_BSPAKU_FLY_NVOICE";
+    [Export(PropertyHint.Range, "-24,6,0.5")] public float SlotSwingSwishDb = -7f;
+    [ExportGroup("The fight (285): the slot machine's lights, its landing and its pieces")]
     /// <summary>287 (Jaysonn: "the slot machine should have those cool lights you added in the original fight for the sake of keeping it consistent"): the casino's
     /// MARQUEE on the thrown machine (SmsSlotMarquee: 282c's 38 chasing bulbs round the reels' window, warm white and red, and the two pulsing glows at its top
     /// corners) -- it rides with the machine through the hold, the lift and the throw and goes out at the break. The bulbs' brightness (the lit ones; over 1
@@ -937,12 +965,14 @@ public partial class SmsKingBooRematch : Node3D
         if (_model != null)
         {
             if (_anim == null) foreach (Node n in _model.FindChildren("*", "AnimationPlayer", true, false)) { _anim = n as AnimationPlayer; if (_anim != null) break; }
+            if (!Engine.IsEditorHint()) TakeOwnClips();                                    // 299: the rematch's own clips (the scene's Clips player) into the model's player
             foreach (Node n in _model.FindChildren("*", "Skeleton3D", true, false)) { _skel = n as Skeleton3D; break; }
             if (_skel != null)
             {
                 _bBody = _skel.FindBone("jnt_body"); if (_bBody < 0 && _skel.GetBoneCount() > 1) _bBody = 1;
                 _bCrown = _skel.FindBone("jnt_crown");
                 _bSita = _skel.FindBone("jnt_sita_1");
+                _bSwingHand = _skel.FindBone(SlotSwingHand);                               // 299: the hand the swung slot machine rides
                 if (!Engine.IsEditorHint()) { _tongue = new SmsTongueStretch { Name = "TongueStretch", Debug = DebugPrint, Stretch = TongueStretch }; _skel.AddChild(_tongue); }
             }
             foreach (Node n in _model.FindChildren("*", "MeshInstance3D", true, false))
@@ -1336,7 +1366,11 @@ public partial class SmsKingBooRematch : Node3D
     private bool RisingNow => State == Phase.IntroRise || (State == Phase.Appear && _spawnRise) || (State == Phase.Ambush && _ambushStage == 3);
     /// <summary>The player has just applied a pose (AnimationMixer.mixer_applied: after this node's own _Process in the frame): through a rise on the path the
     /// node is placed against that very pose, so what is drawn is the path to the millimetre whatever the frame's length.</summary>
-    private void OnMixerApplied() { if (_risePathOn && RisingNow) { RisePathPlace(); PlaceFx(); } }   // his glow and stars after the node (they were placed in _Process, before it moved)
+    private void OnMixerApplied()
+    {
+        if (_risePathOn && RisingNow) { RisePathPlace(); PlaceFx(); }   // his glow and stars after the node (they were placed in _Process, before it moved)
+        if (_swingOn) SwingCarryTick();                                 // 299: the machine onto the hand the pose has just put somewhere
+    }
     private void RisePathPlace()
     {
         if (_anim == null) return;
@@ -1942,7 +1976,7 @@ public partial class SmsKingBooRematch : Node3D
         if (name != BckAppear) _risePathOn = false;                                         // 296: the rise's path is the appear clip's
         if (_anim == null || !_anim.HasAnimation(name)) { if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: no clip {name}"); CallDeferred(nameof(OnClipEnd), new StringName(name)); return; }
         var clip = _anim.GetAnimation(name);
-        var (frames, loop) = Clips.TryGetValue(name, out var c) ? c : (60, false);
+        var (frames, loop) = Clips.TryGetValue(name, out var c) ? c : name.StartsWith(OwnLibrary + "/") ? (Mathf.Max(1, Mathf.RoundToInt((float)clip.Length * 60f)), false) : (60, false);   // 299: a clip of the rematch's own plays as made (its seconds are its seconds)
         clip.LoopMode = loop ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
         float rate = clip.Length > 0f ? frames / (float)clip.Length : 60f;
         bool seen = _model != null && _model.Visible && _opacityShown > 0.02f;
@@ -2049,6 +2083,7 @@ public partial class SmsKingBooRematch : Node3D
         else if (State == Phase.Circle && n == CircleClipNow) { if (!_circleLaunched) PlayClip(CircleClipNow); else PlayClip(BckWait); }   // 201: the laugh through the tell, the wait after
         else if (State == Phase.Ambush && n == BckAppear && _ambushStage == 3) PlayClip(BckWait);                                              // 201: up out of the floor
         else if (State == Phase.Wind && n == WindClip) { if (!_windLaunched) PlayClip(WindClip); else PlayClip(BckWait); }
+        else if (State == Phase.SlotThrow && n == SwingClipName) PlayClip(BckWait);                                                          // 299: the swing's clip over before the watch is
     }
 
     private void EnterWait(float gap)
@@ -3177,7 +3212,7 @@ public partial class SmsKingBooRematch : Node3D
         if (_crownFlashT > 0f) SetCrownGlow(SlotCrownColor, 1.8f);
         else if (_slotStage < 2)
         {
-            float hz = CrownPulseHz * Mathf.Lerp(1f, Mathf.Max(1f, CrownPulseQuicken), Mathf.Clamp(_slotT / Mathf.Max(0.1f, _slotSpinDue + SlotWindupSeconds), 0f, 1f));
+            float hz = CrownPulseHz * Mathf.Lerp(1f, Mathf.Max(1f, CrownPulseQuicken), Mathf.Clamp(_slotT / Mathf.Max(0.1f, _slotSpinDue + (_swingOn ? _swingRelBy / Mathf.Clamp(SlotSwingSpeed, 0.2f, 4f) : SlotWindupSeconds)), 0f, 1f));   // 299: through the swing to its release
             _pulsePhase += dt * hz * MathF.Tau;
             SetCrownGlow(SlotCrownColor, Mathf.Lerp(0.5f, 1f, 0.5f + 0.5f * MathF.Sin(_pulsePhase - MathF.PI / 2f)));
         }
@@ -3185,32 +3220,173 @@ public partial class SmsKingBooRematch : Node3D
         if (_slotStage == 0 && _slotT >= _slotSpinDue && t.State == SmsSlotThrow.Phase.Held && (!t.ReelsSpinning || _slotT >= _slotSpinDue + SlotJackpotWaitMax))   // the jackpot lands first (the reels' own stop: 3-5 s from the spin), or the cap
         {
             _slotStage = 1; _slotWindupAt = _slotT;
-            if (!string.IsNullOrEmpty(SlotThrowClip)) PlayClip(SlotThrowClip);
             if (_sound != null && !string.IsNullOrEmpty(SlotThrowSe)) _sound.Play(SlotThrowSe);
-            t.BeginWindup(GlobalPosition + Vector3.Up * (SlotOverheadLift + t.MachineSize.Y * 0.5f), SlotWindupSeconds);
+            if (SwingReady) BeginSwing(t);                                                                                                   // 299: he takes it in his hand and swings it round himself
+            else
+            {
+                if (!string.IsNullOrEmpty(SlotThrowClip)) PlayClip(SlotThrowClip);
+                t.BeginWindup(GlobalPosition + Vector3.Up * (SlotOverheadLift + t.MachineSize.Y * 0.5f), SlotWindupSeconds);
+            }
         }
-        else if (_slotStage == 1 && _slotT >= _slotWindupAt + SlotWindupSeconds)
+        else if (_slotStage == 1 && (_swingOn ? SwingLost : _slotT >= _slotWindupAt + SlotWindupSeconds)) SlotRelease(t, 0f, 0f);             // 285's wind-up is over (the swing lets go itself, off the pose: SwingCarryTick -- here only if its clip is no longer the one playing)
+        else if (_slotStage == 2 && _slotT >= _slotThrownAt + _slotWatch) EndSlotThrow();
+        else if (_slotStage < 2 && t.IsThrown) { _slotStage = 2; _slotThrownAt = _slotT; _slotWatch = SlotWatchSeconds; _swingOn = false; }       // dropped (a hit): straight to the watch
+    }
+    /// <summary>Where the throw goes: where Mario will be SlotLeadSeconds into his run, kept on the stone; <paramref name="fy"/> the floor there.</summary>
+    private Vector3 SlotTarget(out float fy)
+    {
+        var m = M();
+        Vector3 target = m != null ? m.GlobalPosition + new Vector3(m.Velocity.X, 0f, m.Velocity.Z) * SlotLeadSeconds : GlobalPosition + GlobalBasis.Z * 12f;
+        Vector3 c = _arenaCentre; Vector3 off = target - c; off.Y = 0f;
+        float lim = Mathf.Max(2f, _stoneRadius - SlotHitRadius * 0.5f);
+        if (off.Length() > lim) target = new Vector3(c.X, target.Y, c.Z) + off.Normalized() * lim;                                         // kept on the stone
+        fy = FloorUnder(target); if (float.IsNaN(fy)) fy = m != null ? m.GlobalPosition.Y : (!float.IsNaN(_floorAtSpot) ? _floorAtSpot : target.Y);
+        return target;
+    }
+    /// <summary>The release: the machine thrown at SlotTarget from where it is. 299: <paramref name="turnDegPerSec"/> = the turn about the vertical it
+    /// had in his hand (SlotSwingSpinCarry of it is kept through the flight), <paramref name="fromSpeed"/> its speed along the floor there; 0, 0 =
+    /// 285's launch.</summary>
+    private void SlotRelease(SmsSlotThrow t, float turnDegPerSec, float fromSpeed)
+    {
+        _slotStage = 2; _slotThrownAt = _slotT; _slotWatch = SlotWatchSeconds;
+        var m = M();
+        Vector3 target = SlotTarget(out float fy);
+        Vector3 run = target - t.GlobalPosition; run.Y = 0f;                                                                             // 285d: the flight's time from its SPEED along the floor, between the floor and the cap
+        float flight = SlotThrowSpeed > 0.01f ? Mathf.Clamp(run.Length() / SlotThrowSpeed, Mathf.Min(SlotFlightMinSeconds, SlotFlightSeconds), SlotFlightSeconds) : SlotFlightSeconds;
+        float spin = SlotSwingSpinCarry * turnDegPerSec / 360f * flight;
+        if (_swingOn)                                                                                                                    // 299: he watches it go through the rest of the swing's clip (the arm's whip, the lunge, back round to face Mario)
         {
-            _slotStage = 2; _slotThrownAt = _slotT;
-            var m = M();
-            Vector3 target = m != null ? m.GlobalPosition + new Vector3(m.Velocity.X, 0f, m.Velocity.Z) * SlotLeadSeconds : GlobalPosition + GlobalBasis.Z * 12f;
-            Vector3 c = _arenaCentre; Vector3 off = target - c; off.Y = 0f;
-            float lim = Mathf.Max(2f, _stoneRadius - SlotHitRadius * 0.5f);
-            if (off.Length() > lim) target = new Vector3(c.X, target.Y, c.Z) + off.Normalized() * lim;                                     // kept on the stone
-            float fy = FloorUnder(target); if (float.IsNaN(fy)) fy = m != null ? m.GlobalPosition.Y : (!float.IsNaN(_floorAtSpot) ? _floorAtSpot : target.Y);
-            Vector3 run = target - t.GlobalPosition; run.Y = 0f;                                                                         // 285d: the flight's time from its SPEED along the floor, between the floor and the cap
-            float flight = SlotThrowSpeed > 0.01f ? Mathf.Clamp(run.Length() / SlotThrowSpeed, Mathf.Min(SlotFlightMinSeconds, SlotFlightSeconds), SlotFlightSeconds) : SlotFlightSeconds;
-            t.Throw(new Vector3(target.X, fy, target.Z), fy, flight, SlotArcHeight, SlotTumbleTurns);
-            _crownFlashT = CrownFlashSeconds;
-            if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: THROWS the slot machine at {target} (Mario at {(m != null ? m.GlobalPosition.ToString() : "?")}) -- {run.Length():F1} m in {flight:F2} s ({(flight > 0f ? run.Length() / flight : 0f):F0} m/s)");
-            EmitSignal(SignalName.SlotThrown);
+            // ...ALL of it: the clip ends at rest in the wait's own pose, so the wait blends in from a still, matching pose. (Cut a blend short of its end,
+            // he was still 35 degrees round and swinging back: the blend to the wait's heading kicked his turn -- his tongue's tip from 25 to 41 m/s in a frame.)
+            float speed = Mathf.Clamp(SlotSwingSpeed, 0.2f, 4f);
+            if (_anim != null && _anim.CurrentAnimation == SwingClipName) _slotWatch = Mathf.Max(SlotWatchSeconds, (float)(_anim.CurrentAnimationLength - _anim.CurrentAnimationPosition) / speed);
+            _swingOn = false; SwingReleaseSpeed = fromSpeed; SwingReleaseTurn = turnDegPerSec;
         }
-        else if (_slotStage == 2 && _slotT >= _slotThrownAt + SlotWatchSeconds) EndSlotThrow();
-        else if (_slotStage < 2 && t.IsThrown) { _slotStage = 2; _slotThrownAt = _slotT; }                                                    // dropped (a hit): straight to the watch
+        t.Throw(new Vector3(target.X, fy, target.Z), fy, flight, SlotArcHeight, SlotTumbleTurns, true, spin, fromSpeed);
+        _crownFlashT = CrownFlashSeconds;
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: THROWS the slot machine at {target} (Mario at {(m != null ? m.GlobalPosition.ToString() : "?")}) -- {run.Length():F1} m in {flight:F2} s ({(flight > 0f ? run.Length() / flight : 0f):F0} m/s){(fromSpeed > 0f ? $"; 299: off his hand at {fromSpeed:F1} m/s turning {turnDegPerSec:F0} deg/s, {SwingReleaseAt:F2} s into the swing, its heading {SwingReleaseOff:F1} deg off him; he watches {_slotWatch:F2} s" : "")}");
+        EmitSignal(SignalName.SlotThrown);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ 299: the swing
+    private const string OwnLibrary = "rematch";
+    private const string SwingClipPath = "res://assets/Sms/Rematch/Anims/btelesa_slot_swing.tres";
+    private string SwingClipName => OwnLibrary + "/" + SlotSwingClip;
+    private bool _swingOn, _swingHasAng, _swingHasOff, _swingHasSide; private float _swingAng, _swingRate, _swingOff, _swingSide, _swingTake, _swingCaught, _swingRelFrom, _swingRelBy, _slotWatch = 0.4f, _frameDt = 1f / 60f; private int _bSwingHand = -1;
+    /// <summary>299, for the drives: the swings begun; whether one is on (the machine in his hand); how far onto the hand the machine is (0 where it
+    /// hung .. 1 on it); the hand's turn about him (degrees a second, + = to his left); the swing's clip time now (-1 = not playing); the passes it has
+    /// made in front of him and behind him; and of the last release: the clip's time, the machine's heading off Mario (degrees), its speed (m/s) and
+    /// turn (degrees a second) in his hand. OwnClips = the clips taken from the scene's Clips player.</summary>
+    public int SwingsMade { get; private set; }
+    public bool SwingOn => _swingOn;
+    public float SwingOnHand { get; private set; }
+    public float SwingTurnRate => _swingRate;
+    public float SwingClipTime => _anim != null && _anim.IsPlaying() && _anim.CurrentAnimation == SwingClipName ? (float)_anim.CurrentAnimationPosition : -1f;
+    public int SwingPasses { get; private set; }
+    public float SwingReleaseAt { get; private set; } = -1f;
+    public float SwingReleaseOff { get; private set; }
+    public float SwingReleaseSpeed { get; private set; }
+    public float SwingReleaseTurn { get; private set; }
+    public int OwnClips { get; private set; }
+    private bool SwingReady => SlotSwingOn && !IsCopy && _anim != null && _skel != null && _bSwingHand >= 0 && _anim.HasAnimation(SwingClipName);
+    private bool SwingLost => _anim == null || !_anim.IsPlaying() || _anim.CurrentAnimation != SwingClipName;
+
+    /// <summary>299: the rematch's own clips into the model's player, as the library "rematch": from the scene's Clips player (an AnimationPlayer beside
+    /// the model, there so the clips show in the editor's Animation panel and can be scrubbed and edited on him -- it never plays in the game), else the
+    /// swing's file itself.</summary>
+    private void TakeOwnClips()
+    {
+        if (_anim == null || _anim.HasAnimationLibrary(OwnLibrary)) return;
+        AnimationLibrary lib = null;
+        var clips = GetNodeOrNull<AnimationPlayer>("Clips");
+        if (clips != null) { clips.Active = false; if (clips.HasAnimationLibrary("")) lib = clips.GetAnimationLibrary(""); }
+        if ((lib == null || !lib.HasAnimation(SlotSwingClip)) && ResourceLoader.Exists(SwingClipPath) && GD.Load<Animation>(SwingClipPath) is Animation a)
+        {
+            lib ??= new AnimationLibrary();
+            if (!lib.HasAnimation(SlotSwingClip)) lib.AddAnimation(SlotSwingClip, a);
+        }
+        if (lib == null) { if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: no clips of the rematch's own (no Clips player, no {SwingClipPath}) -- the slot machine is thrown as 285 threw it"); return; }
+        _anim.AddAnimationLibrary(OwnLibrary, lib);
+        OwnClips = lib.GetAnimationList().Count;
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: {OwnClips} clip(s) of the rematch's own in his player ({string.Join(", ", lib.GetAnimationList())})");
+    }
+    private static float ClipMarker(Animation a, string name, float otherwise) => a != null && a.HasMarker(name) ? (float)a.GetMarkerTime(name) : otherwise;
+
+    /// <summary>The swing begins: his clip, the machine in his hand (carried from here: SwingCarryTick, each pose).</summary>
+    private void BeginSwing(SmsSlotThrow t)
+    {
+        PlayClip(SwingClipName);
+        _anim.SpeedScale *= Mathf.Clamp(SlotSwingSpeed, 0.2f, 4f);
+        var a = _anim.GetAnimation(SwingClipName);
+        _swingTake = ClipMarker(a, "take", 0.03f); _swingCaught = Mathf.Max(_swingTake + 0.02f, ClipMarker(a, "caught", 0.52f));
+        _swingRelFrom = ClipMarker(a, "release", (float)a.Length * 0.68f); _swingRelBy = Mathf.Max(_swingRelFrom, ClipMarker(a, "release_by", _swingRelFrom + 0.19f));
+        _swingOn = true; _swingHasAng = false; _swingHasOff = false; _swingHasSide = false; _swingRate = 0f; SwingOnHand = 0f; SwingPasses = 0; SwingReleaseAt = -1f;
+        t.MaxCarryRatio = SlotSwingSpeedCarry;
+        t.BeginCarry();
+        SwingsMade++;
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: SWINGS the slot machine -- {SwingClipName} ({a.Length:F2} s at x{SlotSwingSpeed:F2}): it comes to his hand {_swingTake:F2}..{_swingCaught:F2} s, he lets go {_swingRelFrom:F2}..{_swingRelBy:F2} s when its heading is on Mario");
+    }
+
+    /// <summary>THE CARRY: where the machine sits on a hand at <paramref name="hand"/> -- its back to the hand, out along the level line from his middle
+    /// (<paramref name="axis"/>) through the hand, SlotSwingGap past its reels (<paramref name="reel"/>: they stand that far out of its back),
+    /// SlotSwingLift over the hand; its bottom swung OUT by <paramref name="tiltDeg"/> (its front tipped up).</summary>
+    private Transform3D SlotCarryTransform(Vector3 axis, Vector3 hand, float reel, float tiltDeg)
+    {
+        Vector3 o = new(hand.X - axis.X, 0f, hand.Z - axis.Z);
+        o = o.LengthSquared() > 1e-6f ? o.Normalized() : Vector3.Left;
+        float tau = Mathf.DegToRad(tiltDeg);
+        Vector3 z = (o * MathF.Cos(tau) + Vector3.Up * MathF.Sin(tau)).Normalized();
+        Vector3 y = (Vector3.Up * MathF.Cos(tau) - o * MathF.Sin(tau)).Normalized();
+        return new Transform3D(new Basis(y.Cross(z).Normalized(), y, z), hand + z * (SlotSwingGap + reel) + Vector3.Up * SlotSwingLift);
+    }
+    /// <summary>From where it hung to the hand ROUND him: the angle about <paramref name="axis"/> and the distance from it blended apart (it comes round
+    /// his side, never through him), the height and the turn with them.</summary>
+    private static Transform3D SlotPolarBlend(Vector3 axis, Transform3D a, Transform3D b, float w)
+    {
+        Vector3 pa = a.Origin - axis, pb = b.Origin - axis;
+        float th = Mathf.LerpAngle(MathF.Atan2(pa.X, pa.Z), MathF.Atan2(pb.X, pb.Z), w);
+        float r = Mathf.Lerp(new Vector2(pa.X, pa.Z).Length(), new Vector2(pb.X, pb.Z).Length(), w);
+        Quaternion q = a.Basis.GetRotationQuaternion().Slerp(b.Basis.GetRotationQuaternion(), w);
+        return new Transform3D(new Basis(q), axis + new Vector3(MathF.Sin(th) * r, Mathf.Lerp(pa.Y, pb.Y, w), MathF.Cos(th) * r));
+    }
+
+    /// <summary>Each pose of the swing (the player's mixer_applied: the hand is where this frame's pose has it): the machine onto the hand -- from where
+    /// it hung, between the clip's "take" and "caught" -- the passes' rush of air, and the RELEASE: from "release" on, the frame the machine's own
+    /// heading comes onto where the throw goes (it crosses it, or is within 3 degrees), or "release_by".</summary>
+    private void SwingCarryTick()
+    {
+        var t = SlotThrow;
+        if (t == null || !t.IsHeld || State != Phase.SlotThrow || _slotStage != 1 || _anim == null || _skel == null) { _swingOn = false; return; }
+        if (_anim.CurrentAnimation != SwingClipName) return;                                                                                 // (SlotThrowTick lets it go: SwingLost)
+        float c = (float)_anim.CurrentAnimationPosition, dt = _frameDt;
+        Vector3 axis = GlobalPosition;
+        Vector3 hand = _skel.GlobalTransform * _skel.GetBoneGlobalPose(_bSwingHand).Origin;
+        float ang = MathF.Atan2(hand.X - axis.X, hand.Z - axis.Z);
+        if (_swingHasAng && dt > 1e-5f) _swingRate = Mathf.Lerp(_swingRate, Mathf.RadToDeg(Mathf.AngleDifference(_swingAng, ang)) / dt, 1f - MathF.Exp(-30f * dt));
+        _swingAng = ang; _swingHasAng = true;
+        Transform3D carried = SlotCarryTransform(axis, hand, t.ReelRadius, SlotSwingTiltDeg * Mathf.Clamp(MathF.Abs(_swingRate) / 300f, 0f, 1f));
+        float w = Mathf.SmoothStep(0f, 1f, Mathf.Clamp((c - _swingTake) / (_swingCaught - _swingTake), 0f, 1f));
+        SwingOnHand = w;
+        t.Carry(w >= 1f ? carried : SlotPolarBlend(axis, t.CarryFrom, carried, w), dt);
+        if (w >= 1f && MathF.Abs(_swingRate) > 120f)                                                                                         // a pass in front of him or behind him
+        {
+            Vector3 mp = t.GlobalPosition - axis;
+            float rel = Mathf.AngleDifference(_yaw, MathF.Atan2(mp.X, mp.Z)), side = MathF.Sin(rel);
+            if (_swingHasSide && (side > 0f) != (_swingSide > 0f)) { SwingPasses++; t.Swish(SlotSwingSwishSe, SlotSwingSwishDb, MathF.Cos(rel) > 0f ? 0.8f : 0.95f); }
+            _swingSide = side; _swingHasSide = true;
+        }
+        if (c < _swingRelFrom) return;
+        Vector3 target = SlotTarget(out _);
+        Vector3 v = t.CarryVelocity; v.Y = 0f;
+        Vector3 to = target - t.GlobalPosition; to.Y = 0f;
+        float off = v.LengthSquared() > 1f && to.LengthSquared() > 0.01f ? Mathf.RadToDeg(v.Normalized().SignedAngleTo(to.Normalized(), Vector3.Up)) : 0f;
+        bool crossed = _swingHasOff && (off > 0f) != (_swingOff > 0f) && MathF.Abs(off) < 60f && MathF.Abs(_swingOff) < 60f;
+        _swingOff = off; _swingHasOff = true;
+        if (c >= _swingRelBy || crossed || (MathF.Abs(off) < 3f && v.LengthSquared() > 1f)) { SwingReleaseAt = c; SwingReleaseOff = off; SlotRelease(t, _swingRate, t.CarrySpeed); }
     }
     private void EndSlotThrow()
     {
-        SetCrownGlow(_crownGlowColor, 0f); _slotStage = -1;
+        SetCrownGlow(_crownGlowColor, 0f); _slotStage = -1; _swingOn = false;
         EnterWait(NextGap());
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: back to the wait after the slot machine throw, the next move in {_gapT:F1} s");
     }
@@ -3219,6 +3395,7 @@ public partial class SmsKingBooRematch : Node3D
     {
         var t = SlotThrow;
         if (t != null && t.IsHeld) t.Drop();
+        _swingOn = false;                                                                                                                    // 299: out of his hand
         if (State == Phase.SlotThrow) { SetCrownGlow(_crownGlowColor, 0f); _slotStage = -1; }
     }
     /// <summary>Another spot of the arena: within SpotRadius of its middle (three quarters of the floor's radius), SpotMinFromMario to SpotMaxFromMario from Mario, over floor.
@@ -3383,6 +3560,7 @@ public partial class SmsKingBooRematch : Node3D
     public override void _Process(double delta)
     {
         if (Engine.IsEditorHint()) return;
+        _frameDt = (float)delta;                                                                                                             // 299: the frame's time, for the pose's callback (the swing's carry)
         if (!IsCopy) { HitBoxTick(); FinalSkyTick((float)delta); PeaceSkyTick((float)delta); GcQuietTick((float)delta); }                                      // 226: the collector held off through his death and the Shine                                                                                          // 192: Mario's cylinder drawn (ShowHitBoxes); 208b: the final sky's fade
         if (AnyFxAlive) FxTick((float)delta);                                                                                                                   // 180 / 181: the flashes, the ring and the rise glow run on, hidden or not
         if (State == Phase.Gone) GoneTick((float)delta);                                                                                                       // 183: the Shine after the burst

@@ -10,10 +10,12 @@ using System.Collections.Generic;
 ///   HELD -- it hangs in his magic where he says (SetHold each frame: in front of him, low, facing Mario; it eases after the point with HoldLag and bobs), its
 ///     reels SPINNING (the casino slot's own MoveStart) and stopping on a JACKPOT (the forced stop the casino uses, three of a kind: he wins, then throws it
 ///     anyway). Conjured mid-fight (Summon with rise) it comes up out of the floor first (RiseSeconds, a burst of black smoke on the stone).
-///   WINDUP -- BeginWindup: it lifts to a point over his head, leaning back, over the wind-up's seconds.
+///   WINDUP -- BeginWindup: it lifts to a point over his head, leaning back, over the wind-up's seconds. 299: or BeginCarry -- it is IN HIS HAND: he
+///     sets its place himself each frame (Carry: where his swing's clip has the hand), and it goes where he swings it.
 ///   FLIGHT -- Throw: an arc from where it is to the TARGET on the floor (fixed at the release: the dodge is reading the arc), FlightSeconds long, ArcHeight over the
 ///     straight line, TUMBLING end over end toward the target (TumbleTurns); on the floor at the target its SHADOW grows and a RING pulses (MarkColor) -- the
-///     casino's gold, not the Sleepy Boo's white nor the Bomb Boos' yellow.
+///     casino's gold, not the Sleepy Boo's white nor the Bomb Boos' yellow. 299: thrown from a swing it keeps the swing's TURN about the vertical
+///     (spinTurns) and leaves at the speed it had in his hand (fromSpeed), slowing to land when it would have: the flight's time is the same.
 ///   BROKEN -- the landing: Mario within HitRadius of the point (and under HitHeight) takes the common enemy hit (Mario.TakeDamage, the knock-back away from the
 ///     machine); a ring of light races out (RingColor), BLACK smoke bursts (SmokeColor: the dark ghost's palette), the crash sounds (CrashSe), a scorch stays on the
 ///     stone (SmsScorchMarks). The machine itself is gone and in its place: SHARDS of the frame (Shards boxes in the frame's black lacquer, red and gold, flung out
@@ -60,6 +62,20 @@ public partial class SmsSlotThrow : Node3D
     public string FlySe = "MSD_SE_BS_BSPAKU_FLY_NVOICE"; public float FlyDb = 2f;
     /// <summary>The flight's time as thrown (285d: King Boo sets it from his SlotThrowSpeed and the distance).</summary>
     public float FlightSeconds => _flightSeconds;
+    /// <summary>299: CARRIED -- it is on his hand through the wind-up (BeginCarry) and he places it each frame (Carry). Readouts for the drives: its
+    /// speed along the floor in his hand (m/s) and its velocity; from the release, the turns about the vertical it keeps through the flight, the
+    /// speed it left his hand at against the flight's own even speed (FlightSpeedRatio, 1 = even), and how far along its path it is (FlightPathK:
+    /// ahead of FlightK, the time's share, when it left quicker).</summary>
+    public bool Carried { get; private set; }
+    public float CarrySpeed { get; private set; }
+    public Vector3 CarryVelocity { get; private set; }
+    public Transform3D CarryFrom => _carryFrom;
+    public float FlightSpinTurns => _spinTurns;
+    public float FlightSpeedRatio { get; private set; } = 1f;
+    public float FlightPathK { get; private set; }
+    /// <summary>299: the most its speed off his hand may be over the flight's even speed (it slows from that to land on time): past this it would crawl
+    /// in at the end.</summary>
+    public float MaxCarryRatio = 1.5f;
     /// <summary>287 (Jaysonn: "the slot machine should have those cool lights you added in the original fight"): the casino's MARQUEE on this machine too
     /// (SmsSlotMarquee: 38 chasing bulbs round the reels' window and two pulsing glows, 282c's) -- a child of the machine, so it rides through the hold and the
     /// throw and goes out at the break. Lights off = the machine plain. The readout is the marquee node (null when off or not built).</summary>
@@ -101,6 +117,7 @@ public partial class SmsSlotThrow : Node3D
     private SmsTelesaSlot _machine; private Node3D _drums;
     private Vector3 _centreLocal, _holdTarget; private float _halfH, _t, _riseT, _spinT, _windSeconds, _flightSeconds, _arcHeight, _tumbleTurns, _bobT;
     private Vector3 _from, _to, _start; private Basis _startBasis; private bool _spinReleased;
+    private Transform3D _carryFrom = Transform3D.Identity; private bool _carryMoved; private float _spinTurns, _ease;   // 299
     private readonly Vector3[] _drumCentre = new Vector3[3]; private readonly Vector3[] _drumSize = new Vector3[3]; private Vector3 _drumAxis = Vector3.Right;
     private readonly ArrayMesh[] _reelMesh = new ArrayMesh[3]; private readonly List<int>[] _reelSurfaceSource = { new(), new(), new() }; private MeshInstance3D _drumMeshInstance; private Transform3D _drumMeshToMachine = Transform3D.Identity;
     private MeshInstance3D _shadow, _mark, _mark2; private StandardMaterial3D _shadowMat, _markMat; private Texture2D _ring;
@@ -292,19 +309,56 @@ public partial class SmsSlotThrow : Node3D
         if (DebugPrint) GD.Print($"[SMS 285] {Name}: the wind-up -- lifted from {_from} to {_to} over {_windSeconds:F2} s");
     }
 
-    /// <summary>THROWN at <paramref name="target"/> (a floor point; <paramref name="floorY"/> its floor): the arc, the tumble, the marks on the floor.</summary>
-    public void Throw(Vector3 target, float floorY, float seconds, float arcHeight, float tumbleTurns, bool whoosh = true)
+    /// <summary>299: he TAKES it in his hand -- from here to the throw its place is his (Carry, each frame); the wind-up's own lift is off. CarryFrom
+    /// keeps where it hung, for him to bring it to the hand from.</summary>
+    public void BeginCarry()
+    {
+        if (!IsHeld) return;
+        State = Phase.Windup; Carried = true; _t = 0f; _carryFrom = GlobalTransform; _carryMoved = false; CarrySpeed = 0f; CarryVelocity = Vector3.Zero;
+        if (ReelsSpinning) _machine.StopAll();
+        if (DebugPrint) GD.Print($"[SMS 299] {Name}: taken in his hand at {GlobalPosition} -- carried from here");
+    }
+
+    /// <summary>299: where his hand has it this frame (its centre and its turn); <paramref name="dt"/> the frame's time, for its speed.</summary>
+    public void Carry(Transform3D xf, float dt)
+    {
+        if (State != Phase.Windup || !Carried) return;
+        Vector3 before = GlobalPosition;
+        GlobalTransform = xf.Orthonormalized(); HoldPoint = xf.Origin;
+        if (_carryMoved && dt > 1e-5f) { CarryVelocity = (xf.Origin - before) / dt; CarrySpeed = new Vector2(CarryVelocity.X, CarryVelocity.Z).Length(); }
+        _carryMoved = true;
+    }
+
+    /// <summary>299: a rush of air from the machine as it goes by (the swing's passes): the whoosh's sound, quieter and at <paramref name="pitch"/>.</summary>
+    public void Swish(string se, float db, float pitch)
+    {
+        if (string.IsNullOrEmpty(se)) return;
+        var s = SmsActorSound.Stream(se); var parent = GetParent();
+        if (s == null || parent == null) return;
+        var p = new AudioStreamPlayer3D { Name = "Swish", Stream = s, Bus = SmsActorSound.SfxBus, VolumeDb = db, PitchScale = Mathf.Clamp(pitch, 0.25f, 4f), MaxDistance = 0f, AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.Disabled };
+        parent.AddChild(p); p.GlobalPosition = GlobalPosition; p.Finished += p.QueueFree; p.Play();
+    }
+
+    /// <summary>THROWN at <paramref name="target"/> (a floor point; <paramref name="floorY"/> its floor): the arc, the tumble, the marks on the floor.
+    /// 299: <paramref name="spinTurns"/> = the turns about the vertical it keeps through the flight (+ = to the left, seen from over it: a swing's own
+    /// turn carried on); <paramref name="fromSpeed"/> = the speed along the floor it leaves at (m/s) -- over the flight's own even speed it starts
+    /// that quick and slows (never more than MaxCarryRatio of it), landing at the same moment; 0 = the even speed, as 285 flew it.</summary>
+    public void Throw(Vector3 target, float floorY, float seconds, float arcHeight, float tumbleTurns, bool whoosh = true, float spinTurns = 0f, float fromSpeed = 0f)
     {
         if (IsThrown) return;
         FloorY = float.IsNaN(floorY) ? target.Y : floorY;
         Target = new Vector3(target.X, FloorY + _halfH, target.Z);
         LandingPoint = new Vector3(target.X, FloorY, target.Z);
         _start = GlobalPosition; _startBasis = GlobalBasis; _flightSeconds = Mathf.Max(0.1f, seconds); _arcHeight = arcHeight; _tumbleTurns = tumbleTurns; _t = 0f; FlightK = 0f;
+        Carried = false; _spinTurns = spinTurns; FlightPathK = 0f;
+        float even = Flat(_start, Target) / _flightSeconds;                                                                                 // 299: the speed off his hand against the flight's even one
+        FlightSpeedRatio = fromSpeed > even * 1.02f && even > 0.1f ? Mathf.Min(fromSpeed / even, Mathf.Max(1f, MaxCarryRatio)) : 1f;
+        _ease = EaseFor(FlightSpeedRatio);
         State = Phase.Flight;
         if (ReelsSpinning) _machine.StopAll();
         if (_shadow != null) { _shadow.Visible = true; _mark.Visible = true; if (_mark2 != null) _mark2.Visible = true; PlaceMarks(0f); }
         if (whoosh) PlaySe(GetParent(), FlySe, FlyDb, "Fly", _start);                                                                        // 285d: the whoosh as it leaves his magic
-        if (DebugPrint) GD.Print($"[SMS 285] {Name}: THROWN from {_start} at {LandingPoint} ({Flat(_start, LandingPoint):F1} m) over {_flightSeconds:F2} s, arc {_arcHeight:F1} m, {_tumbleTurns:F2} turns");
+        if (DebugPrint) GD.Print($"[SMS 285] {Name}: THROWN from {_start} at {LandingPoint} ({Flat(_start, LandingPoint):F1} m) over {_flightSeconds:F2} s, arc {_arcHeight:F1} m, {_tumbleTurns:F2} turns{(MathF.Abs(_spinTurns) > 0.001f || FlightSpeedRatio > 1f ? $"; 299: {_spinTurns:F2} turns of the swing kept, off his hand at {fromSpeed:F1} m/s = {FlightSpeedRatio:F2} x the flight's {even:F1}" : "")}");
         EmitSignal(SignalName.Thrown);
     }
 
@@ -346,6 +400,7 @@ public partial class SmsSlotThrow : Node3D
                 break;
             case Phase.Windup:
                 _t += dt;
+                if (Carried) break;                                                          // 299: in his hand -- he places it (Carry)
                 {
                     float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp(_t / _windSeconds, 0f, 1f));
                     GlobalPosition = _from.Lerp(_to, k) + Vector3.Up * (2f * k * (1f - k));
@@ -357,9 +412,12 @@ public partial class SmsSlotThrow : Node3D
                 _t += dt;
                 {
                     float k = Mathf.Clamp(_t / _flightSeconds, 0f, 1f); FlightK = k;
-                    GlobalPosition = _start.Lerp(Target, k) + Vector3.Up * (_arcHeight * 4f * k * (1f - k));
+                    float s = _ease > 1e-3f ? (1f - MathF.Exp(-_ease * k)) / (1f - MathF.Exp(-_ease)) : k; FlightPathK = s;   // 299: how far along the path -- quick off his hand, slowing; the same k = 1
+                    GlobalPosition = _start.Lerp(Target, s) + Vector3.Up * (_arcHeight * 4f * s * (1f - s));
                     Vector3 dir = Target - _start; dir.Y = 0f;
-                    if (dir.LengthSquared() > 1e-4f) { Vector3 axis = Vector3.Up.Cross(dir.Normalized()); GlobalBasis = new Basis(axis, _tumbleTurns * MathF.Tau * k) * _startBasis; }
+                    Basis spun = MathF.Abs(_spinTurns) > 1e-4f ? new Basis(Vector3.Up, _spinTurns * MathF.Tau * k) * _startBasis : _startBasis;   // 299: the swing's turn carried on
+                    if (dir.LengthSquared() > 1e-4f) { Vector3 axis = Vector3.Up.Cross(dir.Normalized()); GlobalBasis = new Basis(axis, _tumbleTurns * MathF.Tau * k) * spun; }
+                    else GlobalBasis = spun;
                     PlaceMarks(k);
                     if (k >= 1f) Land();
                 }
@@ -630,6 +688,15 @@ public partial class SmsSlotThrow : Node3D
         q.CollideWithAreas = false; q.CollideWithBodies = true;
         var hit = space.IntersectRay(q);
         return hit.Count > 0 ? hit["position"].AsVector3().Y : float.NaN;
+    }
+    /// <summary>299: the flight's slowing for a start <paramref name="ratio"/> times its even speed: the path's share after the time's share k is
+    /// (1 - e^(-a k)) / (1 - e^(-a)), whose speed at k = 0 is a / (1 - e^(-a)) of the even one -- solved for a (0 = even).</summary>
+    private static float EaseFor(float ratio)
+    {
+        if (ratio <= 1.001f) return 0f;
+        float lo = 0f, hi = 6f;
+        for (int i = 0; i < 40; i++) { float a = 0.5f * (lo + hi); if (a / (1f - MathF.Exp(-a)) < ratio) lo = a; else hi = a; }
+        return 0.5f * (lo + hi);
     }
     private float Rnd(float a, float b) => a + (float)_rng.NextDouble() * (b - a);
     private static float Flat(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();

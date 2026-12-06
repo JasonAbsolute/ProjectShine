@@ -75,6 +75,10 @@ the glove's fingers pointed that way in his own frame and its palm faced as near
 arm carries it by `w` (0 = the wrist as it was, 1 = this), the fingers held within `max` degrees of the forearm's line (default 60). His
 glove is longer than his whole arm, so where the hand points is most of what a reach reads as.
 
+Since 299 the baker works on other rigs: the third path, the model to bake on, may be another character's scene or glb (King Boo's clip
+in `assets/Sms/Rematch/Anims` is the first), and a script may also carry `["scale", [x, y, z]]` on a joint (a squash or stretch along its own axes), `"markers": {name: seconds}`
+(flags on the clip's timeline that code reads by name), and a bone's own name in a `"from"` blend's `bones` list. Mario's clips do not use them.
+
 ## Playing one
 
 A cutscene plays a clip outside Mario's AnimationTree with `Mario.SmsPlayDemoClip("ma_lookabout")` -- or a one-shot and then a loop,

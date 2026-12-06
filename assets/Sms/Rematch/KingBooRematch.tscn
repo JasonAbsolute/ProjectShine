@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://ca8mbp704raij" path="res://assets/Sms/Fx/tex/star4s_raw.png" id="4_star"]
 [ext_resource type="Shader" uid="uid://eejs8lq1aykt" path="res://assets/Sms/Enemy/BossTelesa/BtlsGlow.gdshader" id="5_glow"]
 [ext_resource type="Texture2D" uid="uid://4tdkd2y8iv00" path="res://assets/Sms/Fx/tex/radgrad_raw.png" id="6_radgrad"]
+[ext_resource type="Animation" path="res://assets/Sms/Rematch/Anims/btelesa_slot_swing.tres" id="7_swing"]
 
 [sub_resource type="Gradient" id="Gradient_chika_env"]
 colors = PackedColorArray(0.7, 0.85, 1, 1, 1, 0.95, 0.6, 1)
@@ -60,12 +61,22 @@ shader_parameter/pulse = 0.12
 [sub_resource type="QuadMesh" id="QuadMesh_glow"]
 size = Vector2(10, 10)
 
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_rematch"]
+_data = {
+&"btelesa_slot_swing": ExtResource("7_swing")
+}
+
 [node name="KingBooRematch" type="Node3D" unique_id=1681383822 groups=["sms_rematch_boss"]]
 script = ExtResource("1_script")
 metadata/_sms_note = "Pass 157: KING BOO for the REMATCH (KINGBOO_REMATCH_gdoc.txt) -- the arena's own actor, apart from the casino's BossTelesa. This pass is his entrance only: hidden until the intro calls Spawn(), then the appear clip, the laugh clip with the long laugh, and the wait loop -- hovering (HoverBob), turning to face Mario (FaceMario), the soft glow and the twinkle at his body (Glow, Twinkle), the blink loop, the ghost's screen mix (GhostOpacity). The attacks, the teleports, the three faces and the hurt flip are later passes. RematchArena.tscn carries one as KingBoo; the intro there places him BooHeight over the floor at the BooSpawn marker."
 
 [node name="Model" parent="." unique_id=1342594851 instance=ExtResource("2_model")]
 transform = Transform3D(0.013434, 0, 0, 0, 0.013434, 0, 0, 0, 0.013434, 0, 0, 0)
+
+[node name="Clips" type="AnimationPlayer" parent="." unique_id=299052026]
+root_node = NodePath("../Model")
+libraries/ = SubResource("AnimationLibrary_rematch")
+metadata/_sms_note = "299: the rematch's OWN clips of King Boo (not the game's), kept here so they show in the Animation panel: select this node and pick one to scrub and edit it on him. It never plays in the game -- SmsKingBooRematch takes its library into the model's own player as \"rematch\". btelesa_slot_swing: he swings the slot machine round himself and hurls it (made from tools/anim/slotswing_curves.py; its markers take / caught / release / release_by are the beats the game reads)."
 
 [node name="ChikaFx" type="GPUParticles3D" parent="." unique_id=25983063]
 top_level = true
