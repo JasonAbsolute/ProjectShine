@@ -588,6 +588,11 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public Color CircleCrownColor = new Color(0.75f, 0.55f, 1f);
     [Export] public float CircleTellSeconds = 0.8f, CircleWatchSeconds = 0.5f;
     [Export] public string CircleClip = "";
+    /// <summary>305: HIS OWN CLIP for the Boo circle (a clip of the rematch's own, played by its markers as 300's is): through the tell he STIRS the ring
+    /// up -- his whole body swung round once in a circle, the tongue its spoon -- gathers small, and bursts OPEN, arms flung wide, as the Boos appear
+    /// about Mario (the start .. "ring", in CircleTellSeconds); through his watch he comes down into his wait ("ring" .. the end). "" = CircleClip
+    /// (the laugh) looped, as before 305.</summary>
+    [Export] public string CircleOwnClip = "btelesa_ring_stir";
     [Export(PropertyHint.Range, "3,16,1")] public int CircleCount = 8;
     [Export(PropertyHint.Range, "1,4,1")] public int CircleGap = 1;
     [Export] public float CircleRadius = 7f, CircleMinRadius = 1f, CircleHeight = 1.5f, CircleRevSeconds = 4f, CircleHoldSeconds = 2f, CircleSeconds = 8f, CircleDriftSpeed = 1f;
@@ -3126,7 +3131,8 @@ public partial class SmsKingBooRematch : Node3D
     private void BeginCircle()
     {
         State = Phase.Circle; _circleT = 0f; _circleWatchT = 0f; _circleLaunched = false; _pulsePhase = 0f; _crownFlashT = 0f; MovesMade++; CirclesMade++; Position = _home;
-        PlayClip(CircleClipNow);
+        _circleOwn = OwnStretch(CircleOwnClip, "", "ring", CircleTellSeconds, through: true);                                               // 305: the tell: he stirs the ring up, gathers, and bursts open as it appears (he goes on a touch past "ring": no hold on it)
+        if (!_circleOwn) PlayClip(CircleClipNow);
         if (_sound != null && !string.IsNullOrEmpty(LaughSe)) _sound.Play(LaughSe, LaughDb);
         SetCrownGlow(CircleCrownColor, 0f);
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: BOO CIRCLE {CirclesMade} -- the crown glows {CircleCrownColor} ({CircleCount} places, {CircleGap} empty, {CircleRadius} m about Mario in {CircleTellSeconds:F2} s; a turn every {CircleRevSeconds} s, closing to {CircleMinRadius} m by {CircleSeconds} s)");
@@ -3157,12 +3163,16 @@ public partial class SmsKingBooRematch : Node3D
                 c.Finished += () => { if (!IsInstanceValid(this) || IsQueuedForDeletion()) return; int hits = c.Hits; if (_circle == c) _circle = null; EmitSignal(SignalName.CircleDone, hits); };
                 c.Begin(m, fy, _arenaCentre, _arenaRadius);
                 _circle = c; _circleLaunched = true; _crownFlashT = CrownFlashSeconds;
+                if (_circleOwn) { OwnStretch(CircleOwnClip, "ring", "", CircleWatchSeconds); CircleStirs++; }                               // 305: open as the ring appears -- and down into his wait through his watch
                 if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the Boo circle is up about {m.GlobalPosition} ({c.BoosOut} Boos)");
                 EmitSignal(SignalName.CircleMade, c.BoosOut);
             }
         }
         else { _circleWatchT += dt; if (_circleWatchT >= CircleWatchSeconds) EndCircle(); }
     }
+    private bool _circleOwn;
+    /// <summary>305, for the drives: how many rings his own clip has stirred up.</summary>
+    public int CircleStirs { get; private set; }
     private void EndCircle()
     {
         SetCrownGlow(_crownGlowColor, 0f); _circleWatchT = 0f;   // the ring runs on its own (kept in _circle: a hit on him fades it; one at a time)

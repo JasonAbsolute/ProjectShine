@@ -17,7 +17,7 @@ Run from the project root, then bake (the third path is the model the clip is ma
 A pose's parts (what is not named is as in his wait):
     wide, tall, front   his body's girth across, its height, its depth (1 = as he is; a ghost is a bag of air: what one loses another takes)
     pitch               tipped FORWARD (+) or back (-), degrees          roll   his top to his RIGHT (+) or left (-)
-    rise, ahead         moved up, moved toward where he faces (rig units: 74.44 to the metre; he is 8 m across)
+    rise, ahead, aside  moved up, moved toward where he faces, moved to his left (rig units: 74.44 to the metre; he is 8 m across)
     arm_r, arm_l        where each upper arm points: (to his left, up, forward)       len_r, len_l   each arm's length (x its own)
     hand_r, hand_l      each hand's size
     jaw_up, jaw_low     the upper and the lower jaw opened, degrees (his wait's mouth is already open)
@@ -29,14 +29,14 @@ A pose's parts (what is not named is as in his wait):
     heading             all of him turned to his LEFT (+), degrees
     lap                 how much of the wait's own tongue lap (it never stops in his wait) runs on: 1 = all of it, 0 = the tongue is this clip's
 """
-import json, os, sys
+import json, math, os, sys
 
 FPS = 30
 WAIT_CLIP = "btelesa_wait"
 WAIT_LEN = 0.983
 TONGUE_JOINTS = ("jnt_mouth", "jnt_sita_1", "jnt_sita_2", "jnt_sita_3", "jnt_sita_4")
 
-REST = dict(wide=1.0, tall=1.0, front=1.0, pitch=0.0, roll=0.0, rise=0.0, ahead=0.0,
+REST = dict(wide=1.0, tall=1.0, front=1.0, pitch=0.0, roll=0.0, rise=0.0, ahead=0.0, aside=0.0,
             arm_r=(-1.0, 0.0, 0.28), arm_l=(1.0, 0.0, 0.28), len_r=1.0, len_l=1.0, hand_r=1.0, hand_l=1.0,
             jaw_up=0.0, jaw_low=0.0, tongue=(0.0, 0.0, 0.0, 0.0), tongue_side=0.0, tail=0.0, tail_side=0.0, crown_tip=0.0, crown_hop=0.0, heading=0.0, lap=0.0)
 
@@ -131,6 +131,7 @@ def key_at(t, c):
         "jnt_mouth": [["left", r3(v["jaw_low"])]],
         "jnt_crown": [["left", r3(v["crown_tip"])], ["move_up", r3(v["crown_hop"])]],
     }
+    if abs(v["aside"]) > 0.0005: p["jnt_body"].append(["move_left", r3(v["aside"])])   # (305; a clip without it is written as before)
     for i in range(3):
         p["jnt_tail_%d" % (i + 1)] = [["left", r3(v["tail"])]]
         if abs(v["tail_side"]) > 0.0005: p["jnt_tail_%d" % (i + 1)].append(["up", r3(v["tail_side"] * (0.3, 0.35, 0.35)[i])])   # (302; a clip without it is written as before)
@@ -315,7 +316,66 @@ def boo_spit():
     return dict(name="btelesa_boo_spit", length=length, score=score, markers={"spit": t_spit, "again": t_again, "last": t_last}, fps=60)
 
 
-CLIPS = [walls_clap, smash_call, wind_whirl, fire_pop, boo_spit]
+# ------------------------------------------------------------------------------------------------------------------------------------------------
+# 305 -- THE BOO CIRCLE: he STIRS the ring up -- his whole body swung round once in a circle, as a spoon round a pot -- and throws it OPEN about
+# Mario. (The ring closes over the eight seconds after, with him back in his wait or at his next move: his body goes with its coming.)
+#   0      .. "ring"  0.80  the tell: he tips to his left and swings ROUND -- forward (low, at Mario), to his right, back -- his arms see-sawing,
+#                           the tongue and the tail trailing the swing; as it comes round he is drawn back and gathered small; then he bursts
+#                           OPEN -- big all round, arms flung wide and up -- landing on "ring", as the Boos appear about Mario
+#   "ring" .. end     0.50  his watch: a touch further, then down into his wait's pose
+# The swing is not in the poses: it is a lean that goes ROUND (which way he leans, drawn as its rate, and how much), laid over the score's curves.
+def ring_stir():
+    STIR = pose(wide=1.08, tall=0.94, front=1.04, pitch=6, rise=-8, len_r=1.3, len_l=1.3, hand_r=1.2, hand_l=1.2, jaw_up=4, jaw_low=5,
+                tongue=(14, 8, 2, 0), tail=6, **both((0.95, 0.0, 0.2)))
+    GATHER = pose(wide=0.90, tall=1.05, front=0.94, pitch=0, rise=22, ahead=-38, len_r=0.95, len_l=0.95, jaw_up=-2, jaw_low=-3,
+                  tongue=(6, 4, 0, 0), tail=10, **both((0.6, -0.3, 0.4)))
+    OPEN = pose(wide=1.22, tall=1.10, front=1.06, pitch=5, rise=50, ahead=28, len_r=1.8, len_l=1.8, hand_r=1.5, hand_l=1.5, jaw_up=14, jaw_low=14,
+                tongue=(24, 16, 6, 0), tail=-12, crown_hop=28, **both((0.8, 0.7, -0.1)))
+    R = pose()
+    t_stir, t_gather, t_ring, length = 0.24, 0.66, 0.80, 1.30
+    score = [
+        (0.00, pose(lap=1.0)), (0.06, pose(lap=1.0)),
+        (t_stir, mix(R, STIR, 1.0, lap=0.2)), (0.50, STIR),
+        (t_gather, GATHER),
+        (t_gather + 0.06, mix(GATHER, OPEN, 0.22)),                           # a slow start ...
+        (t_ring, OPEN),                                                       # ... and open as the ring appears
+        (t_ring + 0.06, mix(OPEN, GATHER, -0.05)),
+        (t_ring + 0.30, mix(OPEN, R, 0.74)), (t_ring + 0.42, mix(OPEN, R, 0.96)), (length, R),
+    ]
+    base = curves(score)
+    # which way he leans (0 = at Mario, 90 = to his right, 180 = back), drawn as its rate -- it ends at 180: drawn back, as he gathers -- and how
+    # much of the lean there is (none at the start, none once he has gathered)
+    turn = turn_from_rate([(0.0, 0), (0.08, 0), (0.22, 420), (0.42, 760), (0.58, 620), (t_gather + 0.04, 0), (length, 0)])
+    # (the swing WIDENS as it goes -- under half of it as he first tips to his left, all of it as he comes round at Mario: the game cross-fades into
+    # a clip over a quarter second, and a clip that is far from his wait's pose as that ends is caught up with, then let go: a hitch in its speed)
+    much = pchip([(0.0, 0), (0.05, 0), (0.22, 0.42), (0.40, 1), (0.52, 1), (t_gather + 0.02, 0.25), (t_gather + 0.10, 0), (length, 0)])
+
+    def c(t, lag=0.0): return much(t) * math.cos(math.radians(180.0 - turn(length) + turn(t) - lag))
+
+    def s(t, lag=0.0): return much(t) * math.sin(math.radians(180.0 - turn(length) + turn(t) - lag))
+
+    def plus(part, *offsets):     # a tuple part of the score's, with an offset a number of it added
+        return lambda t: tuple(a + f(t) for a, f in zip(base[part](t), offsets))
+
+    nil = lambda t: 0.0
+    swing = {
+        # (he is seen from below: tipped back more than 6 degrees his eyes go out of sight, so the lean is about a forward tip, and a third less of
+        # it at the back of the circle than at the front)
+        "pitch": lambda t: base["pitch"](t) + 9.5 * (c(t) + 0.35 * min(0.0, c(t)) ** 2), "roll": lambda t: base["roll"](t) + 18.0 * s(t),
+        # (he goes where he leans: a circle a metre forward and back, 1.3 m side to side, lower at Mario's side of it)
+        "ahead": lambda t: base["ahead"](t) + 75.0 * c(t), "aside": lambda t: base["aside"](t) - 100.0 * s(t), "rise": lambda t: base["rise"](t) - 22.0 * c(t),
+        # (the arms see-saw: the one on the side he leans to goes down, the other up; both reach the way he leans)
+        "arm_r": plus("arm_r", nil, lambda t: -0.6 * s(t), lambda t: 0.4 * c(t)), "arm_l": plus("arm_l", nil, lambda t: 0.6 * s(t), lambda t: 0.4 * c(t)),
+        # (the tongue is the spoon: out at Mario at the front of the circle -- which also keeps it off the floor as he tips at him -- swung to each
+        # side as he passes it, hanging at the back; it trails the lean by a twelfth of a turn, as the tail does on his other side)
+        "tongue_side": lambda t: base["tongue_side"](t) + 45.0 * s(t, 30.0),
+        "tongue": plus("tongue", lambda t: 14.0 * c(t, 30.0), lambda t: 9.0 * c(t, 30.0), lambda t: 3.0 * c(t, 30.0), nil),
+        "tail_side": lambda t: base["tail_side"](t) - 26.0 * s(t, 30.0), "crown_tip": lambda t: base["crown_tip"](t) + 6.0 * c(t, 30.0),
+    }
+    return dict(name="btelesa_ring_stir", length=length, score=score, markers={"ring": t_ring}, curves=swing, fps=60)
+
+
+CLIPS = [walls_clap, smash_call, wind_whirl, fire_pop, boo_spit, ring_stir]
 
 
 def write(make):
