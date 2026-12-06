@@ -11,6 +11,7 @@
 [ext_resource type="Animation" path="res://assets/Sms/Rematch/Anims/btelesa_smash_call.tres" id="9_smash"]
 [ext_resource type="Animation" path="res://assets/Sms/Rematch/Anims/btelesa_wind_whirl.tres" id="10_whirl"]
 [ext_resource type="Animation" path="res://assets/Sms/Rematch/Anims/btelesa_fire_pop.tres" id="11_fire"]
+[ext_resource type="Animation" path="res://assets/Sms/Rematch/Anims/btelesa_boo_spit.tres" id="12_spit"]
 
 [sub_resource type="Gradient" id="Gradient_chika_env"]
 colors = PackedColorArray(0.7, 0.85, 1, 1, 1, 0.95, 0.6, 1)
@@ -67,6 +68,7 @@ size = Vector2(10, 10)
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_rematch"]
 _data = {
+&"btelesa_boo_spit": ExtResource("12_spit"),
 &"btelesa_fire_pop": ExtResource("11_fire"),
 &"btelesa_slot_swing": ExtResource("7_swing"),
 &"btelesa_smash_call": ExtResource("9_smash"),

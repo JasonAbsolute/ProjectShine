@@ -282,7 +282,40 @@ def fire_pop():
     return dict(name="btelesa_fire_pop", length=length, score=score, markers={"ready": t_ready, "again": t_again, "last": t_last}, fps=60)
 
 
-CLIPS = [walls_clap, smash_call, wind_whirl, fire_pop]
+# ------------------------------------------------------------------------------------------------------------------------------------------------
+# 304 -- THE BOMB BOO VOLLEY: the Bomb Boos come out of his MOUTH, one after another -- so he SPITS each one: rears back, blown up full, and
+# thrusts it out at Mario.
+#   0      .. "spit"   0.70  the tell: he dips, rears BACK and up, blown up like a balloon, arms raised -- a mouthful -- and THRUSTS: lunged at
+#                            Mario, squeezed long, jaws thrown wide, the tongue flung out, arms whipped back. The thrust LANDS on "spit", as the
+#                            first Boo leaves his mouth (a spit is the cause of what flies, where the fireballs' kick is the effect)
+#   "spit" .. "again"  0.40  to the next Boo (they are 0.4 s apart): a touch further, back and full again, and the next thrust -- landing on
+#                            "again" ("spit"'s pose) as that Boo leaves
+#   "last" .. end      0.50  after the last Boo (from "last", "spit"'s pose): down into his wait's pose through his watch
+# Keyed at 60 a second, as the fireballs' clip is: the thrust is a blow.
+def boo_spit():
+    DIP = pose(wide=1.04, tall=0.95, front=1.02, pitch=5, rise=-12, ahead=12, jaw_low=3, **both((0.9, -0.15, 0.4)))
+    # (he is seen from below: reared back more than a few degrees his eyes go out of sight -- he draws BACK and UP instead, and swells)
+    READY = pose(wide=1.22, tall=1.10, front=1.18, pitch=-5, rise=32, ahead=-48, len_r=1.25, len_l=1.25, hand_r=1.2, hand_l=1.2, jaw_up=-2, jaw_low=-3,
+                 tongue=(6, 4, 0, 0), tail=10, **both((0.8, 0.5, -0.1)))
+    # (lunged and tipped at Mario his tongue would swing at the floor: it is flung out and up with the spit)
+    THRUST = pose(wide=0.90, tall=0.94, front=1.20, pitch=15, rise=-10, ahead=72, len_r=1.5, len_l=1.5, hand_r=1.3, hand_l=1.3, jaw_up=14, jaw_low=22,
+                  tongue=(40, 26, 10, 0), tail=-14, crown_tip=8, **both((0.75, -0.2, -0.75)))
+    R = pose()
+    t_spit, t_again, t_last, length = 0.70, 1.10, 1.30, 1.80
+
+    def thrust(t1):         # the thrust that LANDS at a second: back and full 0.2 s before it, a slow start, most of the way in the last 0.09 s
+        return [(t1 - 0.20, READY), (t1 - 0.09, mix(READY, THRUST, 0.30)), (t1, THRUST)]
+
+    score = [(0.00, pose(lap=1.0)), (0.08, pose(lap=1.0)), (0.24, mix(R, DIP, 1.0, lap=0.3))]
+    score += thrust(t_spit)                                                   # the first Boo
+    score += [(t_spit + 0.05, mix(THRUST, READY, -0.05))]                     # a touch further ...
+    score += thrust(t_again) + [(t_again + 0.06, THRUST)]                     # ... back, full, and the next (held a moment past the marker)
+    score += [(t_last - 0.02, THRUST), (t_last, THRUST)]
+    score += [(t_last + 0.05, mix(THRUST, READY, -0.05)), (t_last + 0.30, mix(THRUST, R, 0.75)), (t_last + 0.42, mix(THRUST, R, 0.96)), (length, R)]   # ... and down into his wait
+    return dict(name="btelesa_boo_spit", length=length, score=score, markers={"spit": t_spit, "again": t_again, "last": t_last}, fps=60)
+
+
+CLIPS = [walls_clap, smash_call, wind_whirl, fire_pop, boo_spit]
 
 
 def write(make):

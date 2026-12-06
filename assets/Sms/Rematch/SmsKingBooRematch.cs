@@ -547,6 +547,12 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public float VolleyTellSeconds = 0.7f, VolleyWatchSeconds = 0.5f;
     [Export] public string VolleyClip = "btelesa_spit";
     [Export] public int VolleyHoldFrame = 50;
+    /// <summary>304: HIS OWN CLIP for the Bomb Boo volley (a clip of the rematch's own, played by its markers as 300's is): through the tell he rears back
+    /// and up, blown up full, and THRUSTS -- his whole body lunged at Mario, jaws wide, tongue flung out -- the thrust landing as the first Bomb Boo
+    /// leaves his mouth (the start .. "spit", in VolleyTellSeconds); he goes back, fills and thrusts again for each Boo after ("spit" .. "again", in the
+    /// time between Boos); after the last ("last" .. the end, through his watch) he comes down into his wait. "" = VolleyClip held at VolleyHoldFrame
+    /// through the whole volley, as before 304.</summary>
+    [Export] public string VolleyOwnClip = "btelesa_boo_spit";
     [Export] public bool CopyVolley = false;
     /// <summary>The spit (SmsBooVolley's knobs, set here as a template): how many Bomb Boos out of the MOUTH, the time between them, how high over the mouth they
     /// lob (metres), how far about Mario they come down (metres; the first within VolleyAimedWithin of him, the rest anywhere out to VolleyScatter), the
@@ -2918,8 +2924,13 @@ public partial class SmsKingBooRematch : Node3D
     private void BeginVolley()
     {
         State = Phase.Volley; _volleyT = 0f; _volleyWatchT = 0f; _volleyLaunched = false; _volleySpat = false; _volleyClipHeld = false; _pulsePhase = 0f; _crownFlashT = 0f; MovesMade++; VolleysMade++; Position = _home;
-        PlayClip(VolleyClip);
-        if (_anim != null && VolleyTellSeconds > 0.05f) _anim.SpeedScale *= Mathf.Clamp(VolleyHoldFrame / 60f / VolleyTellSeconds, 0.2f, 4f);   // the thrust lands at the tell's end
+        _volleySpitsSeen = 0;
+        _volleyOwn = OwnStretch(VolleyOwnClip, "", "spit", VolleyTellSeconds);                                                              // 304: the tell: he rears back, blown up full, and thrusts -- landing as the first Boo leaves
+        if (!_volleyOwn)
+        {
+            PlayClip(VolleyClip);
+            if (_anim != null && VolleyTellSeconds > 0.05f) _anim.SpeedScale *= Mathf.Clamp(VolleyHoldFrame / 60f / VolleyTellSeconds, 0.2f, 4f);   // the thrust lands at the tell's end
+        }
         SetCrownGlow(VolleyCrownColor, 0f);
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: BOMB BOO VOLLEY {VolleysMade} -- the crown glows {VolleyCrownColor} ({VolleyCount} Bomb Boos from {VolleyTellSeconds:F2} s, {VolleySpacing:F2} s apart, out of the mouth{(VolleyDud ? ", the last a dud" : "")})");
         EmitSignal(SignalName.VolleyStarted);
@@ -2953,6 +2964,7 @@ public partial class SmsKingBooRematch : Node3D
                 v.Blasted += hit => { if (!IsInstanceValid(this) || IsQueuedForDeletion()) return; if (hit) VolleyHits++; EmitSignal(SignalName.VolleyBlasted, hit); };
                 v.Finished += () => { if (!IsInstanceValid(this) || IsQueuedForDeletion()) return; int hits = v.Hits; if (_volley == v) _volley = null; EmitSignal(SignalName.VolleyDone, hits); };
                 v.Begin(m, fy, () => MouthPoint, _arenaCentre, _stoneRadius, scene, parent, DebugPrint);                                    // 229: the wall is the stone's edge (25.1 m), not the model's span (26.4)
+                if (_volleyOwn) VolleySpit(v);                                                                                              // 304: the first Boo leaves as the volley begins
                 float frame = ClipFrameNow(VolleyClip);
                 if (_anim != null && _anim.IsPlaying() && _anim.CurrentAnimation == VolleyClip) { _anim.Pause(); _volleyClipHeld = true; }   // the thrust held through the spit
                 _volley = v; _volleyLaunched = true; _crownFlashT = CrownFlashSeconds;
@@ -2962,11 +2974,26 @@ public partial class SmsKingBooRematch : Node3D
         else
         {
             var v = Volley;
+            if (_volleyOwn && v != null && v.SpatCount > _volleySpitsSeen) VolleySpit(v);                                              // 304: another Boo has left his mouth
             if (v != null && v.State == SmsBooVolley.Phase.Spitting) { }                                                               // the clip held through the spit
             else if (_volleyClipHeld && _anim != null) { _anim.Play(); _volleyClipHeld = false; }                                  // the spit over: the clip runs on
             if (_volleySpat) { _volleyWatchT += dt; if (_volleyWatchT >= VolleyWatchSeconds) EndVolley(); }
             else if (v == null) EndVolley();
         }
+    }
+    private bool _volleyOwn; private int _volleySpitsSeen;
+    /// <summary>304, for the drives: how many Bomb Boos his own clip has spat.</summary>
+    public int VolleySpits { get; private set; }
+    /// <summary>304: a Bomb Boo has left his mouth on the thrust that landed with it: he goes back, fills, and thrusts for the next -- landing as it
+    /// leaves ("spit" .. "again", in the Boos' own spacing) -- or comes down into his wait after the last ("last" .. the end, through his watch). The
+    /// first is called as the volley begins (its first Boo leaves at once), as the fireballs' first kick is, so his clip and the volley count the same
+    /// seconds from the same frame.</summary>
+    private void VolleySpit(SmsBooVolley v)
+    {
+        _volleySpitsSeen++;
+        if (_volleySpitsSeen >= v.Count) OwnStretch(VolleyOwnClip, "last", "", VolleyWatchSeconds);
+        else OwnStretch(VolleyOwnClip, "spit", "again", v.Spacing);
+        VolleySpits++;
     }
     private void EndVolley()
     {
