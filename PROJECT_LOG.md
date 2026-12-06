@@ -18137,3 +18137,31 @@ round, at full spin and 0.86 tall; his spin was down 0.35 s after (they take 0.6
 changed by 9237 degrees/s2 at the most (limit 20000). On the GPU (run d1): 3 checks, 0 fails. With the knob emptied (run d2, on the GPU): the laugh
 plays as before, 3 checks, 0 fails. The lightning (run i) and the smash (run a3) on this build, headless: 5 checks, 0 fails each.
 Sheets: `report299/302_wind.png` (the laugh against the whirl, the same moments, from the game camera's place), `shots300/a300d1_zoom.png`.
+
+### 303 -- the fireballs: King Boo is the mortar under his crown, kicked down by each pop (code `292f1c4`, 2026-12-06 PST)
+
+**Jaysonn**: "do them all and then i can judge theme" (the fourth of the seven attack gestures).
+
+**What**: the lava balls pop out of his CROWN, but his body held one frame of the casino's MOUTH spit through the whole volley. The fireballs now
+have a clip of his own, `btelesa_fire_pop`, played by its markers: the tell (start .. `ready`, in `FireballTellSeconds`) -- he crouches, gathering,
+then swells tall, leaning at Mario, arms raised: loaded; each pop (`ready` .. `again`, in the pops' own spacing) -- the shot punches him DOWN and
+wide in a tenth of a second (1.12 tall to 0.80), nodding it at Mario, arms slapped down, the crown thrown a metre up off his head as the head drops
+away under it; he rebounds and swells for the next (`again` is `ready`'s pose); the last pop (`last` .. the end, through `FireballWatchSeconds`) --
+the same kick, then down into his wait's pose.
+IN STEP WITH THE POPS. `SmsFireballs` makes its pops on its own clock. The first kick is started as the volley begins (its first pop leaves at
+once), so the clip and the pops count the same seconds from the same frame; the later kicks follow `PopsMade`. (Started on seeing the first pop
+instead, a long frame as the balls were built put the clip 0.08 s behind them, and the second pop cut the rebound short: a 0.2 m step.)
+A BLOW NEEDS FINER KEYS. At 30 keys a second a tenth-of-a-second kick is three keys and jerks (hands pulled at 4760 m/s2 in the drive); a clip may
+now set its own key rate (`fps=` in `tools/anim/kbattack_curves.py`) and this one is keyed at 60: 1344.
+`FireballOwnClip` names the clip ("" = the spit held at `FireballHoldFrame`, as before 303). The volley itself is untouched.
+The drive (`attack300.gd`): the fireballs' readout (`_tick_fireballs` / `_report_fireballs`: each pop against his height and the crown's hop); a new
+reading for every attack -- the JUMPS between markers (a loop's two ends), and how far a point moves across one (the two ends must meet); and with the
+knob emptied the "nothing where it should not be" line is read, not judged (the old clip is what it was).
+
+**Verified**: Mac build 0 errors. `attack300.gd` fireballs, headless (run e4): 5 checks, 0 fails -- his own clip is on him from the attack's start to
+the wait (4 stretches); 3 of 3 pops seen and 3 kicks counted, each time he stood 1.13 .. 1.14 tall as it left and was 0.82 at the bottom of the kick
+0.08 .. 0.11 s after, the crown thrown 1.0 m up off his head; his tongue 1.7 m over the floor at its lowest, a hand 4.8 m from it at the nearest; the
+hardest pull 1344 m/s2 (the hands, in a kick), 765 as the wait takes over (limit 1500); 2 jumps between markers, a point moved 0.05 m across one at
+the most (limit 0.2). On the GPU (run f1): 3 checks, 0 fails. With the knob emptied (run f2, on the GPU): the spit plays as before and he is back in
+his wait on time -- and the reading shows the OLD pose's own fault: the spit swings his tongue 0.1 m INTO the floor at 0.56 s. The new clip does not.
+Sheets: `report299/303_fire.png` (the held spit against the swell and kick, the same moments, from the game camera's place), `shots300/a300f1_zoom.png`.
