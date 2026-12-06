@@ -17990,3 +17990,63 @@ neither drawn nor casts, and the same for the fog copy's shader; a blended one i
 (`snatch297r.gd`) 124 checks, 0 fails; no clip changed. Mac build 0 errors.
 Sheets: `report298/298_gloves.png` (a reach and the look-about: the gloves blended as 297 drew them against the game now, the same frames),
 `report298/298_hit.png` (the run under the pink pulse, 297's build against this one), `shots298/h298h_*.png` (every sample, three views).
+
+### 299 -- King Boo SWINGS the slot machine round himself and hurls it: a clip of his own, the machine on his hand (code `bf0ce9e`, 2026-12-06 PST)
+
+**Jaysonn**: "ok nice things are looking really nice. can we improve the attack where he throws the slot machiine? i thinkwe can make it look better. for
+example make it seem like king boo is thorwing it rather then it just being launched. make hurl it around himself and making an animation of king bo
+swinging it around himself throwing it at mario? make sense?" After playing it on the Mac: "ok amazing attack looks great".
+
+**What**: THE THROW IS HIS. 285's wind-up lifted the machine over his head on a path of its own while he played `btelesa_laugh`, and launched it from
+there: nothing of his body threw it (in the game camera it left the top of the screen and came back down). Now the wind-up is a clip of his whole body
+and the machine rides his hand.
+THE CLIP, `btelesa_slot_swing` (3.0 s; `tools/anim/slotswing_curves.py` writes its pose script with a key every 30th of a second, `bake_anim.gd` bakes
+it on `btelesa.glb`; 34 tracks; base pose the wait's first frame). The beats: `take` 0.03 (the machine starts round his right side to his hand, so he
+is in plain view from Mario's side), `caught` 0.52 (it is on the hand), a 25 degree backswing to 0.62, THE HEAVE (300 degrees a second reached in 0.26 s
+and held: round his front, his left, behind him and out on his right), `release` 2.027 .. `release_by` 2.217 (2.09 with Mario 20 m off), the arm's whip
+at 2.16, carried on 60 degrees to 2.46, one ease back to face Mario (222 degrees a second at its quickest), at rest at 3.0 in the wait's pose. The body:
+the lean away from the load (26 degrees), the squash under the catch and the spring out of it (the stretch, the rise and the tip forward peak a beat
+apart), the right arm pulled to 1.6 times its length, the left thrown out the other side, the tail whipped out behind the turn.
+Rejected stagings: a coil and snap with the machine caught on the fly (it jumped 6 m in 0.1 s to meet the hand); a grab in front of him (hidden behind
+the machine from Mario's side); a side grip with its width along the arm (12 m out: a slow turn or a 67 m/s release against a 30 m/s flight, and its end
+swept through the fight camera). Kept: its back to the hand, 8.5 m from his axis, 45 to 48 m/s in the hand.
+THE MACHINE ON HIS HAND. It is not in the clip. `SwingCarryTick`, called from the player's `mixer_applied`, places it each frame (`SlotCarryTransform`:
+out along the line from his middle through `jnt_rhand2`, `SlotSwingGap` off the hand, tilted `SlotSwingTiltDeg`); from `take` to `caught` it comes
+round from its hold (`SlotPolarBlend`). The four beats are the clip's MARKERS, read by name: dragging a flag in the editor re-times that beat.
+THE RELEASE: from `release` on, the frame the machine's own heading (its velocity's) crosses the line to the throw's target, or `release_by`. A nearer
+Mario gets a later release, a farther one an earlier one.
+THE FLIGHT (`SmsSlotThrow`: `BeginCarry`, `Carry`, `Throw(..., spinTurns, fromSpeed)`): the same target, the same time and the same landing as 285, so
+the dodge is unchanged. It keeps `SlotSwingSpinCarry` of the swing's turn about the vertical, and leaves at the hand's speed capped at
+`SlotSwingSpeedCarry` x the flight's even speed, slowing along the path to land on time. Rejected: an even-speed flight from the hand (a visible drop in
+speed at the release).
+THE TONGUE (8 m of it; the clip first left it in the wait's held pose through the whole spin). The turn flings it out off his front (`TONGUE_OUT` 15,
+21, 4, -14 degrees root to tip: an arc, not a stick) and it trails the turn (up to 28 degrees, most of it toward the tip, each joint 0.045 s after the
+one above). It is quick out and SLOW down (`TONGUE_HANG` 0.12, `TONGUE_FALL` 0.70): following the turn's speed alone it fell limp in the quarter second
+he is stopped between the throw and the swing back -- to 0.9 m off the floor -- and flapped out again. It does not follow 0.7 of his tip forward
+(`TONGUE_KEEP`): stiff, the 24 degree lunge swung its tip to 1.1 m off the floor. The wait's own lap runs on into the clip (a `"from"` blend of
+`btelesa_wait` on the mouth and tongue, eased out from 0.10 to 0.62 s) so it does not stop dead at the blend's end; all of it settles over the last 0.45 s.
+THE HAND-OVER TO THE WAIT: he watches through the WHOLE rest of the clip. Cut a blend (0.25 s) short of its end he was still 35 degrees round, and the
+blend to the wait's heading kicked his turn (the tongue's tip from 25 to 41 m/s in a frame). So the wind-up is about 2.1 s where the lift took 0.55 s,
+and the watch after the release about 0.9 s where it was 0.4 s.
+THE EDITOR: `KingBooRematch.tscn` has a `Clips` AnimationPlayer beside `Model` holding the clip (select it, pick the clip in the Animation panel); it
+never plays in the game -- `TakeOwnClips` copies its library into the model's own player as `rematch/`, and `PlayClip` plays such a clip at its own
+length. `assets/Sms/Rematch/Anims/README.md` is the how-to.
+THE BAKER (`tools/anim/bake_anim.gd`): another rig (the scene's first `Skeleton3D` when there is no `Armature/Skeleton3D`); `["scale", [x, y, z]]` on a
+joint; `"markers": {name: seconds}`; a bone's own name in a `"from"` blend; `"quiet_readback"`.
+KEPT: 285's lift, with `SlotSwingOn` off and for his copies (they never swing).
+Knobs ("The fight (299): the slot machine SWUNG and hurled"): `SlotSwingOn`, `SlotSwingClip`, `SlotSwingSpeed`, `SlotSwingHand`, `SlotSwingGap`,
+`SlotSwingLift`, `SlotSwingTiltDeg`, `SlotSwingSpinCarry`, `SlotSwingSpeedCarry`, `SlotSwingSwishSe`, `SlotSwingSwishDb`.
+
+**Verified**: Mac build 0 errors. `slot299.gd` (285's headless drive with the swing read, run n): 47 checks, 0 fails -- his own clip plays and the
+machine is carried; on his hand 0.3-0.7 s in, 55-135 degrees to his right, within 0.05 m of the grip; drawn back, then heaved 330-460 degrees round him,
+never nearer than 6.2 m to his middle, its bottom over 1.9 m off the floor; 35-62 m/s in the hand; let go inside the markers' window under 6 degrees off
+Mario; the first step of the flight within 20 degrees of the last carried one, its speed 1 to 1.5 x the even speed, the spin kept; the tongue flung to
+7.7 m, 3.5 m from the machine at the nearest once it is on his hand, 1.6 m off the floor at the lowest, its hardest pull 672 m/s2 (538 as the wait takes
+over; 2309 in the player's own cross-fade from the wait, as at any clip change); B, the swing off: 285's lift as it was.
+The real opener on the GPU (`swing299.gd` in `RematchArenaLights.tscn`, run c): 4 checks, 0 fails; with the swing off (run d): 4 checks, 0 fails.
+The clip from the scene (`kbclips299.gd`): 34 of 34 tracks found on the `Clips` player's root, the four markers on it.
+Regressions: the snatch (`regress297drive`) 124 checks, 0 fails; the intro (`drive297`) 226 checks, 0 fails; Mario's clips re-baked with the changed baker
+(`chain297.sh`): 5 bakes, no file changed. 285's own drive (`slot285.gd`) on this build: 39 of 41 -- the two that expect the lift over his head, which
+`slot299.gd` checks with the swing off. Not run on this build: `hands298`.
+Sheets: `report299/299_swing.png` (the swing in eight beats from the game camera), `report299/299_before.png` (285's throw, the same camera),
+`shots299/w299c_*.png` (every sample, three views).
