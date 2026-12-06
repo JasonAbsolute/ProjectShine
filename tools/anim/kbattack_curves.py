@@ -1,0 +1,195 @@
+"""kbattack_curves.py -- SMS 300+: King Boo's ATTACK GESTURES, written as motion curves (one clip per attack of the rematch).
+
+Jaysonn, after 299's slot machine swing: "can you look at the other attacks and tell me what you think should be improved to better match the attacks?"
+-- four of them looped the same laugh while the attack happened somewhere else, three froze on one frame of the spit -- then: "do them all and then i
+can judge them". Each clip here is his whole body DOING the attack, as the swing is his throw.
+
+How a clip is written: a few named POSES (what every part of him is doing at a beat) and a SCORE (which pose at which second, and what lies between).
+Every part is a curve through the score's points (a monotone cubic: it never overshoots a point), written out with a key every 30th of a second.
+The game does not play a clip straight through: it plays the stretch between two MARKERS for as long as that beat of the attack lasts (the walls'
+closing, a Boo's fall ...), so the body stays on the attack whatever the attack's knobs say. A marker is a flag on the clip's timeline in the editor.
+Two markers on the SAME pose (a loop's two ends) let the game jump between them unseen.
+
+Run from the project root, then bake (the third path is the model the clip is made on):
+    python tools/anim/kbattack_curves.py                 (all the clips; or name one: python tools/anim/kbattack_curves.py btelesa_walls_clap)
+    godot --headless -s tools/anim/bake_anim.gd -- res://assets/Sms/Rematch/Anims/<clip>.pose.json res://assets/Sms/Rematch/Anims/<clip>.tres res://models/Eniemes/BossTelesa/btelesa.glb
+
+A pose's parts (what is not named is as in his wait):
+    wide, tall, front   his body's girth across, its height, its depth (1 = as he is; a ghost is a bag of air: what one loses another takes)
+    pitch               tipped FORWARD (+) or back (-), degrees          roll   his top to his RIGHT (+) or left (-)
+    rise, ahead         moved up, moved toward where he faces (rig units: 74.44 to the metre; he is 8 m across)
+    arm_r, arm_l        where each upper arm points: (to his left, up, forward)       len_r, len_l   each arm's length (x its own)
+    hand_r, hand_l      each hand's size
+    jaw_up, jaw_low     the upper and the lower jaw opened, degrees (his wait's mouth is already open)
+    tongue              how far each of its four joints is lifted out and up off its hang, degrees (root .. tip)
+    tongue_side         ...and swung to his left (+), degrees, shared down its length
+    tail                the tail lifted (+), degrees a joint
+    crown_tip, crown_hop   the crown tipped forward (+), degrees; hopped up off his head (rig units)
+    heading             all of him turned to his LEFT (+), degrees
+    lap                 how much of the wait's own tongue lap (it never stops in his wait) runs on: 1 = all of it, 0 = the tongue is this clip's
+"""
+import json, os, sys
+
+FPS = 30
+WAIT_CLIP = "btelesa_wait"
+WAIT_LEN = 0.983
+TONGUE_JOINTS = ("jnt_mouth", "jnt_sita_1", "jnt_sita_2", "jnt_sita_3", "jnt_sita_4")
+
+REST = dict(wide=1.0, tall=1.0, front=1.0, pitch=0.0, roll=0.0, rise=0.0, ahead=0.0,
+            arm_r=(-1.0, 0.0, 0.28), arm_l=(1.0, 0.0, 0.28), len_r=1.0, len_l=1.0, hand_r=1.0, hand_l=1.0,
+            jaw_up=0.0, jaw_low=0.0, tongue=(0.0, 0.0, 0.0, 0.0), tongue_side=0.0, tail=0.0, crown_tip=0.0, crown_hop=0.0, heading=0.0, lap=0.0)
+
+
+def pose(**parts):
+    """A pose: the wait's, with the parts named changed."""
+    p = dict(REST)
+    for k, v in parts.items():
+        if k not in REST: raise KeyError(k)
+        p[k] = v
+    return p
+
+
+def both(left_up_fwd):
+    """The two arms pointed alike: (out to the side, up, forward) -> arm_r, arm_l."""
+    o, u, f = left_up_fwd
+    return dict(arm_r=(-o, u, f), arm_l=(o, u, f))
+
+
+def mix(a, b, k, **parts):
+    """A pose between two (k = 0 the first, 1 the second), with the parts named set outright."""
+    p = {}
+    for key in REST:
+        x, y = a[key], b[key]
+        p[key] = tuple(x[i] + (y[i] - x[i]) * k for i in range(len(x))) if isinstance(x, tuple) else x + (y - x) * k
+    p.update(parts)
+    return p
+
+
+def pchip(points):
+    """A smooth curve through (t, value) points that never overshoots them (monotone cubic): flat before the first and after the last."""
+    xs = [p[0] for p in points]; ys = [float(p[1]) for p in points]; n = len(xs)
+    if n == 1: return lambda t: ys[0]
+    d = [(ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]) for i in range(n - 1)]
+    m = [0.0] * n
+    for i in range(1, n - 1):
+        if d[i - 1] * d[i] > 0.0:
+            w1 = 2 * (xs[i + 1] - xs[i]) + (xs[i] - xs[i - 1]); w2 = (xs[i + 1] - xs[i]) + 2 * (xs[i] - xs[i - 1])
+            m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+    # (the ends are at rest: a clip starts from the wait and ends in it)
+
+    def f(t):
+        if t <= xs[0]: return ys[0]
+        if t >= xs[-1]: return ys[-1]
+        i = max(j for j in range(n - 1) if xs[j] <= t)
+        h = xs[i + 1] - xs[i]; u = (t - xs[i]) / h
+        return (2 * u ** 3 - 3 * u ** 2 + 1) * ys[i] + (u ** 3 - 2 * u ** 2 + u) * h * m[i] + (-2 * u ** 3 + 3 * u ** 2) * ys[i + 1] + (u ** 3 - u ** 2) * h * m[i + 1]
+    return f
+
+
+def curves(score):
+    """The score -- [(second, pose), ...] -- as one curve a part (a tuple part: one a number of it)."""
+    out = {}
+    for key, rest in REST.items():
+        if isinstance(rest, tuple):
+            fs = [pchip([(t, p[key][i]) for t, p in score]) for i in range(len(rest))]
+            out[key] = (lambda fs: lambda t: tuple(f(t) for f in fs))(fs)
+        else:
+            out[key] = pchip([(t, p[key]) for t, p in score])
+    return out
+
+
+def r3(x): return round(float(x), 3)
+
+
+def key_at(t, c):
+    """The baker's key for a second of a clip: every part's curve read there."""
+    v = {k: f(t) for k, f in c.items()}
+    lr, ll = max(0.05, v["len_r"]), max(0.05, v["len_l"])
+    p = {
+        "jnt_body": [["forward", r3(v["roll"])], ["left", r3(v["pitch"])], ["move_up", r3(v["rise"])], ["move_forward", r3(v["ahead"])],
+                     ["scale", [r3(v["front"]), r3(v["tall"]), r3(v["wide"])]]],
+        "jnt_rhand1": [["aim", [r3(x) for x in v["arm_r"]]], ["scale", [r3(lr), 1, 1]]],
+        "jnt_rhand2": [["scale", [r3(v["hand_r"] / lr), r3(v["hand_r"]), r3(v["hand_r"])]]],     # a hand keeps its shape as its arm stretches under it
+        "jnt_lhand1": [["aim", [r3(x) for x in v["arm_l"]]], ["scale", [r3(ll), 1, 1]]],
+        "jnt_lhand2": [["scale", [r3(v["hand_l"] / ll), r3(v["hand_l"]), r3(v["hand_l"])]]],
+        "jnt_up": [["left", r3(-v["jaw_up"])]],
+        "jnt_mouth": [["left", r3(v["jaw_low"])]],
+        "jnt_crown": [["left", r3(v["crown_tip"])], ["move_up", r3(v["crown_hop"])]],
+    }
+    for i in range(3): p["jnt_tail_%d" % (i + 1)] = [["left", r3(v["tail"])]]
+    for i in range(4): p["jnt_sita_%d" % (i + 1)] = [["left", r3(-v["tongue"][i])], ["up", r3(v["tongue_side"] * (0.15, 0.25, 0.3, 0.3)[i])]]
+    key = {"t": round(t, 4), "heading": r3(v["heading"]), "pose": p}
+    if v["lap"] > 0.001:
+        key["from"] = [{"clip": WAIT_CLIP, "t": round(t % WAIT_LEN, 4), "w": r3(min(1.0, v["lap"])), "bones": list(TONGUE_JOINTS)}]
+    return key
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------------------
+# 300 -- THE THUNDER WALLS: he swells wide as the walls stand, and CLAPS himself shut as they close.
+# The beats (the game plays each stretch for as long as that beat of the lightning lasts; the seconds here are the lightning's as shipped):
+#   0     .. "wide"  0.50  the tell: he rises and swells WIDE, the arms flung out and back
+#   "wide" .. "set"  0.45  a wall stands on each side of Mario (the warning): he draws back further, filling
+#   "set" .. "clap"  0.75  the walls close: his arms swing in, his whole body squeezes NARROW and tall and lunges at Mario -- shut as they meet
+#   "clap" .. "open" 0.35  the flash, the pause: he springs open again -- "open" is the same pose as "wide", so the next squeeze starts from there
+#   "clap_out" .. end 0.45 after the last squeeze: from the clap (the same pose as "clap") back down into his wait's pose, as the wait takes over
+def walls_clap():
+    # (he is seen from below: tipped back more than a few degrees his eyes go out of sight, so the wind-up is a drawing BACK and UP, not a lean)
+    WIDE = pose(wide=1.20, tall=0.92, front=1.0, pitch=-3, rise=35, ahead=-15, len_r=1.35, len_l=1.35, hand_r=1.25, hand_l=1.25,
+                jaw_up=4, jaw_low=4, tail=6, **both((0.95, 0.45, -0.2)))
+    SET = pose(wide=1.27, tall=0.88, front=0.98, pitch=-6, rise=52, ahead=-42, len_r=1.5, len_l=1.5, hand_r=1.35, hand_l=1.35,
+               jaw_up=8, jaw_low=6, tail=12, **both((0.85, 0.4, -0.6)))
+    # (shut: taller and tipped at Mario, his 8 m of tongue would swing into the floor -- it is thrown out and up off his front with the clap)
+    CLAP = pose(wide=0.76, tall=1.16, front=1.12, pitch=10, rise=10, ahead=70, len_r=2.2, len_l=2.2, hand_r=1.6, hand_l=1.6,
+                jaw_up=18, jaw_low=16, tongue=(30, 24, 10, -4), tail=-18, **both((0.2, 0.05, 1.0)))
+    R = pose()
+    t_wide, t_set, t_clap, t_open, t_out, length = 0.50, 0.95, 1.70, 2.05, 2.20, 2.65
+    score = [
+        (0.00, pose(lap=1.0)), (0.08, pose(lap=1.0)),
+        (0.28, mix(R, WIDE, 0.55, lap=0.35)),
+        (t_wide, WIDE),
+        (t_set, SET),
+        (t_set + 0.30, mix(SET, CLAP, 0.18)),                                 # the swing in starts slowly ...
+        (t_set + 0.55, mix(SET, CLAP, 0.55)),
+        (t_clap, CLAP),                                                       # ... and is quickest as the hands shut
+        (t_clap + 0.07, mix(CLAP, WIDE, -0.06)),                              # the shudder of it: a touch further shut
+        (t_clap + 0.22, mix(CLAP, WIDE, 0.80)),
+        (t_open, WIDE), (t_open + 0.06, WIDE),                                # (held a moment past the marker: a frame over it shows nothing)
+        (t_out - 0.02, CLAP), (t_out, CLAP),                                  # (nothing plays "open" .. "clap_out": the game jumps)
+        (t_out + 0.07, mix(CLAP, WIDE, -0.06)),
+        (t_out + 0.27, mix(CLAP, R, 0.70)),                                   # he lets go ...
+        (length, R),                                                          # ... and is his wait's pose as the clip ends (0.45 s: the flash and his watch)
+    ]
+    return dict(name="btelesa_walls_clap", length=length, score=score,
+                markers={"wide": t_wide, "set": t_set, "clap": t_clap, "open": t_open, "clap_out": t_out})
+
+
+CLIPS = [walls_clap]
+
+
+def write(make):
+    d = make()
+    c = curves(d["score"])
+    n = int(round(d["length"] * FPS))
+    keys = [key_at(i / FPS, c) for i in range(n + 1)]
+    script = {"name": d["name"], "length": d["length"], "fps": FPS, "loop": False, "base_clip": WAIT_CLIP, "base_frame": 0, "quiet_readback": True,
+              "markers": d["markers"], "keys": keys}
+    out = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "Sms", "Rematch", "Anims", d["name"] + ".pose.json"))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", newline="\n") as f:
+        json.dump(script, f, separators=(",", ":"))
+        f.write("\n")
+    print("%s: %d keys over %.2f s, markers %s -> %s" % (d["name"], len(keys), d["length"], d["markers"], out))
+
+
+def main():
+    want = sys.argv[1:]
+    made = 0
+    for make in CLIPS:
+        name = make()["name"]
+        if want and name not in want: continue
+        write(make); made += 1
+    if made == 0: sys.exit("no clip named %s (there are: %s)" % (want, ", ".join(m()["name"] for m in CLIPS)))
+
+
+if __name__ == "__main__":
+    main()

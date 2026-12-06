@@ -461,6 +461,11 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public Color LightningCrownColor = new Color(1f, 0.12f, 0.08f);
     [Export] public float LightningTellSeconds = 0.5f, LightningWatchSeconds = 0.3f;
     [Export] public string LightningClip = "btelesa_laugh", LightningSe = "MSD_SE_BS_TELESA_V_LAUGH2";
+    /// <summary>300 (Jaysonn, of the attacks whose body does not do them: "do them all and then i can judge them"): HIS OWN CLIP for the lightning, a clip of
+    /// the rematch's own (the scene's Clips player): he swells WIDE as the walls stand and CLAPS himself shut as they close -- each stretch of the clip
+    /// (between its markers "wide", "set", "clap", "open", "clap_out") played for as long as that beat of the walls lasts, so his body shuts as they meet
+    /// whatever the walls' knobs say. "" = LightningClip looped through the attack, as before 300.</summary>
+    [Export] public string LightningOwnClip = "btelesa_walls_clap";
     /// <summary>The walls: each one's length, height, how far apart they start, how fast each closes; the squeezes: how many, the tell before each closes,
     /// the pause after each, the axis's turn between them. 185 (Jaysonn: "I want the thunder walls to be jump-over-able more easily, but make them longer"):
     /// WallHeight 5 -> 2.2 (a held jump's apex is 3.03 m, his feet over a 2.2 m wall for 0.37 s of it; 5 m took a spin or triple jump), WallLength 10 -> 18
@@ -2083,6 +2088,7 @@ public partial class SmsKingBooRematch : Node3D
         else if (State == Phase.Circle && n == CircleClipNow) { if (!_circleLaunched) PlayClip(CircleClipNow); else PlayClip(BckWait); }   // 201: the laugh through the tell, the wait after
         else if (State == Phase.Ambush && n == BckAppear && _ambushStage == 3) PlayClip(BckWait);                                              // 201: up out of the floor
         else if (State == Phase.Wind && n == WindClip) { if (!_windLaunched) PlayClip(WindClip); else PlayClip(BckWait); }
+        else if (n == _ownName && _ownName.Length > 0 && n != SwingClipName) PlayClip(BckWait);                                              // 300: an attack's own clip ran to its end before the attack's watch was over: the wait
         else if (State == Phase.SlotThrow && n == SwingClipName) PlayClip(BckWait);                                                          // 299: the swing's clip over before the watch is
     }
 
@@ -2669,7 +2675,9 @@ public partial class SmsKingBooRematch : Node3D
     private void BeginLightning()
     {
         State = Phase.Lightning; _lightningT = 0f; _lightningWatchT = 0f; _lightningLaunched = false; _lightningDone = false; _pulsePhase = 0f; _crownFlashT = 0f; MovesMade++; LightningsMade++; Position = _home;
-        PlayClip(LightningClip);
+        _lightningBeat = -1;
+        _lightningOwn = OwnStretch(LightningOwnClip, "", "wide", LightningTellSeconds);                                                  // 300: the tell: he swells wide
+        if (!_lightningOwn) PlayClip(LightningClip);
         if (_sound != null && !string.IsNullOrEmpty(LightningSe)) _sound.Play(LightningSe);
         SetCrownGlow(LightningCrownColor, 0f);
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: LIGHTNING {LightningsMade} -- the crown glows {LightningCrownColor} (the walls in {LightningTellSeconds:F2} s)");
@@ -2704,8 +2712,28 @@ public partial class SmsKingBooRematch : Node3D
             }
         }
         else if (_lightningDone) { _lightningWatchT += dt; if (_lightningWatchT >= LightningWatchSeconds) EndLightning(); }   // the walls are done: a breath, then the wait
+        if (_lightningOwn && _lightningLaunched && _lightning != null && IsInstanceValid(_lightning))                           // 300: his body on the walls' beats
+        {
+            int beat = (int)_lightning.State * 100 + _lightning.Squeeze;
+            if (beat != _lightningBeat)
+            {
+                _lightningBeat = beat;
+                switch (_lightning.State)
+                {
+                    case SmsGhostLightning.Phase.Warn: OwnStretch(LightningOwnClip, "wide", "set", WarnSeconds); break;                                              // they stand: he draws back
+                    case SmsGhostLightning.Phase.Close: OwnStretch(LightningOwnClip, "set", "clap", WallGap / Mathf.Max(0.1f, 2f * WallSpeed)); break;             // they close: he claps shut
+                    case SmsGhostLightning.Phase.Meet:
+                        if (_lightning.Squeeze < SqueezeCount) OwnStretch(LightningOwnClip, "clap", "open", 0.15f + SqueezePause);                                   // the flash and the pause: open again
+                        else OwnStretch(LightningOwnClip, "clap_out", "", 0.15f + LightningWatchSeconds);                                                              // the last one: down into his wait's pose by the time the wait takes over
+                        LightningClaps++;
+                        break;
+                }
+            }
+        }
     }
-    private float _lightningWatchT;
+    private float _lightningWatchT; private bool _lightningOwn; private int _lightningBeat = -1;
+    /// <summary>300, for the drives: how many times his own clip has clapped shut with the walls.</summary>
+    public int LightningClaps { get; private set; }
     private void EndLightning()
     {
         SetCrownGlow(_crownGlowColor, 0f); _lightning = null; _lightningWatchT = 0f;
@@ -3312,6 +3340,47 @@ public partial class SmsKingBooRematch : Node3D
     }
     private static float ClipMarker(Animation a, string name, float otherwise) => a != null && a.HasMarker(name) ? (float)a.GetMarkerTime(name) : otherwise;
 
+    // ---- 300: one of his own clips played BY ITS MARKERS. An attack's beats last what its knobs say (the walls' closing, a Boo's fall), so an attack's
+    // clip is not played straight through: each beat plays the STRETCH of it between two markers, in that beat's time, and holds the stretch's last frame
+    // if the beat runs longer. Two markers on the same pose are a loop's two ends: a jump between them is not seen.
+    private string OwnClipName(string clip) => OwnLibrary + "/" + clip;
+    private string _ownName = ""; private float _ownEnd = -1f, _ownTarget = -1f;
+    /// <summary>Plays the clip's stretch from one marker to another in `seconds` (0 = at the clip's own speed), blending in from whatever he was doing if
+    /// the clip is not the one on him; "" = the clip's start / its end. False (and nothing done) when he has no such clip -- the caller plays the old one.
+    /// A stretch asked for while he is still short of its start (the last one not through) is not jumped to: he plays on through and makes up the time.</summary>
+    private bool OwnStretch(string clip, string from, string to, float seconds)
+    {
+        if (string.IsNullOrEmpty(clip) || _anim == null) return false;
+        string name = OwnClipName(clip);
+        if (!_anim.HasAnimation(name)) return false;
+        var a = _anim.GetAnimation(name);
+        float len = (float)a.Length;
+        float t0 = string.IsNullOrEmpty(from) ? 0f : ClipMarker(a, from, 0f), t1 = string.IsNullOrEmpty(to) ? len : ClipMarker(a, to, len);
+        bool on = _anim.AssignedAnimation == name;
+        float pos = on ? (float)_anim.CurrentAnimationPosition : -1f;
+        if (!on) { PlayClip(name); pos = 0f; }                                                 // (the player's blend from the clip he was in)
+        else if (!_anim.IsPlaying()) _anim.Play();                                             // held at the last stretch's end: on
+        bool behind = on && _ownName == name && Mathf.Abs(_ownTarget - t0) < 0.002f && pos < t0 - 0.002f;   // (this stretch starts where the last one was going, and he is not there yet)
+        if (!behind && Mathf.Abs(pos - t0) > 0.002f) { _anim.Seek(t0, true); pos = t0; }
+        _anim.SpeedScale = seconds > 0.01f ? Mathf.Clamp(Mathf.Max(0.001f, t1 - pos) / seconds, 0.05f, 8f) : 1f;
+        _ownName = name; _ownTarget = t1; _ownEnd = t1 < len - 0.002f ? t1 : -1f;               // (to the clip's own end: it finishes as any clip does -- OnClipEnd)
+        OwnStretches++;
+        return true;
+    }
+    private void OwnStretchTick()
+    {
+        if (_ownEnd < 0f || _anim == null) return;
+        if (_anim.AssignedAnimation != _ownName) { _ownEnd = -1f; return; }
+        // (this frame's step would carry him past the stretch's end -- into whatever the clip holds after that marker: he is put ON it instead)
+        if (_anim.IsPlaying() && _anim.CurrentAnimationPosition + _frameDt * _anim.SpeedScale >= _ownEnd) { _anim.Seek(_ownEnd, true); _anim.Pause(); OwnHolds++; }
+    }
+    /// <summary>300, for the drives: the stretches of his own clips played, and how many of them ran to their last frame and were held there.</summary>
+    public int OwnStretches { get; private set; }
+    public int OwnHolds { get; private set; }
+    /// <summary>300, for the drives: the clip on him and its second (a clip of his own reads "rematch/name").</summary>
+    public string ClipNow => _anim != null ? (string)_anim.AssignedAnimation : "";
+    public float ClipSecondNow => _anim != null && !string.IsNullOrEmpty(_anim.AssignedAnimation) ? (float)_anim.CurrentAnimationPosition : -1f;
+
     /// <summary>The swing begins: his clip, the machine in his hand (carried from here: SwingCarryTick, each pose).</summary>
     private void BeginSwing(SmsSlotThrow t)
     {
@@ -3561,6 +3630,7 @@ public partial class SmsKingBooRematch : Node3D
     {
         if (Engine.IsEditorHint()) return;
         _frameDt = (float)delta;                                                                                                             // 299: the frame's time, for the pose's callback (the swing's carry)
+        OwnStretchTick();                                                                                                                    // 300: a stretch of one of his own clips held at its last frame
         if (!IsCopy) { HitBoxTick(); FinalSkyTick((float)delta); PeaceSkyTick((float)delta); GcQuietTick((float)delta); }                                      // 226: the collector held off through his death and the Shine                                                                                          // 192: Mario's cylinder drawn (ShowHitBoxes); 208b: the final sky's fade
         if (AnyFxAlive) FxTick((float)delta);                                                                                                                   // 180 / 181: the flashes, the ring and the rise glow run on, hidden or not
         if (State == Phase.Gone) GoneTick((float)delta);                                                                                                       // 183: the Shine after the burst

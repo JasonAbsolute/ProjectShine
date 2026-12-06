@@ -7,6 +7,7 @@
 [ext_resource type="Shader" uid="uid://eejs8lq1aykt" path="res://assets/Sms/Enemy/BossTelesa/BtlsGlow.gdshader" id="5_glow"]
 [ext_resource type="Texture2D" uid="uid://4tdkd2y8iv00" path="res://assets/Sms/Fx/tex/radgrad_raw.png" id="6_radgrad"]
 [ext_resource type="Animation" path="res://assets/Sms/Rematch/Anims/btelesa_slot_swing.tres" id="7_swing"]
+[ext_resource type="Animation" path="res://assets/Sms/Rematch/Anims/btelesa_walls_clap.tres" id="8_clap"]
 
 [sub_resource type="Gradient" id="Gradient_chika_env"]
 colors = PackedColorArray(0.7, 0.85, 1, 1, 1, 0.95, 0.6, 1)
@@ -63,7 +64,8 @@ size = Vector2(10, 10)
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_rematch"]
 _data = {
-&"btelesa_slot_swing": ExtResource("7_swing")
+&"btelesa_slot_swing": ExtResource("7_swing"),
+&"btelesa_walls_clap": ExtResource("8_clap")
 }
 
 [node name="KingBooRematch" type="Node3D" unique_id=1681383822 groups=["sms_rematch_boss"]]

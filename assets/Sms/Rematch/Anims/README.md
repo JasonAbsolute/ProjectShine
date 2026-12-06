@@ -9,7 +9,10 @@ the rematch's own, made the way Mario's are (`assets/Mario/Anims/README.md`).
   frame, so it circles him because he turns. 285's throw (the machine lifted over his head on a path of its own while he laughed) is still
   there with `SlotSwingOn` off, and is what his copies use.
 
-## The beats, and the four markers
+- The ATTACK GESTURES (SMS 300 on) -- one clip an attack, his whole body doing the attack where he used to loop his laugh or hold one frame of
+  his spit. All of them are written in `tools/anim/kbattack_curves.py`; the table further down lists them.
+
+## The slot swing's beats, and its four markers
 
 The game reads these four markers off the clip BY NAME. In the editor they are the flags on the clip's timeline: drag one and that beat moves.
 
@@ -73,6 +76,28 @@ King Boo's knobs, under "The fight (299): the slot machine SWUNG and hurled":
 | `SlotSwingSwishSe`, `SlotSwingSwishDb` | the swish through the heave and its volume |
 
 The throw's target, its flight time and its landing are 285's, unchanged: only how it leaves him is new.
+
+## The attack gestures (SMS 300 on)
+
+An attack's beats last what its knobs say (how long the walls take to close, how long a Boo falls), so an attack's clip is NOT played straight
+through. The game plays the STRETCH between two markers for as long as that beat lasts, and holds the stretch's last frame if the beat runs
+longer (`OwnStretch` in `SmsKingBooRematch.cs`). So his body stays on the attack whatever the knobs are set to, and dragging a marker in the
+editor moves that beat's pose. Two markers on the same pose are a loop's two ends: the game jumps between them unseen.
+
+Each attack has one knob that names its clip. Empty it and the attack plays its old clip, as before 300.
+
+| attack | clip | knob | the stretches |
+|---|---|---|---|
+| thunder walls (300) | `btelesa_walls_clap` | `LightningOwnClip` | start .. `wide`: the tell, he swells wide. `wide` .. `set`: the walls stand, he draws back. `set` .. `clap`: they close, he squeezes shut. `clap` .. `open`: the flash and the pause, he springs open (`open` is `wide`'s pose, for the next squeeze). `clap_out` .. end: after the last squeeze, down into his wait. |
+
+`tools/anim/kbattack_curves.py` writes each clip as a few named POSES (how wide, tall and deep he is, his tip and roll, where his arms point,
+his jaw, tongue, tail and crown) and a SCORE (which pose at which second). To change one, edit its poses or its score, then:
+
+    python tools/anim/kbattack_curves.py btelesa_walls_clap
+    godot --headless -s tools/anim/bake_anim.gd -- res://assets/Sms/Rematch/Anims/btelesa_walls_clap.pose.json res://assets/Sms/Rematch/Anims/btelesa_walls_clap.tres res://models/Eniemes/BossTelesa/btelesa.glb
+
+Two things the rig taught: he is seen from below, so tipped back more than a few degrees his eyes go out of sight; and his arms are short
+flappers that never reach his front, so a gesture has to be made with his whole body (its girth, its height, a lunge) with the arms as the accent.
 
 ## The rig, for the next clip
 
