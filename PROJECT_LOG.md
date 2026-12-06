@@ -18165,3 +18165,30 @@ hardest pull 1344 m/s2 (the hands, in a kick), 765 as the wait takes over (limit
 the most (limit 0.2). On the GPU (run f1): 3 checks, 0 fails. With the knob emptied (run f2, on the GPU): the spit plays as before and he is back in
 his wait on time -- and the reading shows the OLD pose's own fault: the spit swings his tongue 0.1 m INTO the floor at 0.56 s. The new clip does not.
 Sheets: `report299/303_fire.png` (the held spit against the swell and kick, the same moments, from the game camera's place), `shots300/a300f1_zoom.png`.
+
+### 304 -- the Bomb Boo volley: King Boo spits each one, rearing back blown up full and thrusting it out (code `7f7cd69`, 2026-12-06 PST)
+
+**Jaysonn**: "do them all and then i can judge theme" (the fifth of the seven attack gestures).
+
+**What**: the Bomb Boos come out of his mouth one after another, but his body held one frame of the casino's spit through the whole volley. The
+volley now has a clip of his own, `btelesa_boo_spit`, played by its markers: the tell (start .. `spit`, in `VolleyTellSeconds`) -- he dips, rears
+back and up, blown up like a balloon (1.22 wide, 1.18 deep), arms raised, and THRUSTS: lunged at Mario, squeezed long, jaws thrown wide, the tongue
+flung out, arms whipped back -- the thrust landing on `spit` as the first Boo leaves his mouth; each Boo after (`spit` .. `again`, in the Boos' own
+spacing) -- back, full again, and the next thrust, landing on `again` (`spit`'s pose) as it leaves; after the last (`last` .. the end, through
+`VolleyWatchSeconds`) -- down into his wait's pose.
+CAUSE BEFORE EFFECT. The first version started each thrust as its Boo left (as the fireballs' kick follows its pop): the Boo was out of his mouth
+0.12 s before his body got there, which reads as the Boo dragging him. A spit is the cause of what flies, so the clip was re-cut with the thrust
+ENDING on the marker: he is furthest forward 0.04 .. 0.06 s after each Boo leaves, from 0.65 m back before it.
+As the fireballs' is, the first stretch after the tell is started as the volley begins (its first Boo leaves at once) and the later ones follow
+`SmsBooVolley.SpatCount`, so the clip and the volley count the same seconds from the same frame. Keyed at 60 a second (the thrust is a blow).
+`VolleyOwnClip` names the clip ("" = the spit held at `VolleyHoldFrame`, as before 304). The volley itself is untouched: 2.47 s to his wait with the
+clip, 2.46 s without.
+The drive (`attack300.gd`): the volley's readout (`_tick_volley` / `_report_volley`: each Boo's leaving against how far forward his body is).
+
+**Verified**: Mac build 0 errors. `attack300.gd` volley, headless (run g3): 5 checks, 0 fails -- his own clip is on him from the attack's start to the
+wait (4 stretches); 3 of 3 Boos seen and 3 spits counted, each time he was 0.94 .. 0.99 m forward as it left, from 0.64 .. 0.65 m back before it,
+furthest forward 0.04 .. 0.06 s after; his tongue 1.6 m over the floor at its lowest, a hand 4.8 m from it at the nearest; the hardest pull
+1126 m/s2 (the crown, in a thrust), 765 as the wait takes over (limit 1500); 2 jumps between markers, a point moved 0.06 m across one at the most.
+On the GPU (run h4): 3 checks, 0 fails. With the knob emptied (run h2, on the GPU): the spit plays as before, 2 checks, 0 fails (and the old pose's
+tongue again reads 0.1 m into the floor). Sheets: `report299/304_volley_b.png`, `shots300/a300h4_zoom.png`.
+(The Mac ran out of battery at 04:45 with the first GPU run of the final clip under way and slept until 11:07; that run was thrown away and re-made.)
