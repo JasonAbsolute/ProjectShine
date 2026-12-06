@@ -18192,3 +18192,36 @@ furthest forward 0.04 .. 0.06 s after; his tongue 1.6 m over the floor at its lo
 On the GPU (run h4): 3 checks, 0 fails. With the knob emptied (run h2, on the GPU): the spit plays as before, 2 checks, 0 fails (and the old pose's
 tongue again reads 0.1 m into the floor). Sheets: `report299/304_volley_b.png`, `shots300/a300h4_zoom.png`.
 (The Mac ran out of battery at 04:45 with the first GPU run of the final clip under way and slept until 11:07; that run was thrown away and re-made.)
+
+### 305 -- the Boo circle: King Boo stirs the ring up with his whole body and throws it open about Mario (code `3847b22`, 2026-12-06 PST)
+
+**Jaysonn**: "do them all and then i can judge theme" (the sixth of the seven attack gestures).
+
+**What**: he looped his laugh while the ring of Boos appeared about Mario. The circle now has a clip of his own, `btelesa_ring_stir`, played by its
+markers: the tell (start .. `ring`, in `CircleTellSeconds`) -- he tips to his left and swings ROUND once: forward and low at Mario, to his right,
+back -- his arms see-sawing, the tongue as the spoon (out at Mario at the front of the circle, swung to each side as he passes it); as the swing
+comes round he is drawn back and gathered small (0.90 wide); then he bursts OPEN -- big all round (1.22 wide), arms flung wide and up -- landing on
+`ring` as the Boos appear; his watch (`ring` .. the end, in `CircleWatchSeconds`) -- a touch further, then down into his wait's pose.
+The ring closes over the eight seconds after, with him back in his wait or at his next move: as with the smash, his body goes with its COMING. (The
+review's "squeeze as it closes" has no body left to play on.)
+A LEAN THAT GOES ROUND. The swing is not in the poses: it is a lean whose direction is drawn as its rate (`turn_from_rate`) and whose amount as an
+envelope, laid over the score's curves (`swing` in `ring_stir()`): pitch and roll in quadrature (18 degrees to the sides, 15 forward, a third less
+back so his eyes stay in sight), the body carried round a circle a metre deep and 1.3 m wide (new part `aside`: moved to his left), the arms
+see-sawing, the tongue and the tail a twelfth of a turn behind.
+TWO THINGS THE DRIVE FOUND. (1) The game cross-fades into a clip over a quarter second (linear): a clip that is far from his wait's pose as that
+ends is caught up with and then let go -- a hitch in its speed on the cross-fade's last frame (the hands pulled at 1400 .. 1700 m/s2 there, three
+times the other clips). The swing now WIDENS as it goes (under half of it as he first tips, all of it as he comes round at Mario): 385 .. 730.
+(2) He goes on a touch past `ring`, so held on it for a frame he stalled mid-burst (the tongue's tip pulled at 1421): the marker is passed THROUGH,
+as the whirl's is (302's `through`): 0 holds.
+`CircleOwnClip` names the clip ("" = `CircleClip`, the laugh, as before 305). The circle itself is untouched: 1.76 s to his wait with the clip and
+without.
+The drive (`attack300.gd`): the circle's readout (`_tick_circle` / `_report_circle`: how far round his lean goes -- against how he hung as the
+attack began, his wait's pose not being the rig's rest -- how small he gathers, how open he is as the ring appears); the blend in's hardest pull is
+now timed.
+
+**Verified**: Mac build 0 errors. `attack300.gd` circle, headless (run j8): 5 checks, 0 fails -- his own clip is on him from the attack's start to the
+wait (2 stretches, none held); his lean went 207 degrees round while tipped 3 degrees or more (19 at the most, 3.9 back at the most); he gathered to
+0.89 wide 0.69 s in, and as the ring appeared (0.80 s in) he was 1.20 wide with his hands 12.5 m apart (9.2 m as the attack began), widest 0.06 s
+after; his tongue 1.8 m over the floor at its lowest, a hand 4.6 m from it at the nearest; the hardest pull 1234 m/s2 (the hands, in the burst),
+530 as the wait takes over (limit 1500). On the GPU (run k3): 3 checks, 0 fails. With the knob emptied (run k2, on the GPU): the laugh plays as
+before, 2 checks, 0 fails. Sheets: `report299/305_circle_b.png`, `shots300/a300k3_zoom.png`.
