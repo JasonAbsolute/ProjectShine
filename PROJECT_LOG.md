@@ -18108,3 +18108,32 @@ was 0.84 at the bottom of the cast 0.25 .. 0.28 s after the Boo appeared; his to
 nearest; the hardest pull 1412 m/s2 (a hand, at a cast's stop), 746 as the wait takes over (limit 1500). On the GPU (run b1): 3 checks, 0 fails.
 With the knob emptied (run b2, on the GPU): the laugh plays as before, 3 checks, 0 fails.
 Sheets: `report299/301_smash.png` (the laugh against the call and cast, the same moments, from the game camera's place), `shots300/a300b1_zoom.png`.
+
+### 302 -- the tornados: King Boo coils back and spins like a top to whip up the wind (code `f5e5758`, 2026-12-06 PST)
+
+**Jaysonn**: "do them all and then i can judge theme" (the third of the seven attack gestures).
+
+**What**: he looped his laugh while the tornados rose somewhere else. The wind now has a clip of his own, `btelesa_wind_whirl`, played by its markers:
+the tell (start .. `whirl`, in `WindTellSeconds`) -- he coils back to his right, squat, then whips round to his LEFT (the way the funnels turn), spun
+out flat (1.15 wide and deep, 0.84 tall), arms flung wide, the tongue streaming out and round behind the turn; the tornados rise (`whirl` .. the end,
+in `WindWatchSeconds`) -- he is at full spin as they break the floor and spins down as they grow: two turns in all, a jolt to a stop facing Mario
+again (what trailed him -- tongue, arms, tail -- swings on round the way he was turning), and into his wait's pose.
+A MARKER PASSED THROUGH. `whirl` sits in the middle of the spin, where he turns 1460 degrees a second: held on it for even a frame he would stall, and
+jumped back to it he would step. `OwnStretch` has `through` for that: he is not held on such a marker, and the stretch that follows on from it starts
+wherever he has got to. The two stretches are one motion; the marker only keeps the launch on its beat when the knobs change.
+A TURN DRAWN AS ITS RATE (`turn_from_rate` in `tools/anim/kbattack_curves.py`): the heading through the score's poses came out bumpy (the rate
+1047, 1505, 1511, 1770 ... between poses), so a spin's turn is drawn as degrees a second at a few seconds -- into the coil, up to full spin, held, down
+to a stop a touch past facing Mario, back -- and summed; the full spin's rate is whatever makes the whole two turns exactly. A clip may hand over any
+part's curve this way (`curves=`). New part `tail_side` (written only where a clip uses it: the clips already baked come out byte for byte the same).
+`WindOwnClip` names the clip ("" = the laugh looped, as before 302). The wind itself is untouched: the tell, the tornados, the attack's length.
+The drive (`attack300.gd`): the pull on each point is now read in his own turning frame (a steady spin pulls its hands in at thousands of m/s2 by
+itself, which is no pop), his turn is read on its own (how far round, how fast, how hard its rate changes), and a sliver of a frame (the catch-up
+after a long one) is not read; the wind's readout (`_tick_wind` / `_report_wind`) is the tornados' coming against his turn.
+
+**Verified**: Mac build 0 errors. `attack300.gd` wind, headless (run c4): 5 checks, 0 fails -- his own clip is on him from the attack's start to the wait
+(2 stretches, none held); 720 degrees round in all, 1467 degrees a second at his fastest; the tornados broke the floor 0.62 s in with him 364 degrees
+round, at full spin and 0.86 tall; his spin was down 0.35 s after (they take 0.60 s to rise); his tongue 1.8 m over the floor at its lowest, a hand
+4.8 m from it at the nearest; the hardest pull in his own frame 1136 m/s2 (the tongue, flung out), 530 as the wait takes over; his turn's rate
+changed by 9237 degrees/s2 at the most (limit 20000). On the GPU (run d1): 3 checks, 0 fails. With the knob emptied (run d2, on the GPU): the laugh
+plays as before, 3 checks, 0 fails. The lightning (run i) and the smash (run a3) on this build, headless: 5 checks, 0 fails each.
+Sheets: `report299/302_wind.png` (the laugh against the whirl, the same moments, from the game camera's place), `shots300/a300d1_zoom.png`.
