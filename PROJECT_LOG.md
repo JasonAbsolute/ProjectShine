@@ -18225,3 +18225,38 @@ wait (2 stretches, none held); his lean went 207 degrees round while tipped 3 de
 after; his tongue 1.8 m over the floor at its lowest, a hand 4.6 m from it at the nearest; the hardest pull 1234 m/s2 (the hands, in the burst),
 530 as the wait takes over (limit 1500). On the GPU (run k3): 3 checks, 0 fails. With the knob emptied (run k2, on the GPU): the laugh plays as
 before, 2 checks, 0 fails. Sheets: `report299/305_circle_b.png`, `shots300/a300k3_zoom.png`.
+
+### 306 -- the freeze breath: King Boo fills himself to bursting and blows himself empty (code `ffd74b2`, 2026-12-06 PST)
+
+**Jaysonn** (after 299's swing): "can you look at the other attacks and tell me what you think should be improved to better match the attacks?" ...
+"do them all and then i can judge theme". The seventh and last: the freeze breath. He played the casino's spit up to its 50th frame and held that
+one pose through the whole sweep.
+
+**What**: the breath has a clip of his own, `btelesa_breath_blow`, played by its markers as 300's is.
+- The tell (start .. `blow`, in `BreathTellSeconds`): he rears back and up, arms out, and draws it in -- his tongue sucked up into his mouth with
+  the air, the mouth shut on it, blown up 1.3 wide -- then lunges, the mouth bursting open. The lunge lands on `blow` as the cold leaves his
+  mouth, and the cold blows his tongue back out of him.
+- The sweep (`blow` .. `spent`, in the sweep's seconds): he blows himself EMPTY, 1.28 wide down to 0.86, slowly at first and then faster, and
+  TREMBLES with the strain (11 times a second, harder as he empties); the tongue streams out along the cold and flutters in it.
+- His watch (`spent` .. end, in `BreathWatchSeconds`): spent, he sags, and comes up into his wait.
+HIS MOUTH IS THE BREATH'S REACH. The cold leaves from his mouth (the tongue's root) every frame. So from `blow` to `spent` the clip KEEPS the mouth
+where the old pose had it -- `mouth_at` works out where a pose's parts put it, `keep` makes up the difference as his body goes down under it; the
+lower jaw, which carries it, stays as it is and the upper one sinks. The breath starts where it started and sweeps the floor it swept. The sweep's
+own turn (the game turning him with the breath) is as it was.
+THE FIRST CUT THREW AWAY THE SPIT'S BEST BEAT. It swelled with the mouth hanging open: against the old clip's pictures, the old one's drawn breath
+(the mouth shut, the tongue gone, a round ball) read as a breath and the new one did not. The casino's spit shuts the mouth 50 degrees up from
+where his wait hangs it and draws the tongue in to a twentieth of its length (`kbtrack306.gd` reads a clip's joints in the baker's terms). The
+clip now does the same on a bigger bag (new part `tongue_len`), and lets the cold blow the tongue back out: a third out as the cold starts, all
+of it a quarter second on.
+`BreathOwnClip` names the clip ("" = `BreathClip` held at `BreathHoldFrame`, as before 306). The breath itself is untouched: 3.06 s to his wait
+with the clip, 3.08 without; the cold leaves 0.71 s in and blows 1.6 s both ways.
+The drive (`attack300.gd`): the breath's readout (`_tick_breath` / `_report_breath`: where his mouth sits through the blow, in his own frame,
+against the old pose's; how wide he is as the cold leaves and as it ends; his trembles). His turn is now read from the clip's own root joint, the
+game's sweep turn apart.
+
+**Verified**: Mac build 0 errors. `attack300.gd` breath, headless (run n4): 5 checks, 0 fails -- his own clip is on him from the attack's start to
+the wait (3 stretches); the cold left his mouth 0.71 s in and blew 1.59 s; through it the mouth sat 0.00 m from the old pose's, moving 0.03 m at
+the most; he was 1.25 wide as it left and 0.84 as it ended; 34 trembles, 1.2 degrees at the most; his tongue 1.7 m over the floor at its lowest,
+a hand 4.4 m from it at the nearest; the hardest pull 1201 m/s2 (the tongue's tip, blown out), 682 as the wait takes over (limit 1500). On the
+GPU (run p3): 3 checks, 0 fails. With the knob emptied (run p2, on the GPU): the spit plays as before, 2 checks, 0 fails (its tongue 0.1 m INTO
+the floor at its lowest, as it always was; the new clip's is 1.7 m over it). Sheets: `report299/306_breath.png`, `shots300/a300p3_zoom.png`.
