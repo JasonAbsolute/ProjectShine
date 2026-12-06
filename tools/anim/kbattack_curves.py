@@ -24,6 +24,7 @@ A pose's parts (what is not named is as in his wait):
     tongue              how far each of its four joints is lifted out and up off its hang, degrees (root .. tip)
     tongue_side         ...and swung to his left (+), degrees, shared down its length
     tail                the tail lifted (+), degrees a joint
+    tail_side           ...and swung to his left (+), degrees, shared down its length
     crown_tip, crown_hop   the crown tipped forward (+), degrees; hopped up off his head (rig units)
     heading             all of him turned to his LEFT (+), degrees
     lap                 how much of the wait's own tongue lap (it never stops in his wait) runs on: 1 = all of it, 0 = the tongue is this clip's
@@ -37,7 +38,7 @@ TONGUE_JOINTS = ("jnt_mouth", "jnt_sita_1", "jnt_sita_2", "jnt_sita_3", "jnt_sit
 
 REST = dict(wide=1.0, tall=1.0, front=1.0, pitch=0.0, roll=0.0, rise=0.0, ahead=0.0,
             arm_r=(-1.0, 0.0, 0.28), arm_l=(1.0, 0.0, 0.28), len_r=1.0, len_l=1.0, hand_r=1.0, hand_l=1.0,
-            jaw_up=0.0, jaw_low=0.0, tongue=(0.0, 0.0, 0.0, 0.0), tongue_side=0.0, tail=0.0, crown_tip=0.0, crown_hop=0.0, heading=0.0, lap=0.0)
+            jaw_up=0.0, jaw_low=0.0, tongue=(0.0, 0.0, 0.0, 0.0), tongue_side=0.0, tail=0.0, tail_side=0.0, crown_tip=0.0, crown_hop=0.0, heading=0.0, lap=0.0)
 
 
 def pose(**parts):
@@ -98,6 +99,20 @@ def curves(score):
     return out
 
 
+def turn_from_rate(points, step=1.0 / 960):
+    """A heading drawn as its turn RATE -- (second, degrees a second) points, a smooth curve through them, summed up -- so a spin speeds up and slows
+    down evenly, with no bump where two poses meet. A clip hands it over as curves={"heading": ...}: it then stands in for the score's headings."""
+    f = pchip(points)
+    t_end = points[-1][0]; n = int(round(t_end / step))
+    total = [0.0]
+    for i in range(n): total.append(total[-1] + 0.5 * (f(i * step) + f((i + 1) * step)) * step)
+
+    def h(t):
+        x = min(max(t, 0.0), t_end) / step; i = min(n - 1, int(x))
+        return total[i] + (total[i + 1] - total[i]) * (x - i)
+    return h
+
+
 def r3(x): return round(float(x), 3)
 
 
@@ -116,7 +131,9 @@ def key_at(t, c):
         "jnt_mouth": [["left", r3(v["jaw_low"])]],
         "jnt_crown": [["left", r3(v["crown_tip"])], ["move_up", r3(v["crown_hop"])]],
     }
-    for i in range(3): p["jnt_tail_%d" % (i + 1)] = [["left", r3(v["tail"])]]
+    for i in range(3):
+        p["jnt_tail_%d" % (i + 1)] = [["left", r3(v["tail"])]]
+        if abs(v["tail_side"]) > 0.0005: p["jnt_tail_%d" % (i + 1)].append(["up", r3(v["tail_side"] * (0.3, 0.35, 0.35)[i])])   # (302; a clip without it is written as before)
     for i in range(4): p["jnt_sita_%d" % (i + 1)] = [["left", r3(-v["tongue"][i])], ["up", r3(v["tongue_side"] * (0.15, 0.25, 0.3, 0.3)[i])]]
     key = {"t": round(t, 4), "heading": r3(v["heading"]), "pose": p}
     if v["lap"] > 0.001:
@@ -188,12 +205,59 @@ def smash_call():
     return dict(name="btelesa_smash_call", length=length, score=score, markers={"up": t_up, "back": t_back, "last": t_last})
 
 
-CLIPS = [walls_clap, smash_call]
+# ------------------------------------------------------------------------------------------------------------------------------------------------
+# 302 -- THE TORNADOS: he winds himself up and SPINS like a top, whipping up the wind -- and the tornados rise out of the floor as he spins down.
+#   0       .. "whirl" 0.60  the tell: he coils back to his right, squat, then whips round to his LEFT (the way the funnels turn), spun out flat by it,
+#                            arms flung wide, the tongue streaming out and round behind the turn
+#   "whirl" .. end     0.60  the tornados rise (they take 0.6 s): he is at full spin as they break the floor, and spins down as they grow -- two turns in
+#                            all, a jolt to a stop facing Mario again (what trails him swings on round), and into his wait's pose
+# "whirl" is passed THROUGH, mid-spin (the game does not hold him on it): the two stretches are one motion, the marker only keeps the launch on its beat.
+def wind_whirl():
+    COIL = pose(wide=1.08, tall=0.90, front=1.05, pitch=4, rise=-20, len_r=1.15, len_l=1.15, hand_r=1.15, hand_l=1.15, jaw_low=4,
+                tongue=(8, 4, 0, 0), tongue_side=30, tail=6, tail_side=-20, arm_r=(-0.7, 0.0, -0.7), arm_l=(0.45, 0.0, 0.9))
+    # (turning to his left, what hangs off him trails to the right of where it sits: the tongue off his front to his right, his left arm forward,
+    # his right arm back, the tail off his back to his left)
+    SPIN = pose(wide=1.15, tall=0.84, front=1.15, rise=55, len_r=1.7, len_l=1.7, hand_r=1.35, hand_l=1.35, jaw_up=8, jaw_low=6,
+                tongue=(48, 22, 8, 0), tongue_side=-85, tail=22, tail_side=45, crown_hop=6, arm_r=(-1.0, 0.12, -0.35), arm_l=(1.0, 0.12, 0.35))
+    # (the stop: he springs tall, and what trailed him swings on round the way he was turning)
+    STOP = pose(wide=0.93, tall=1.12, front=0.95, rise=22, len_r=1.3, len_l=1.3, hand_r=1.2, hand_l=1.2, jaw_up=10, jaw_low=8,
+                tongue=(16, 8, 2, 0), tongue_side=50, tail=8, tail_side=-30, crown_hop=26, arm_r=(-0.85, 0.2, 0.5), arm_l=(0.85, 0.2, -0.5))
+    R = pose()
+    t_coil, t_full, t_slow, t_stop, t_whirl, length = 0.22, 0.48, 0.68, 0.98, 0.60, 1.20
+    score = [
+        (0.00, pose(lap=1.0)), (0.06, pose(lap=1.0)),
+        (t_coil, mix(R, COIL, 1.0, lap=0.25)),                                # coiled, to his right
+        (0.35, mix(COIL, SPIN, 0.5)),
+        (0.44, mix(COIL, SPIN, 0.9)),                                         # (flung out fast, and eased into it: no snap as it gets there)
+        (t_full + 0.04, SPIN), (t_slow, SPIN),                                # full spin as the tornados break the floor ("whirl" lies in it)
+        (0.84, mix(SPIN, STOP, 0.45, tongue_side=-30)),                       # (the tongue catching him up as he slows)
+        (t_stop + 0.03, STOP),                                                # the jolt
+        (1.11, mix(STOP, R, 0.78)),
+        (length, R),                                                          # ... and his wait's pose, two whole turns on
+    ]
+
+    # his turn, drawn as its rate (degrees a second): back to his right into the coil; up to full spin; held; down to a stop a touch past facing
+    # Mario; back; still. The full spin's rate is whatever makes the whole of it two turns exactly.
+    def turn(top):
+        return turn_from_rate([(0.0, 0), (0.06, 0), (0.14, -470), (t_coil, 0), (t_full, top), (t_slow, top), (t_stop, 0), (t_stop + 0.05, -260),
+                               (t_stop + 0.10, 0), (t_stop + 0.15, 70), (t_stop + 0.20, 0), (length, 0)])
+    lo, hi = 400.0, 4000.0
+    for _ in range(60):
+        top = 0.5 * (lo + hi)
+        if turn(top)(length) < 720.0: lo = top
+        else: hi = top
+    heading = turn(top)
+    return dict(name="btelesa_wind_whirl", length=length, score=score, markers={"whirl": t_whirl},
+                curves={"heading": lambda t: heading(t) if t < length - 1e-6 else 720.0})
+
+
+CLIPS = [walls_clap, smash_call, wind_whirl]
 
 
 def write(make):
     d = make()
     c = curves(d["score"])
+    c.update(d.get("curves", {}))                                             # (302: a part drawn some other way than through the score's poses)
     n = int(round(d["length"] * FPS))
     keys = [key_at(i / FPS, c) for i in range(n + 1)]
     script = {"name": d["name"], "length": d["length"], "fps": FPS, "loop": False, "base_clip": WAIT_CLIP, "base_frame": 0, "quiet_readback": True,

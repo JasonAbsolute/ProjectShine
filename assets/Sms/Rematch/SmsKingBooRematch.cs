@@ -587,6 +587,10 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public Color WindCrownColor = new Color(1f, 0.45f, 0.8f);
     [Export] public float WindTellSeconds = 0.6f, WindWatchSeconds = 0.6f;
     [Export] public string WindClip = "btelesa_laugh", WindSe = "MSD_SE_BS_TELESA_V_LAUGH2";
+    /// <summary>302: HIS OWN CLIP for the wind (a clip of the rematch's own, played by its markers as 300's is): through the tell he coils back and whips
+    /// round like a TOP, spun out flat, arms and tongue streaming (the start .. "whirl", in WindTellSeconds); he is at full spin as the tornados break
+    /// the floor, and spins down to a stop facing Mario as they rise ("whirl" .. the end, in WindWatchSeconds). "" = WindClip looped, as before 302.</summary>
+    [Export] public string WindOwnClip = "btelesa_wind_whirl";
     /// <summary>The tornados (SmsGhostWind's knobs, set here as a template): how many, how far out from the arena's middle they rise (x its radius), how far from
     /// Mario at least, how long they live; how fast they come at him (m/s) and how quickly they can turn (degrees a second); the funnel's height; the wind's reach
     /// about the axis; the fling's speed (the game's throw units: 140 lifts Mario 33 m) and how much of it is up; the grace after a fling.</summary>
@@ -3118,7 +3122,8 @@ public partial class SmsKingBooRematch : Node3D
     private void BeginWind()
     {
         State = Phase.Wind; _windT = 0f; _windWatchT = 0f; _windLaunched = false; _windDone = false; _pulsePhase = 0f; _crownFlashT = 0f; MovesMade++; WindsMade++; Position = _home;
-        PlayClip(WindClip);
+        _windOwn = OwnStretch(WindOwnClip, "", "whirl", WindTellSeconds, through: true);                                                   // 302: the tell: he coils and whips round like a top
+        if (!_windOwn) PlayClip(WindClip);
         if (_sound != null && !string.IsNullOrEmpty(WindSe)) _sound.Play(WindSe);
         SetCrownGlow(WindCrownColor, 0f);
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: WIND {WindsMade} -- the crown glows {WindCrownColor} ({TornadoCount} tornado(s) in {WindTellSeconds:F2} s)");
@@ -3150,11 +3155,15 @@ public partial class SmsKingBooRematch : Node3D
                 w.Finished += () => { if (!IsInstanceValid(this) || IsQueuedForDeletion()) return; int fl = w.Flings; if (_wind == w) _wind = null; _windDone = true; EmitSignal(SignalName.WindDone, fl); };
                 w.Begin(m, fy, _arenaCentre, _arenaRadius);
                 _wind = w; _windLaunched = true;
+                if (_windOwn) { OwnStretch(WindOwnClip, "whirl", "", WindWatchSeconds); WindWhirls++; }                                         // 302: at full spin as they break the floor -- and down to a stop as they rise
                 if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the tornados rise about the arena {_arenaCentre} ({_arenaRadius:F1})");
             }
         }
         else { _windWatchT += dt; if (_windWatchT >= WindWatchSeconds || _windDone) EndWind(); }
     }
+    private bool _windOwn;
+    /// <summary>302, for the drives: how many times his own clip has whirled the tornados up.</summary>
+    public int WindWhirls { get; private set; }
     private void EndWind()
     {
         SetCrownGlow(_crownGlowColor, 0f); _windWatchT = 0f;
@@ -3358,11 +3367,13 @@ public partial class SmsKingBooRematch : Node3D
     // clip is not played straight through: each beat plays the STRETCH of it between two markers, in that beat's time, and holds the stretch's last frame
     // if the beat runs longer. Two markers on the same pose are a loop's two ends: a jump between them is not seen.
     private string OwnClipName(string clip) => OwnLibrary + "/" + clip;
-    private string _ownName = ""; private float _ownEnd = -1f, _ownTarget = -1f;
+    private string _ownName = ""; private float _ownEnd = -1f, _ownTarget = -1f; private bool _ownThrough;
     /// <summary>Plays the clip's stretch from one marker to another in `seconds` (0 = at the clip's own speed), blending in from whatever he was doing if
     /// the clip is not the one on him; "" = the clip's start / its end. False (and nothing done) when he has no such clip -- the caller plays the old one.
-    /// A stretch asked for while he is still short of its start (the last one not through) is not jumped to: he plays on through and makes up the time.</summary>
-    private bool OwnStretch(string clip, string from, string to, float seconds)
+    /// A stretch asked for while he is still short of its start (the last one not through) is not jumped to: he plays on through and makes up the time.
+    /// 302, `through`: the stretch's end is passed THROUGH, mid-motion (a spin's marker) -- he is not held on it, and the stretch that follows on from it
+    /// starts wherever he has got to (a frame's worth past it at most): no stall, no step back. The marker only keeps that beat of the attack on time.</summary>
+    private bool OwnStretch(string clip, string from, string to, float seconds, bool through = false)
     {
         if (string.IsNullOrEmpty(clip) || _anim == null) return false;
         string name = OwnClipName(clip);
@@ -3374,10 +3385,13 @@ public partial class SmsKingBooRematch : Node3D
         float pos = on ? (float)_anim.CurrentAnimationPosition : -1f;
         if (!on) { PlayClip(name); pos = 0f; }                                                 // (the player's blend from the clip he was in)
         else if (!_anim.IsPlaying()) _anim.Play();                                             // held at the last stretch's end: on
-        bool behind = on && _ownName == name && Mathf.Abs(_ownTarget - t0) < 0.002f && pos < t0 - 0.002f;   // (this stretch starts where the last one was going, and he is not there yet)
-        if (!behind && Mathf.Abs(pos - t0) > 0.002f) { _anim.Seek(t0, true); pos = t0; }
+        bool follows = on && _ownName == name && Mathf.Abs(_ownTarget - t0) < 0.002f;           // (this stretch starts where the last one was going ...)
+        bool behind = follows && pos < t0 - 0.002f;                                             // (... and he is not there yet)
+        bool over = follows && _ownThrough && pos > t0 && pos < t1 - 0.002f;                    // (302: ... or he has run on through it, as he was meant to)
+        if (!behind && !over && Mathf.Abs(pos - t0) > 0.002f) { _anim.Seek(t0, true); pos = t0; }
         _anim.SpeedScale = seconds > 0.01f ? Mathf.Clamp(Mathf.Max(0.001f, t1 - pos) / seconds, 0.05f, 8f) : 1f;
-        _ownName = name; _ownTarget = t1; _ownEnd = t1 < len - 0.002f ? t1 : -1f;               // (to the clip's own end: it finishes as any clip does -- OnClipEnd)
+        _ownName = name; _ownTarget = t1; _ownThrough = through;
+        _ownEnd = !through && t1 < len - 0.002f ? t1 : -1f;                                     // (to the clip's own end: it finishes as any clip does -- OnClipEnd)
         OwnStretches++;
         return true;
     }

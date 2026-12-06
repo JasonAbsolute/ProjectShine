@@ -90,9 +90,11 @@ Each attack has one knob that names its clip. Empty it and the attack plays its 
 |---|---|---|---|
 | thunder walls (300) | `btelesa_walls_clap` | `LightningOwnClip` | start .. `wide`: the tell, he swells wide. `wide` .. `set`: the walls stand, he draws back. `set` .. `clap`: they close, he squeezes shut. `clap` .. `open`: the flash and the pause, he springs open (`open` is `wide`'s pose, for the next squeeze). `clap_out` .. end: after the last squeeze, down into his wait. |
 | Sleepy Boo smash (301) | `btelesa_smash_call` | `SmashOwnClip` | start .. `up`: the tell, he rears up tall, arms high, calling them. `up` .. `back`: one Boo comes and he casts it down, then rises again (`back` is `up`'s pose, for the next Boo). `last` .. end: he casts the last Boo down and sinks into his wait. |
+| tornados (302) | `btelesa_wind_whirl` | `WindOwnClip` | start .. `whirl`: the tell, he coils back to his right and whips round to his left like a top, spun out flat, arms and tongue streaming. `whirl` .. end: the tornados rise; he is at full spin as they break the floor and spins down to a stop facing Mario, two turns in all. `whirl` sits in the middle of the spin, so the game passes THROUGH it (he is not held on it): move it to move where in the spin the tornados start. |
 
 `tools/anim/kbattack_curves.py` writes each clip as a few named POSES (how wide, tall and deep he is, his tip and roll, where his arms point,
-his jaw, tongue, tail and crown) and a SCORE (which pose at which second). To change one, edit its poses or its score, then:
+his jaw, tongue, tail and crown) and a SCORE (which pose at which second). A spin's turn is drawn as its RATE instead (degrees a second at a few
+seconds, `turn_from_rate`), so it speeds up and slows down evenly. To change one, edit its poses or its score, then:
 
     python tools/anim/kbattack_curves.py btelesa_walls_clap
     godot --headless -s tools/anim/bake_anim.gd -- res://assets/Sms/Rematch/Anims/btelesa_walls_clap.pose.json res://assets/Sms/Rematch/Anims/btelesa_walls_clap.tres res://models/Eniemes/BossTelesa/btelesa.glb
