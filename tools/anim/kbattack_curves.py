@@ -194,9 +194,11 @@ def walls_clap():
 #                         as the Boo has faded in and starts its dive -- and is up again ("back" is "up"'s pose) for the next
 #   "last" .. end   1.00  the last one: the same cast (from "last", "up"'s pose), then down into his wait's pose through his watch
 def smash_call():
-    UP = pose(wide=0.90, tall=1.18, front=0.96, pitch=-5, rise=85, ahead=-10, len_r=1.7, len_l=1.7, hand_r=1.4, hand_l=1.4,
+    # (307, Jaysonn: "i dont think we need his arms getting so big. otherwise its fine" -- they grew to 1.7 .. 1.9 times their length, the hands
+    # half as big again. His arms now KEEP THEIR OWN SIZE all through: thrown up for the call and down with the cast, as they were)
+    UP = pose(wide=0.90, tall=1.18, front=0.96, pitch=-5, rise=85, ahead=-10,
               jaw_up=14, jaw_low=10, tongue=(6, 4, 0, 0), tail=-10, crown_hop=20, **both((0.45, 0.9, 0.1)))
-    CAST = pose(wide=1.16, tall=0.84, front=1.08, pitch=22, rise=-35, ahead=55, len_r=1.9, len_l=1.9, hand_r=1.5, hand_l=1.5,
+    CAST = pose(wide=1.16, tall=0.84, front=1.08, pitch=22, rise=-35, ahead=55,
                 jaw_up=10, jaw_low=18, tongue=(34, 26, 10, -2), tail=16, **both((0.55, -0.55, 0.65)))
     R = pose()
     t_up, t_back, t_last, length = 0.60, 1.10, 1.25, 2.25
