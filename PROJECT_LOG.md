@@ -18365,3 +18365,50 @@ m/s2, limit 1500). On the GPU (run k) 3 checks, 0 fails: `report299/309_chomp.pn
 (run l) the old laugh plays; with the clap named (run m) the clap passes its 5 checks. Hit in mid-gesture (`cut306.gd`, run i) nothing of it is
 left on him, 4 checks. `kbclips299.gd`: all nine clips' tracks resolve. Regressions: `slot299.gd` (run r) 47 checks, 0 fails;
 `regress297drive.sh` (run f) 124 checks, 0 fails; `drive297.sh` (run i) 226 checks, 0 fails.
+
+### 310 -- the thunder walls, a third time: the jolt -- he is the lightning rod, his tongue out all through (code `bc7e25c`, 2026-12-06 PST)
+
+**Jaysonn** (having played 309's chomp on the PC): "hmmm not having the tounge looks off. lets try the jolt one".
+
+**What**: a third clip of his own for the lightning, `btelesa_walls_jolt`, beside the chomp and the clap. The idea as it was put to him: "He is the
+lightning rod. He stiffens and trembles as the walls close, then each strike snaps him tall and thin with a hard shake." HIS TONGUE HANGS OUT OF
+HIS MOUTH ALL THROUGH IT (the chomp drew it in for the whole attack: that is what looked off).
+- The tell (start .. `wide`): he goes stiff -- drawn up, his arms shot straight out to his sides.
+- The walls stand (`wide` .. `set`): he sinks into a crouch, hunched at Mario, arms clenched down; a slow shiver starts in him.
+- They close (`set` .. `clap`): he crouches deeper (0.85 tall, 1.17 wide) and the shiver QUICKENS to a buzz -- 8 a second as it starts, 15 as
+  they meet, and growing (his roll 1.2 degrees early, 1.9 late) -- his crown rattling on his head, his teeth chattering.
+- They meet (`clap`): the strike. In a tenth of a second he SNAPS tall and thin (1.33 tall, 0.73 wide), rigid, his arms flung up in a V, his
+  mouth torn open, the crown thrown half a metre off his head.
+- The flash (`clap` .. `open`): the hard shake of it, 10 a second, rattling him from side to side (3.5 degrees) and dying away as he comes down
+  stiff again for the next.
+- After the third (`clap_out` .. end): the shake dies away and he lets go, into his wait.
+His arms keep their own size (307).
+THE STRIKE GROWS HIM DOWNWARD. He hangs at the top of the fight's picture with his crown at its edge. The first version shot him up (as a jolt
+would) and the pictures showed his face leave the frame for the strike -- the one moment that has to be seen. Now his head stays where it is and
+his tail end stabs at the floor; tall, his 8 m of tongue hangs the longer, so it is lifted off its hang just far enough to clear the floor (1.5 m
+at its lowest) and no further: flung out at Mario it is all but out of sight from where he stands.
+THE SHAKES ARE SIZED BY THE FRAME. The first version's (7 degrees of roll, 12 a second) threw the tongue's end about 2 m to a side, most of that
+in a single frame at 60 a second (its pull read 12789 m/s2): he would have been in two places at once, not shaking. His top now goes 0.45 m to a
+side, under half a metre a frame, and the tongue is swung back against his roll so that it wags under him instead of whipping.
+THE SAME FIVE MARKERS at the same seconds as the clap and the chomp, so the game's hooks and the walls' timing are untouched: `LightningOwnClip`
+names which clip plays. It now names the jolt; `btelesa_walls_chomp` and `btelesa_walls_clap` are kept beside it while the walls are worked out;
+empty it for the old laugh, as before 300. The game jumps from `clap` to `clap_out` in mid-strike, so what leads up to `clap_out` in the clip is
+`clap`'s own lead-up over again: he goes through the two at the same speed.
+The drive (`attack300.gd`), for a jolt: per squeeze how low he crouches, his tremble (how often his roll turns back, how far early and late), how
+tall and thin the strike has him and when, the shake after it; all through, whether his tongue is out (its own length, how far its tip hangs
+below his mouth). For any of the three clips: the loop ends read off the clip itself (`open` against `wide`, `clap_out` against `clap`), and a
+jump between markers is judged against his own fastest ordinary frame (a jump made in mid-blow carries a point as far as the blow does). The
+jolt's own pulls (3300 .. 4400 m/s2 on the last runs: it is made of blows) are held to 8000, the hand-over to his wait still to 1500.
+FOUND, NOT CHANGED: the fireballs' pop check (303) sits at its 1500 limit and went over it on both of today's runs (a hand 1910, the crown 1529);
+its clip is as he judged it. The chomp's readings are the same before and after the drive's changes (1178 / 900 / 934), so the reading itself
+has not moved.
+
+**Verified**: Mac build 0 errors. `attack300.gd` lightning headless (run y) 7 checks, 0 fails -- each of the three squeezes: crouched 0.85 tall
+and 1.17 wide as the walls closed, his roll turning back 18 or 19 times (1.1 .. 1.2 degrees in the first third of their way in, 1.9 in the last);
+1.26 .. 1.28 tall as they met, tallest (1.33 tall, 0.73 wide) 0.06 s after the meeting; the shake after it 3.5 degrees, turning back 8 times. His
+tongue never drawn in (1.00 of its own length), its tip hanging 5.0 m below his mouth at the least (7.1 m in his wait), 1.5 m over the floor at
+its lowest. The clip's loop ends differ by 0.000 degrees. On the GPU (run t; q and s were the two earlier versions) 5 checks, 0 fails, a strike
+read at 30 pictures a second: `report299/310_jolt.png` (the chomp above, the jolt below), `report299/310_jolt_fight.png` (the fight's own
+camera). With the knob empty (run v) the old laugh plays; with the chomp (run z) or the clap (run x) named each passes its 6 checks. Hit in
+mid-gesture (`cut306.gd`, run j) nothing of it is left on him, 4 checks. `kbclips299.gd`: all ten clips' tracks resolve. Regressions:
+`slot299.gd` (run s) 47 checks, 0 fails; `regress297drive.sh` (run g) 124 checks, 0 fails; `drive297.sh` (run j) 226 checks, 0 fails.
