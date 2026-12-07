@@ -18334,3 +18334,34 @@ camera straight behind him, and the stick is his again; the same dive with `Hard
 on, as before 308 (the bug, reproduced); a jump as the show cuts in (0.73 m off, in the air): 8 checks; steering all the way down (9.84 m off, turned
 130 degrees, sprinting): 8 checks. On the GPU (runs p1, p4; p3 with no input as the reference): `report299/308_intro_spot_b.png`. Regressions:
 `regress297drive.sh` (run e) 124 checks, 0 fails; `drive297.sh` (run h) 226 checks, 0 fails; `slot299.gd` (run q) 47 checks, 0 fails.
+
+### 309 -- the thunder walls, again: the chomp -- the walls are King Boo's jaws (code `ca02fa0`, 2026-12-06 PST)
+
+**Jaysonn** (judging the seven gestures): "the thunder clap one and boolousses attack i think should be redone ... for thunder wall we need to work
+shop it". Three ideas were put to him (the chomp, a whip-crack of the tongue, a jolt). His pick: "lets see the chomp".
+
+**What**: a new clip of his own for the lightning, `btelesa_walls_chomp`, beside 300's `btelesa_walls_clap`. THE WALLS ARE HIS JAWS: two walls close
+on Mario, and so does his mouth.
+- The tell (start .. `wide`): his tongue is drawn up into his mouth (306's way) and his jaws part into a great gape, drawn back from Mario.
+- The walls stand (`wide` .. `set`): he draws back further, the jaws at their widest -- 92 degrees apart (his wait hangs them 39).
+- They close (`set` .. `clap`): the jaws come down with them, slowly, shaking with the strain (as 306's breath trembles), and SNAP shut as the
+  walls meet -- the last half of the way in under a tenth of a second -- all of him thrown 2.2 m forward into the bite, squashed flat and wide,
+  the arms swung down with it.
+- The flash (`clap` .. `open`): the clack of it (the crown jumps on his head), held shut a moment, and the jaws spring open for the next.
+- After the third (`clap_out` .. end): his mouth falls open and the tongue lolls back out, into his wait.
+His arms keep their own size (307). The bite goes back and forth, at Mario; the smash's cast is the one that goes up and down.
+THE SAME FIVE MARKERS at the same seconds as the clap, so the game's hooks and the walls' timing are untouched: `LightningOwnClip` names which
+clip plays. It now names the chomp; name `btelesa_walls_clap` there for 300's clap (kept, to compare); empty it for the old laugh, as before 300.
+The generator (`tools/anim/kbattack_curves.py`, `walls_chomp()`): three poses (the gape, the widest, the bite) and a score, the shake laid over
+the score; keyed at 60 a second. The other clips come out of it byte for byte as they were.
+The drive (`attack300.gd`) reads his two jaw joints every frame for a chomp: how far apart they are as the walls stand, half way in and as they
+meet, how far he is thrown forward, and when the mouth is tightest shut. `A300_CLIP=<name>` plays another clip of his own for a run (the clap
+beside the chomp).
+
+**Verified**: Mac build 0 errors. `attack300.gd` lightning headless (run j) 5 checks, 0 fails -- each of the three squeezes: jaws 92 degrees apart
+as the walls stood, 79 .. 80 with the walls half way in, -8 .. -10 as they met (shut), thrown 2.2 .. 2.3 m forward, tightest shut 0.06 .. 0.07 s
+after the meeting; his own clip on him from the start to the wait; the tongue 1.8 m over the floor at its lowest; no pop (the hardest pull 1178
+m/s2, limit 1500). On the GPU (run k) 3 checks, 0 fails: `report299/309_chomp.png` (the clap above, run n; the chomp below). With the knob empty
+(run l) the old laugh plays; with the clap named (run m) the clap passes its 5 checks. Hit in mid-gesture (`cut306.gd`, run i) nothing of it is
+left on him, 4 checks. `kbclips299.gd`: all nine clips' tracks resolve. Regressions: `slot299.gd` (run r) 47 checks, 0 fails;
+`regress297drive.sh` (run f) 124 checks, 0 fails; `drive297.sh` (run i) 226 checks, 0 fails.
