@@ -577,6 +577,28 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public float VolleySpacing = 0.4f, VolleyLobHeight = 9f, VolleyScatter = 5f, VolleyAimedWithin = 1f, VolleyBlastRadius = 3.5f, VolleyBlastHeight = 1.6f;
     [Export] public bool VolleyDud = false;
     [Export] public float VolleyDudSeconds = 6f, VolleyDudMinFromMario = 2.5f;
+    [ExportGroup("The fight (311): the Bomb Boo RING")]
+    /// <summary>311 (Jaysonn, of the volley: "i wanna redo it since its too easy to dodge" ... "king boo teleports to the middle that spits 6 of them out
+    /// around him to give an AOE type feel"): his Bomb Boo attack is a RING. He vanishes and arrives over the MIDDLE of the arena (his teleport), rears
+    /// back, and turns a full circle spitting lit Bomb Boos, a turn's share apart; they land in a ring around him and blast in the order he spat them.
+    /// Off = the volley as it was before 311 (VolleyCount of them lobbed at Mario from where he stands). A copy never makes the ring (it spits the
+    /// old volley, when CopyVolley lets it); a copy waiting near the middle is sent to another spot as he comes, and should one be BUSY there (in an
+    /// attack of its own) he picks another move this time, so two of him never stand in one place.</summary>
+    [Export] public bool VolleyRing = true;
+    /// <summary>The ring: how many Bomb Boos; the seconds between them (he turns as he spits, easing into the turn and out of it: the whole turn
+    /// takes RingCount + 1 times RingSpacing); how high over his mouth they lob, metres (lower = down sooner: 2 is about 1.4 s in the air, 9 -- the
+    /// old volley's -- 2.25 s); each blast's reach on the floor, metres (the old volley's is 3.5), and how high it reaches, metres: Mario's feet
+    /// higher than that are over it. 4 = NO standing jump is over it (his full jump tops out near 3.5 m): the ring is got out of, not jumped. 2.5 =
+    /// a full jump is over it for some 0.4 s of its arc. 1.6 (the old volley's) = a hop is, for 0.6 s.</summary>
+    [Export(PropertyHint.Range, "3,12,1")] public int RingCount = 6;
+    [Export] public float RingSpacing = 0.18f, RingLobHeight = 2f, RingBlastRadius = 5.5f, RingBlastHeight = 4f;
+    /// <summary>Where the ring lands. RingAtMario ON: at MARIO's distance from King Boo as the first Boo leaves, the first Boo coming down on Mario --
+    /// so wherever Mario stands he is under one and has to move in toward King Boo or out; never nearer than RingMinRadius (closer than the blast's
+    /// reach, the blasts cover the middle too: standing under him is no shelter) nor further than RingMaxRadius, metres (19.5 keeps the whole of a
+    /// 5.5 m blast on the stone, whose edge is 25 m out). OFF: always RingRadius from him (a ring Mario can learn to stand clear of), the first Boo
+    /// toward Mario all the same.</summary>
+    [Export] public bool RingAtMario = true;
+    [Export] public float RingRadius = 12f, RingMinRadius = 5f, RingMaxRadius = 19.5f;
     [ExportGroup("The fight (201): the AMBUSH from below")]
     /// <summary>201 (Jaysonn: "lets do 1" -- the ambush from below): he SINKS where he stands (the hide clip, the fade, his poof -- AmbushSinkSeconds) and his glow
     /// POOL (the rise's glow and wisps, AmbushPoolSize m across) HUNTS Mario across the stone for AmbushHuntSeconds -- sliding toward his feet at AmbushHuntSpeed,
@@ -2086,7 +2108,7 @@ public partial class SmsKingBooRematch : Node3D
                 }
                 if (TeleportAfterHit)                                                                               // 178: the "reset" -- away to another spot, a full gap there
                 {
-                    _afterHit = true; _moveIsLick = false; State = Phase.Vanish; _fadeT = 0f; MovesMade++;
+                    _afterHit = true; _moveIsLick = false; _moveIsRing = false; State = Phase.Vanish; _fadeT = 0f; MovesMade++;
                     if (!string.IsNullOrEmpty(TeleportClip)) PlayClip(TeleportClip);
                     if (_sound != null && !string.IsNullOrEmpty(VanishSe)) _sound.Play(VanishSe);
                     if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the hurt is over{(IsCopy ? "" : $", {Hp} hit point(s) left")} -- vanishes to another spot");
@@ -2528,7 +2550,7 @@ public partial class SmsKingBooRematch : Node3D
         SetOpacity(_opacitySolid); Rotation = new Vector3(0f, _yaw, 0f); Position = _home; SetCrownGlow(_crownGlowColor, 0f);   // SetCrownGlow puts the crown's opacity back
         if (CopyMockTeleports)                                                                                          // 178's reset: off to another spot, a full gap there
         {
-            _afterHit = true; _moveIsLick = false; State = Phase.Vanish; _fadeT = 0f; MovesMade++;
+            _afterHit = true; _moveIsLick = false; _moveIsRing = false; State = Phase.Vanish; _fadeT = 0f; MovesMade++;
             if (!string.IsNullOrEmpty(TeleportClip)) PlayClip(TeleportClip);
             if (_sound != null && !string.IsNullOrEmpty(VanishSe)) _sound.Play(VanishSe);
             if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the mock is over -- vanishes to another spot");
@@ -2616,8 +2638,14 @@ public partial class SmsKingBooRematch : Node3D
     private void StartMove(bool? lick = null)
     {
         if (M() == null) { _gapT = 0.5f; return; }
+        _moveIsRing = false;                                                                                              // (311: a new move: no ring's hop is under way)
         Move pick = lick.HasValue ? (lick.Value ? Move.Lick : Move.Hop) : PickMove();
         if (!lick.HasValue && SlotFirstDue) pick = Move.SlotThrow;                                                        // 285: his first move, every fight
+        if (pick == Move.Volley && VolleyRing && !IsCopy && !MiddleFree())                                                // 311: the ring is made over the middle -- a copy busy there: another move this time
+        {
+            for (int i = 0; i < 8 && pick == Move.Volley; i++) pick = PickMove();
+            if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the arena's middle is taken by a copy at work -- no ring now: {pick}{(pick == Move.Volley ? " all the same (nothing else to pick): the volley where he stands" : "")}");
+        }
         LastMove = pick;
         if (pick == Move.SlotThrow) { BeginSlotThrow(); return; }
         if (pick == Move.Smash) { BeginSmash(); return; }
@@ -2949,10 +2977,16 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>200: the Bomb Boo VOLLEY, where he stands: the crown yellow through the tell as the spit clip rears, then the thrust (the clip held at it) and
     /// VolleyCount lit Bomb Boos SPAT out of the mouth (SmsBooVolley, on its own: the lob, the marks, the blasts, the dud); VolleyWatchSeconds after the last
     /// leaves, the wait (the Boos come down on their own). The Boos are the supply's scene under the supply's parent, so they are cleared with the field.</summary>
-    private void BeginVolley()
+    /// <remarks>311: with VolleyRing it is the RING, made from over the arena's middle -- he teleports there first (BeginRingHop: the move is counted as
+    /// he vanishes) and this is called again as he arrives (<paramref name="arrived"/>); already on the middle, it begins at once. With a copy busy
+    /// on the middle (MiddleFree) it is the old volley, where he stands.</remarks>
+    private void BeginVolley(bool arrived = false)
     {
-        State = Phase.Volley; _volleyT = 0f; _volleyWatchT = 0f; _volleyLaunched = false; _volleySpat = false; _volleyClipHeld = false; _pulsePhase = 0f; _crownFlashT = 0f; MovesMade++; VolleysMade++; Position = _home;
-        _volleySpitsSeen = 0;
+        bool ring = VolleyRing && !IsCopy && (arrived || MiddleFree());
+        if (ring && !arrived && Flat(GlobalPosition, _arenaCentre) > 1.5f) { BeginRingHop(); return; }
+        State = Phase.Volley; _volleyT = 0f; _volleyWatchT = 0f; _volleyLaunched = false; _volleySpat = false; _volleyClipHeld = false; _pulsePhase = 0f; _crownFlashT = 0f; VolleysMade++; Position = _home;
+        if (!arrived) MovesMade++;
+        _volleySpitsSeen = 0; _ringNow = ring; _ringTurning = false;
         _volleyOwn = OwnStretch(VolleyOwnClip, "", "spit", VolleyTellSeconds);                                                              // 304: the tell: he rears back, blown up full, and thrusts -- landing as the first Boo leaves
         if (!_volleyOwn)
         {
@@ -2966,7 +3000,7 @@ public partial class SmsKingBooRematch : Node3D
     private void VolleyTick(float dt)
     {
         _volleyT += dt;
-        FaceTick(dt);
+        if (_ringTurning) RingTurnTick(dt); else FaceTick(dt);                                                                              // 311: through the ring's spit he turns, a Boo out each share of it
         _crownFlashT -= dt;
         if (_volleyT < CrownFlashSeconds || _crownFlashT > 0f) SetCrownGlow(VolleyCrownColor, 1.8f);
         else
@@ -2985,7 +3019,22 @@ public partial class SmsKingBooRematch : Node3D
                 foreach (Node n in GetTree().CurrentScene?.FindChildren("*", "", true, false) ?? new Godot.Collections.Array<Node>()) if (n is SmsBombBooSpawner s) { supply = s; break; }
                 PackedScene scene = supply?.BombBooScene ?? (ResourceLoader.Exists("res://assets/Sms/Rematch/BombBoo.tscn") ? GD.Load<PackedScene>("res://assets/Sms/Rematch/BombBoo.tscn") : null);
                 Node parent = supply?.GetParent() ?? GetTree().CurrentScene ?? GetParent();
-                var v = new SmsBooVolley { Name = $"BooVolley{VolleysMade}", DebugPrint = DebugPrint, Count = VolleyCount, Spacing = VolleySpacing / ThrowSpeedScale, LobHeight = VolleyLobHeight, Scatter = VolleyScatter, AimedWithin = VolleyAimedWithin, BlastRadius = VolleyBlastRadius, BlastHeight = VolleyBlastHeight, Dud = VolleyDud, DudSeconds = VolleyDudSeconds, DudMinFromMario = VolleyDudMinFromMario };
+                bool ring = _ringNow;
+                var v = new SmsBooVolley { Name = $"BooVolley{VolleysMade}", DebugPrint = DebugPrint, Count = ring ? RingN : VolleyCount, Spacing = (ring ? RingSpacing : VolleySpacing) / ThrowSpeedScale, LobHeight = ring ? RingLobHeight : VolleyLobHeight, Scatter = VolleyScatter, AimedWithin = VolleyAimedWithin, BlastRadius = ring ? RingBlastRadius : VolleyBlastRadius, BlastHeight = ring ? RingBlastHeight : VolleyBlastHeight, Dud = !ring && VolleyDud, DudSeconds = VolleyDudSeconds, DudMinFromMario = VolleyDudMinFromMario };
+                if (ring)                                                                                                                   // 311: the ring -- about him, at Mario's distance, its first Boo at Mario; he turns from facing him
+                {
+                    Vector3 c = GlobalPosition, d = m.GlobalPosition - c; d.Y = 0f; float dist = d.Length();
+                    float yaw0 = dist > 0.5f ? MathF.Atan2(d.X, d.Z) : _yaw;
+                    float r = RingAtMario ? Mathf.Clamp(dist, Mathf.Max(1f, RingMinRadius), Mathf.Max(Mathf.Max(1f, RingMinRadius), RingMaxRadius)) : Mathf.Max(1f, RingRadius);
+                    v.Ring = true; v.RingCentre = c; v.RingRadius = r; v.RingYaw = yaw0;
+                    v.BlastFxScale = Mathf.Max(1f, RingBlastRadius / 3.5f);                                                                 // (the Boo's explosion is sized for the volley's 3.5 m)
+                    v.BlastShakeScale = 0.7f;                                                                                               // (a ring's blasts come one on another: each one's shake a little less)
+                    // (his facing trails a running Mario by some degrees: he is NOT snapped onto Mario's bearing here -- the turn starts from where he
+                    // faces and takes the difference up as it goes, to end facing where the first Boo went)
+                    _ringYaw0 = _yaw; _ringExtra = Mathf.Wrap(yaw0 - _yaw, -MathF.PI, MathF.PI); _ringSpinT = 0f; _ringTurning = true;
+                    RingsMade++; RingRadiusUsed = r; RingYawUsed = yaw0;
+                    if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the RING -- {RingN} Bomb Boos {r:F1} m about him at {c} (Mario {dist:F1} m off{(RingAtMario ? "" : ", the ring's own radius")}), the first at {Mathf.RadToDeg(yaw0):F0} degrees, turning left {RingTurnSeconds:F2} s; each blast {RingBlastRadius:F1} m wide, {RingBlastHeight:F1} m high");
+                }
                 (GetTree().CurrentScene ?? GetParent()).AddChild(v);
                 float fy = FloorUnder(m.GlobalPosition); if (float.IsNaN(fy)) fy = m.GlobalPosition.Y;
                 v.Spat += n => { if (!IsInstanceValid(this) || IsQueuedForDeletion()) return; _volleySpat = true; _crownFlashT = CrownFlashSeconds * 0.7f; VolleyDudBoo = v.DudBoo; EmitSignal(SignalName.VolleySpat, n); };
@@ -3005,13 +3054,74 @@ public partial class SmsKingBooRematch : Node3D
             if (_volleyOwn && v != null && v.SpatCount > _volleySpitsSeen) VolleySpit(v);                                              // 304: another Boo has left his mouth
             if (v != null && v.State == SmsBooVolley.Phase.Spitting) { }                                                               // the clip held through the spit
             else if (_volleyClipHeld && _anim != null) { _anim.Play(); _volleyClipHeld = false; }                                  // the spit over: the clip runs on
-            if (_volleySpat) { _volleyWatchT += dt; if (_volleyWatchT >= VolleyWatchSeconds) EndVolley(); }
+            if (_volleySpat) { _volleyWatchT += dt; if (_volleyWatchT >= VolleyWatchSeconds && !_ringTurning) EndVolley(); }   // (311: nor before the ring's turn has come to rest -- a slow ring's last share outlasts the watch)
             else if (v == null) EndVolley();
         }
     }
     private bool _volleyOwn; private int _volleySpitsSeen;
+    private bool _moveIsRing, _ringNow, _ringTurning; private float _ringYaw0, _ringExtra, _ringSpinT;                                            // 311
     /// <summary>304, for the drives: how many Bomb Boos his own clip has spat.</summary>
     public int VolleySpits { get; private set; }
+    /// <summary>311, for the drives: the rings made; the last one's radius (metres from him) and the way its first Boo went (radians, as his yaw);
+    /// whether he is in the ring's turn now.</summary>
+    public int RingsMade { get; private set; }
+    public float RingRadiusUsed { get; private set; }
+    public float RingYawUsed { get; private set; }
+    public bool RingTurning => _ringTurning;
+    /// <summary>311: the spot over the arena's MIDDLE (the ring's): his own height over the floor found there (his home, should no floor be found).</summary>
+    private Vector3 MiddleSpot()
+    {
+        Vector3 p = _arenaCentre; float fy = FloorUnder(p);
+        if (float.IsNaN(fy)) return _home;
+        _floorAtSpot = fy; p.Y = fy + _hoverOverFloor; return p;
+    }
+    /// <summary>311: the ring's teleport -- he vanishes where he stands (as for any hop) to arrive over the arena's middle, where the ring begins
+    /// (BeginVolley, arrived). The middle is his from now for the others' spot picking, and a copy waiting on it is sent off to another spot.</summary>
+    private void BeginRingHop()
+    {
+        _moveIsLick = false; _moveIsRing = true; AbortLick();
+        _dest = MiddleSpot();
+        State = Phase.Vanish; _fadeT = 0f; MovesMade++;                                                    // (first: from here SpotNow is the middle, so a copy sent off below picks a spot clear of it)
+        foreach (var c in Copies)
+            if (c != null && c != this && IsInstanceValid(c) && c.State == Phase.Wait && Flat(c.GlobalPosition, _dest) < SpotMinFromBoos) c.StartMove(false);
+        if (!string.IsNullOrEmpty(TeleportClip)) PlayClip(TeleportClip);
+        if (_sound != null && !string.IsNullOrEmpty(VanishSe)) _sound.Play(VanishSe);
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: vanishes from {GlobalPosition} for the Bomb Boo RING, to the arena's middle {_dest}");
+    }
+    /// <summary>311: whether the arena's middle is his to take for the ring -- no copy of him BUSY within SpotMinFromBoos of it (in an attack of its
+    /// own, arriving there, or tumbling from a hit). One only waiting there does not count (BeginRingHop sends it to another spot), nor one vanishing
+    /// (it picks its next spot clear of him).</summary>
+    private bool MiddleFree()
+    {
+        foreach (var c in Copies)
+        {
+            if (c == null || c == this || !IsInstanceValid(c)) continue;
+            if (c.State == Phase.Gone || c.State == Phase.Hidden || c.State == Phase.Wait || c.State == Phase.Vanish) continue;
+            if (Flat(c.SpotNow, _arenaCentre) < SpotMinFromBoos) return false;
+        }
+        return true;
+    }
+    /// <summary>311: the ring's Boos (RingCount, kept to 2 .. 16) and how long its turn takes: a Boo's spacing a share, and one more for the last
+    /// share's slowing.</summary>
+    private int RingN => Mathf.Clamp(RingCount, 2, 16);
+    private float RingPer => Mathf.Max(0.05f, RingSpacing / ThrowSpeedScale);
+    private float RingTurnSeconds => (RingN + 1) * RingPer;
+    /// <summary>311: the ring's turn -- from facing Mario as the first Boo leaves, round to his LEFT a turn's share a Boo, so each leaves his mouth
+    /// toward its own place on the ring; one whole turn, and he faces where the first Boo went. He EASES into it and out of it (a turn begun and
+    /// ended at full rate is a snap): from rest up to the turn's rate through the first share -- there as the second Boo leaves -- that rate held a
+    /// share a Boo to the last, then slowing evenly to rest through the last share, which takes two spacings for it. Facing Mario as it begins, his
+    /// heading is exact as each Boo leaves; trailing a Mario who runs round him (his facing follows at TurnSpeed), he is not snapped onto him: the
+    /// degrees he is short (_ringExtra) are taken up evenly through the turn, so the first Boos leave a little off his mouth's line, the last on it.</summary>
+    private void RingTurnTick(float dt)
+    {
+        _ringSpinT += dt;
+        int n = RingN; float per = RingPer, share = MathF.Tau / n, t = _ringSpinT, last = (n - 1) * per, turn;
+        if (t < per) { float s = t / per; turn = share * s * s * (2f - s); }                               // the first share: 2 s^2 - s^3 -- from rest, the turn's rate at its end
+        else if (t < last) turn = share * (t / per);                                                       // a share a Boo
+        else { float s = Mathf.Min(1f, (t - last) / (2f * per)); turn = (n - 1) * share + share * s * (2f - s); }   // the last share: 2 s - s^2 -- the turn's rate at its start, rest at its end
+        _yaw = _ringYaw0 + turn + _ringExtra * (turn / MathF.Tau); Rotation = new Vector3(0f, _yaw, 0f);   // (and what he was short of Mario's bearing as it began, taken up evenly through the turn)
+        if (t >= last + 2f * per) { _ringTurning = false; _yaw = _ringYaw0 + _ringExtra; }
+    }
     /// <summary>304: a Bomb Boo has left his mouth on the thrust that landed with it: he goes back, fills, and thrusts for the next -- landing as it
     /// leaves ("spit" .. "again", in the Boos' own spacing) -- or comes down into his wait after the last ("last" .. the end, through his watch). The
     /// first is called as the volley begins (its first Boo leaves at once), as the fireballs' first kick is, so his clip and the volley count the same
@@ -3020,18 +3130,19 @@ public partial class SmsKingBooRematch : Node3D
     {
         _volleySpitsSeen++;
         if (_volleySpitsSeen >= v.Count) OwnStretch(VolleyOwnClip, "last", "", VolleyWatchSeconds);
-        else OwnStretch(VolleyOwnClip, "spit", "again", v.Spacing);
+        else if (!_ringNow) OwnStretch(VolleyOwnClip, "spit", "again", v.Spacing);                                                          // (311: through the ring he HOLDS the thrust -- "spit"'s pose -- as he turns, the Boos out of it one by one)
         VolleySpits++;
     }
     private void EndVolley()
     {
+        _ringTurning = false; _ringNow = false;
         SetCrownGlow(_crownGlowColor, 0f); _volleyWatchT = 0f;
         if (_volleyClipHeld && _anim != null) { _anim.Play(); _volleyClipHeld = false; }
         _volley = null;   // the Boos come down on their own
         EnterWait(NextGap());
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: back to the wait after the volley ({VolleyHits} hit{(VolleyHits == 1 ? "" : "s")} so far), the next move in {_gapT:F1} s");
     }
-    private void AbortVolley() { if (_volley != null && IsInstanceValid(_volley)) _volley.Cancel(); _volley = null; if (_volleyClipHeld && _anim != null) { _anim.Play(); _volleyClipHeld = false; } SetCrownGlow(_crownGlowColor, 0f); }
+    private void AbortVolley() { _ringTurning = false; _ringNow = false; if (_volley != null && IsInstanceValid(_volley)) _volley.Cancel(); _volley = null; if (_volleyClipHeld && _anim != null) { _anim.Play(); _volleyClipHeld = false; } SetCrownGlow(_crownGlowColor, 0f); }
     /// <summary>201: the AMBUSH from below -- he sinks where he stands, his glow pool hunts Mario across the stone, stops and flares, and he erupts there with a shock ring.
     /// The rise's own effects (181/182: the glow and wisps, the appear clip's leap, the floor burst, the kick, the stars) carry it; the pool is the rise's glow, moved.</summary>
     private void BeginAmbush()
@@ -3805,7 +3916,7 @@ public partial class SmsKingBooRematch : Node3D
                     if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the copy is gone");
                     QueueFree(); return;
                 }
-                ArriveAt(_moveIsLick ? LickSpot() : RandomSpot());
+                ArriveAt(_moveIsRing ? MiddleSpot() : _moveIsLick ? LickSpot() : RandomSpot());                 // 311: the ring's hop is to the arena's middle
             }
         }
         else if (State == Phase.Arrive)
@@ -3819,6 +3930,7 @@ public partial class SmsKingBooRematch : Node3D
             {
                 Position = _dest;
                 if (_moveIsLick) BeginLick();
+                else if (_moveIsRing) { _moveIsRing = false; BeginVolley(true); }                              // 311: over the middle: the ring begins
                 else { EnterWait(NextGap() * (_afterHit ? 1f : 0.5f)); _afterHit = false; if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: waits at the new spot, the next move in {_gapT:F1} s"); }   // 178: the full gap after a hit's teleport
             }
         }

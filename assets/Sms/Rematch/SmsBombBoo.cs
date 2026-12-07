@@ -305,6 +305,8 @@ public partial class SmsBombBoo : Node3D
     public float BlastRadius => _lobBlastR;
     public float DudFuseLeft => _dudFuse;
     public float LobMarkRadius { get; private set; }
+    /// <summary>311: how far out in the mark's picture (hamonring3_flat) its ring is brightest, as a share of the way from the middle to the picture's edge.</summary>
+    public const float LobMarkRingAt = 0.8f;
     public Vector3 LobVelocity => _lobVel;
     public static int FloorBlasts, FloorBlastHits, Lobs, Duds;
     private Vector3 _lobVel; private float _lobT, _lobTumble, _lobBlastR, _lobBlastH, _dudFuse; private bool _lobDud; private MeshInstance3D _lobMark; private StandardMaterial3D _lobMarkMat; private GpuParticles3D _lobTrail;
@@ -1047,7 +1049,9 @@ public partial class SmsBombBoo : Node3D
         LobMarkRadius = dud ? BodyReach * 1.3f : _lobBlastR;
         var tex = SmsFireballs.Tex("hamonring3_flat");
         _lobMarkMat = new StandardMaterial3D { Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BlendMode = BaseMaterial3D.BlendModeEnum.Add, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled, DisableReceiveShadows = true, AlbedoTexture = tex, AlbedoColor = LobMarkColor };
-        _lobMark = new MeshInstance3D { Name = "LobMark", TopLevel = true, Mesh = new QuadMesh { Size = Vector2.One * (LobMarkRadius * 2f) }, MaterialOverride = _lobMarkMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        // 311: the ring in the mark's picture is brightest LobMarkRingAt of the way out to the picture's edge, so the quad is that much wider than the mark:
+        // the bright line lies ON the blast's edge (it lay 0.8 of the way out to it before -- the blast reached a fifth past its own mark)
+        _lobMark = new MeshInstance3D { Name = "LobMark", TopLevel = true, Mesh = new QuadMesh { Size = Vector2.One * (LobMarkRadius * 2f / LobMarkRingAt) }, MaterialOverride = _lobMarkMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_lobMark); _lobMark.GlobalPosition = new Vector3(target.X, target.Y + 0.08f, target.Z); _lobMark.Rotation = new Vector3(-MathF.PI / 2f, 0f, 0f);
         if (LobTrail)
         {
