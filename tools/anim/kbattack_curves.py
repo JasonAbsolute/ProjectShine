@@ -187,6 +187,65 @@ def walls_clap():
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------
+# 309 -- THE THUNDER WALLS, AGAIN: THE CHOMP. Jaysonn, of 300's clap: "the thunder clap one ... should be redone ... for thunder wall we need to work
+# shop it", and of the ideas put to him: "lets see the chomp". THE WALLS ARE HIS JAWS: two walls close on Mario, and so does his mouth.
+# The same beats and the same five markers as 300's clip, so the game plays either (LightningOwnClip names which):
+#   0     .. "wide"  0.50  the tell: his tongue is drawn up into his mouth and his jaws part into a great GAPE, drawn back from Mario
+#   "wide" .. "set"  0.45  a wall stands on each side of Mario (the warning): he draws back further, the jaws at their widest
+#   "set" .. "clap"  0.75  the walls close: his jaws come down WITH them -- slowly, shaking with the strain -- and SNAP shut as they meet, the whole
+#                          of him thrown forward into the bite
+#   "clap" .. "open" 0.35  the flash, the pause: the clack of it (his crown jumps on his head), held shut a moment, then the jaws spring open again --
+#                          "open" is the same pose as "wide", so the next bite starts from there
+#   "clap_out" .. end 0.45 after the last bite: from the bite (the same pose as "clap") his mouth falls open and the tongue lolls back out, into his
+#                          wait's pose as the wait takes over
+# His arms keep their own size (307: "i dont think we need his arms getting so big"). The bite goes BACK AND FORTH, at Mario -- the smash's cast is the
+# one that goes up and down. Keyed at 60 a second: the snap is a tenth of a second long.
+def walls_chomp():
+    IN = (-30, 16, 6, 0)          # the tongue's joints while it is drawn in (306's: its root turned so that it comes out along his front)
+    GAPE = pose(wide=1.03, tall=1.08, front=1.02, pitch=5, rise=14, ahead=-36, jaw_up=24, jaw_low=14, tongue=IN, tongue_len=0.05,
+                tail=-8, crown_hop=4, **both((0.85, 0.5, 0.15)))
+    WIDEST = pose(wide=1.0, tall=1.14, front=1.03, pitch=7, rise=24, ahead=-66, jaw_up=32, jaw_low=22, tongue=IN, tongue_len=0.05,
+                  tail=-14, crown_hop=8, **both((0.75, 0.72, -0.1)))
+    # (shut: the lower jaw 50 degrees up from where his wait hangs it -- the casino spit's own shut mouth -- and all of him thrown at Mario behind it)
+    BITE = pose(wide=1.14, tall=0.92, front=1.05, pitch=15, rise=-12, ahead=105, jaw_up=-2, jaw_low=-50, tongue=IN, tongue_len=0.05,
+                tail=18, crown_tip=8, **both((0.72, -0.4, 0.6)))
+    R = pose()
+    t_wide, t_set, t_clap, t_open, t_out, length = 0.50, 0.95, 1.70, 2.05, 2.20, 2.65
+    score = [
+        (0.00, pose(lap=1.0)), (0.06, pose(lap=1.0)),
+        (0.24, mix(R, GAPE, 0.42, lap=0.3, tongue_len=0.72)),                 # the jaws part, the tongue starting up into his mouth (gently: the game is still fading in from his wait)
+        (0.40, mix(R, GAPE, 0.90, tongue_len=0.14)),
+        (t_wide, GAPE),                                                       # the gape
+        (t_set, WIDEST),                                                      # the walls stand: back further, the jaws at their widest
+        (t_set + 0.35, mix(WIDEST, BITE, 0.09)),                              # they close: the jaws come down with them, slowly ...
+        (t_set + 0.60, mix(WIDEST, BITE, 0.22)),
+        (t_clap - 0.07, mix(WIDEST, BITE, 0.52)),                             # ... and SNAP
+        (t_clap, BITE),                                                       # shut as they meet
+        (t_clap + 0.06, mix(BITE, GAPE, -0.05, crown_hop=22)),                # the clack of it: a touch further, the crown jumping on his head
+        (t_clap + 0.15, mix(BITE, GAPE, 0.03)),                               # held shut through the flash ...
+        (t_clap + 0.27, mix(BITE, GAPE, 0.82)),                               # ... and the jaws spring open again
+        (t_open, GAPE), (t_open + 0.06, GAPE),                                # (held a moment past the marker: a frame over it shows nothing)
+        (t_out - 0.02, BITE), (t_out, BITE),                                  # (nothing plays "open" .. "clap_out": the game jumps)
+        (t_out + 0.06, mix(BITE, GAPE, -0.05, crown_hop=22)),
+        (t_out + 0.16, mix(BITE, R, 0.10, tongue_len=0.10)),
+        (t_out + 0.31, mix(BITE, R, 0.72, tongue_len=0.66)),                  # the last one: his mouth falls open, the tongue lolling back out ...
+        (length, R),                                                          # ... and he is his wait's pose as the clip ends
+    ]
+    base = curves(score)
+    # the strain: his jaws shake as they come down with the walls (none as the walls stand, most just before the snap, none in it)
+    strain = pchip([(0.0, 0), (t_set, 0), (t_set + 0.30, 0.8), (t_clap - 0.16, 1.0), (t_clap - 0.06, 0), (length, 0)])
+
+    def shake(amount, hz, phase=0.0): return lambda t: amount * strain(t) * math.sin(2.0 * math.pi * hz * (t - t_set) + phase)
+
+    def add(part, f): return lambda t: base[part](t) + f(t)
+
+    chomp = {"jaw_up": add("jaw_up", shake(2.5, 13.0)), "jaw_low": add("jaw_low", shake(2.0, 13.0, 0.9)), "roll": add("roll", shake(0.9, 13.0, 2.0)),
+             "crown_tip": add("crown_tip", shake(3.0, 13.0, 1.4))}
+    return dict(name="btelesa_walls_chomp", length=length, score=score, curves=chomp, fps=60,
+                markers={"wide": t_wide, "set": t_set, "clap": t_clap, "open": t_open, "clap_out": t_out})
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------------------
 # 301 -- THE SLEEPY BOO SMASH: he rears up, calling them down out of the dark, and CASTS each one at Mario.
 # (He is back in his wait a second after the last one is out -- before most of them land -- so his body goes with their coming, not their landing.)
 #   0    .. "up"    0.60  the tell: he rears up TALL, arms thrown up, mouth wide: the call
@@ -471,7 +530,7 @@ def breath_blow():
     return dict(name="btelesa_breath_blow", length=length, score=score, markers={"blow": t_blow, "spent": t_spent}, curves=blow, fps=60)
 
 
-CLIPS = [walls_clap, smash_call, wind_whirl, fire_pop, boo_spit, ring_stir, breath_blow]
+CLIPS = [walls_clap, walls_chomp, smash_call, wind_whirl, fire_pop, boo_spit, ring_stir, breath_blow]
 
 
 def write(make):

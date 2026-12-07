@@ -466,10 +466,13 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public float LightningTellSeconds = 0.5f, LightningWatchSeconds = 0.3f;
     [Export] public string LightningClip = "btelesa_laugh", LightningSe = "MSD_SE_BS_TELESA_V_LAUGH2";
     /// <summary>300 (Jaysonn, of the attacks whose body does not do them: "do them all and then i can judge them"): HIS OWN CLIP for the lightning, a clip of
-    /// the rematch's own (the scene's Clips player): he swells WIDE as the walls stand and CLAPS himself shut as they close -- each stretch of the clip
-    /// (between its markers "wide", "set", "clap", "open", "clap_out") played for as long as that beat of the walls lasts, so his body shuts as they meet
-    /// whatever the walls' knobs say. "" = LightningClip looped through the attack, as before 300.</summary>
-    [Export] public string LightningOwnClip = "btelesa_walls_clap";
+    /// the rematch's own (the scene's Clips player), each stretch of it (between its markers "wide", "set", "clap", "open", "clap_out") played for as long
+    /// as that beat of the walls lasts, so his body shuts as they meet whatever the walls' knobs say.
+    /// 309 (Jaysonn, of 300's clap: "should be redone ... we need to work shop it", then "lets see the chomp"): "btelesa_walls_chomp" -- THE WALLS ARE HIS
+    /// JAWS: his tongue drawn in, his jaws gape as the walls stand, come down with them as they close and SNAP shut as they meet, the whole of him thrown
+    /// forward into the bite; three bites, then his tongue lolls back out. "btelesa_walls_clap" = 300's (he swells wide and claps himself shut; kept
+    /// beside it while the walls are worked out). Any clip with those five markers plays here. "" = LightningClip looped through the attack, as before 300.</summary>
+    [Export] public string LightningOwnClip = "btelesa_walls_chomp";
     /// <summary>The walls: each one's length, height, how far apart they start, how fast each closes; the squeezes: how many, the tell before each closes,
     /// the pause after each, the axis's turn between them. 185 (Jaysonn: "I want the thunder walls to be jump-over-able more easily, but make them longer"):
     /// WallHeight 5 -> 2.2 (a held jump's apex is 3.03 m, his feet over a 2.2 m wall for 0.37 s of it; 5 m took a spin or triple jump), WallLength 10 -> 18
@@ -2719,7 +2722,7 @@ public partial class SmsKingBooRematch : Node3D
     {
         State = Phase.Lightning; _lightningT = 0f; _lightningWatchT = 0f; _lightningLaunched = false; _lightningDone = false; _pulsePhase = 0f; _crownFlashT = 0f; MovesMade++; LightningsMade++; Position = _home;
         _lightningBeat = -1;
-        _lightningOwn = OwnStretch(LightningOwnClip, "", "wide", LightningTellSeconds);                                                  // 300: the tell: he swells wide
+        _lightningOwn = OwnStretch(LightningOwnClip, "", "wide", LightningTellSeconds);                                                  // 300: the tell (the clap swells wide; 309's chomp gapes)
         if (!_lightningOwn) PlayClip(LightningClip);
         if (_sound != null && !string.IsNullOrEmpty(LightningSe)) _sound.Play(LightningSe);
         SetCrownGlow(LightningCrownColor, 0f);
@@ -2764,7 +2767,7 @@ public partial class SmsKingBooRematch : Node3D
                 switch (_lightning.State)
                 {
                     case SmsGhostLightning.Phase.Warn: OwnStretch(LightningOwnClip, "wide", "set", WarnSeconds); break;                                              // they stand: he draws back
-                    case SmsGhostLightning.Phase.Close: OwnStretch(LightningOwnClip, "set", "clap", WallGap / Mathf.Max(0.1f, 2f * WallSpeed)); break;             // they close: he claps shut
+                    case SmsGhostLightning.Phase.Close: OwnStretch(LightningOwnClip, "set", "clap", WallGap / Mathf.Max(0.1f, 2f * WallSpeed)); break;             // they close: he shuts as they meet (the clap; 309: the bite)
                     case SmsGhostLightning.Phase.Meet:
                         if (_lightning.Squeeze < SqueezeCount) OwnStretch(LightningOwnClip, "clap", "open", 0.15f + SqueezePause);                                   // the flash and the pause: open again
                         else OwnStretch(LightningOwnClip, "clap_out", "", 0.15f + LightningWatchSeconds);                                                              // the last one: down into his wait's pose by the time the wait takes over
