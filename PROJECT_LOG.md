@@ -18280,3 +18280,18 @@ fails each; with its knob emptied (runs s1 .. s7): 2 checks, 0 fails each -- the
 (hit mid-gesture; the seven and the slot machine's swing, runs a .. h): 4 checks, 0 fails each. `slot299.gd` (run p): 47 checks, 0 fails.
 `kbclips299.gd`: the eight clips' tracks all found on his rig (36 of 36 each; the swing 34 of 34). `regress297drive.sh` (run d): 124 checks, 0
 fails. `drive297.sh` on the GPU (run g): 226 checks, 0 fails.
+
+### 307 -- the Sleepy Boo smash: King Boo's arms keep their own size (code `05d2ae8`, 2026-12-06 PST)
+
+**Jaysonn** (having played the seven): "ok the thunder clap one and boolousses attack i think should be redone. otherwsie the ohters look good! for
+boolousses attack i dont think we need his arms getting so big. otherwise its fine. then for thunder wall we need to work shop it".
+
+**What**: 301's clip grew his arms as he called the Boos down -- 1.7 times their length as he reared up, 1.9 as he cast, the hands half as big
+again. They now keep their own size all through `btelesa_smash_call`: thrown up for the call and down with each cast, as they were. Nothing else in
+the clip is changed (the same poses, the markers `up` / `back` / `last`, the timing), so the game plays it as it did. `smash_call()` in
+`tools/anim/kbattack_curves.py` no longer sets the arms' length or the hands' size; the other six clips come out of the generator byte for byte the
+same. (The thunder walls are to be worked out with him: not touched here.)
+
+**Verified**: `attack300.gd` smash, headless (run a4): 5 checks, 0 fails -- 3 casts, 1.20 tall to 0.84 at the bottom of each, 0.24 .. 0.28 s after
+each Boo; his tongue 1.7 m over the floor at its lowest; the hardest pull 1146 m/s2 (the hands 913, from 1412 with the long arms; limit 1500). On
+the GPU (run b3): 3 checks, 0 fails. Sheets: `report299/307_smash_arms.png` (301's arms over these), `shots300/a300b3_zoom.png`.
