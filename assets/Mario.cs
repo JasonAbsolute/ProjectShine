@@ -18104,6 +18104,25 @@ public partial class Mario : CharacterBody3D
         f = f.Normalized(); lastFacingDirection = f; SmsLatchFace(f, 2);
         if (armature != null) armature.Rotation = armature.Rotation with { Y = BaseYawFromDir(f) };
     }
+    /// <summary>308: a cutscene PUTS HIM ON ITS MARK (the rematch intro's hard-set spot, SmsRematchIntro): standing at the point, facing the way given, his
+    /// velocity zeroed, the ride he was on dropped, whatever he was doing ended (a dive, a belly slide, a jump -- the lock that follows freezes the state
+    /// machine where it stands, so it is stood at idle first), the game camera behind him again. SmsCarryTo without the TAKEN voice. Call it on the frame
+    /// the cutscene's own camera cuts in (the cut hides the move); the caller holds the controls (CameraLocked) from here.
+    /// What he was doing may have left an effect RUNNING that only the state loop's own end of frame switches off -- the belly slide's smoke, the wall
+    /// slide's dust, the grounded spin's sparks -- and the lock skips that: they are switched off here (the smoke otherwise pours out of him all
+    /// through the cutscene: a white cloud behind his head in the look-about, seen in 308's first pictures).</summary>
+    public void SmsPutOnMark(Vector3 at, Vector3 face)
+    {
+        GlobalPosition = at;
+        velocity = Vector3.Zero; Velocity = Vector3.Zero;
+        _smsRideBody = null; _smsRideApplied = false; _smsRideShift = Vector3.Zero;
+        SmsDemoFace(face);
+        stateOfMario = MarioState.idle; SetMarioState(MarioState.idle);
+        if (_smsSlipSmoke != null) _smsSlipSmoke.Active = false;
+        if (_smsWallSlideDust != null) _smsWallSlideDust.Active = false;
+        if (footSparks != null) footSparks.Emitting = false;
+        SmsCameraWarpBehind();
+    }
 
     /// <summary>The body's half height off its first CollisionShape3D (his fruit are centred RigidBody3Ds; the game's object origin is its
     /// ground point), else half the game's hit height.</summary>

@@ -38,6 +38,10 @@ using System;
 /// his battle stance lets not make him bob up and down so much"): the camera GLIDES from the look-about's shot of his face out to the side stand-off view
 /// (StandoffGlideSeconds, 1.2 s; 0 = the cut as it was) -- it leaves as he jumps into the stance and settles as King Boo bursts out; and the stance's loop is a
 /// light, slow bounce with the feet on the floor (the hop is gone; tools/anim/stance_curves.py, BOB). The beats and the music's cue are untouched.
+/// Pass 308 (Jaysonn: "in the intro we need mario to be set in the same spot. i just dove during the fall and everything was moved forward. we need that to be
+/// a hardset position rather then it playing wehere mario is"): the show was staged on wherever he landed, facing however he landed -- a dive in the fall
+/// moved the snatch, King Boo's rise and every camera with him. It is staged on ONE SPOT now, the floor under the MarioSpawn marker facing the marker's way:
+/// on the frame the show's camera cuts in he is put there standing if he is anywhere else (HardSetSpot). The fall itself is still the player's.
 /// </summary>
 public partial class SmsRematchIntro : Node
 {
@@ -162,6 +166,23 @@ public partial class SmsRematchIntro : Node
     [Export] public bool Snatch = true;
     [Export] public NodePath SnatchPath = "../FluddSnatch";
     [Export] public float SnatchDelay = 0.8f;
+    [ExportGroup("The hard-set spot (308)")]
+    /// <summary>308 (Jaysonn: "in the intro we need mario to be set in the same spot. i just dove during the fall and everything was moved forward. we need that to
+    /// be a hardset position rather then it playing wehere mario is"): the intro's show -- the snatch, the look-about, King Boo's rise, every camera -- is staged
+    /// on ONE SPOT: the floor under the MarioSpawn marker, facing the way the marker faces, whatever the player did in the fall. As the show begins, on the very
+    /// frame its camera cuts in (the cut hides it), Mario is put there standing if he is anywhere else or doing anything else -- a dive, a belly slide, a jump,
+    /// turned about. A player who touches nothing lands on the spot anyway and is not touched. Off = the show plays where he is, as before 308.</summary>
+    [Export] public bool HardSetSpot = true;
+    /// <summary>308: how far off the spot (metres) he may stand and be left alone. A fall with no input lands him on it to the millimetre.</summary>
+    [Export(PropertyHint.Range, "0,0.5,0.005")] public float HardSetSlack = 0.02f;
+    /// <summary>308, for the drives: the spot (where his node is when he stands on it); how far from it he was as the show began (metres across the floor;
+    /// -1 = no show yet), how far off its facing (degrees) and what he was doing; whether he was PUT on it (false: he stood on it already, untouched).</summary>
+    public Vector3 HardSetAt { get; private set; }
+    public float HardSetMoved { get; private set; } = -1f;
+    public float HardSetTurned { get; private set; }
+    public string HardSetFound { get; private set; } = "";
+    public bool HardSetPlaced { get; private set; }
+    private Vector3 _spot, _spotFace = Vector3.Forward; private bool _spotKnown; private float _standOver = float.NaN;
     [ExportGroup("")]
     [Export] public bool DebugPrint;
 
@@ -248,6 +269,9 @@ public partial class SmsRematchIntro : Node
             if (_landedAt < 0f && _mario != null && IsInstanceValid(_mario) && _mario.IsOnFloor())
             {
                 _landedAt = _sinceReveal;
+                Vector3 lp = _mario.GlobalPosition;                                                                   // 308: how high his node rides over the floor he stands on (for the spot)
+                float? under = _floor?.FloorYUnder(lp.X, lp.Z, lp.Y + 100f, 400f, Exclude());
+                if (under.HasValue && Mathf.Abs(lp.Y - under.Value) < 3f) _standOver = lp.Y - under.Value;
                 if (_boo != null && !_boo.BossMusicStarted) { _boo.MusicCue(SmsKingBooRematch.BossMusicCues.Landing, "the landing"); if (_boo.BossMusicStarted) _earlyCueAt = _t; }   // 293: an early cue
             }
             // 292: the snatch comes first -- SnatchDelay after the landing; a fall off the edge is the 157 timeout as before (the prop goes down with him)
@@ -270,6 +294,7 @@ public partial class SmsRematchIntro : Node
     private void BeginSnatch()
     {
         _snatchRan = true; State = Phase.Snatch;
+        PutOnSpot();                                                                                              // 308: the show's spot, on the frame its camera cuts in
         _snatch.Finished += OnSnatchFinished;
         _snatch.Begin(_mario, _prop, Flat(_mario.SmsFacingDir()));
         if (_boo != null && !_boo.BossMusicStarted) { _boo.MusicCue(SmsKingBooRematch.BossMusicCues.Snatch, "the Boos appear"); if (_boo.BossMusicStarted) _earlyCueAt = _t; }   // 293: an early cue
@@ -284,6 +309,32 @@ public partial class SmsRematchIntro : Node
         SpawnBoo();
     }
 
+    // ---- 308: the hard-set spot ----------------------------------------------------------------------------------------------------------------
+    /// <summary>The show begins (its camera cuts in on this frame): Mario ON THE SPOT -- put there, stood up and squared to the marker's facing if he is anywhere
+    /// else or doing anything else; left alone, untouched, if he already stands on it (a fall with no input lands him there).</summary>
+    private void PutOnSpot()
+    {
+        if (!HardSetSpot || !_spotKnown || _mario == null || !IsInstanceValid(_mario)) return;
+        Vector3 mp = _mario.GlobalPosition, vel = _mario.Velocity, facing = Flat(_mario.SmsFacingDir());
+        float? fy = _floor?.FloorYUnder(_spot.X, _spot.Z, _spot.Y + 100f, 400f, Exclude()) ?? FloorY;
+        float y = fy.HasValue && !float.IsNaN(_standOver) ? fy.Value + _standOver : mp.Y;                    // (no floor read under the marker: his own height)
+        Vector3 at = new Vector3(_spot.X, y, _spot.Z);
+        HardSetAt = at;
+        HardSetMoved = new Vector2(mp.X - at.X, mp.Z - at.Z).Length();
+        HardSetTurned = Mathf.RadToDeg(MathF.Acos(Mathf.Clamp(facing.Dot(_spotFace), -1f, 1f)));
+        bool onFloor = _mario.IsOnFloor();
+        HardSetFound = $"{_mario.stateOfMario}{(onFloor ? "" : ", in the air")}";
+        bool stands = onFloor && _mario.stateOfMario == Mario.MarioState.idle && new Vector2(vel.X, vel.Z).Length() < 0.2f && Mathf.Abs(mp.Y - at.Y) < 0.05f;
+        if (stands && HardSetMoved <= HardSetSlack && HardSetTurned <= 1f)
+        {
+            if (DebugPrint) GD.Print($"[SMS rematch intro] the spot {at}: he stands on it already ({HardSetMoved:F3} m off, {HardSetTurned:F1} degrees) -- not touched");
+            return;
+        }
+        _mario.SmsPutOnMark(at, _spotFace);
+        HardSetPlaced = true;
+        if (DebugPrint) GD.Print($"[SMS rematch intro] HARD-SET: he was {HardSetMoved:F2} m off the spot, turned {HardSetTurned:F0} degrees from its facing, {HardSetFound} -- put on {at} standing, on the show's cut");
+    }
+
     // ---- 174: the cutscene ---------------------------------------------------------------------------------------------------------------------
     private static Vector3 Flat(Vector3 v) { v.Y = 0f; return v.LengthSquared() > 1e-6f ? v.Normalized() : Vector3.Forward; }
     private static float Yaw(Vector3 dir) => MathF.Atan2(dir.X, dir.Z);
@@ -292,6 +343,7 @@ public partial class SmsRematchIntro : Node
     private void BeginCutscene()
     {
         _cutsceneRan = true; State = Phase.LookAbout; _cut = 0f; _looks = 0;
+        if (!_snatchRan) PutOnSpot();                                                                        // 308: no snatch before it -- this is the show's first cut
         _mario.CameraLocked = true;
         Vector3 mp = _mario.GlobalPosition, landed = Flat(_mario.SmsFacingDir());
         // where he will surface: toward the BooSpawn marker, SurfaceDistance out (or at the marker), over the floor there
@@ -480,6 +532,7 @@ public partial class SmsRematchIntro : Node
     {
         if (State == Phase.Falling || State == Phase.Spawned || State == Phase.Done) return;
         Transform3D spawn = _marioSpawn != null ? _marioSpawn.GlobalTransform : _mario.GlobalTransform;
+        _spot = spawn.Origin; _spotFace = Flat(-spawn.Basis.Z); _spotKnown = true;                              // 308: the show's spot -- the floor under the marker, the way it faces (what the reveal faces him)
         FloorY = _floor?.FloorYUnder(spawn.Origin.X, spawn.Origin.Z, spawn.Origin.Y + 100f, 400f, Exclude());   // not Mario himself (he waits at his marker)
         if (!FloorY.HasValue && _floor != null && !float.IsNaN(_floor.TopY)) FloorY = _floor.TopY;
         if (FloorY.HasValue) spawn.Origin = new Vector3(spawn.Origin.X, FloorY.Value + FallHeight, spawn.Origin.Z);
