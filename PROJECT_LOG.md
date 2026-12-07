@@ -18295,3 +18295,42 @@ same. (The thunder walls are to be worked out with him: not touched here.)
 **Verified**: `attack300.gd` smash, headless (run a4): 5 checks, 0 fails -- 3 casts, 1.20 tall to 0.84 at the bottom of each, 0.24 .. 0.28 s after
 each Boo; his tongue 1.7 m over the floor at its lowest; the hardest pull 1146 m/s2 (the hands 913, from 1412 with the long arms; limit 1500). On
 the GPU (run b3): 3 checks, 0 fails. Sheets: `report299/307_smash_arms.png` (301's arms over these), `shots300/a300b3_zoom.png`.
+
+### 308 -- the rematch intro plays on a hard-set spot, whatever the player did in the fall (code `6727d29`, 2026-12-06 PST)
+
+**Jaysonn** (playing on the PC): "ok one other bug is in the intro we need mario to be set in the same spot. i just dove during the fall and everything
+was moved forward. we need that to be a hardset position rather then it playing wehere mario is".
+
+**What**: the intro's show was staged on wherever Mario landed, facing however he landed. The snatch took his place as it began (`_marioAt`), and the
+look-about, King Boo's rise (`SurfaceDistance` 12 m in front of him toward the BooSpawn marker) and every camera followed from there. He has the
+controls from the reveal to `SnatchDelay` (0.8 s) after the landing, and a dive in the fall carries him 22 m -- from his marker at z 10 to the far
+side of the arena. The show went with him: King Boo rose 12 m "in front" of a Mario who was past him, the look-about's camera stood in his slide's
+smoke, the fight began with the camera in King Boo's face.
+THE SHOW IS STAGED ON ONE SPOT NOW: the floor under the MarioSpawn marker, facing the way the marker faces (what the reveal faces him).
+- `SmsRematchIntro.PutOnSpot()`, called as the show begins (the snatch; the look-about when there is no snatch) on the very frame its camera cuts
+  in, so the cut hides it: Mario is put on the spot standing if he is anywhere else or doing anything else -- a dive, a belly slide, a jump, turned
+  about. A player who touches nothing lands on the spot anyway (0.0000 m off, in his idle) and is NOT touched: the intro is then what it was.
+  The fall itself is still the player's.
+- `Mario.SmsPutOnMark(at, face)`: the placing. Position, facing, velocity zeroed, the ride dropped, STOOD AT IDLE, the game camera behind him.
+  The idle matters: a cutscene's lock (`CameraLocked`) freezes the state machine where it stands, so left in the slide he came out of the cutscene
+  still in it and his stance was not held (`SmsHoldDemoClipUntilInput` wants the idle).
+THE PICTURES FOUND ONE MORE. The first fixed run had a white cloud behind his head in the look-about and a puff at his feet in the stand-off: the
+belly slide's SMOKE (`_smsSlipSmoke.Active`) is switched off by the state loop's own end of frame (`EndFrame:`), which the lock skips -- it poured out
+of him all through the cutscene. `SmsPutOnMark` switches off what only that end of frame does: the slide's smoke, the wall slide's dust, the
+grounded spin's sparks. (Headless would not have shown it; the drive now reads the smoke's flag.)
+Knobs (the intro node, "The hard-set spot (308)"): `HardSetSpot` (off = the show plays where he is, as before 308), `HardSetSlack` (how far off the
+spot he may stand and be left alone, 2 cm).
+TRIED AND DROPPED: also taking his controls for the fall with the game's disabled pad (`Mario.SmsDisablePad`, topped up every frame). A dead pad
+RELEASES B every tick, but Godot's `IsActionJustPressed` stays true for the tick of a press even when the action is released in it (4.x, unless the
+legacy setting is on): the dive got through, 18 m of it. So the red coin switch's dead pad (pass 109 / 114) does not stop a dive either -- found, not
+changed here.
+The drive, `intro308.gd` (the REAL path: the stick and the buttons pressed through Godot's Input in the fall, as a pad would): none / dive / steer /
+jump, and `HARDSET=0` for the show as it was.
+
+**Verified**: Mac build 0 errors. `intro308.gd` headless (runs h1 .. h5), 0 fails each -- no input: 7 checks, he lands 0.0000 m from the spot and is
+not touched; a dive (the stick forward, B): 8 checks, 22.11 m off and belly-sliding as the show began, put on the spot on the cut (0.000 m, 0.0
+degrees, idle, the smoke off), King Boo surfaced at (0, -2) as a clean run has him, the fight starts with him on the spot holding his stance and the
+camera straight behind him, and the stick is his again; the same dive with `HardSetSpot` off: 6 checks, the show staged 22.11 m away with the smoke
+on, as before 308 (the bug, reproduced); a jump as the show cuts in (0.73 m off, in the air): 8 checks; steering all the way down (9.84 m off, turned
+130 degrees, sprinting): 8 checks. On the GPU (runs p1, p4; p3 with no input as the reference): `report299/308_intro_spot_b.png`. Regressions:
+`regress297drive.sh` (run e) 124 checks, 0 fails; `drive297.sh` (run h) 226 checks, 0 fails; `slot299.gd` (run q) 47 checks, 0 fails.
