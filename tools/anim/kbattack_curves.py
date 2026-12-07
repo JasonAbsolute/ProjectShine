@@ -246,6 +246,101 @@ def walls_chomp():
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------
+# 310 -- THE THUNDER WALLS, A THIRD TIME: THE JOLT. Jaysonn, of 309's chomp: "hmmm not having the tounge looks off. lets try the jolt one".
+# HE IS THE LIGHTNING ROD: the charge builds in him as the walls close on Mario, and each strike goes through him. His TONGUE IS OUT all through.
+# The same beats and the same five markers as 300's and 309's clips, so the game plays any of the three (LightningOwnClip names which):
+#   0     .. "wide"  0.50  the tell: he goes STIFF -- drawn up, his arms shot straight out to his sides, the tail up
+#   "wide" .. "set"  0.45  a wall stands on each side of Mario (the warning): he sinks into a crouch, hunched at Mario, his arms clenched down --
+#                          the charge starts in him: a slow shiver
+#   "set" .. "clap"  0.75  the walls close: the charge builds -- he crouches deeper, the shiver quickening to a buzz, his crown rattling on his
+#                          head -- and as the walls MEET the strike goes down through him: he SNAPS tall and thin, rigid, his arms flung up in
+#                          a V, his tail end stabbing at the floor, his mouth torn open, the crown thrown off his head
+#   "clap" .. "open" 0.35  the flash, the pause: the hard shake of it, rattling him from side to side, dying away as he comes down stiff again --
+#                          "open" is the same pose as "wide", so the next one starts from there
+#   "clap_out" .. end 0.45 after the last strike: from the strike (the same pose as "clap") the shake dies away and he lets go, into his wait's pose
+# His arms keep their own size (307). Keyed at 60 a second: the snap is a tenth of a second long, the shakes up to 15 a second.
+def walls_jolt():
+    TENSE = pose(wide=0.95, tall=1.06, front=0.98, pitch=-1, rise=2, ahead=-8, jaw_up=2, jaw_low=-4, tongue=(6, 3, 0, 0), tail=8, crown_hop=3,
+                 **both((1.0, 0.22, 0.05)))
+    CHARGE = pose(wide=1.13, tall=0.89, front=1.04, pitch=6, rise=-22, ahead=-22, jaw_up=-2, jaw_low=-12, tongue=(5, 3, 1, 0), tail=-10,
+                  crown_tip=4, **both((0.8, -0.38, 0.38)))
+    FULL = pose(wide=1.20, tall=0.83, front=1.07, pitch=8, rise=-34, ahead=-30, jaw_up=-3, jaw_low=-15, tongue=(6, 3, 1, 0), tail=-14,
+                crown_tip=6, **both((0.78, -0.48, 0.42)))
+    # (the strike goes DOWN through him: he hangs at the top of the fight's picture, his crown at its edge, so what he grows by he grows downward --
+    # his head stays in sight and his tail end stabs at the floor. Tall, his 8 m of tongue hangs the longer: it is lifted off its hang far enough to
+    # clear the floor and no further -- flung out at Mario it is all but out of sight from where he stands, and "not having the tounge looks off")
+    # (his arms' aim is squeezed with his girth and stretched with his height: aimed a little above level they stand out at 45 degrees, a V)
+    STRIKE = pose(wide=0.77, tall=1.28, front=0.97, pitch=-4, rise=-70, ahead=16, jaw_up=14, jaw_low=16, tongue=(42, 6, 0, -3), tail=24,
+                  crown_hop=38, crown_tip=-8, **both((1.0, 0.62, -0.05)))
+    R = pose()
+    t_wide, t_set, t_clap, t_open, t_out, length = 0.50, 0.95, 1.70, 2.05, 2.20, 2.65
+    score = [
+        (0.00, pose(lap=1.0)), (0.06, pose(lap=1.0)),
+        (0.26, mix(R, TENSE, 0.45, lap=0.3)),                                 # he starts to stiffen (gently: the game is still fading in from his wait)
+        (0.42, mix(R, TENSE, 0.94)),
+        (t_wide, TENSE),                                                      # stiff
+        (t_wide + 0.25, mix(TENSE, CHARGE, 0.62)),                            # the walls stand: he sinks into the crouch
+        (t_set, CHARGE),
+        (t_set + 0.45, mix(CHARGE, FULL, 0.7)),                               # they close: deeper ...
+        (t_clap - 0.10, FULL),                                                # ... the deepest a beat before they meet
+        (t_clap - 0.04, mix(FULL, STRIKE, 0.38)),                             # the strike, up through him
+        (t_clap, STRIKE),                                                     # tall and thin as they meet
+        (t_clap + 0.05, mix(STRIKE, FULL, -0.05)),                            # (the top of it: a touch further)
+        (t_clap + 0.14, STRIKE),                                              # rigid in the flash, rattling ...
+        (t_clap + 0.25, mix(STRIKE, TENSE, 0.55)),                            # ... and down stiff again as it dies away
+        (t_open, TENSE), (t_open + 0.04, TENSE),                              # (held a moment past the marker: a frame over it shows nothing)
+        # (nothing plays "open" .. "clap_out": the game jumps from "clap" to "clap_out" -- in mid-strike, so what leads up to "clap_out" here is
+        # "clap"'s own lead-up over again: he goes through the two markers at the same speed, and the last strike is the other two's)
+        (t_out - 0.10, FULL), (t_out - 0.04, mix(FULL, STRIKE, 0.38)), (t_out, STRIKE),
+        (t_out + 0.05, mix(STRIKE, FULL, -0.05)),
+        (t_out + 0.16, STRIKE),
+        (t_out + 0.30, mix(STRIKE, R, 0.62)),                                 # the last one: he lets go ...
+        (length, R),                                                          # ... and is his wait's pose as the clip ends
+    ]
+    base = curves(score)
+    # the charge's tremble: none as he stiffens, a shiver as the walls stand, most just before the strike, none in the snap -- and QUICKENING all
+    # the way (8 a second as it starts, 15 as the walls meet), so it is seen to build
+    charge = pchip([(0.0, 0), (t_wide, 0), (t_wide + 0.20, 0.2), (t_set, 0.34), (t_clap - 0.14, 1.0), (t_clap - 0.03, 0), (length, 0)])
+
+    def shakes(t):                                                            # how many of them have gone by (the rate rising evenly, 8 to 15)
+        x = min(max(t - t_wide, 0.0), t_clap - t_wide)
+        return 8.0 * x + (15.0 - 8.0) * x * x / (2.0 * (t_clap - t_wide))
+
+    def tremble(amount, phase=0.0): return lambda t: amount * charge(t) * math.sin(2.0 * math.pi * shakes(t) + phase)
+
+    # the strike's shake: all at once and dying away, 10 a second (five whole shakes lie between "clap" and "clap_out", so the two start alike).
+    # A shake is sized by how far it throws a point in ONE FRAME: his top goes 0.45 m to a side here, under half a metre a frame at its fastest --
+    # further, at 60 frames a second, and he is in two places at once instead of shaking
+    def dying(t0, t1): return [(t0, 0), (t0 + 0.035, 1.0), (t0 + 0.14, 0.62), (t0 + 0.26, 0.24), (t1, 0)]
+    struck = pchip([(0.0, 0)] + dying(t_clap, t_open) + dying(t_out, t_out + 0.40) + [(length, 0)])
+
+    def rattle(amount, phase=0.0): return lambda t: amount * struck(t) * math.sin(2.0 * math.pi * 10.0 * (t - t_clap) + phase)
+
+    def two(f, g): return lambda t: f(t) + g(t)
+
+    def plus(part, *offsets): return lambda t: tuple(a + f(t) for a, f in zip(base[part](t), offsets))
+
+    def add(part, f): return lambda t: base[part](t) + f(t)
+
+    nil = lambda t: 0.0
+    # (his roll swings the tongue's end furthest of all, hung 8 m under him: the tongue is swung back against it -- the opposite sign -- so that it
+    # quivers and wags under him instead of whipping)
+    jolt = {
+        "roll": add("roll", two(tremble(2.0), rattle(4.0))),
+        "aside": add("aside", two(tremble(3.0, 0.5), rattle(10.0, 0.4))),
+        "crown_tip": add("crown_tip", two(tremble(5.0, 1.4), rattle(9.0, 1.1))),
+        "tail": add("tail", tremble(3.0, 2.1)),
+        "tail_side": add("tail_side", rattle(12.0, -0.9)),
+        "tongue_side": add("tongue_side", two(tremble(-1.2), rattle(-1.5))),
+        "jaw_low": add("jaw_low", tremble(1.2, 0.9)),
+        "arm_r": plus("arm_r", nil, two(tremble(0.06, 0.6), rattle(0.10, -0.5)), nil),
+        "arm_l": plus("arm_l", nil, two(tremble(0.06, 0.6), rattle(-0.10, -0.5)), nil),
+    }
+    return dict(name="btelesa_walls_jolt", length=length, score=score, curves=jolt, fps=60,
+                markers={"wide": t_wide, "set": t_set, "clap": t_clap, "open": t_open, "clap_out": t_out})
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------------------
 # 301 -- THE SLEEPY BOO SMASH: he rears up, calling them down out of the dark, and CASTS each one at Mario.
 # (He is back in his wait a second after the last one is out -- before most of them land -- so his body goes with their coming, not their landing.)
 #   0    .. "up"    0.60  the tell: he rears up TALL, arms thrown up, mouth wide: the call
@@ -530,7 +625,7 @@ def breath_blow():
     return dict(name="btelesa_breath_blow", length=length, score=score, markers={"blow": t_blow, "spent": t_spent}, curves=blow, fps=60)
 
 
-CLIPS = [walls_clap, walls_chomp, smash_call, wind_whirl, fire_pop, boo_spit, ring_stir, breath_blow]
+CLIPS = [walls_clap, walls_chomp, walls_jolt, smash_call, wind_whirl, fire_pop, boo_spit, ring_stir, breath_blow]
 
 
 def write(make):
