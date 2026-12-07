@@ -18412,3 +18412,84 @@ read at 30 pictures a second: `report299/310_jolt.png` (the chomp above, the jol
 camera). With the knob empty (run v) the old laugh plays; with the chomp (run z) or the clap (run x) named each passes its 6 checks. Hit in
 mid-gesture (`cut306.gd`, run j) nothing of it is left on him, 4 checks. `kbclips299.gd`: all ten clips' tracks resolve. Regressions:
 `slot299.gd` (run s) 47 checks, 0 fails; `regress297drive.sh` (run g) 124 checks, 0 fails; `drive297.sh` (run j) 226 checks, 0 fails.
+
+### 311 -- the Bomb Boo attack redone: the RING -- he teleports to the arena's middle and spits six out all round him (code `6463d23`, 2026-12-07 PST)
+
+**Jaysonn**: "ok i think we should redo the boo bomb attack. what are some ideas you have? i wanna redo it since its too easy to dodge need ideas";
+then, his own idea over the five put to him: "i think i want one where king boo teleports to the middle that spits 6 of them out around him to
+give an AOE type feel? does that make sense?"
+
+**What**: his Bomb Boo attack is a RING (`VolleyRing`, on; off = the volley exactly as it was before 311).
+- He vanishes where he stands and arrives over the MIDDLE of the arena (his own teleport: `BeginRingHop`, `MiddleSpot`). Already on the middle,
+  he begins at once. He stays over the middle afterwards, until his next hop.
+- The tell (0.7 s, as the volley's): he rears back, blown up full, and thrusts -- `btelesa_boo_spit`, start .. `spit`. No new clip.
+- The ring: with the thrust HELD he turns one whole circle to his left, a lit Bomb Boo out of his mouth each sixth of it (`RingCount` 6,
+  `RingSpacing` 0.18 s). `spit` .. `again` (the volley's pump between Boos) is not played. After the last, `last` .. end, down into his wait.
+- The turn is the game's (`RingTurnTick`), and EASED: from rest up to its rate through the first sixth, that rate held, then slowing evenly to
+  rest through the last sixth, which takes two spacings (1.26 s in all). The first version turned at one rate from its first frame to its last:
+  333 degrees a second taken up and dropped in a frame each.
+- HE IS NOT SNAPPED ONTO MARIO. His facing follows Mario at `TurnSpeed`, so it trails a Mario who runs round him (19 degrees in the drive). The
+  first version set his facing to Mario's bearing as the first Boo left -- a jump of that many degrees in one frame. Now the turn starts from
+  where he faces and takes the difference up evenly, ending where the first Boo went.
+- The Boos land in a ring about him and BLAST in the order he spat them, 0.18 s apart.
+WHERE IT LANDS (`RingAtMario`, on): at Mario's distance from King Boo as the first Boo leaves, the first Boo coming down ON Mario. Standing
+still is always a hit. The way out is IN under King Boo or OUT away from him; along the ring he runs into the next blast (out to 11 m the
+blasts overlap into a closed band). Never nearer than `RingMinRadius` 5 m -- there the blasts cover the middle too, so standing under him is
+no shelter -- nor further than `RingMaxRadius` 19.5 m, which keeps the whole of every blast on the stone (its edge 25 m out). Off: always
+`RingRadius` 12 m from him, a ring Mario could learn to stand clear of.
+HARDER THAN THE VOLLEY ON EVERY COUNT. Six Boos for three. 1.4 s in the air for 2.25 (`RingLobHeight` 2 m for 9). Each blast 5.5 m wide for 3.5
+(`RingBlastRadius`), its explosion drawn 1.57 times the size to match and each one's camera shake 0.7 of a blast's. And 4 m HIGH for 1.6
+(`RingBlastHeight`): no standing jump is over it -- his full jump tops out near 3.5 m (measured: 2.07 m up 0.15 s after the button, 2.85 at
+0.24, 3.40 at 0.33, 3.41 at 0.42, 2.79 at 0.55). The ring is got out of, not jumped. At 2.5 a full jump is over it for some 0.4 s of its arc; at
+the volley's 1.6 a hop is, for 0.6 s: that was most of why it was easy.
+THE MARK TELLS THE TRUTH NOW. The ring in the mark's picture (`hamonring3_flat`) is brightest 0.8 of the way out to the picture's edge, and the
+quad was sized to the blast: the bright line lay a fifth short of where the blast reached (4.4 m for a 5.5 m blast, and the blast adds Mario's
+own half metre). The quad is now that much wider (`LobMarkRingAt`), so the line lies on the blast's edge. The old volley's marks too.
+THE COPIES. A copy never makes the ring; with `CopyVolley` on (it is off) it spits the old volley. A copy WAITING within `SpotMinFromBoos` (11 m)
+of the middle is sent to another spot as he comes (and picks one clear of the middle: his `SpotNow` is the middle from the moment he vanishes).
+With one BUSY there -- in an attack of its own, arriving, tumbling from a hit (`MiddleFree`) -- he picks another move this time; if the volley
+is all there is to pick, the old volley where he stands. So two of him never stand in one place.
+Also: a hit, or a new move, ends a ring's hop under way (`_moveIsRing`); a hit through the ring stops the turn (`AbortVolley`); his watch does
+not end before the turn has come to rest (a slow ring's last sixth outlasts it). The ring has no dud. The supply is untouched.
+The knobs, in "The fight (311): the Bomb Boo RING", each with its description: `VolleyRing`, `RingCount`, `RingSpacing`, `RingLobHeight`,
+`RingBlastRadius`, `RingBlastHeight`, `RingAtMario`, `RingRadius`, `RingMinRadius`, `RingMaxRadius`.
+NOT BUILT (the five ideas put to him before his own): chasers, cluster bomb, lead and bracket, carpet line, minefield.
+The drive (`attack300.gd`), for the ring: made from over the middle; the marks' ring (radius, a sixth apart, the first on Mario); each Boo out
+of his mouth toward its own mark with the thrust held, its blast when its flight says, in order; the turn eased (how hard its rate changes, its
+top rate, its length) and his facing never snapped, the whole attack through; Mario standing is hit. `A300_DODGE=out|in` holds the stick (the
+real input, by the camera's axes) from the first Boo on, `A300_DELAY` later, and wants him clear of every blast with no health lost;
+`jump|hop` has him jump in place (`A300_LEAD` before the first blast) and wants the blast's height to decide it; `circle` runs him round King
+Boo from the attack's start. `A300_SET="Knob=value;..."` sets his knobs for a run. A pictures run reads on 0.8 s past the last blast.
+`mid311.gd` (new): two copies about, the volley alone in the pool, every frame for 150 s. `copy306.gd`: `C306_SET`, and that a copy's is the old
+volley.
+A LESSON FROM THE DRIVE: the first "Mario runs out and is clear" passed for the wrong reason. He ran into a Bomb Boo of the supply's floating in
+his way, was hurt by it, and the blast could not hurt him again. The reading "the nearest blast's edge came within -4.4 m" gave it away. The
+check now wants no health lost at all and every blast's edge short of him, and he steers round the supply's Boos as a player does.
+FOUND, NOT CHANGED: (1) the freeze breath's no-pop reading (306) went over its limit in 2 of 4 headless runs tonight -- the tongue's tip 1756
+and 2634 against 1500; 1087 and 1117 in the two that passed -- in the frames after the long frame its launch makes; its clip and code are
+untouched by this pass. (2) His tongue's tip reads 2200 .. 2850 through the cross-fade into the tell when the attack begins straight from his
+arrival (570 from an ordinary wait): the wait is cut in at its first frame as he arrives, and 0.3 s on its tongue is in mid-wag as the cross-fade ends.
+It is along the camera's line of sight (some 3 pixels a frame at the fight's distance), and the reading is not one the drive holds a limit to.
+(3) The first Bomb Boo blast of a run makes one long frame (41 ms headless): the explosion's first use. None at the spits.
+
+**Verified**: Mac build 0 errors. The ring headless (`attack300.gd` volley, run h34) 9 checks, 0 fails: made from 0.00 m off the middle; six
+marks 10.0 m from him, a sixth of a turn apart (off by 0.0 degrees), the first 0.00 m from where Mario stood; each Boo out of his mouth within 2
+degrees of its own way with his thrust 0.97 m forward, 1.38 s in the air, the blasts at 2.07 .. 2.96 s, 0.18 s apart, in the order spat; the
+turn eased (its rate changes 6984 deg/s2 at the most against 20000 for a turn begun at full rate, top rate 444 deg/s, 1.26 s to rest), his
+facing 444 deg/s at its fastest the whole attack through; Mario standing is hit by the first blast; his tongue 1.6 m over the floor at its
+lowest; the hardest pull 943 m/s2 (943 .. 1307 over the night's runs; limit 1500); back in his wait 2.97 s on. On the GPU (run h36) 6 checks, 0 fails:
+`report299/311_the_ring.png` (the fight's camera), `report299/311_the_ring_close.png`, `report299/311_before_now.png` (the volley's three
+marks at Mario's feet against the ring's six). A slow ring (`RingSpacing` 0.5, run h35) 9 checks: its turn 3.50 s, his wait after it.
+On the build before the one committed (it differs only in the watch not waiting for a turn still under way, never so at the default spacing):
+Mario running out (run h27) clear of every blast by 5.3 m, running in (h28) by 3.8 m; a full jump (h29) has his feet 3.43 m up as it blasts and
+is hit; running round him (h25) his facing is 19 degrees short as the first Boo leaves, the turn 379 degrees, his facing 468 deg/s at its
+fastest -- the build before that fix read 2853, the snap; `VolleyRing` off (h30) the old volley's 5 checks; `RingAtMario` off, and 3, 8 and 12
+Boos (h33) 9 checks each; his own clip off (h31) 2 checks; hit in the tell and in mid-turn (`cut306.gd`, runs k4, k3) nothing of it is left on
+him, 4 checks each; a copy let to spit (`copy306.gd`) spat the old volley and made no ring, 5 checks; `mid311.gd` 5 checks -- 23 rings in 150 s,
+13 teleports to the middle, the middle taken twice (he hopped instead), the nearest solid copy 11.8 m from him while he was over the middle
+for a ring, the copies 35 old volleys and no ring.
+On builds earlier in the pass (before the no-snap fix; it and the watch's wait touch the ring's turn alone): running out started 0.5 s after
+the first Boo clear by 3.4 m, 0.7 s after by 1.1 m, 0.85 s after HIT (run h17); a full jump over a 2.5 m blast, clear (h12), a late one, 2.07
+m up, hit (h13); running out on the GPU (h23) 6 checks; `kbclips299.gd`: all ten clips' tracks resolve; `regress306.sh`, the seven attacks one
+after another with his own clips on and off: all pass but the breath's reading above; `slot299.gd` (run t) 47 checks, 0 fails;
+`regress297drive.sh` (run h) 124 checks, 0 fails; `drive297.sh` (run k, GPU) 226 checks, 0 fails.
