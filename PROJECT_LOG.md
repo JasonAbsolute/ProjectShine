@@ -18603,3 +18603,28 @@ widened so the Boo's place on its circle does not matter (his hit points 3 to 2,
 lowest), and 3 of 5 runs with the cylinder as it is in the game; the forced trigger 5 / 0. The big one again on this build: 15 / 0 and
 13 / 0. On the GPU: the star's longest frame 28 ms against 25 ms in the ordinary fight after it (120 Hz screen). `kbclips299`: 11 clips, 0 fails.
 The nine older clips regenerate byte for byte. Mac build 0 errors.
+
+### 315 -- the ULTIMATE's third kind: THE GIANT (code `1a96bf8`, 2026-12-08 PST)
+
+**Jaysonn**: "lets make the other ones in one go. just finish them!" (the star and the giant; 314 and this pass, no stop between).
+
+**What**:
+- THE GIANT: the three laugh and vanish; the two fakes fly into the real one and he swells to x3 (`GiantSize`), hanging LOW beside the rock beyond the
+  rim, his mouth under the floor's level and his face over its edge (hung high over the floor, the fight camera showed only his chin). His height,
+  distance and the tongue's length are worked out from `GiantSize`. Three slams (`GiantSlams`, tells 0.9, 0.8, 0.7 s): a strip lights through Mario,
+  the tongue comes down along it, lies 0.45 s and lifts. Then the sweep: a band of light wipes the floor, the tongue comes down at one side and sweeps
+  about 80 degrees at 75 a second. It must be JUMPED (tongue top about 1.5 m, Mario's jump about 3.4 m). Then he bursts into the three again.
+- The tongue is drawn out across the arena by `SmsTongueStretch.OuterStretch`, which scales only the third and fourth joints: the mesh's tip is carried
+  by `jnt_sita_4` alone, 2.37 m past it, and the last joint carries no mesh (stretching it too left the drawn tongue short of the lit strip). Its length
+  is `FlatJoints` x outer stretch + `FlatTip`. The lying part is half as thick and wide (`tongue_out_thick`, `tongue_out_wide`).
+- A Bomb Boo the lying or sweeping tongue reaches bursts where it is, with no blast (a live one stood half inside the tongue otherwise); the supply is
+  asked for the next one as he bursts apart. Dust comes off the tongue's edges, thrown outward. None of them can be hit through the giant.
+- New clip `btelesa_giant_tongue` (generator `giant_tongue()`, `under_body()`); `UltimateKind` Random now draws from all three.
+
+**Verified** (`ult313.sh` with `KIND=giant`, the real stick and buttons): standing still on a strip with Bomb Boos out 16 / 0 and without 15 / 0
+(hit 3 times, health 8 to 5); dodging 15 / 0 (stepped off every strip, JUMPED the sweep with the real A button 0.16 s before its edge, no hit, health kept);
+the forced trigger 5 / 0; GPU run with pictures 14 / 0 (tongue lies 0.9 m over the floor, none of him hittable through it, nothing through the
+floor); GPU smooth run 16 / 0 (longest frame 31.8 ms against 30.8 ms in the ordinary fight after it, limit 46). The star again 12 / 0, 12 / 0, 11 / 0
+and the big one 15 / 0, 13 / 0 on this build. Old attacks: `regress306` 14 / 14 (seven with his own clip, seven with it off); `kbclips299` 12 clips,
+0 fails; `slot299` 47 / 0; `regress297drive` 124 passes; `drive297` (GPU) 226 / 0; `mid311` 0 fails. The eleven older clips regenerate byte for byte.
+Mac build 0 errors.
