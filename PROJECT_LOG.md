@@ -18533,3 +18533,20 @@ lasso (k6) nothing of it is left on him, 4 checks each; `regress306.sh` the seve
 (GPU; run l 225 / 1, rerun m 226 / 0: the intro camera's ease-out speed, a frame-time reading). GPU pictures (o4, p3) read the tell, the
 suction, the strike (the tongue drawn up short, then down), the lasso and the blast. Found, not changed: `copy306.gd` with the volley alone
 hangs after the copy is made (the copy is freed; the same on `c41aa70`, so not this pass), with the fireballs it passes 4 checks.
+
+### 312b -- the inhale into the lasso REMOVED: his attacks are the nine they were after 311 (code `179c52b`, 2026-12-07 PST)
+
+**Jaysonn**, after 312: "yeah not the biggest fan of the lasso attack. and inhale. lets remove it and give me the list of the ultimate attacks"
+
+**What**: commit `07bf849` (312) reverted whole. Gone: the attack and its knob group "The fight (312): the INHALE into the LASSO"
+(`SmsKingBooRematch.cs`), `Mario.SmsPullToward`, the Bomb Boo's hooked state (`Hook`, `HookPlace`, `Unhook`, `HookRiseSmoke`), the clips
+`btelesa_inhale` and `btelesa_lasso_whirl` (their `.tres` and `.pose.json`, their entries in `KingBooRematch.tscn`, their functions in
+`tools/anim/kbattack_curves.py`) and their two README rows. Nothing of it was kept back for later: it is in the history at `07bf849`.
+The 312 entry above stays as the record of what was built and why its parts were as they were.
+- Not to be offered again: an inhale / suction attack, or King Boo whirling a Bomb Boo as a lasso.
+- Next, at his word: the final-phase ULTIMATE (all three King Boos), once he has picked one of the concepts put to him.
+
+**Verified**: `git diff c41aa70 179c52b` over everything but this log and the push note is empty -- the game's code, scene and clips are byte for
+byte the tree 311 was verified on. The Mac build: 0 errors. No "inhale" left in `Mario.cs`, `SmsBombBoo.cs`, `SmsKingBooRematch.cs`,
+`KingBooRematch.tscn` or the generator. `attack300.sh` (run h37, headless, the ring): 9 checks, 0 fails, 10 clips of his own in his player
+again (12 with 312's two).
