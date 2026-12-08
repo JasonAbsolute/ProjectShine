@@ -18032,19 +18032,6 @@ public partial class Mario : CharacterBody3D
     /// <summary>An actor TAKES him (HIT_MESSAGE_TAKE from its side, pass 153l: King Boo's FallDemo carries him onto the raised centre disc and rides it
     /// down): he is put at the point, his velocity zeroed and the ride he was on dropped -- SmsRideApply would otherwise put him back on that deck
     /// every frame. The taker holds the controls itself (CameraLocked) and calls this each tick it carries him.</summary>
-    /// <summary>312 (King Boo's INHALE): a steady PULL toward <paramref name="at"/> on the floor, <paramref name="metresPerSecond"/> for this
-    /// <paramref name="dt"/>, added to whatever he does himself (a Mario who runs straight away at 12.9 m/s against an 8 m/s pull gets away at 4.9).
-    /// It moves his body by the engine's own collision (walls and the floor's edge hold him), takes none of his controls, and does nothing while he is
-    /// hurt, down or dead. False when he was not pulled. Called every physics tick by the one pulling.</summary>
-    public bool SmsPullToward(Vector3 at, float metresPerSecond, float dt)
-    {
-        if (stateOfMario == MarioState.hurt || stateOfMario == MarioState.dead || dt <= 0f) return false;
-        Vector3 d = at - GlobalPosition; d.Y = 0f;
-        float len = d.Length();
-        if (len < 0.05f) return false;
-        MoveAndCollide(d / len * Mathf.Min(len, metresPerSecond * dt));
-        return true;
-    }
     public void SmsCarryTo(Vector3 at, Vector3? face = null)
     {
         GlobalPosition = at;

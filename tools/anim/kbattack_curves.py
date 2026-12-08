@@ -625,73 +625,7 @@ def breath_blow():
     return dict(name="btelesa_breath_blow", length=length, score=score, markers={"blow": t_blow, "spent": t_spent}, curves=blow, fps=60)
 
 
-# ------------------------------------------------------------------------------------------------------------------------------------------------
-# 312 -- THE INHALE: he draws a great breath and SUCKS -- the breath's opposite. (The breath's own clip ends its draw in a lunge and then empties him; an inhale
-# fills him, and keeps filling.)
-#   0      .. "pull"   0.80  the tell: a gasp, then he rears back and up, swelling, the arms thrown wide and back
-#   "pull" .. "spent"  2.00  the suction: he tips forward at the floor spot he pulls at, the mouth gaping, and fills -- 1.32 wide to 1.44 -- trembling with the
-#                            strain, harder as he fills (9 a second), the arms flung back, the tongue out and streaming toward the mouth's pull. In its last
-#                            half second, the STRIKE: he draws back a little and his tongue is whipped up short under his chin (a frog's, coiled -- still
-#                            out of his mouth), then shot back down the way it hung, landing on the spot as the suction ends -- the catch
-#   "spent" .. end     0.30  (only if the attack is called off there: the lasso's clip takes over from "spent" by a cross-fade)
-# The tongue's end at "spent" is where the game hangs the Bomb Boo it drags in (read off the drive: 0.4 m from it), so the strike lands ON the Boo.
-def inhale_draw():
-    DRAW = pose(wide=1.06, tall=1.06, front=1.04, pitch=-3, rise=14, ahead=-18, jaw_up=8, jaw_low=6, tongue=(8, 6, 2, 0), tail=6, **both((0.9, 0.3, 0.3)))
-    REAR = pose(wide=1.22, tall=1.14, front=1.10, pitch=-6, rise=40, ahead=-50, len_r=1.25, len_l=1.25, hand_r=1.15, hand_l=1.15, jaw_up=16, jaw_low=14,
-                tongue=(18, 8, 2, 0), tongue_len=0.9, tail=12, crown_hop=6, **both((1.0, 0.5, -0.3)))
-    SUCK = pose(wide=1.32, tall=1.02, front=1.18, pitch=12, rise=8, ahead=24, len_r=1.4, len_l=1.4, hand_r=1.2, hand_l=1.2, jaw_up=20, jaw_low=30,
-                tongue=(34, 12, 4, 0), tongue_len=0.9, tail=-10, crown_tip=8, **both((0.85, -0.2, -0.9)))
-    FULLER = mix(SUCK, SUCK, 0.0, wide=1.44, tall=1.06, front=1.22)
-    R = pose()
-    t_pull, t_spent, length = 0.80, 2.80, 3.10
-    t_fill = t_pull + 0.35                                                    # (from here he only fills: SUCK to FULLER, evenly)
-    t_back, t_coil = t_spent - 0.50, t_spent - 0.17                           # the strike: the tongue starts up, is coiled, and lands at "spent"
-    filled = lambda t: (t - t_fill) / (t_spent - t_fill)
-    # (coiled: the tongue lifted up and curled under his chin at a bit over half its length, his body drawn back and up a little behind it -- the wind-up)
-    COILED = mix(SUCK, FULLER, filled(t_coil), tongue=(66, 36, 14, 0), tongue_len=0.52, pitch=8, ahead=2, rise=18, jaw_up=24)
-    score = [
-        (0.00, pose(lap=1.0)), (0.06, pose(lap=1.0)),
-        (0.30, mix(R, DRAW, 1.0, lap=0.25)),                                  # (a gasp: gently, the game is still fading in from his wait)
-        (0.55, mix(DRAW, REAR, 0.7)),
-        (t_pull, REAR),                                                       # reared back, full: the suction begins as he comes forward out of it
-        (t_pull + 0.15, mix(REAR, SUCK, 0.55)),
-        (t_fill, SUCK),
-        (t_back, mix(SUCK, FULLER, filled(t_back))),                          # ... filling; the strike's wind-up starts
-        (t_coil, COILED),                                                     # the tongue coiled up short, he drawn back behind it
-        (t_spent, FULLER),                                                    # ... and shot down onto the spot: it lands as the suction ends
-        (length, mix(FULLER, R, 1.0)),
-    ]
-    base = curves(score)
-    strain = pchip([(0.0, 0), (t_pull + 0.30, 0), (t_pull + 0.65, 0.4), (t_spent, 1.0), (t_spent + 0.10, 0), (length, 0)])
-
-    def shake(amount, hz, phase=0.0): return lambda t: amount * strain(t) * math.sin(2.0 * math.pi * hz * (t - t_pull) + phase)
-
-    def plus(part, *offsets): return lambda t: tuple(a + f(t) for a, f in zip(base[part](t), offsets))
-
-    def add(part, f): return lambda t: base[part](t) + f(t)
-
-    nil = lambda t: 0.0
-    extra = {
-        "roll": add("roll", shake(1.3, 9.0)), "crown_tip": add("crown_tip", shake(4.0, 9.0, 1.3)), "tail": add("tail", shake(4.0, 9.0, 2.1)),
-        "arm_r": plus("arm_r", nil, shake(0.05, 9.0, 0.6), nil), "arm_l": plus("arm_l", nil, shake(0.05, 9.0, 0.6), nil),
-        "tongue_side": add("tongue_side", shake(4.0, 7.0)),
-    }
-    return dict(name="btelesa_inhale", length=length, score=score, markers={"pull": t_pull, "spent": t_spent}, curves=extra, fps=60)
-
-
-# ------------------------------------------------------------------------------------------------------------------------------------------------
-# 312 -- THE LASSO: he whirls a Bomb Boo round himself on his tongue, spun out flat like the wind's top -- but here the GAME turns him (SmsKingBooRematch's
-# InhaleLassoTick: eased up to its rate, held, eased to rest, whatever the lasso's knobs say), so this clip is the wind's poses with NO heading of its own.
-# The wind's clip carries its spin in it -- 675 degrees a second as it comes down from "whirl" -- and a turn the game had just stopped would take that up in
-# one frame, a snap.
-#   0       .. "whirl" 0.60  coils back and flings out into the whirl: arms wide, tongue streaming round behind the turn
-#   "whirl" .. end     0.60  settles: a jolt to a stop (what trailed him swings on round) and into his wait's pose
-def lasso_whirl():
-    d = wind_whirl()
-    return dict(name="btelesa_lasso_whirl", length=d["length"], score=d["score"], markers=d["markers"])
-
-
-CLIPS = [walls_clap, walls_chomp, walls_jolt, smash_call, wind_whirl, lasso_whirl, inhale_draw, fire_pop, boo_spit, ring_stir, breath_blow]
+CLIPS = [walls_clap, walls_chomp, walls_jolt, smash_call, wind_whirl, fire_pop, boo_spit, ring_stir, breath_blow]
 
 
 def write(make):
