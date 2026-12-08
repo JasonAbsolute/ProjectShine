@@ -10,7 +10,8 @@ using System.Collections.Generic;
 /// runs it, in play -- the world is not frozen, Mario dodges -- as the split's cutscene runs its line: it takes the real one and every fake out of whatever
 /// they were doing (UltBegin: their Ultimate phase), places, shows and poses them through their Ult hooks, and hands them back to their waits when it is
 /// over (UltEnd). Every attack still live in the arena is faded as it begins (SmsRematchField.Fade).
-/// This is the part every ultimate shares; each KIND is a class of its own on top of it: <see cref="SmsUltimateBigOne"/> (313).
+/// This is the part every ultimate shares; each KIND is a class of its own on top of it: <see cref="SmsUltimateBigOne"/> (313),
+/// <see cref="SmsUltimateStar"/> (314).
 /// A hit on the real one calls it off (Abort) where the kind lets him be hit; a fake hit in it laughs the hit off and comes back in (Rejoin).
 /// Signals Finished(aborted).
 /// </summary>
@@ -113,7 +114,7 @@ public abstract partial class SmsUltimate : Node
     public void Abort(string why, bool bossTaken = false)
     {
         if (!Running) return;
-        Running = false; Aborted = true; AbortReason = why;
+        Running = false; Aborted = true; AbortReason = why; BossTaken = bossTaken;
         if (Debug) GD.Print($"[SMS ultimate] {Name}: CALLED OFF at {Time:F2} s (stage {Stage}) -- {why}");
         OnOver(true);
         foreach (var f in _fakes) if (Live(f)) f.UltEnd();
@@ -134,6 +135,21 @@ public abstract partial class SmsUltimate : Node
         QueueFree();
     }
 
+    /// <summary>Called off with the real one in a hit's hands (his hurt runs on where he is): the kind leaves him be (OnOver reads it).</summary>
+    protected bool BossTaken { get; private set; }
+    /// <summary>314: spots to come back in at, over the arena -- `ring` metres from its middle, at his hover, as many as there are of him and that
+    /// much of a turn apart, one across the middle from Mario (so none comes in over his head); who has which is drawn afresh.</summary>
+    protected List<Vector3> ReturnSpots(float ring)
+    {
+        int n = Mathf.Max(1, _all.Count);
+        Vector3 away = _centre - _mario.GlobalPosition; away.Y = 0f;
+        float a0 = away.LengthSquared() > 1f ? MathF.Atan2(away.X, away.Z) : (float)(_rng.NextDouble() * Math.Tau);
+        if (n == 2) a0 += MathF.PI * 0.5f;
+        var spots = new List<Vector3>();
+        for (int i = 0; i < n; i++) { float a = a0 + i * MathF.Tau / n; spots.Add(new Vector3(_centre.X + MathF.Sin(a) * ring, _floorY + _hover, _centre.Z + MathF.Cos(a) * ring)); }
+        for (int i = n - 1; i > 0; i--) { int j = _rng.Next(i + 1); (spots[i], spots[j]) = (spots[j], spots[i]); }
+        return spots;
+    }
     /// <summary>A piece of it has Mario (from a point): the common enemy damage -- unless he is hurt or down already. True = it landed.</summary>
     protected bool HurtMario(Vector3 from)
     {
