@@ -37,7 +37,7 @@ using System.Collections.Generic;
 /// </summary>
 public partial class SmsBombBoo : Node3D
 {
-    public enum Phase { Rising, Drifting, Carried, Gone, Lobbed }   // 200: Lobbed -- spat by King Boo, in the air
+    public enum Phase { Rising, Drifting, Carried, Gone, Lobbed, Hooked }   // 200: Lobbed -- spat by King Boo, in the air; 312: Hooked -- on King Boo's tongue (he places it each frame)
     /// <summary>The tongue glb's length along its +Z (its root at the origin), metres at scale 1 (76.6 cm in the .dae).</summary>
     public const float TongueModelLength = 0.766f;
     private const float U = SmsUnits.UnitsPerMetre;
@@ -946,6 +946,8 @@ public partial class SmsBombBoo : Node3D
                     if (boss != null && IsInstanceValid(boss) && boss.CanBeHit && boss.InHitCylinder(p, BodyReach)) { _hitBoss = boss; Explode(true); return; }
                 break;
             }
+            case Phase.Hooked:                                                                                     // 312: on King Boo's tongue -- he places it (HookPlace); the tongue's own sway is his now
+                break;
         }
     }
     private float _spawnY;
@@ -998,6 +1000,43 @@ public partial class SmsBombBoo : Node3D
         EmitSignal(SignalName.Grabbed);
         return true;
     }
+    /// <summary>312: King Boo's tongue has it (the inhale's catch, the lasso): from here HE places it, each frame (<see cref="HookPlace"/>); it does nothing of its own
+    /// -- no drift, no grab by Mario, no touch. False when it is not free (Rising or Drifting) -- a Boo in Mario's hand is never taken.</summary>
+    public bool Hook()
+    {
+        if (State != Phase.Drifting && State != Phase.Rising) return false;
+        SetShock(false); SetScaleK(1f, 1f); SetFlash(0f);
+        State = Phase.Hooked; _t = 0f; _held = 0f;
+        if (DebugPrint) GD.Print($"[SMS bomb boo] {Name}: hooked on King Boo's tongue");
+        return true;
+    }
+    /// <summary>312: where King Boo's tongue puts it: <paramref name="at"/> its middle, its mouth turned to <paramref name="faceYaw"/>, its tongue held out to
+    /// <paramref name="tongueTip"/> (his tongue's end: he holds it by its tongue, as Mario does). <paramref name="flash"/>: the fuse's red, 0 none.</summary>
+    public void HookPlace(Vector3 at, float faceYaw, Vector3 tongueTip, float flash)
+    {
+        if (State != Phase.Hooked) return;
+        _yaw = faceYaw;
+        GlobalTransform = new Transform3D(FaceBasis(_yaw, 0f), at);
+        TongueTo(tongueTip);
+        SetFlash(flash);
+    }
+    /// <summary>312: let go of it where it is (King Boo hit, the attack called off): it floats again from there, as when Mario lets go of a swung one.</summary>
+    public void Unhook()
+    {
+        if (State != Phase.Hooked) return;
+        State = Phase.Drifting; _t = 0f; _grace = DropGraceSeconds; SetFlash(0f);
+        _floorY = FloorUnder(GlobalPosition);
+        _base = new Vector3(GlobalPosition.X, (float.IsNaN(_floorY) ? GlobalPosition.Y : _floorY + BaseLiftOverFloor), GlobalPosition.Z);
+        _flyCur = Mathf.Clamp((GlobalPosition.Y - _base.Y) * U - _bob, 0f, _flyTarget);
+        GlobalTransform = new Transform3D(FaceBasis(_yaw, _rotX), GlobalPosition);
+        TongueRest(); _wait = WaitTicks; NextGoal();
+        if (BeyondMargin()) _wait = 0;
+        if (DebugPrint) GD.Print($"[SMS bomb boo] {Name}: let go by King Boo's tongue");
+    }
+    public bool IsHooked => State == Phase.Hooked;
+    /// <summary>312: the rise's burst of black smoke on the floor at <paramref name="floorSpot"/> -- King Boo's inhale pulls a Boo up out of the floor there (the
+    /// supply's own Boos come up in the same smoke).</summary>
+    public void HookRiseSmoke(Vector3 floorSpot) { if (RiseSmoke) FireRiseSmoke(floorSpot); }
     /// <summary>His spin jump while he swings it: faster for a while.</summary>
     public void SpinBoost() { if (State == Phase.Carried) { _boostLeft = SpinJumpBoostSeconds; if (DebugPrint) GD.Print($"[SMS bomb boo] {Name}: the swing x{SpinJumpBoost} for {SpinJumpBoostSeconds} s"); } }
     /// <summary>Let go (a dive, a hit, a death): it floats again from where the swing left it -- a new base under it, its fly height risen to again; no grab for DropGraceSeconds.</summary>

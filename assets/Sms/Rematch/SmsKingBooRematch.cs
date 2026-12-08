@@ -599,6 +599,45 @@ public partial class SmsKingBooRematch : Node3D
     /// toward Mario all the same.</summary>
     [Export] public bool RingAtMario = true;
     [Export] public float RingRadius = 12f, RingMinRadius = 5f, RingMaxRadius = 19.5f;
+    [ExportGroup("The fight (312): the INHALE into the LASSO")]
+    /// <summary>312 (Jaysonn: "i like the inhale but i think it shouldnt hurt him but lead into the lasso attack ... i dont want king boo to do any self inflict
+    /// damage"): ONE attack in four beats, the real King Boo's alone (a fake never does it). (1) He rears back and INHALES: Mario, and a Bomb Boo, are dragged
+    /// along the floor toward a spot in front of him (the "eye", marked by a shrinking ring). (2) The STRIKE: his tongue coils up and lashes down onto the
+    /// eye like a frog's -- a Mario still there is hurt; the Boo is caught on it. (3) He whirls it round himself like a lasso at Mario's distance, the Boo
+    /// skimming the floor on its own tongue as the rope: jump the rope. (4) He flings it at Mario: it blasts where it lands. Nothing in it can hurt King Boo.
+    /// Off = he never does it.</summary>
+    [Export] public bool InhaleOn = true;
+    [Export(PropertyHint.Range, "0,10,0.5")] public float InhaleWeight = 1f;
+    /// <summary>His own clips for it. InhaleOwnClip, "btelesa_inhale" (markers "pull", "spent"): the tell -- a gasp, then he rears back and up, swelling -- and the
+    /// suction -- tipped forward, mouth gaping, filling and trembling harder as he does. InhaleLassoClip, "btelesa_lasso_whirl" (marker "whirl"): the lasso -- the
+    /// wind's whirl pose without its spin, since the game turns him. InhaleOwnClip empty = the old spit clip (BreathClip) for the tell, and nothing of his own after.</summary>
+    [Export] public string InhaleOwnClip = "btelesa_inhale";
+    [Export] public string InhaleLassoClip = "btelesa_lasso_whirl";
+    /// <summary>Seconds the cross-fade takes from the suction's pose into the whirl (0.25, as the rest of his clips). Measured: 0.08 and 0.15 pop the tongue (2300 .. 4000
+    /// m/s2 where it ends), 0.45 pops it at the fade's end (2700), 0.25 reads 1250 -- the new pose is hardly started as the fade ends.</summary>
+    [Export(PropertyHint.Range, "0.1,1,0.05")] public float InhaleLassoBlendSeconds = 0.25f;
+    [Export] public Color InhaleCrownColor = new Color(0.2f, 0.9f, 0.75f);
+    /// <summary>The inhale: the tell before the suction (rearing back), how long the suction runs (his tongue's strike lands as it ends), how fast it drags Mario
+    /// (metres a second: his own run is 12.9, so running straight away still gets him out, slowly), how fast it drags the Boo at the least (a Boo far off is
+    /// dragged faster: it is always over the eye before the strike), and how far in front of him (toward Mario) the eye is -- 7 is where his tongue comes down.</summary>
+    [Export] public float InhaleTellSeconds = 0.8f, InhaleSeconds = 2f, InhalePullSpeed = 8f, InhaleBooSpeed = 10f, InhaleEyeDistance = 7f;
+    /// <summary>The strike: how far out from the eye a Mario is hurt by it (metres), the height under which his feet are (a jump in place does not clear it), and
+    /// how hard the camera shakes as the tongue lands (0 = none).</summary>
+    [Export] public float InhaleStrikeRadius = 3.5f, InhaleStrikeHeight = 2.5f;
+    [Export(PropertyHint.Range, "0,2,0.05")] public float InhaleStrikeShake = 0.3f;
+    /// <summary>How high over the floor the dragged Boo is hung by the eye, on the line his tongue comes down along (metres to its middle: 2.8 clears the head
+    /// of a Mario dragged in under it; the strike lands through it). If no Bomb Boo is free to drag in, one is pulled up out of the floor there:
+    /// InhaleRiseDepth is how far under the stone it starts (metres; it comes up through it in the Bomb Boos' own burst of black smoke).</summary>
+    [Export(PropertyHint.Range, "1.3,5,0.1")] public float InhaleHangHeight = 2.8f;
+    [Export(PropertyHint.Range, "0.5,4,0.1")] public float InhaleRiseDepth = 1.5f;
+    /// <summary>The lasso: how fast he turns (degrees a second -- 240 is a turn every 1.5 s, a rope to jump on a rhythm), the seconds he takes to spin up, how long
+    /// he whirls it, the rope's length bounds (the Boo rides at Mario's distance from him, never nearer / further than these, metres) and how fast the rope lets
+    /// out to it (metres a second), and the height over the floor the rope reaches: Mario's feet higher than that clear the Boo as it passes.</summary>
+    [Export] public float InhaleSpinDegPerSec = 240f, InhaleSpinUpSeconds = 0.7f, InhaleLassoSeconds = 2.8f, InhaleMinRadius = 5f, InhaleMaxRadius = 22f, InhaleRopeSpeed = 9f, InhaleRopeHitHeight = 1.4f;
+    /// <summary>The rope hurts Mario once an attack at the most (as the thunder walls' one shock and the breath's one freeze). Off = every pass can.</summary>
+    [Export] public bool InhaleRopeOneHit = true;
+    /// <summary>The throw: how high over the Boo it lobs (metres), the blast's reach on the floor and how high it reaches (metres), and how long he watches after it.</summary>
+    [Export] public float InhaleThrowLob = 3f, InhaleBlastRadius = 5.5f, InhaleBlastHeight = 3f, InhaleWatchSeconds = 0.8f;
     [ExportGroup("The fight (201): the AMBUSH from below")]
     /// <summary>201 (Jaysonn: "lets do 1" -- the ambush from below): he SINKS where he stands (the hide clip, the fade, his poof -- AmbushSinkSeconds) and his glow
     /// POOL (the rise's glow and wisps, AmbushPoolSize m across) HUNTS Mario across the stone for AmbushHuntSeconds -- sliding toward his feet at AmbushHuntSpeed,
@@ -845,8 +884,8 @@ public partial class SmsKingBooRematch : Node3D
     [Signal] public delegate void FlungEventHandler();
     [Signal] public delegate void WindDoneEventHandler(int flings);
 
-    public enum Phase { Hidden, Appear, Laugh, Wait, Hurt, Down, Gone, Vanish, Arrive, Lick, Smash, Lightning, Breath, Fireballs, Wind, IntroRise, IntroLaugh, IntroSink, Split, Mock, Volley, Ambush, Circle, SlotThrow }
-    public enum Move { None, Hop, Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle, SlotThrow }
+    public enum Phase { Hidden, Appear, Laugh, Wait, Hurt, Down, Gone, Vanish, Arrive, Lick, Smash, Lightning, Breath, Fireballs, Wind, IntroRise, IntroLaugh, IntroSink, Split, Mock, Volley, Ambush, Circle, SlotThrow, Inhale }
+    public enum Move { None, Hop, Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle, SlotThrow, Inhale }
     public Phase State { get; private set; } = Phase.Hidden;
     /// <summary>The clip he is on (the assigned one while it is held paused: 167).</summary>
     public string Clip => _anim != null ? (string)(_anim.IsPlaying() ? _anim.CurrentAnimation : _anim.AssignedAnimation) : "";
@@ -870,7 +909,7 @@ public partial class SmsKingBooRematch : Node3D
     public Vector3 CrownRestColor => _crownRest;
     private ShaderMaterial _teethMat;
     /// <summary>A Bomb Boo bursts on him while he waits or licks (not between spots, through the hurt, the down, the entrance).</summary>
-    public bool CanBeHit => State == Phase.Wait || State == Phase.Lick || State == Phase.Smash || State == Phase.Lightning || State == Phase.Breath || State == Phase.Fireballs || State == Phase.Wind || State == Phase.Volley || State == Phase.Circle || State == Phase.SlotThrow || (State == Phase.Ambush && _ambushStage == 3 && _riseBroke);   // 201: under the floor he is out of reach; 285: a hit through the throw drops the machine
+    public bool CanBeHit => State == Phase.Wait || State == Phase.Lick || State == Phase.Smash || State == Phase.Lightning || State == Phase.Breath || State == Phase.Fireballs || State == Phase.Wind || State == Phase.Volley || State == Phase.Circle || State == Phase.SlotThrow || State == Phase.Inhale || (State == Phase.Ambush && _ambushStage == 3 && _riseBroke);   // 201: under the floor he is out of reach; 285: a hit through the throw drops the machine
     public bool IsAlive => State != Phase.Down && State != Phase.Gone;
     public int MaterialsCopied => _mats.Count;
     /// <summary>162, for the drives: the lick's stage (-1 none, 0 wind-up, 1 the whip live, 2 the clip's tail, 3 the wait after), the counts, the gap left,
@@ -2045,13 +2084,13 @@ public partial class SmsKingBooRematch : Node3D
         clip.LoopMode = loop ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
         float rate = clip.Length > 0f ? frames / (float)clip.Length : 60f;
         bool seen = _model != null && _model.Visible && _opacityShown > 0.02f;
-        double blend = !cut && ClipBlendSeconds > 0f && _clipsPlayed > 0 && seen ? ClipBlendSeconds : -1.0;   // 296: cut = a rise's appear clip (he is under the floor, whatever the model's flag says)
+        double blend = !cut && ClipBlendSeconds > 0f && _clipsPlayed > 0 && seen ? (_blendOnce > 0f ? _blendOnce : ClipBlendSeconds) : -1.0;   // (312: _blendOnce -- one cross-fade longer than the rest, for a hand-over between two far poses)   // 296: cut = a rise's appear clip (he is under the floor, whatever the model's flag says)
         if (blend > 0.0) { _anim.Play(name, blend); ClipBlends++; }
         else { _anim.Play(name); _anim.Seek(0f, true); }
         _clipsPlayed++;
         _anim.SpeedScale = 60f / rate;
     }
-    private int _clipsPlayed;
+    private int _clipsPlayed; private float _blendOnce;
     /// <summary>198, for the drives: how many clip starts cross-faded, of how many starts.</summary>
     public int ClipBlends { get; private set; }
     public int ClipStarts => _clipsPlayed;
@@ -2280,7 +2319,7 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>Into the Split phase: every move called off, the flash off, upright; the node waits for the cutscene's calls.</summary>
     public void SplitBegin()
     {
-        AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle();
+        AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle(); AbortInhale();
         SetFlash(false); _splitFlashT = 0f; Rotation = new Vector3(0f, _yaw, 0f);
         State = Phase.Split; _gapT = 0f;
         PlayClip(BckWait);
@@ -2430,7 +2469,7 @@ public partial class SmsKingBooRematch : Node3D
     {
         if (!IsCopy || _revealing || State == Phase.Gone) return;
         if (State == Phase.Vanish || State == Phase.Arrive) { SetOpacity(_opacitySolid); }                 // mid-teleport: shown where it is for the laugh
-        AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle(); AbortSlotThrow();
+        AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle(); AbortSlotThrow(); AbortInhale();
         _revealing = true; State = Phase.Laugh; _laughSounded = true; Position = _home; Rotation = new Vector3(0f, _yaw, 0f); _gapT = 0f;   // 191: a mock's rock undone
         PlayClip(BckLaugh);
         if (_sound != null && !string.IsNullOrEmpty(LaughSe)) _sound.Play(LaughSe, LaughDb);
@@ -2446,7 +2485,7 @@ public partial class SmsKingBooRematch : Node3D
     {
         if (!CanBeHit) return false;
         bool midLick = State == Phase.Lick, midSmash = State == Phase.Smash, midLightning = State == Phase.Lightning, midBreath = State == Phase.Breath, midFire = State == Phase.Fireballs || State == Phase.Volley || State == Phase.Circle || State == Phase.Ambush, midWind = State == Phase.Wind;   // 200/201: a volley, a circle or an ambush cut off reads as a fire
-        AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle(); AbortSlotThrow();
+        AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle(); AbortSlotThrow(); AbortInhale();
         if (IsCopy) CopyHitsTaken++;                                                                             // 178: a copy takes the hit LIKE the real one -- the tumble, then the teleport -- but no damage
         else { Hp = Math.Max(0, Hp - 1); HitsTaken++; }
         if (IsCopy && CopyMock) { BeginMock(by); return true; }                                                  // 191: the fake LAUGHS IT OFF -- no flinch
@@ -2656,6 +2695,7 @@ public partial class SmsKingBooRematch : Node3D
         if (pick == Move.Ambush) { BeginAmbush(); return; }
         if (pick == Move.Circle) { BeginCircle(); return; }
         if (pick == Move.Wind) { BeginWind(); return; }
+        if (pick == Move.Inhale) { BeginInhale(); return; }
         _moveIsLick = pick == Move.Lick;
         AbortLick();
         State = Phase.Vanish; _fadeT = 0f; MovesMade++;
@@ -2677,7 +2717,8 @@ public partial class SmsKingBooRematch : Node3D
         float wl = Mathf.Max(0f, LickWeight), ws = SmashOn && SmashScene != null ? Mathf.Max(0f, SmashWeight) : 0f, wg = LightningOn ? Mathf.Max(0f, LightningWeight) : 0f, wb = BreathOn ? Mathf.Max(0f, BreathWeight) : 0f, wf = FireballsOn ? Mathf.Max(0f, FireballWeight) : 0f, ww = WindOn ? Mathf.Max(0f, WindWeight) : 0f, wv = VolleyOn ? Mathf.Max(0f, VolleyWeight) : 0f;
         float wa = AmbushOn ? Mathf.Max(0f, AmbushWeight) : 0f, wc = CircleOn && Circle == null ? Mathf.Max(0f, CircleWeight) : 0f;   // 201: one circle at a time
         float wt = SlotThrowOn && SlotThrow == null ? Mathf.Max(0f, SlotThrowWeight) : 0f;                                             // 285: one machine at a time (0 by default: the throw is his opener alone)
-        float sum = wl + ws + wg + wb + wf + ww + wv + wa + wc + wt;
+        float wi = InhaleOn ? Mathf.Max(0f, InhaleWeight) : 0f;                                                                      // 312: the inhale into the lasso (the real one's alone)
+        float sum = wl + ws + wg + wb + wf + ww + wv + wa + wc + wt + wi;
         if (sum <= 0f) return Move.Lick;
         float r = (float)_rng.NextDouble() * sum;
         if (r < wl) return Move.Lick;
@@ -2689,6 +2730,7 @@ public partial class SmsKingBooRematch : Node3D
         if (r < wl + ws + wg + wb + wf + ww + wv) return Move.Volley;
         if (r < wl + ws + wg + wb + wf + ww + wv + wa) return Move.Ambush;
         if (r < wl + ws + wg + wb + wf + ww + wv + wa + wc) return Move.Circle;
+        if (r < wl + ws + wg + wb + wf + ww + wv + wa + wc + wi) return Move.Inhale;
         return Move.SlotThrow;
     }
     /// <summary>164: the smash, where he stands: the laugh clip and its voice, the crown pulsing white through the tell, then the Boolossus over Mario.</summary>
@@ -3143,6 +3185,240 @@ public partial class SmsKingBooRematch : Node3D
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: back to the wait after the volley ({VolleyHits} hit{(VolleyHits == 1 ? "" : "s")} so far), the next move in {_gapT:F1} s");
     }
     private void AbortVolley() { _ringTurning = false; _ringNow = false; if (_volley != null && IsInstanceValid(_volley)) _volley.Cancel(); _volley = null; if (_volleyClipHeld && _anim != null) { _anim.Play(); _volleyClipHeld = false; } SetCrownGlow(_crownGlowColor, 0f); }
+    // ---- 312: the INHALE into the LASSO -------------------------------------------------------------------------------------------------------------------
+    // Stage 0 the tell (he rears back), 1 the suction (Mario and a Bomb Boo dragged along the floor to the EYE, a spot in front of him), 2 the lasso (what is at the
+    // eye is caught by his tongue's strike: a Mario still there is hurt; the Boo is whirled round him at Mario's distance, its own tongue the rope, then flung), 3 -- the spin
+    // eased to rest and the watch. His own HP is never touched by any of it: no Boo of the attack can hit him (the hooked state hits nothing).
+    private int _inhStage = -1; private float _inhT, _inhStageT, _inhRate, _inhOff, _inhR, _inhFloorY, _inhRingT, _inhThrownT, _inhRate0, _inhBooHitT;
+    private Vector3 _inhEye, _inhHang, _inhBooPrev; private SmsBombBoo _inhBoo; private bool _inhOwn, _inhThrown, _inhHavePrev; private float _inhY0;
+    /// <summary>The height over the floor the Boo skims at on the rope, metres (its middle: Mario's feet over InhaleRopeHitHeight clear it).</summary>
+    private const float InhaleSkimHeight = 1.3f;
+    public Vector3 InhaleHangAt => _inhHang;
+    public int InhalesMade { get; private set; }
+    public int InhaleStage => State == Phase.Inhale ? _inhStage : -1;
+    public int InhaleStrikes { get; private set; }
+    public int InhaleRises { get; private set; }
+    public int InhaleRopeHits { get; private set; }
+    public int InhaleThrows { get; private set; }
+    public Vector3 InhaleEyeAt => _inhEye;
+    public SmsBombBoo InhaleBoo => _inhBoo != null && IsInstanceValid(_inhBoo) ? _inhBoo : null;
+    public float InhaleSpinRateDeg => Mathf.RadToDeg(_inhRate);
+    private void BeginInhale()
+    {
+        State = Phase.Inhale; _inhStage = 0; _inhT = 0f; _inhStageT = 0f; _inhBoo = null; _inhThrown = false; _inhHavePrev = false; _inhRate = 0f; _inhOff = 0f; _pulsePhase = 0f; _crownFlashT = 0f; MovesMade++; InhalesMade++; Position = _home;
+        _inhOwn = OwnStretch(InhaleOwnClip, "", "pull", InhaleTellSeconds);                                                                 // the tell: he gasps, then rears back and up, swelling as he draws the air in
+        if (!_inhOwn) PlayClip(BreathClip);
+        SetCrownGlow(InhaleCrownColor, 0f);
+        InhaleDropSpare(); _inhSpare = InhaleMakeBoo(GlobalPosition, true);                                                                 // (the spare Boo, in case none is free at the catch)
+        if (_sound != null && !string.IsNullOrEmpty(LickWindSe)) _sound.Play(LickWindSe);
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: INHALE {InhalesMade} -- the crown glows {InhaleCrownColor}; the pull {InhalePullSpeed:F1} m/s from {InhaleTellSeconds:F2} s for {InhaleSeconds:F1} s, then the lasso");
+    }
+    private void InhaleTick(float dt)
+    {
+        _inhT += dt; _inhStageT += dt;
+        var m = M();
+        if (m == null) { EndInhale(); return; }
+        _crownFlashT -= dt;
+        if (_inhT < CrownFlashSeconds || _crownFlashT > 0f) SetCrownGlow(InhaleCrownColor, 1.8f);
+        else
+        {
+            float hz = CrownPulseHz * Mathf.Lerp(1f, Mathf.Max(1f, CrownPulseQuicken), Mathf.Clamp(_inhT / Mathf.Max(0.1f, InhaleTellSeconds), 0f, 1f));
+            _pulsePhase += dt * hz * MathF.Tau;
+            SetCrownGlow(InhaleCrownColor, Mathf.Lerp(0.5f, 1f, 0.5f + 0.5f * MathF.Sin(_pulsePhase - MathF.PI / 2f)));
+        }
+        if (_inhStage == 0) { FaceTick(dt); if (_inhStageT >= InhaleTellSeconds) InhaleBeginSuction(m); }
+        else if (_inhStage == 1) { FacePointTick(dt, _inhEye); InhaleSuctionTick(dt, m); if (_inhStageT >= InhaleSeconds) InhaleCatch(m); }   // (he faces the EYE through the suction, not Mario: his tongue comes down on it wherever Mario has run to)
+        else if (_inhStage == 2) InhaleLassoTick(dt, m);
+    }
+    /// <summary>The eye: a floor spot InhaleEyeDistance in front of him toward Mario (inside the wall); the Boo that will be dragged to it is chosen -- the nearest free
+    /// one, else one rises out of the floor at the eye -- and hooked on his tongue.</summary>
+    private void InhaleBeginSuction(Mario m)
+    {
+        _inhStage = 1; _inhStageT = 0f; _inhRingT = 0f;
+        Vector3 b = BodyPoint, d = m.GlobalPosition - b; d.Y = 0f;
+        Vector3 dir = d.LengthSquared() > 1e-4f ? d.Normalized() : new Vector3(MathF.Sin(_yaw), 0f, MathF.Cos(_yaw));
+        Vector3 e = new Vector3(b.X + dir.X * InhaleEyeDistance, b.Y, b.Z + dir.Z * InhaleEyeDistance);
+        Vector3 cd = new Vector3(e.X - _arenaCentre.X, 0f, e.Z - _arenaCentre.Z); float cl = cd.Length(), wall = _stoneRadius - 3f;
+        if (cl > wall && cl > 1e-3f) { e.X = _arenaCentre.X + cd.X / cl * wall; e.Z = _arenaCentre.Z + cd.Z / cl * wall; }
+        float fy = FloorUnder(e); if (float.IsNaN(fy)) fy = _floorAtSpot; if (float.IsNaN(fy)) fy = m.GlobalPosition.Y;
+        _inhFloorY = fy; _inhEye = new Vector3(e.X, fy, e.Z);
+        // where the Boo is hung: on the line his tongue comes down along -- its end lands half a metre short of the eye a metre up, and the tongue leans back
+        // to his mouth 0.45 m for every metre it climbs (read off the drive) -- at InhaleHangHeight, over the head of a Mario dragged in under it
+        Vector3 toHim = new Vector3(b.X - e.X, 0f, b.Z - e.Z); toHim = toHim.LengthSquared() > 1e-4f ? toHim.Normalized() : -dir;
+        _inhHang = _inhEye + toHim * (0.5f + Mathf.Max(0f, InhaleHangHeight - 1f) * 0.45f) + Vector3.Up * InhaleHangHeight;
+        _inhBoo = InhaleFindBoo(_inhEye);
+        if (_inhOwn) OwnStretch(InhaleOwnClip, "pull", "spent", InhaleSeconds);                                                           // the pull: he tips forward, the mouth gaping, filling and trembling harder as he does
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the suction -- the eye at {_inhEye} ({Flat(_inhEye, m.GlobalPosition):F1} m from Mario); the Boo {(_inhBoo != null ? _inhBoo.Name : "NONE")}");
+    }
+    private SmsBombBoo InhaleFindBoo(Vector3 eye)
+    {
+        SmsBombBoo best = null; float bd = float.MaxValue;
+        foreach (var b in SmsBombBoo.All) { if (b == null || !IsInstanceValid(b) || !b.IsFree) continue; float dd = Flat(b.GlobalPosition, eye); if (dd < bd) { bd = dd; best = b; } }
+        if (best != null && best.Hook()) { InhaleDropSpare(); return best; }
+        // none free: the spare, made in the tell, is pulled UP OUT OF THE FLOOR at the eye -- it starts under the stone, in the supply's own burst of black smoke,
+        // and the suction's drag lifts it through
+        var spare = _inhSpare != null && IsInstanceValid(_inhSpare) ? _inhSpare : InhaleMakeBoo(eye, false);
+        _inhSpare = null;
+        if (spare == null) return null;
+        Vector3 under = new Vector3(_inhHang.X, eye.Y, _inhHang.Z);                                                                         // (straight under where it will hang)
+        spare.GlobalPosition = under + Vector3.Down * InhaleRiseDepth; spare.Visible = true;
+        spare.HookRiseSmoke(under + Vector3.Up * 0.05f);
+        InhaleRises++;
+        return spare;
+    }
+    /// <summary>A Bomb Boo of the supply's scene made for the inhale and hooked at once (inert: nothing of its own, not Mario's to grab). Made at the TELL's start, hidden
+    /// under the floor, so the frame it costs falls where the clip is blending in and not where the catch is; or, if there is none, at the catch.</summary>
+    private SmsBombBoo InhaleMakeBoo(Vector3 at, bool hidden)
+    {
+        SmsBombBooSpawner supply = null;
+        foreach (Node n in GetTree().CurrentScene?.FindChildren("*", "", true, false) ?? new Godot.Collections.Array<Node>()) if (n is SmsBombBooSpawner s) { supply = s; break; }
+        PackedScene scene = supply?.BombBooScene ?? (ResourceLoader.Exists("res://assets/Sms/Rematch/BombBoo.tscn") ? GD.Load<PackedScene>("res://assets/Sms/Rematch/BombBoo.tscn") : null);
+        if (scene == null) return null;
+        var boo = scene.Instantiate<SmsBombBoo>();
+        boo.Name = $"InhaleBoo{InhalesMade}";
+        (supply?.GetParent() ?? GetTree().CurrentScene ?? GetParent()).AddChild(boo);
+        boo.GlobalPosition = hidden ? at + Vector3.Down * 60f : at;
+        if (!boo.Hook()) { boo.QueueFree(); return null; }
+        boo.Visible = !hidden;
+        return boo;
+    }
+    private SmsBombBoo _inhSpare;
+    private void InhaleDropSpare() { if (_inhSpare != null && IsInstanceValid(_inhSpare)) _inhSpare.QueueFree(); _inhSpare = null; }
+    /// <summary>Each tick of the suction: Mario dragged toward the eye (the pull comes on over 0.4 s), the Boo dragged to hover over it with its tongue held out to
+    /// his mouth, and a ring on the floor shrinking in on the eye twice a second.</summary>
+    private void InhaleSuctionTick(float dt, Mario m)
+    {
+        float k = Mathf.Clamp(_inhStageT / 0.4f, 0f, 1f);
+        m.SmsPullToward(_inhEye, InhalePullSpeed * k, dt);
+        if (_inhBoo != null && IsInstanceValid(_inhBoo) && _inhBoo.IsHooked)
+        {
+            // (it is over the eye half a second before the catch, however far it came -- the strike lands on it -- and is eased to rest there)
+            Vector3 goal = _inhHang, at = _inhBoo.GlobalPosition, mouth = MouthPoint;
+            float dist = at.DistanceTo(goal), left = Mathf.Max(0.1f, InhaleSeconds - 0.5f - _inhStageT);
+            float speed = Mathf.Min(Mathf.Max(InhaleBooSpeed, dist / left) * k, dist * 6f + 0.5f);
+            Vector3 p = at.MoveToward(goal, speed * dt);
+            _inhBoo.HookPlace(p, MathF.Atan2(mouth.X - p.X, mouth.Z - p.Z), mouth, 0f);
+        }
+        _inhRingT -= dt;
+        if (_inhRingT <= 0f) { _inhRingT = 0.5f; SmsSmashFx.Ring(GetParent(), _inhEye + Vector3.Up * 0.1f, InhaleStrikeRadius * 1.6f, 0.4f, 0.5f, new Color(InhaleCrownColor, 0.8f)); }
+    }
+    /// <summary>The suction ends as his tongue's STRIKE lands on the eye (the clip's: coiled up through the suction's last half second, shot down onto the spot):
+    /// a Mario still there is hurt by it, the Boo is caught on it, and the lasso begins from the Boo where it hangs.</summary>
+    private void InhaleCatch(Mario m)
+    {
+        _inhStage = 2; _inhStageT = 0f; _inhThrown = false; _inhRate = 0f; _inhRopeHit = false;
+        if (InhaleStrikeShake > 0f) SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, InhaleStrikeShake);
+        Vector3 mp = m.GlobalPosition; bool struck = false;
+        if (Flat(mp, _inhEye) <= InhaleStrikeRadius && mp.Y - _inhFloorY < InhaleStrikeHeight && m.stateOfMario != Mario.MarioState.hurt && m.stateOfMario != Mario.MarioState.dead)
+        {
+            int hp = m.SmsHP;
+            m.TakeDamage(_inhEye + Vector3.Up, Mario.SmsDamageProfile.EnemyCommon);
+            if (m.SmsHP < hp || m.stateOfMario == Mario.MarioState.hurt) { InhaleStrikes++; struck = true; }
+        }
+        SmsSmashFx.Ring(GetParent(), _inhEye + Vector3.Up * 0.1f, 0.4f, InhaleStrikeRadius, 0.3f, new Color(1f, 1f, 1f, 0.9f));
+        if (_sound != null && !string.IsNullOrEmpty(LickSe)) _sound.Play(LickSe);
+        if (_inhBoo == null || !IsInstanceValid(_inhBoo) || !_inhBoo.IsHooked) { _inhBoo = null; _inhThrown = true; _inhThrownT = 0f; _inhRate0 = 0f; return; }   // no Boo to whirl: straight to the watch
+        Vector3 c = GlobalPosition, rel = _inhBoo.GlobalPosition - c;
+        _inhR = new Vector2(rel.X, rel.Z).Length(); _inhY0 = _inhBoo.GlobalPosition.Y - _inhFloorY;                                         // (from the height it hangs at, down to the rope's skim as he spins up)
+        _inhOff = Mathf.AngleDifference(_yaw, MathF.Atan2(rel.X, rel.Z));                                                                   // where the Boo hangs, against where he faces: eased to 0 as the rope comes round
+        _inhHavePrev = false; _inhBooHitT = 0f;
+        if (_inhOwn) { _blendOnce = InhaleLassoBlendSeconds; OwnStretch(InhaleLassoClip, "", "whirl", InhaleSpinUpSeconds); _blendOnce = 0f; }   // he coils and whips round, and HOLDS the whirl's pose while the game turns him (the hand-over from the suction's pose is the far one: a longer cross-fade)
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: CAUGHT -- Mario {Flat(mp, _inhEye):F1} m from the eye ({(struck ? "struck by his tongue" : "clear")}); the lasso: {InhaleSpinDegPerSec:F0} deg/s, {InhaleLassoSeconds:F1} s");
+    }
+    private void InhaleLassoTick(float dt, Mario m)
+    {
+        float t = _inhStageT, up = Mathf.Max(0.05f, InhaleSpinUpSeconds);
+        FaceNoneYawTick(dt, up);
+        if (_inhBoo == null || !IsInstanceValid(_inhBoo))
+        {
+            if (!_inhThrown) { _inhThrown = true; _inhThrownT = 0f; _inhRate0 = _inhRate; }
+        }
+        if (!_inhThrown)
+        {
+            Vector3 c = GlobalPosition, mp = m.GlobalPosition;
+            if (!_inhBoo.IsHooked) { _inhThrown = true; _inhThrownT = 0f; _inhRate0 = _inhRate; return; }                                   // (a clear or a hit took it from the tongue)
+            _inhRate = Mathf.DegToRad(InhaleSpinDegPerSec) * Mathf.SmoothStep(0f, 1f, Mathf.Clamp(t / up, 0f, 1f));
+            _inhR = Mathf.MoveToward(_inhR, Mathf.Clamp(Flat(mp, c), InhaleMinRadius, InhaleMaxRadius), InhaleRopeSpeed * dt);
+            _inhOff = Mathf.MoveToward(_inhOff, 0f, 2.5f * dt);
+            float ang = _yaw + _inhOff;
+            float high = Mathf.Lerp(_inhY0, InhaleSkimHeight, Mathf.SmoothStep(0f, 1f, Mathf.Clamp(t / up, 0f, 1f)));
+            Vector3 pos = new Vector3(c.X + MathF.Sin(ang) * _inhR, _inhFloorY + high, c.Z + MathF.Cos(ang) * _inhR);
+            Vector3 rope = _tongue != null && _tongue.PointsValid ? _tongue.TipPoint : MouthPoint;
+            float left = InhaleSpinUpSeconds + InhaleLassoSeconds - t;
+            float flash = left < 1.2f ? 0.75f * (0.5f + 0.5f * MathF.Sin(t * MathF.Tau * Mathf.Lerp(4f, 10f, 1f - Mathf.Clamp(left / 1.2f, 0f, 1f)))) : 0f;
+            _inhBoo.HookPlace(pos, MathF.Atan2(rope.X - pos.X, rope.Z - pos.Z), rope, flash);
+            InhaleRopeCheck(m, pos);
+            _inhBooPrev = pos; _inhHavePrev = true;
+            // the throw: after its seconds, as the Boo comes round toward Mario (within 25 degrees of him), or at the latest 1.7 s on
+            float toM = MathF.Atan2(mp.X - c.X, mp.Z - c.Z), bearing = MathF.Atan2(pos.X - c.X, pos.Z - c.Z);
+            bool due = left <= 0f && (MathF.Abs(Mathf.AngleDifference(bearing, toM)) < Mathf.DegToRad(25f) || left < -1.7f);
+            if (due) InhaleThrow(m, pos);
+        }
+        else
+        {
+            _inhThrownT += dt;
+            _inhRate = _inhRate0 * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp(_inhThrownT / up, 0f, 1f)));                               // eased to rest, as it came up
+            if (_inhThrownT >= up + InhaleWatchSeconds) EndInhale();
+        }
+    }
+    /// <summary>He turns to face a point on the floor, eased as FaceTick eases him to Mario.</summary>
+    private void FacePointTick(float dt, Vector3 at)
+    {
+        Vector3 d = at - GlobalPosition; d.Y = 0f;
+        if (d.LengthSquared() <= 1e-4f) return;
+        _yaw = Mathf.LerpAngle(_yaw, MathF.Atan2(d.X, d.Z), Mathf.Clamp(TurnSpeed * dt, 0f, 1f)); Rotation = new Vector3(0f, _yaw, 0f);
+    }
+    /// <summary>His whole turn, eased (a rate that began or ended at full speed would be a snap): the yaw advances by the rate each frame.</summary>
+    private void FaceNoneYawTick(float dt, float up)
+    {
+        if (_inhRate == 0f) return;
+        _yaw += _inhRate * dt; Rotation = new Vector3(0f, _yaw, 0f);
+    }
+    /// <summary>The Boo's pass: the segment it swept this frame against Mario (flat), his feet under the rope's height -- the rope is jumped.</summary>
+    private void InhaleRopeCheck(Mario m, Vector3 pos)
+    {
+        if (!_inhHavePrev || m.stateOfMario == Mario.MarioState.hurt || m.stateOfMario == Mario.MarioState.dead) return;
+        if (InhaleRopeOneHit && _inhRopeHit) return;                                                                                        // (one rope hit an attack, as the walls' one shock and the breath's one freeze)
+        Vector3 mp = m.GlobalPosition;
+        if (mp.Y - _inhFloorY >= InhaleRopeHitHeight) return;
+        Vector2 a = new Vector2(_inhBooPrev.X, _inhBooPrev.Z), b = new Vector2(pos.X, pos.Z), p = new Vector2(mp.X, mp.Z), ab = b - a;
+        float u = ab.LengthSquared() > 1e-6f ? Mathf.Clamp((p - a).Dot(ab) / ab.LengthSquared(), 0f, 1f) : 0f;
+        if ((a + ab * u).DistanceTo(p) > _inhBoo.BodyReach + 0.45f) return;
+        int hp = m.SmsHP;
+        m.TakeDamage(pos, Mario.SmsDamageProfile.EnemyCommon);
+        if (m.SmsHP < hp || m.stateOfMario == Mario.MarioState.hurt) { InhaleRopeHits++; _inhRopeHit = true; }
+    }
+    private bool _inhRopeHit;
+    /// <summary>He lets go: the Boo is flung at Mario where he stands (lobbed, its blast sized like the ring's) and the spin eases to rest.</summary>
+    private void InhaleThrow(Mario m, Vector3 from)
+    {
+        Vector3 mp = m.GlobalPosition, target = new Vector3(mp.X, _inhFloorY, mp.Z);
+        Vector3 cd = new Vector3(target.X - _arenaCentre.X, 0f, target.Z - _arenaCentre.Z); float cl = cd.Length(), wall = _stoneRadius - 2f;
+        if (cl > wall && cl > 1e-3f) { target.X = _arenaCentre.X + cd.X / cl * wall; target.Z = _arenaCentre.Z + cd.Z / cl * wall; }
+        _inhBoo.ExplosionScale *= Mathf.Max(1f, InhaleBlastRadius / 3.5f);
+        _inhBoo.Lob(from, target, InhaleThrowLob, false, InhaleBlastRadius, InhaleBlastHeight, 0f);
+        _inhThrown = true; _inhThrownT = 0f; _inhRate0 = _inhRate; InhaleThrows++;
+        if (_inhOwn) OwnStretch(InhaleLassoClip, "whirl", "", InhaleSpinUpSeconds + InhaleWatchSeconds);                                   // he lets go: the pose settles (no heading of its own in it: the game eases the turn to rest)
+        if (_sound != null && !string.IsNullOrEmpty(LickSe)) _sound.Play(LickSe);
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the THROW -- {_inhBoo.Name} from {from} at {target} ({Flat(target, mp):F1} m from Mario)");
+    }
+    private void EndInhale()
+    {
+        InhaleDropSpare();                                                                                                                  // (the spare Boo, if the attack ended before the suction took one)
+        _inhStage = -1; _inhBoo = null; _inhRate = 0f;
+        SetCrownGlow(_crownGlowColor, 0f);
+        EnterWait(NextGap());
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: back to the wait after the inhale ({InhaleStrikes} strike hit(s), {InhaleRopeHits} rope hit(s), {InhaleThrows} throw(s) so far), the next move in {_gapT:F1} s");
+    }
+    /// <summary>A hit on him, a split, a dismissed copy: the Boo on his tongue is let go where it hangs (it floats again), the spin stops where it is.</summary>
+    private void AbortInhale()
+    {
+        if (_inhStage < 0 && _inhBoo == null && _inhSpare == null) return;
+        InhaleDropSpare();
+        if (_inhBoo != null && IsInstanceValid(_inhBoo) && _inhBoo.IsHooked) _inhBoo.Unhook();
+        _inhBoo = null; _inhStage = -1; _inhRate = 0f;
+        SetCrownGlow(_crownGlowColor, 0f);
+    }
     /// <summary>201: the AMBUSH from below -- he sinks where he stands, his glow pool hunts Mario across the stone, stops and flares, and he erupts there with a shock ring.
     /// The rise's own effects (181/182: the glow and wisps, the appear clip's leap, the floor burst, the kick, the stars) carry it; the pool is the rise's glow, moved.</summary>
     private void BeginAmbush()
@@ -3944,6 +4220,7 @@ public partial class SmsKingBooRematch : Node3D
         else if (State == Phase.Circle) CircleTick(dt);                                                                               // 201
         else if (State == Phase.Wind) WindTick(dt);
         else if (State == Phase.SlotThrow) SlotThrowTick(dt);                                                                         // 285
+        else if (State == Phase.Inhale) InhaleTick(dt);                                                                               // 312
         else if (State == Phase.Down) DeathTick(dt);                                                                                  // 183
         else if (State == Phase.Mock) MockTick(dt);                                                                                   // 191
         SlotHoldTick();                                                                                                               // 285: the machine he holds follows him (his rise, his bob, his turn to Mario)
