@@ -18628,3 +18628,33 @@ floor); GPU smooth run 16 / 0 (longest frame 31.8 ms against 30.8 ms in the ordi
 and the big one 15 / 0, 13 / 0 on this build. Old attacks: `regress306` 14 / 14 (seven with his own clip, seven with it off); `kbclips299` 12 clips,
 0 fails; `slot299` 47 / 0; `regress297drive` 124 passes; `drive297` (GPU) 226 / 0; `mid311` 0 fails. The eleven older clips regenerate byte for byte.
 Mac build 0 errors.
+
+### 316 -- THE BIG ONE is FED, not blown up: 3.7 s to the blast where it took 10 (code `e845b9d`, 2026-12-08 PST)
+
+**Jaysonn**: "how long is each attack? i know for the bomb one we need to make it much faster and we need to use a different effect rather then the
+blowing attack ... mind you i still want these to be hard to dodge"; of the forms put to him, "Go with feed it". (Measured for him: the big one
+12.0 s, the star 13.9 s, the giant 14.2 s.)
+
+**What**:
+- The three puffs of the freeze breath (its clip, its mist, its sound, 7.8 s of them) are gone. Now each King Boo SPITS a Bomb Boo into the one in
+  the middle, one after another, the real one first: 0.35 s from one spit to the next, each 0.3 s in the air, tumbling, black smoke behind it. As
+  each goes in (a puff and a ring of black smoke, the Boo's own burst sound) the big one swells a size in 0.22 s: x1.5 as it comes up, then 2.8,
+  4.8, 7. Held full 0.5 s, it drops and blasts as before: the whole floor but 5 m of rim.
+- The clock (the ultimate's own): they are in at 1.0 s, the spits at 1.4, 1.75 and 2.1 s, full at 2.6, let go at 3.1, the blast at 3.8, over at 5.0.
+- They come in SIDE BY SIDE across the middle from Mario (`BigOneSpread` 55 degrees from one to the next), all facing him over the Boo. 313 had an
+  even ring about the middle, and the fight's camera saw two of the three from behind; 120 or more on the knob is that ring again.
+- Each spits with the volley's own clip (`BigOneOwnClip`), at 0.8 s for the rear back and thrust (`BigOneSpitSeconds`; squeezed to 0.4 s the thrust
+  read as a pop, 2700 m/s2). The first begins his as they come in, so his Boo leaves 0.4 s after the gather. The gather's laugh is heard and its clip
+  not played: cross-faded out of the laugh into the spit, a tongue is whipped about.
+- A swung Bomb Boo still stops it through the feeds (the real one hit: it fizzles). A fake hit laughs it off, and the real one spits its share.
+- `SmsBombBoo`: `BigFly` (a fed Boo placed every drawn frame; it faces where it flies and tumbles) and `BigSwallowed` (its puff, no blast).
+- Knobs, "The ULTIMATE (313, 316): the BIG ONE": `BigOneFeeds`, `BigOneFeedTell`, `BigOneFeedGap`, `BigOneFeedFlight`, `BigOneSwellSeconds`,
+  `BigOneSpitSeconds`, `BigOneSpread`, `BigOneStartSize`, `BigOneOwnClip`, `BigOneSpitSe`. Gone: `BigOnePuffs`, `BigOnePuffSeconds`.
+
+**Verified** (`ult313.sh`, `KIND=bigone`, the real stick and buttons): standing still 17 / 0 (the blast 3.70 s after its first frame, health 8 to 7);
+running to the rim from 10 m off the middle, setting off 0.9 s in, 17 / 0 (out of its reach at 1.9 s: 1.8 s to spare); the forced trigger 5 / 0.
+With the feeds slowed to get a hit in (`BigOneFeedTell` 9): a Bomb Boo swung into the real one fizzles it 13 / 0; into a fake 16 / 0, and with the
+fake still laughing as its turn came (tell 3.3) the real one spat its share, 16 / 0. No pop: the hardest pull 917 m/s2 (limit 1500). On the GPU:
+pictures 14 / 0 twice; smooth 18 / 0, its longest frame 22.3 ms against 32.4 ms in the ordinary fight after it. The star 12 / 0 and the giant
+16 / 0 on this build; the volley's own drives pass. The drive now has every frame drawn when its window is covered (someone at the Mac):
+`DisplayServer.register_additional_output`. Mac build 0 errors.
