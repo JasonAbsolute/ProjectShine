@@ -807,10 +807,10 @@ public partial class SmsBombBoo : Node3D
                     GlobalTransform = new Transform3D(FaceBasis(_yaw, 0f), p);
                     break;
                 }
-                if (mario != null) { Vector3 d = mario.GlobalPosition - _bigAt; d.Y = 0f; if (d.LengthSquared() > 1e-4f) _yaw = Mathf.LerpAngle(_yaw, MathF.Atan2(d.X, d.Z), Mathf.Clamp(4f * dt, 0f, 1f)); }   // it stares at Mario
+                if (!_bigFlies && mario != null) { Vector3 d = mario.GlobalPosition - _bigAt; d.Y = 0f; if (d.LengthSquared() > 1e-4f) _yaw = Mathf.LerpAngle(_yaw, MathF.Atan2(d.X, d.Z), Mathf.Clamp(4f * dt, 0f, 1f)); }   // it stares at Mario (316: one the big one is fed faces the way it flies)
                 Vector3 at = _bigAt;
                 if (_bigShake > 0f) at += new Vector3(MathF.Sin(Age * 97f), MathF.Sin(Age * 131f) * 0.6f, MathF.Sin(Age * 113f)) * _bigShake;
-                GlobalTransform = new Transform3D(FaceBasis(_yaw, 0f), at);
+                GlobalTransform = new Transform3D(FaceBasis(_yaw, _bigFlies ? _bigTumble % 360f : 0f), at);
                 SetScaleK(_bigK, 1f);
                 TongueSway(dt, 0f); TongueRest(_bigK);
                 SetFlash(_bigFuse > 0.001f ? FuseBlink(dt, _bigFuse) : 0f);
@@ -1175,6 +1175,30 @@ public partial class SmsBombBoo : Node3D
     }
     /// <summary>313: a Boo's rise smoke on the floor at a point (the big one comes up out of the arena's middle), `scale` times as wide.</summary>
     public void BigRiseSmoke(Vector3 floorPoint, float scale = 1f) { if (RiseSmoke) FireSmokeAt(floorPoint, Mathf.Max(0.2f, scale), RiseSmokePuffs, true, "RiseSmoke"); }
+    // ---- 316: the Boos the big one is FED -- the ultimate's own too (BigBegin), spat into the big one by the King Boos -------------------------------------
+    private bool _bigFlies; private float _bigTumble;
+    /// <summary>316, for the drives: it is one the big one is fed, in the air (spat, not yet swallowed).</summary>
+    public bool BigFed => State == Phase.Big && _bigFlies;
+    /// <summary>316: one the big one is FED, in the air -- where the ultimate has it this frame, the way it flies (its facing), its tumble (degrees, head
+    /// over heels, as a spat Boo's), its size (x a Boo's own) and its fuse. It does not stare at Mario as the big one does. It is put there AT ONCE:
+    /// the ultimate moves it every drawn frame, and at the speed it flies a step of the Boo's own tick (the physics') is most of a metre.</summary>
+    public void BigFly(Vector3 at, float yaw, float tumbleDeg, float size = 1f, float fuse = 0f)
+    {
+        if (State != Phase.Big || _bigDrop || _bigFizzleT >= 0f) return;
+        _bigFlies = true; _bigAt = at; _yaw = yaw; _bigTumble = tumbleDeg; _bigK = Mathf.Max(0.05f, size); _bigFuse = Mathf.Clamp(fuse, 0f, 1f); _bigShake = 0f;
+        GlobalTransform = new Transform3D(FaceBasis(_yaw, _bigTumble % 360f), at); SetScaleK(_bigK, 1f);
+    }
+    /// <summary>316: it has gone INTO the big one -- its puff of black smoke (`puff` times a burst's), its burst's sound, and it is gone. No blast: it
+    /// hurts no one.</summary>
+    public void BigSwallowed(float puff = 1f)
+    {
+        if (State != Phase.Big) return;
+        State = Phase.Gone;
+        Puff(Mathf.Max(0.2f, puff));
+        if (!string.IsNullOrEmpty(BurstSe)) _sound?.Play(BurstSe);
+        if (DebugPrint) GD.Print($"[SMS bomb boo] {Name}: swallowed by the big one at {GlobalPosition}");
+        Gone();
+    }
     private static float Flat2(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
     // ---- 206: THE SUNSHINE LOOK -- the game's hotel Boo in the Galaxy body's place --------------------------------------------------------------------------
     /// <summary>The Galaxy body out, telesa.glb in as "Model" at SunshineScale; its AnimationPlayer (telesa_wait looping, started at a random frame) and its skeleton

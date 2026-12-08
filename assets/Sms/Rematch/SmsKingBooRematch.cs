@@ -760,8 +760,8 @@ public partial class SmsKingBooRematch : Node3D
     /// straight out of that hit's tumble -- so it is always seen before the final hit. Whatever any of them was doing is called off for it, and every attack
     /// still live in the arena fades away. Off = never.</summary>
     [Export] public bool UltimateOn = true;
-    /// <summary>WHICH ultimate. Random = one of them, picked afresh each fight. BigOne (313): the three gather about the arena's middle and blow up one giant
-    /// Bomb Boo -- hit the real King Boo before it is full and it fizzles; else it blasts the whole floor but the rim. Star (314): they take turns
+    /// <summary>WHICH ultimate. Random = one of them, picked afresh each fight. BigOne (313, 316): they gather about the arena's middle and feed one Bomb
+    /// Boo, each spitting a Boo into it, till it is a giant -- hit the real King Boo before it is full and it fizzles; else it blasts the whole floor but the rim. Star (314): they take turns
     /// ramming across the floor along lit lanes, faster each run, then all three at once in a star -- step out of the light. Giant (315): the fakes
     /// fly into him and he swells to three times his size beyond the rim; he slams his tongue down on lit strips, then sweeps it across the whole
     /// floor -- jump it.</summary>
@@ -779,23 +779,41 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>FOR TRYING IT: the fight starts in the final phase -- his hit points down to UltimateFromHp, both fakes out, the final sky -- with no slot
     /// machine opener, and the ultimate is his first move. Leave it off to play the fight.</summary>
     [Export] public bool UltimateTest = false;
-    [ExportGroup("The ULTIMATE (313): the BIG ONE")]
-    /// <summary>The big one's beats. The gather: they laugh together, vanish, and come in at three spots BigOneRingRadius metres from the arena's middle, facing
-    /// it (BigOneGatherSeconds in all), as a Bomb Boo comes up out of the floor between them. Then BigOnePuffs puffs of BigOnePuffSeconds each: they fill,
-    /// and blow the Boo up a size (BigOneSizes: how many times its own size it is after each puff; the last is its full size).</summary>
-    [Export] public float BigOneGatherSeconds = 1.7f, BigOneRingRadius = 16f;
-    [Export(PropertyHint.Range, "1,6,1")] public int BigOnePuffs = 3;
-    [Export(PropertyHint.Range, "1.5,6,0.1")] public float BigOnePuffSeconds = 2.6f;
-    [Export] public float[] BigOneSizes = { 2.6f, 4.6f, 7f };
-    /// <summary>Where the Boo hangs: its middle this far over the floor (8.5 = their own height: they blow straight across at it; full, at 7 times a
+    [ExportGroup("The ULTIMATE (313, 316): the BIG ONE")]
+    /// <summary>The big one's beats (316: it is FED, not blown up -- Jaysonn: "we need to make it much faster and we need to use a different effect rather
+    /// then the blowing attack"; about 4 seconds from its start to the blast, where the blowing took 10). The gather: they laugh together, vanish, and
+    /// come in at spots BigOneRingRadius metres from the arena's middle, facing it (BigOneGatherSeconds in all), as a Bomb Boo comes up out of the floor
+    /// between them. Then they FEED it, BigOneFeeds times: one after another (the real one first) each rears back and SPITS a Bomb Boo into it.
+    /// BigOneFeedTell: the seconds from the gather's end to the first spit. BigOneFeedGap: the seconds from one spit to the next. BigOneFeedFlight: the
+    /// seconds each is in the air. As each goes in, the big one swells a size in BigOneSwellSeconds (BigOneSizes: how many times a Boo's own size it is
+    /// after each feed; the last is its full size; BigOneStartSize: its size as it comes up, before the first). BigOneSpitSeconds: how long each takes
+    /// to rear back and thrust before his spit (0.7 is his clip's own pace; less = a quicker, harder thrust) -- the first begins his while they are
+    /// still coming in. BigOneSpread: how far round the middle from one of them to the next, in degrees -- 55 = side by side across the arena from
+    /// Mario, all of them facing him over the Boo; 120 or more = an even ring about the middle (the fight's camera then sees two of three from behind).</summary>
+    [Export] public float BigOneGatherSeconds = 1.0f, BigOneRingRadius = 16f;
+    [Export(PropertyHint.Range, "20,180,1")] public float BigOneSpread = 55f;
+    [Export(PropertyHint.Range, "0.5,4,0.1")] public float BigOneStartSize = 1.5f;
+    [Export(PropertyHint.Range, "1,6,1")] public int BigOneFeeds = 3;
+    [Export(PropertyHint.Range, "0.05,3,0.05")] public float BigOneFeedTell = 0.4f;
+    [Export(PropertyHint.Range, "0.2,2,0.05")] public float BigOneSpitSeconds = 0.8f;
+    [Export(PropertyHint.Range, "0.1,3,0.05")] public float BigOneFeedGap = 0.35f;
+    [Export(PropertyHint.Range, "0.1,1.5,0.01")] public float BigOneFeedFlight = 0.3f;
+    [Export(PropertyHint.Range, "0.05,1,0.01")] public float BigOneSwellSeconds = 0.22f;
+    [Export] public float[] BigOneSizes = { 2.8f, 4.8f, 7f };
+    /// <summary>The clip each of them spits with (his Bomb Boo volley's own: its start .. "spit" as he rears back and thrusts, "spit" .. "again" between
+    /// two spits of the same one, "last" .. its end after his last), and each spit's sound and loudness (a little higher each time).</summary>
+    [Export] public string BigOneOwnClip = "btelesa_boo_spit";
+    [Export] public string BigOneSpitSe = "MSD_SE_EN_TELESA_APPEAR";
+    [Export] public float BigOneSpitDb = -2f;
+    /// <summary>Where the Boo hangs: its middle this far over the floor (8.5 = their own height: they spit straight across at it; full, at 7 times a
     /// Boo's size, it is 13 m across and its face is still in the fight camera's frame -- at 9 times, hung at 10.5, only its chin was). Full, it is
     /// held BigOneHoldSeconds flashing red and shaking, then drops and BLASTS: a Mario anywhere on the stone is hit, but within BigOneSafeRim metres of
     /// its edge (the red disc on the floor is the blast's reach, there from the moment it begins); BigOneBlastHeight is how high the blast reaches (30 =
     /// no jumping it). BigOneFxScale: its explosion's size against a Bomb Boo's own.</summary>
-    [Export] public float BigOneHangHeight = 8.5f, BigOneHoldSeconds = 0.7f, BigOneSafeRim = 5f, BigOneBlastHeight = 30f, BigOneFxScale = 5f;
+    [Export] public float BigOneHangHeight = 8.5f, BigOneHoldSeconds = 0.5f, BigOneSafeRim = 5f, BigOneBlastHeight = 30f, BigOneFxScale = 5f;
     [Export] public Color BigOneMarkColor = new Color(1f, 0.25f, 0.12f, 0.75f);
-    /// <summary>Through the puffs all three can be hit by a swung Bomb Boo: a hit on the REAL one fizzles the big Boo (he takes the hit as ever); a fake
-    /// laughs it off where it is and goes back to blowing. BigOneAskForBoo: if no Bomb Boo is out or on its way as it begins, the supply is asked for one at
+    /// <summary>Through the feeds every one of them can be hit by a swung Bomb Boo: a hit on the REAL one fizzles the big Boo (he takes the hit as ever); a
+    /// fake laughs it off where it is and comes back in (the real one spits its share meanwhile). BigOneAskForBoo: if no Bomb Boo is out or on its way as it begins, the supply is asked for one at
     /// once -- so there is always one to stop it with. After the blast they laugh BigOneAfterSeconds and go back to their waits.</summary>
     [Export] public bool BigOneAskForBoo = true;
     [Export] public float BigOneAfterSeconds = 1.2f;

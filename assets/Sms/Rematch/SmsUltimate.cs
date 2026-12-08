@@ -162,7 +162,7 @@ public abstract partial class SmsUltimate : Node
         return hit;
     }
     /// <summary>All of them in it laugh together -- the fakes a shade off his pitch either way, as in the split's cutscene: a chorus of him.</summary>
-    protected void Chorus(bool bossClip = true)
+    protected void Chorus(bool bossClip = true, bool fakeClips = true)
     {
         int k = 0;
         foreach (var b in _all)
@@ -171,8 +171,8 @@ public abstract partial class SmsUltimate : Node
             float pitch = 1f;
             if (b != Boss) { pitch = 1f + (k % 2 == 0 ? 1f : -1f) * Boss.SplitLaughSpread * (1 + k / 2); k++; }
             // (315, bossClip off: the real one's laugh is heard and his laugh's clip is not played -- he is about to be given a clip of his own, and
-            // would be cross-faded into it out of the laugh, which whips his tongue about)
-            if (b == Boss && !bossClip) b.UltSound(Boss.LaughSe, Boss.LaughDb, 1f); else b.UltLaugh(pitch);
+            // would be cross-faded into it out of the laugh, which whips his tongue about. 316, fakeClips off: the same for the fakes)
+            if (b == Boss ? !bossClip : !fakeClips) b.UltSound(Boss.LaughSe, Boss.LaughDb, pitch); else b.UltLaugh(pitch);
         }
     }
     /// <summary>The way the game's camera looks, flat (the ultimate is staged where the player is looking).</summary>
