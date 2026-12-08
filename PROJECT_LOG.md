@@ -18577,3 +18577,29 @@ the blast reaches 20.1); a Bomb Boo swung into the real one 13 / 0 (fizzles, no 
 with `SplitCutscene` on), 4 / 0 chance, 2 / 0 off; the final blow in the ultimate 13 / 0 four times, clean exits. On the GPU: no frame of the
 ultimate longer than 27 ms against 33 ms in the ordinary fight on the same screen (120 Hz). Regressions: the seven attacks, with his own clip and
 with it emptied, 14 / 14; `kbclips299` 10 clips; `slot299` 47 / 0. Mac build 0 errors.
+
+### 314 -- the ULTIMATE's second kind: THE STAR (code `d266490`, 2026-12-08 PST)
+
+**Jaysonn**: "lets make the other ones in one go. just finish them!" -- the star and the giant, after 313's big one.
+
+**What**:
+- THE STAR: they laugh together and vanish. Then three single runs, the real one first: a lane lights on the floor from rim to rim through the spot
+  Mario stands on (it does not follow him), the rammer comes in beyond the rim where the camera is looking, sinks to the floor coiling for the
+  tell (0.8, 0.65, 0.5 s) and rams down the lane (32, 38, 44 m/s), his underside 0.85 m off the stone. Then the star itself: three lanes through
+  the arena's middle a sixth of a turn apart, one through Mario, lit 1.2 s, all three off a quarter second apart at 40 m/s. Then they come back
+  in over the arena laughing.
+- The hit is what his body reaches at Mario's height, 2.8 m from a lane's middle; the light is 7 m wide, so out of the light is always safe.
+  There is no jumping him. In the star the dark wedges between the lanes are safe from about 7 m out.
+- The real one can be hit by a swung Bomb Boo while he rams (he flies into it). He takes the hit, is lifted to his hover as he tumbles (at the
+  floor his tumble would swing his tongue through it), and the fakes come back in over the arena. It is a gamble, not a sure thing: the Boo has
+  to be on his side of its circle in the third of a second he takes to pass. With Mario 4.4 m from the lane's middle it met him in 3 runs of 5.
+- New clip `btelesa_ram` (the coil, the lunge, the run as a loop). The generator gains `tongue_to`: the tongue laid along a line, since its lifts
+  crumple a tongue that is swung far to one side. `UltLoop` plays a clip's loop so that it joins itself (carried back by the loop's own length).
+- `UltimateKind`: Random now draws from the big one and the star.
+
+**Verified** (`ult313.sh` with `KIND=star`, the real stick and buttons): standing still 12 / 0 (rammed three times, health 8 to 5); stepping out
+of every lane 12 / 0 (no hit; the nearest a rammer's middle came 5.0 m); a Bomb Boo held beside the real one's lane 11 / 0 with his hit cylinder
+widened so the Boo's place on its circle does not matter (his hit points 3 to 2, lifted from 4.7 to 8.6 m, his tongue 4 m over the floor at its
+lowest), and 3 of 5 runs with the cylinder as it is in the game; the forced trigger 5 / 0. The big one again on this build: 15 / 0 and
+13 / 0. On the GPU: the star's longest frame 28 ms against 25 ms in the ordinary fight after it (120 Hz screen). `kbclips299`: 11 clips, 0 fails.
+The nine older clips regenerate byte for byte. Mac build 0 errors.
