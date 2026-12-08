@@ -26,6 +26,8 @@ A pose's parts (what is not named is as in his wait):
     tongue_len          the tongue's length (x its own): under 1 it is drawn up into his mouth, thinning as it goes -- as the casino's spit draws it in
     tongue_to           (314) the tongue laid along a line: where each of its four joints points, (to his left, up, forward) four times over; named
                         in every pose of a clip that uses it (then `tongue` and `tongue_side` are not used)
+    tongue_out_thick, tongue_out_wide   (315) the tongue's outer part (its second joint on) thinner or narrower (x its own): for a tongue the game
+                        stretches long. Only where that part lies straight -- across a bend it would be sheared
     tail                the tail lifted (+), degrees a joint
     tail_side           ...and swung to his left (+), degrees, shared down its length
     crown_tip, crown_hop   the crown tipped forward (+), degrees; hopped up off his head (rig units)
@@ -42,7 +44,7 @@ TONGUE_JOINTS = ("jnt_mouth", "jnt_sita_1", "jnt_sita_2", "jnt_sita_3", "jnt_sit
 REST = dict(wide=1.0, tall=1.0, front=1.0, pitch=0.0, roll=0.0, rise=0.0, ahead=0.0, aside=0.0,
             arm_r=(-1.0, 0.0, 0.28), arm_l=(1.0, 0.0, 0.28), len_r=1.0, len_l=1.0, hand_r=1.0, hand_l=1.0,
             jaw_up=0.0, jaw_low=0.0, tongue=(0.0, 0.0, 0.0, 0.0), tongue_side=0.0, tongue_len=1.0, tail=0.0, tail_side=0.0, crown_tip=0.0, crown_hop=0.0,
-            heading=0.0, lap=0.0, tongue_to=())
+            heading=0.0, lap=0.0, tongue_to=(), tongue_out_thick=1.0, tongue_out_wide=1.0)
 
 # 314: his tongue LAID ALONG A LINE -- tongue_to: where each of its four joints points, (to his left, up, forward) four times over, root .. tip. A
 # clip that names it names it in every pose (then `tongue` and `tongue_side` are not used): the lifts of `tongue` are turns about his side-to-side
@@ -151,6 +153,8 @@ def key_at(t, c):
     if abs(v["tongue_len"] - 1.0) > 0.0005:                                   # (306; a clip without it is written as before)
         n = max(0.03, v["tongue_len"])
         p["jnt_sita_1"].append(["scale", [r3(n), r3(0.77 + 0.23 * n), 1]])     # (the spit's own numbers: drawn in to a twentieth, it is three quarters as thick)
+    if abs(v["tongue_out_thick"] - 1.0) > 0.0005 or abs(v["tongue_out_wide"] - 1.0) > 0.0005:   # (315; a clip without it is written as before)
+        p["jnt_sita_2"].append(["scale", [1, r3(v["tongue_out_thick"]), r3(v["tongue_out_wide"])]])
     key = {"t": round(t, 4), "heading": r3(v["heading"]), "pose": p}
     if v["lap"] > 0.001:
         key["from"] = [{"clip": WAIT_CLIP, "t": round(t % WAIT_LEN, 4), "w": r3(min(1.0, v["lap"])), "bones": list(TONGUE_JOINTS)}]
@@ -696,7 +700,68 @@ def ram():
     return dict(name="btelesa_ram", length=length, score=score, markers={"wind": t_wind, "ram": t_ram, "again": t_again}, curves=run, fps=60)
 
 
-CLIPS = [walls_clap, walls_chomp, walls_jolt, smash_call, wind_whirl, fire_pop, boo_spit, ring_stir, breath_blow, ram]
+# ------------------------------------------------------------------------------------------------------------------------------------------------
+# 315 -- THE GIANT's TONGUE: he rears it up like a whip, and SLAMS it down flat across the floor.
+#   0      .. "rear"   0.60  he rears: drawn back and up, swelling tall, the jaws opening, the tongue lifted out of its hang and held up like a
+#                            whip, off to his left (to his left: straight up it stood before his eyes, seen from the floor)
+#   "rear" .. "down"   0.16  the slam: he throws himself at the floor, the jaws wide, the arms flung out, and the tongue comes over the top and
+#                            down -- its first joint climbing from his mouth to the floor, the rest of it laid dead level along the floor before him
+#   "down" .. "again"  0.44  he lifts it: back up into the rear ("again" is "rear"'s pose: the next slam starts from it)
+#   "again" .. end     0.40  out of it: down into his wait's pose
+# The game holds him on "down" while the tongue lies (and turns him, for the sweep), and it is the game that makes the tongue LONG as it comes
+# down (SmsTongueStretch) -- here it is its own length. Level means level: the tongue's joints are pointed in his own upright frame (tongue_to),
+# whatever his body's tip does over them, so the game can lay it on the floor by how high it hangs him.
+GIANT_SLANT = -24.0           # degrees under level the first joint of the lying tongue slants, from his mouth to the floor: UNDER none -- it
+#                               climbs. He hangs LOW beside the rock, his mouth under the level of the floor, and looks over its edge: the fight's
+#                               camera looks down at the floor from high behind Mario, and a giant hung over the floor (as this clip first had him,
+#                               the tongue slanting 38 degrees DOWN to it) had everything but his chin above the picture's top edge
+
+
+def under_body(d, wide, tall, front, pitch):
+    """A direction (to his left, up, forward) as it must be AIMED to come out as `d` on him: his body's squash and stretch (its girth, height and
+    depth, along its own tipped axes) lies over everything it carries, his tongue with it -- a tongue aimed level under a squashed, tipped body
+    comes out drooping. (His roll is taken as none.)"""
+    p = math.radians(pitch)
+    f = (-math.sin(p), math.cos(p)); u = (math.cos(p), math.sin(p))          # his body's own forward and up, as (up, forward)
+    a = (d[1] * f[0] + d[2] * f[1]) / front; b = (d[1] * u[0] + d[2] * u[1]) / tall
+    return (d[0] / wide, a * f[0] + b * u[0], a * f[1] + b * u[1])
+
+
+def giant_tongue():
+    s, c = math.sin(math.radians(GIANT_SLANT)), math.cos(math.radians(GIANT_SLANT))
+    UP = (0.55, 0.80, 0.35, 0.35, 1.0, 0.0, 0.12, 1.0, -0.15, -0.08, 0.95, 0.15)
+    # (he LEANS over the arena all through it, looking down at Mario: tipped forward his eyes are lower on him, and in the picture)
+    down = dict(wide=1.10, tall=0.90, front=1.12, pitch=22)
+    # (the lying part is aimed a hair under level, 0.74 degrees: thinned to half across itself -- tongue_out_thick -- about its second joint's own
+    # line, which is a degree and a half off the line to the next joint, it comes out that much over where it is aimed. Read off the baked clip)
+    lie = (0.0, -math.tan(math.radians(0.74)), 1.0)
+    FLAT = sum((under_body(d, **down) for d in ((0.0, -s, c), lie, lie, lie)), ())
+    REAR = pose(wide=1.06, tall=1.08, front=0.96, pitch=14, rise=12, ahead=-40, len_r=1.3, len_l=1.3, hand_r=1.2, hand_l=1.2, jaw_up=14, jaw_low=10,
+                tongue_to=UP, tail=12, crown_tip=-6, **both((0.8, 0.8, 0.0)))
+    HELD = mix(REAR, REAR, 0.0, rise=16, ahead=-48)                           # (the held beat: still drawing back)
+    # (the arms flung out and UP: he hangs low beside the rock, and thrown down his hands would be in it when he turns far to a side. The
+    # tongue's outer part, which the game stretches across the arena, is half as thick and half as wide: stretched, a thing thins)
+    DOWN = pose(rise=-6, ahead=40, len_r=1.3, len_l=1.3, hand_r=1.2, hand_l=1.2, jaw_up=18, jaw_low=24,
+                tongue_to=FLAT, tongue_out_thick=0.5, tongue_out_wide=0.5, tail=-10, crown_tip=10, **down, **both((0.7, 0.9, 0.0)))
+    R = pose(tongue_to=HANG)
+    # (the tongue out before him, on its way up into the rear and down out of it: hung, it points down, and reared, up -- drawn straight from
+    # the one to the other its joints' lines pass through nothing at all halfway, and the tongue flips over in a frame)
+    OUT = (0.20, 0.30, 1.0, 0.15, 0.20, 1.0, 0.10, 0.15, 1.0, 0.0, 0.25, 1.0)
+    t_rear, t_down, t_again, length = 0.60, 0.76, 1.20, 1.60
+    score = [
+        # (he hardly moves for the first quarter second: the game is still fading in from his wait, and a tongue far from its hang as that
+        # ends is caught up with and then let go -- a jolt in its speed)
+        (0.00, mix(R, R, 0.0, lap=1.0)), (0.10, mix(R, REAR, 0.04, lap=1.0)),
+        (0.26, mix(R, REAR, 0.22, lap=0.3, tongue_to=mix(R, pose(tongue_to=OUT), 0.22)["tongue_to"])),
+        (0.41, mix(R, REAR, 0.72, tongue_to=OUT)), (0.55, REAR), (t_rear, HELD),
+        (t_rear + 0.06, mix(HELD, DOWN, 0.28)), (t_down - 0.03, mix(HELD, DOWN, 0.90)), (t_down, DOWN),
+        (t_down + 0.14, mix(DOWN, HELD, 0.25)), (t_down + 0.32, mix(DOWN, HELD, 0.86)), (t_again, HELD),
+        (t_again + 0.17, mix(HELD, R, 0.45, tongue_to=OUT)), (t_again + 0.34, mix(HELD, R, 0.93)), (length, R),
+    ]
+    return dict(name="btelesa_giant_tongue", length=length, score=score, markers={"rear": t_rear, "down": t_down, "again": t_again}, fps=60)
+
+
+CLIPS = [walls_clap, walls_chomp, walls_jolt, smash_call, wind_whirl, fire_pop, boo_spit, ring_stir, breath_blow, ram, giant_tongue]
 
 
 def write(make):

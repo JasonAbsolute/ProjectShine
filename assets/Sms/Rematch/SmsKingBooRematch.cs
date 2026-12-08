@@ -92,7 +92,7 @@ using System.Linq;
 /// happens rarely but is triggered before the final hit if it hasent happened yet"): THE ULTIMATE -- in the final phase (UltimateFromHp hit points left, three of
 /// him) the real one and both fakes do one big attack together, once a fight: by UltimateChance each move of his, and for certain straight out of the tumble of
 /// the hit that leaves him UltimateForceAtHp. He begins it (BeginUltimate) and a node of its own runs it (<see cref="SmsUltimate"/>; the kinds:
-/// <see cref="SmsUltimateBigOne"/>, 314's <see cref="SmsUltimateStar"/>) through the Ult hooks here, as the split's cutscene runs through its own; his phase through it is Ultimate. UltimateTest
+/// <see cref="SmsUltimateBigOne"/>, 314's <see cref="SmsUltimateStar"/>, 315's <see cref="SmsUltimateGiant"/>) through the Ult hooks here, as the split's cutscene runs through its own; his phase through it is Ultimate. UltimateTest
 /// starts a fight in the final phase with the ultimate his first move. Signals UltimateStarted(kind), UltimateEnded(aborted).
 /// </summary>
 public partial class SmsKingBooRematch : Node3D
@@ -762,8 +762,10 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public bool UltimateOn = true;
     /// <summary>WHICH ultimate. Random = one of them, picked afresh each fight. BigOne (313): the three gather about the arena's middle and blow up one giant
     /// Bomb Boo -- hit the real King Boo before it is full and it fizzles; else it blasts the whole floor but the rim. Star (314): they take turns
-    /// ramming across the floor along lit lanes, faster each run, then all three at once in a star -- step out of the light.</summary>
-    public enum UltimateKinds { Random, BigOne, Star }
+    /// ramming across the floor along lit lanes, faster each run, then all three at once in a star -- step out of the light. Giant (315): the fakes
+    /// fly into him and he swells to three times his size beyond the rim; he slams his tongue down on lit strips, then sweeps it across the whole
+    /// floor -- jump it.</summary>
+    public enum UltimateKinds { Random, BigOne, Star, Giant }
     [Export] public UltimateKinds UltimateKind = UltimateKinds.Random;
     /// <summary>His hit points left when the ultimate may begin (3 = the final phase: both fakes are out by then), the chance it begins each time he picks a
     /// move there (0 = only when forced), the hit points at which it is forced if it has not happened (1 = before the final hit; 0 = never forced), and how
@@ -828,6 +830,37 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>After the last run they come back in over the arena, StarReturnRadius metres from its middle, laugh StarAfterSeconds and go back to
     /// their waits. The REAL one can be hit by a swung Bomb Boo while he rams -- he flies into it: he takes the hit and the ultimate is over.</summary>
     [Export] public float StarReturnRadius = 16f, StarAfterSeconds = 1.2f;
+    [ExportGroup("The ULTIMATE (315): the GIANT")]
+    /// <summary>The giant's size (x his own: 3 = he is 24 m across), and the merge: the real one glides out beyond the rim on the side the camera
+    /// looks at (GiantGatherSeconds), each fake flies into him (GiantMergeSeconds a fake) and he swells a step with each (GiantSwellSeconds). How
+    /// high and how far out he hangs, and how long his tongue is thrown, are worked out from his size: he hangs low beside the rock, his face
+    /// over its edge, so that his lying tongue rests on the floor, and it ends just past the far rim. GiantLaughPitch: his laugh once he is whole
+    /// (under 1 = deeper).</summary>
+    [Export(PropertyHint.Range, "1.5,4,0.1")] public float GiantSize = 3f;
+    [Export] public float GiantGatherSeconds = 1.2f, GiantMergeSeconds = 0.7f, GiantSwellSeconds = 0.35f;
+    [Export(PropertyHint.Range, "0.4,1.5,0.05")] public float GiantLaughPitch = 0.75f;
+    /// <summary>The SLAMS: how many; each one's tell (GiantTells: seconds, a number a slam -- the strip is lit, he turns to it), the throw
+    /// (GiantSlamSeconds: the tongue comes over and down), how long it lies (GiantLieSeconds: a Mario on the strip is hit all the while) and the
+    /// lift (GiantLiftSeconds). The strip goes through the spot Mario stands on as it lights and does not follow him. The tongue lies 6.9 m wide
+    /// and 1.5 m high at his size 3; the strip of light is 0.6 m wider to each side.</summary>
+    [Export(PropertyHint.Range, "0,5,1")] public int GiantSlams = 3;
+    [Export] public float[] GiantTells = { 0.9f, 0.8f, 0.7f };
+    [Export] public float GiantSlamSeconds = 0.16f, GiantLieSeconds = 0.45f, GiantLiftSeconds = 0.44f;
+    /// <summary>The SWEEP after the slams (off = none): a band of light wipes the floor once the way the tongue will come, at the tongue's own speed
+    /// (the tell lasts at least GiantSweepTell); then the tongue comes down at that edge and sweeps the whole floor at GiantSweepDegPerSec, from
+    /// GiantSweepHalfAngle degrees to one side of the arena's middle to as far the other (0 = worked out: where the whole tongue is just off the
+    /// stone, about 40 degrees). It is faster than Mario everywhere on the floor: it is JUMPED. Slower than about 60 degrees a second and near
+    /// the giant it is too slow to jump over and too fast to outrun.</summary>
+    [Export] public bool GiantSweep = true;
+    [Export] public float GiantSweepTell = 1.2f, GiantSweepDegPerSec = 75f, GiantSweepHalfAngle = 0f;
+    [Export] public Color GiantStripColor = new Color(1f, 0.3f, 0.14f, 0.8f);
+    /// <summary>His own clip for it (the rear, the slam, the lift); the slam's thud and its level. Then the BURST: he shrinks, the fakes fly out of
+    /// him and all three come back in over the arena, GiantReturnRadius metres from its middle (GiantBurstSeconds), and wait GiantAfterSeconds. None
+    /// of them can be hit through the giant, and a Bomb Boo his tongue lands on or sweeps through bursts where it is (no blast).</summary>
+    [Export] public string GiantOwnClip = "btelesa_giant_tongue";
+    [Export] public string GiantSlamSe = "MSD_SE_BS_BSPAKU_FALL_END";
+    [Export(PropertyHint.Range, "-12,12,0.5")] public float GiantSlamDb = 6f;
+    [Export] public float GiantBurstSeconds = 1.4f, GiantReturnRadius = 16f, GiantAfterSeconds = 1f;
     [ExportGroup("The music and the mix (195)")]
     /// <summary>195 (Jaysonn: "lower the volume a bit and throw in the boss music now"): the BOSS MUSIC -- the casino King Boo's theme (MSD_BGM_BOSS, t_boss.com:
     /// 4.2 s in and a 95 s loop, rendered from the game's sequence) on the Music bus, filled into BossMusic by his sound node (set a stream by hand to use another),
@@ -1207,7 +1240,7 @@ public partial class SmsKingBooRematch : Node3D
         State = Phase.Appear; _home = Position; _hoverT = 0f;   // the hover bobs about where he was put
         Hp = Math.Max(1, HitPoints); HitsTaken = 0;
         if (_model != null) _model.Visible = true;
-        if (_tongue != null) { _tongue.Stretch = TongueStretch; _tongue.On = TongueStretch > 1.001f; }
+        if (_tongue != null) { _tongue.Stretch = TongueStretch; _tongue.OuterStretch = 1f; _tongue.On = TongueStretch > 1.001f; }
         SetCrownGlow(_crownGlowColor, 0f);
         PlayClip(BckAppear);
         ReadArena();
@@ -1239,7 +1272,7 @@ public partial class SmsKingBooRematch : Node3D
         _introTop = Position; _introFloorY = Position.Y - _hoverOverFloor; _introT = 0f; _hoverT = 0f; _introBodyLift = 0f;
         Position = new Vector3(Position.X, _introFloorY - IntroSinkDepth, Position.Z);
         if (_model != null) _model.Visible = true;
-        if (_tongue != null) { _tongue.Stretch = TongueStretch; _tongue.On = TongueStretch > 1.001f; }
+        if (_tongue != null) { _tongue.Stretch = TongueStretch; _tongue.OuterStretch = 1f; _tongue.On = TongueStretch > 1.001f; }
         SetCrownGlow(_crownGlowColor, 0f);
         State = Phase.IntroRise;
         MusicCue(BossMusicCues.StanceCut, "the intro's cut to the stance");                                                                        // 196 / 197
@@ -2294,7 +2327,7 @@ public partial class SmsKingBooRematch : Node3D
         Hp = 1; HitsTaken = 0;
         ReadArena(); _hoverOverFloor = hoverOverFloor; _opacitySolid = opacity; _home = Position;
         if (_model != null) _model.Visible = true;
-        if (_tongue != null) { _tongue.Stretch = TongueStretch; _tongue.On = TongueStretch > 1.001f; }
+        if (_tongue != null) { _tongue.Stretch = TongueStretch; _tongue.OuterStretch = 1f; _tongue.On = TongueStretch > 1.001f; }
         ApplyTell();                                                                                        // 178: the crown's colour / the fangs
         SetCrownGlow(_crownGlowColor, 0f);
         ArriveAt(RandomSpot());
@@ -2520,7 +2553,7 @@ public partial class SmsKingBooRematch : Node3D
         var m = M(); if (m == null || GetParent() == null || IsCopy) return false;
         var kind = UltimateKind;
         if (kind == UltimateKinds.Random) { var kinds = (UltimateKinds[])Enum.GetValues(typeof(UltimateKinds)); kind = kinds[1 + _rng.Next(kinds.Length - 1)]; }
-        SmsUltimate u = kind switch { UltimateKinds.Star => new SmsUltimateStar(), _ => new SmsUltimateBigOne() };
+        SmsUltimate u = kind switch { UltimateKinds.Star => new SmsUltimateStar(), UltimateKinds.Giant => new SmsUltimateGiant(), _ => new SmsUltimateBigOne() };
         u.Name = $"Ultimate{UltimatesMade + 1}{kind}";
         (GetTree().CurrentScene ?? GetParent()).AddChild(u);
         _ult = u; UltimatesMade++; MovesMade++; LastMove = Move.Ultimate; LastUltimate = kind; _ultTestDue = false;
@@ -2578,7 +2611,7 @@ public partial class SmsKingBooRematch : Node3D
     public void UltRelease()
     {
         UltSize(1f); _ultHittable = false; _ultHitAhead = 0f; _ultHitBehind = 0f;
-        if (_tongue != null) _tongue.Stretch = TongueStretch;
+        if (_tongue != null) { _tongue.Stretch = TongueStretch; _tongue.OuterStretch = 1f; _tongue.On = TongueStretch > 1.001f; }
         if (State == Phase.Ultimate) { SetOpacity(_opacitySolid); if (_model != null) _model.Visible = true; SetCrownGlow(_crownGlowColor, 0f); }
         if (IsCopy) _ult = null;
     }
@@ -2629,6 +2662,11 @@ public partial class SmsKingBooRematch : Node3D
     /// 0, 0 = the cylinder about the joint, as ever.</summary>
     public void UltHitLong(float ahead, float behind) { _ultHitAhead = Mathf.Max(0f, ahead); _ultHitBehind = Mathf.Max(0f, behind); }
     private float _ultHitAhead, _ultHitBehind;
+    /// <summary>315: his tongue's length -- all of it (x the clips': his own TongueStretch as a rule) and its outer part again (SmsTongueStretch's
+    /// OuterStretch: the giant's tongue thrown across the arena). UltRelease puts both back.</summary>
+    public void UltTongue(float stretch, float outer) { if (_tongue == null) return; _tongue.Stretch = Mathf.Max(0.1f, stretch); _tongue.OuterStretch = Mathf.Max(0.1f, outer); _tongue.On = true; }
+    /// <summary>315: the white flash on him for a moment (the split's own).</summary>
+    public void UltFlash(float seconds) { SetFlash(true); _splitFlashT = Mathf.Max(0.02f, seconds); }
     /// <summary>His crown's glow (k 0 = his crown's own colour back).</summary>
     public void UltGlow(Color color, float k) { if (k <= 0.001f) SetCrownGlow(_crownGlowColor, 0f); else SetCrownGlow(color, k); }
     public void UltLaugh(float pitch = 1f) => SplitLaugh(pitch);
@@ -4223,7 +4261,7 @@ public partial class SmsKingBooRematch : Node3D
     {
         bool show = State != Phase.Hidden && State != Phase.Gone && _model != null && _model.Visible && _opacityShown > 0.02f;
         Vector3 at = BodyPoint;
-        if (_chika != null) { bool on = show && Twinkle; _chika.Visible = on; _chika.Emitting = on; if (on) _chika.GlobalPosition = at; }
+        if (_chika != null) { bool on = show && Twinkle; _chika.Visible = on; _chika.Emitting = on; if (on) { _chika.GlobalPosition = at; _chika.Scale = Vector3.One * _ultSize; } }   // 315: his twinkles and his glow are nodes of their own, at his size
         if (_crownGlow != null && _crownGlow.Visible) { if (!show) _crownGlow.Visible = false; else _crownGlow.GlobalPosition = CrownFxPoint; }
         if (_crownSpark != null && _crownSpark.Visible) { if (!show) { _crownSpark.Visible = false; _crownSpark.Emitting = false; } else _crownSpark.GlobalPosition = CrownFxPoint; }
         if (_glow != null)
@@ -4231,7 +4269,7 @@ public partial class SmsKingBooRematch : Node3D
             _glow.Visible = show && Glow > 0f;
             if (_glow.Visible)
             {
-                _glow.GlobalPosition = at;
+                _glow.GlobalPosition = at; _glow.Scale = Vector3.One * _ultSize;
                 if (_glow is MeshInstance3D gm && gm.GetActiveMaterial(0) is ShaderMaterial gsm) gsm.SetShaderParameter("strength", Glow * _opacityShown * _glowBoost);   // 180: x the dive's swell
             }
         }

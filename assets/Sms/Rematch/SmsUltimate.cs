@@ -11,7 +11,7 @@ using System.Collections.Generic;
 /// they were doing (UltBegin: their Ultimate phase), places, shows and poses them through their Ult hooks, and hands them back to their waits when it is
 /// over (UltEnd). Every attack still live in the arena is faded as it begins (SmsRematchField.Fade).
 /// This is the part every ultimate shares; each KIND is a class of its own on top of it: <see cref="SmsUltimateBigOne"/> (313),
-/// <see cref="SmsUltimateStar"/> (314).
+/// <see cref="SmsUltimateStar"/> (314), <see cref="SmsUltimateGiant"/> (315).
 /// A hit on the real one calls it off (Abort) where the kind lets him be hit; a fake hit in it laughs the hit off and comes back in (Rejoin).
 /// Signals Finished(aborted).
 /// </summary>
@@ -162,7 +162,7 @@ public abstract partial class SmsUltimate : Node
         return hit;
     }
     /// <summary>All of them in it laugh together -- the fakes a shade off his pitch either way, as in the split's cutscene: a chorus of him.</summary>
-    protected void Chorus()
+    protected void Chorus(bool bossClip = true)
     {
         int k = 0;
         foreach (var b in _all)
@@ -170,7 +170,9 @@ public abstract partial class SmsUltimate : Node
             if (!InIt(b)) continue;
             float pitch = 1f;
             if (b != Boss) { pitch = 1f + (k % 2 == 0 ? 1f : -1f) * Boss.SplitLaughSpread * (1 + k / 2); k++; }
-            b.UltLaugh(pitch);
+            // (315, bossClip off: the real one's laugh is heard and his laugh's clip is not played -- he is about to be given a clip of his own, and
+            // would be cross-faded into it out of the laugh, which whips his tongue about)
+            if (b == Boss && !bossClip) b.UltSound(Boss.LaughSe, Boss.LaughDb, 1f); else b.UltLaugh(pitch);
         }
     }
     /// <summary>The way the game's camera looks, flat (the ultimate is staged where the player is looking).</summary>
