@@ -227,4 +227,33 @@ public static class SmsRematchField
         if (debug) GD.Print($"[SMS field] cleared for {why}: {n} piece{(n == 1 ? "" : "s")} -- {LastNote}");
         return n;
     }
+    public static int Fades { get; private set; }
+    /// <summary>313: the field FADED, in play (the ultimate begins with no cut to hide a clear): every attack live in the arena is called off the way a hit on its
+    /// maker calls it off -- the thunder walls die down, the tornados dissipate, the fireballs fizzle, the breath thins, the Boo circle fades -- each with its own
+    /// effects, over its own half second or so. What has no fade of its own goes at once (a Boolossus in the air and its wave, a spat Bomb Boo, the ice on
+    /// Mario: he thaws). How many pieces were told.</summary>
+    public static int Fade(Mario mario, string why, bool debug = false)
+    {
+        var kinds = new Dictionary<string, int>();
+        void Count(string kind) { kinds[kind] = kinds.TryGetValue(kind, out int k) ? k + 1 : 1; }
+        static bool Live(Node n) => n != null && GodotObject.IsInstanceValid(n) && !n.IsQueuedForDeletion();
+        foreach (var a in SmsGhostLightning.All.ToArray()) if (Live(a)) { a.Cancel(); Count("thunder wall"); }
+        foreach (var t in SmsTornado.All.ToArray()) if (Live(t)) { t.Dissipate(); Count("tornado"); }
+        foreach (var a in SmsGhostWind.All.ToArray()) if (Live(a)) { a.Cancel(); Count("wind"); }
+        foreach (var b in SmsFireball.All.ToArray()) if (Live(b)) { b.Fizzle(); Count("fireball"); }
+        foreach (var a in SmsFireballs.All.ToArray()) if (Live(a)) { a.Cancel(); Count("fireball maker"); }
+        foreach (var a in SmsGhostBreath.All.ToArray()) if (Live(a)) { a.Cancel(); Count("breath"); }
+        foreach (var b in SmsBombBoo.All.ToArray()) if (Live(b) && b.VanishIfSpat()) Count("spat bomb boo");
+        foreach (var a in SmsBooVolley.All.ToArray()) if (Live(a)) { a.Cancel(); Count("volley"); }
+        foreach (var a in SmsBooCircle.All.ToArray()) if (Live(a)) { a.Cancel(); Count("boo circle"); }
+        foreach (var b in SmsBoolossus.Boos.ToArray()) if (Live(b) && b.VanishNow()) Count("wave boo");
+        foreach (var a in SmsBoolossus.All.ToArray()) if (Live(a) && a.VanishNow()) Count("boolossus");
+        foreach (var i in SmsIceBlock.All.ToArray()) if (Live(i) && i.VanishNow()) Count("ice block");
+        if (mario != null && GodotObject.IsInstanceValid(mario) && mario.SmsFrosted) { mario.SmsThawNow(why); Count("mario thawed"); }
+        int n = 0; var parts = new List<string>();
+        foreach (var kv in kinds) { n += kv.Value; parts.Add($"{kv.Key} x{kv.Value}"); }
+        Fades++; LastCount = n; LastNote = parts.Count > 0 ? string.Join(", ", parts) : "nothing live";
+        if (debug) GD.Print($"[SMS field] faded for {why}: {n} piece{(n == 1 ? "" : "s")} -- {LastNote}");
+        return n;
+    }
 }

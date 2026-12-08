@@ -171,6 +171,16 @@ public partial class SmsBombBooSpawner : Node3D
         if (DebugPrint) GD.Print($"[SMS bomb supply] {Name}: King Boo hit ({hpLeft} left) -- the field cleared, next in {_timer:F1} s");
     }
 
+    /// <summary>313 (the ultimate's big one: there must be a Bomb Boo to stop it with): if none is out and no spot is forming, the next spot begins within
+    /// `within` seconds instead of when its timer says. True = one is out, forming, or now due.</summary>
+    public bool SpawnSoon(float within = 0f)
+    {
+        if (!Running || !Enabled) return false;
+        if (OutNow > 0 || _fogging) return true;
+        _timer = Mathf.Min(_timer, Mathf.Max(0f, within));
+        if (DebugPrint) GD.Print($"[SMS bomb supply] {Name}: asked for a Boo soon -- the next spot in {_timer:F1} s");
+        return true;
+    }
     /// <summary>Every Boo on the field gone (the doc: King Boo's hit clears them), the fog with them.</summary>
     public void ClearAll()
     {

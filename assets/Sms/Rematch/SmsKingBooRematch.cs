@@ -88,6 +88,12 @@ using System.Linq;
 /// THE SLOT MACHINE THROW, his OPENER every fight -- the casino's machine rises out of the floor with him at the fight's start, hangs in his magic before him with
 /// its reels spinning to a jackpot, and his first move lifts it over his head and HURLS it at Mario: an arc, a tumble, a gold ring on the floor, the crash --
 /// the frame in shards, the three reels rolling off across the arena, a jackpot of coins (SmsSlotThrow). Then the roster as before (SlotThrowWeight 0 = never again).
+/// 313 (Jaysonn: "an desperatio attack in the final phase would be very cool as a all three cordinated attack ... an ultimate attack for the final phase. that
+/// happens rarely but is triggered before the final hit if it hasent happened yet"): THE ULTIMATE -- in the final phase (UltimateFromHp hit points left, three of
+/// him) the real one and both fakes do one big attack together, once a fight: by UltimateChance each move of his, and for certain straight out of the tumble of
+/// the hit that leaves him UltimateForceAtHp. He begins it (BeginUltimate) and a node of its own runs it (<see cref="SmsUltimate"/>; the kinds:
+/// <see cref="SmsUltimateBigOne"/>) through the Ult hooks here, as the split's cutscene runs through its own; his phase through it is Ultimate. UltimateTest
+/// starts a fight in the final phase with the ultimate his first move. Signals UltimateStarted(kind), UltimateEnded(aborted).
 /// </summary>
 public partial class SmsKingBooRematch : Node3D
 {
@@ -746,6 +752,50 @@ public partial class SmsKingBooRematch : Node3D
     [Export(PropertyHint.Range, "-12,12,0.5")] public float SlotThudDb = 6f;
     [Export(PropertyHint.Range, "0,40,1")] public int SlotDebris = 14;
     [Export(PropertyHint.Range, "0.2,3,0.05")] public float SlotShardKick = 1.35f;
+    [ExportGroup("The ULTIMATE (313): the final phase's all-three attack")]
+    /// <summary>313 (Jaysonn: "an desperatio attack in the final phase would be very cool as a all three cordinated attack ... an ultimate attack for the final
+    /// phase. that happens rarely but is triggered before the final hit if it hasent happened yet"; then, of the concepts put to him, "can you make all three?"):
+    /// in the FINAL PHASE -- three of him out, his last UltimateFromHp hit points -- the real King Boo and both fakes do ONE BIG ATTACK TOGETHER, once a fight.
+    /// Each move of his there it begins by UltimateChance (rare); and if he gets down to UltimateForceAtHp hit points without having done it, it begins
+    /// straight out of that hit's tumble -- so it is always seen before the final hit. Whatever any of them was doing is called off for it, and every attack
+    /// still live in the arena fades away. Off = never.</summary>
+    [Export] public bool UltimateOn = true;
+    /// <summary>WHICH ultimate. Random = one of them, picked afresh each fight. BigOne (313): the three gather about the arena's middle and blow up one giant
+    /// Bomb Boo -- hit the real King Boo before it is full and it fizzles; else it blasts the whole floor but the rim.</summary>
+    public enum UltimateKinds { Random, BigOne }
+    [Export] public UltimateKinds UltimateKind = UltimateKinds.Random;
+    /// <summary>His hit points left when the ultimate may begin (3 = the final phase: both fakes are out by then), the chance it begins each time he picks a
+    /// move there (0 = only when forced), the hit points at which it is forced if it has not happened (1 = before the final hit; 0 = never forced), and how
+    /// many a fight may see.</summary>
+    [Export(PropertyHint.Range, "1,12,1")] public int UltimateFromHp = 3;
+    [Export(PropertyHint.Range, "0,1,0.01")] public float UltimateChance = 0.1f;
+    [Export(PropertyHint.Range, "0,12,1")] public int UltimateForceAtHp = 1;
+    [Export(PropertyHint.Range, "1,3,1")] public int UltimatesPerFight = 1;
+    /// <summary>All three crowns flare this colour as the ultimate begins (no other attack's: green).</summary>
+    [Export] public Color UltimateCrownColor = new Color(0.4f, 1f, 0.35f);
+    /// <summary>FOR TRYING IT: the fight starts in the final phase -- his hit points down to UltimateFromHp, both fakes out, the final sky -- with no slot
+    /// machine opener, and the ultimate is his first move. Leave it off to play the fight.</summary>
+    [Export] public bool UltimateTest = false;
+    [ExportGroup("The ULTIMATE (313): the BIG ONE")]
+    /// <summary>The big one's beats. The gather: they laugh together, vanish, and come in at three spots BigOneRingRadius metres from the arena's middle, facing
+    /// it (BigOneGatherSeconds in all), as a Bomb Boo comes up out of the floor between them. Then BigOnePuffs puffs of BigOnePuffSeconds each: they fill,
+    /// and blow the Boo up a size (BigOneSizes: how many times its own size it is after each puff; the last is its full size).</summary>
+    [Export] public float BigOneGatherSeconds = 1.7f, BigOneRingRadius = 16f;
+    [Export(PropertyHint.Range, "1,6,1")] public int BigOnePuffs = 3;
+    [Export(PropertyHint.Range, "1.5,6,0.1")] public float BigOnePuffSeconds = 2.6f;
+    [Export] public float[] BigOneSizes = { 2.6f, 4.6f, 7f };
+    /// <summary>Where the Boo hangs: its middle this far over the floor (8.5 = their own height: they blow straight across at it; full, at 7 times a
+    /// Boo's size, it is 13 m across and its face is still in the fight camera's frame -- at 9 times, hung at 10.5, only its chin was). Full, it is
+    /// held BigOneHoldSeconds flashing red and shaking, then drops and BLASTS: a Mario anywhere on the stone is hit, but within BigOneSafeRim metres of
+    /// its edge (the red disc on the floor is the blast's reach, there from the moment it begins); BigOneBlastHeight is how high the blast reaches (30 =
+    /// no jumping it). BigOneFxScale: its explosion's size against a Bomb Boo's own.</summary>
+    [Export] public float BigOneHangHeight = 8.5f, BigOneHoldSeconds = 0.7f, BigOneSafeRim = 5f, BigOneBlastHeight = 30f, BigOneFxScale = 5f;
+    [Export] public Color BigOneMarkColor = new Color(1f, 0.25f, 0.12f, 0.75f);
+    /// <summary>Through the puffs all three can be hit by a swung Bomb Boo: a hit on the REAL one fizzles the big Boo (he takes the hit as ever); a fake
+    /// laughs it off where it is and goes back to blowing. BigOneAskForBoo: if no Bomb Boo is out or on its way as it begins, the supply is asked for one at
+    /// once -- so there is always one to stop it with. After the blast they laugh BigOneAfterSeconds and go back to their waits.</summary>
+    [Export] public bool BigOneAskForBoo = true;
+    [Export] public float BigOneAfterSeconds = 1.2f;
     [ExportGroup("The music and the mix (195)")]
     /// <summary>195 (Jaysonn: "lower the volume a bit and throw in the boss music now"): the BOSS MUSIC -- the casino King Boo's theme (MSD_BGM_BOSS, t_boss.com:
     /// 4.2 s in and a 95 s loop, rendered from the game's sequence) on the Music bus, filled into BossMusic by his sound node (set a stream by hand to use another),
@@ -845,8 +895,12 @@ public partial class SmsKingBooRematch : Node3D
     [Signal] public delegate void FlungEventHandler();
     [Signal] public delegate void WindDoneEventHandler(int flings);
 
-    public enum Phase { Hidden, Appear, Laugh, Wait, Hurt, Down, Gone, Vanish, Arrive, Lick, Smash, Lightning, Breath, Fireballs, Wind, IntroRise, IntroLaugh, IntroSink, Split, Mock, Volley, Ambush, Circle, SlotThrow }
-    public enum Move { None, Hop, Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle, SlotThrow }
+    /// <summary>313: the ultimate has begun (which kind, as UltimateKinds); it is over (aborted: King Boo was hit out of it).</summary>
+    [Signal] public delegate void UltimateStartedEventHandler(int kind);
+    [Signal] public delegate void UltimateEndedEventHandler(bool aborted);
+
+    public enum Phase { Hidden, Appear, Laugh, Wait, Hurt, Down, Gone, Vanish, Arrive, Lick, Smash, Lightning, Breath, Fireballs, Wind, IntroRise, IntroLaugh, IntroSink, Split, Mock, Volley, Ambush, Circle, SlotThrow, Ultimate }   // 313: Ultimate -- he (or a copy) is in the ultimate: its node places, shows and poses him
+    public enum Move { None, Hop, Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle, SlotThrow, Ultimate }
     public Phase State { get; private set; } = Phase.Hidden;
     /// <summary>The clip he is on (the assigned one while it is held paused: 167).</summary>
     public string Clip => _anim != null ? (string)(_anim.IsPlaying() ? _anim.CurrentAnimation : _anim.AssignedAnimation) : "";
@@ -870,7 +924,7 @@ public partial class SmsKingBooRematch : Node3D
     public Vector3 CrownRestColor => _crownRest;
     private ShaderMaterial _teethMat;
     /// <summary>A Bomb Boo bursts on him while he waits or licks (not between spots, through the hurt, the down, the entrance).</summary>
-    public bool CanBeHit => State == Phase.Wait || State == Phase.Lick || State == Phase.Smash || State == Phase.Lightning || State == Phase.Breath || State == Phase.Fireballs || State == Phase.Wind || State == Phase.Volley || State == Phase.Circle || State == Phase.SlotThrow || (State == Phase.Ambush && _ambushStage == 3 && _riseBroke);   // 201: under the floor he is out of reach; 285: a hit through the throw drops the machine
+    public bool CanBeHit => State == Phase.Wait || State == Phase.Lick || State == Phase.Smash || State == Phase.Lightning || State == Phase.Breath || State == Phase.Fireballs || State == Phase.Wind || State == Phase.Volley || State == Phase.Circle || State == Phase.SlotThrow || (State == Phase.Ambush && _ambushStage == 3 && _riseBroke) || (State == Phase.Ultimate && _ultHittable);   // 201: under the floor he is out of reach; 285: a hit through the throw drops the machine; 313: in the ultimate only where its node says so
     public bool IsAlive => State != Phase.Down && State != Phase.Gone;
     public int MaterialsCopied => _mats.Count;
     /// <summary>162, for the drives: the lick's stage (-1 none, 0 wind-up, 1 the whip live, 2 the clip's tail, 3 the wait after), the counts, the gap left,
@@ -896,7 +950,7 @@ public partial class SmsKingBooRematch : Node3D
     public SmsSlotThrow SlotThrow => _slotThrow != null && IsInstanceValid(_slotThrow) ? _slotThrow : null;
     public bool SlotHeld => SlotThrow != null && _slotThrow.IsHeld;
     public int SlotStage => State == Phase.SlotThrow ? _slotStage : -1;
-    public bool SlotFirstDue => !IsCopy && SlotThrowOn && SlotThrowFirst && SlotThrows == 0 && (SlotThrowAfterMiss || !FightAfterMiss);
+    public bool SlotFirstDue => !IsCopy && SlotThrowOn && SlotThrowFirst && SlotThrows == 0 && (SlotThrowAfterMiss || !FightAfterMiss) && !UltimateTest;   // (313: no opener in the ultimate's test fight)
     /// <summary>285b: the fight restarted after Mario's death (the intro reads GameData.CameFromMiss and sets this before his spawn): no card, no cutscene, no
     /// slot machine opener unless SlotThrowAfterMiss (Jaysonn: after a death "it spawns in weird and looks unnatural").</summary>
     public bool FightAfterMiss { get; set; }
@@ -1629,7 +1683,14 @@ public partial class SmsKingBooRematch : Node3D
         if (!IsCopy && PeaceSkyBlend > 0f) SetPeaceSky(0f);                                                                                   // 217: and off the night
         if (_deathCamPhase != 0) DeathCamEnd();                                                                                               // 221: the picture back to the gameplay camera
         if (_shineReady != null && IsInstanceValid(_shineReady) && !_shineReady.IsQueuedForDeletion()) { _shineReady.QueueFree(); _shineReady = null; }   // 224: a Shine made ahead and never brought out goes with him
+        bool held = _gcQuiet;
         GcQuietEnd("he leaves the tree");                                                                                                     // 226
+        // 313: ...and what the collector held back through the region is collected HERE, at once, while the engine is whole. Left to the collector's own
+        // time it came due moments later -- and when he leaves the tree because the GAME IS QUITTING, that is while the engine is being taken down: the
+        // freed effects' materials and meshes were then released on the collector's thread into a renderer that was half gone, and the game ended in a
+        // crash on its way out (libc++: "mutex lock failed"). Run x8, the final blow struck in the ultimate and the game quit 2.2 s on: 2 of 3 runs, none
+        // of 3 with the region off; the ultimate's own leftovers at that hit are what made it likely.
+        if (held) { try { GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(); } catch (Exception) { } }
     }
     /// <summary>The down clip begins (the last hit's hurt is over): the mist and the stars boil off his body, the blink, the glow and the crown's flare run in DeathTick.</summary>
     private void DeathBegin()
@@ -2003,7 +2064,7 @@ public partial class SmsKingBooRematch : Node3D
         Position = _home;
         EnterWait(FirstAttackDelay);
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: up at his spot -- waits, the fight may start (the first move in {FirstAttackDelay:F1} s)");
-        EmitSignal(SignalName.ReadyForFight);
+        UltimateTestSetup(); EmitSignal(SignalName.ReadyForFight);
     }
 
     /// <summary>162: his hover height over the floor from where he was put, the arena's middle and radius from its floor (SmsArenaFloor), for the spots.</summary>
@@ -2078,7 +2139,7 @@ public partial class SmsKingBooRematch : Node3D
                 _spawnRise = false; Position = _home;
                 EnterWait(FirstAttackDelay);
                 if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: up at his spot -- waits, the fight may start (the first move in {FirstAttackDelay:F1} s)");
-                EmitSignal(SignalName.ReadyForFight);
+                UltimateTestSetup(); EmitSignal(SignalName.ReadyForFight);
                 return;
             }
             State = Phase.Laugh; _laughSounded = false;
@@ -2089,23 +2150,26 @@ public partial class SmsKingBooRematch : Node3D
         else if (State == Phase.IntroLaugh && n == BckLaugh) { PlayClip(_introT + 1.5f <= IntroLaughLength ? BckLaugh : BckWait); }   // 174: the laugh loops while the intro laughs
         else if (State == Phase.Split && n == BckLaugh) PlayClip(BckWait);                                                                // 214 (Jaysonn: "he kinda pauses mid air"): a laugh over in the split's line -- back to the wait clip, never frozen in its last pose (run split214b: the real one held it 0.75 s, a copy 0.15 s, till the cut)
         else if (State == Phase.Mock && n == BckLaugh) PlayClip(BckWait);                                                                 // 191: a long mock outlasts the laugh clip
+        else if (State == Phase.Ultimate && n == BckLaugh) PlayClip(BckWait);                                                             // 313: a laugh over in the ultimate -- the wait clip, never frozen in the laugh's last pose
         else if (State == Phase.Laugh && n == BckLaugh && !_revealing)
         {
             EnterWait(FirstAttackDelay);
             if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: waits -- the fight may start (the first move in {FirstAttackDelay:F1} s)");
-            EmitSignal(SignalName.ReadyForFight);
+            UltimateTestSetup(); EmitSignal(SignalName.ReadyForFight);
         }
         else if (State == Phase.Hurt && (n == BckHit || n == HurtClip))
         {
             SetFlash(false); Rotation = new Vector3(0f, _yaw, 0f);
             if (Hp > 0 || IsCopy)
             {
+                if (IsCopy && UltimateNow != null && UltimateNow.Running) { State = Phase.Ultimate; PlayClip(BckWait); UltimateNow.Rejoin(this); return; }   // 313: a fake hit in the ultimate (CopyMock off: it tumbled) goes back in
                 if (_copyPending)                                                                                   // 177: the split
                 {
                     _copyPending = false;
                     if (SplitCutscene && !IsCopy && BeginSplitCutscene()) return;                                       // 188: the split's cutscene -- the line of him, the laugh, the card; the fight resumes after
                     SpawnCopy();
                 }
+                if (UltimateReady && Hp <= UltimateForceAtHp && BeginUltimate()) return;                            // 313: down to the hit points the ultimate is forced at and it has not been seen: it begins straight out of this tumble
                 if (TeleportAfterHit)                                                                               // 178: the "reset" -- away to another spot, a full gap there
                 {
                     _afterHit = true; _moveIsLick = false; _moveIsRing = false; State = Phase.Vanish; _fadeT = 0f; MovesMade++;
@@ -2402,6 +2466,115 @@ public partial class SmsKingBooRematch : Node3D
         if (!IsCopy) _split = null;
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the split's cutscene is over -- waits at {_home}, the next move in {_gapT:F1} s");
     }
+    // ---- 313: THE ULTIMATE -- begun here, run by its own node (SmsUltimate) through the hooks below, as the split's cutscene runs through its own ---------
+    private SmsUltimate _ult; private bool _ultHittable, _ultTestDue; private float _ultSize = 1f;
+    /// <summary>313, for the drives: the ultimate running now (on a fake: the one it is in), how many this fight has seen, the last one's kind, whether one may
+    /// begin now, whether a swung Bomb Boo can hit him in it, and his size in it (1 = his own).</summary>
+    public SmsUltimate UltimateNow => _ult != null && IsInstanceValid(_ult) ? _ult : null;
+    public int UltimatesMade { get; private set; }
+    public UltimateKinds LastUltimate { get; private set; }
+    public bool UltimateReady => !IsCopy && UltimateOn && AttacksOn && Hp > 0 && Hp <= UltimateFromHp && UltimatesMade < UltimatesPerFight && UltimateNow == null;
+    public bool UltimateHittable => State == Phase.Ultimate && _ultHittable;
+    public float UltimateSize => _ultSize;
+    /// <summary>The ultimate begins: its node made (the kind picked: Random = one of those there are) and begun -- it takes him and every fake out of whatever
+    /// they were doing. False = it could not begin (no Mario): the move goes on as any other.</summary>
+    private bool BeginUltimate()
+    {
+        var m = M(); if (m == null || GetParent() == null || IsCopy) return false;
+        var kind = UltimateKind;
+        if (kind == UltimateKinds.Random) { var kinds = (UltimateKinds[])Enum.GetValues(typeof(UltimateKinds)); kind = kinds[1 + _rng.Next(kinds.Length - 1)]; }
+        SmsUltimate u = kind switch { _ => new SmsUltimateBigOne() };
+        u.Name = $"Ultimate{UltimatesMade + 1}{kind}";
+        (GetTree().CurrentScene ?? GetParent()).AddChild(u);
+        _ult = u; UltimatesMade++; MovesMade++; LastMove = Move.Ultimate; LastUltimate = kind; _ultTestDue = false;
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: THE ULTIMATE ({kind}; {Hp} hit point(s) left, {CopiesAlive} fake(s) out; {UltimatesMade} of {UltimatesPerFight} this fight)");
+        u.Begin(this, m);
+        EmitSignal(SignalName.UltimateStarted, (int)kind);
+        return true;
+    }
+    /// <summary>The real one is hit out of it: its node is told (it takes its own pieces away and puts the fakes back to their waits); his own state is the hit's.
+    /// A fake hit in it is not the ultimate's end: it laughs the hit off and goes back in (EndMock).</summary>
+    private void AbortUltimate()
+    {
+        if (IsCopy) return;
+        var u = UltimateNow; if (u == null) return;
+        _ult = null;
+        u.Abort("King Boo is hit", bossTaken: true);
+    }
+    /// <summary>The ultimate's node is through with him (it ended, or was called off): the real one's reference dropped, the signal.</summary>
+    public void UltimateOver(SmsUltimate u, bool aborted)
+    {
+        if (IsCopy) return;
+        if (_ult == u) _ult = null;
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the ultimate is over{(aborted ? " (called off)" : "")}");
+        EmitSignal(SignalName.UltimateEnded, aborted);
+    }
+    /// <summary>UltimateTest, as the fight begins: his hit points down to the final phase's, both fakes made (177's split, no cutscene), the final sky begun, and
+    /// the ultimate due as his first move.</summary>
+    private void UltimateTestSetup()
+    {
+        if (!UltimateTest || IsCopy || !UltimateOn) return;
+        int hp = Mathf.Clamp(UltimateFromHp, 1, HitPoints);
+        if (Hp > hp) { Hp = hp; HitsTaken = HitPoints - hp; }
+        _opacitySolid = Mathf.Clamp(GhostOpacity + OpacityPerHit * HitsTaken, 0.1f, 1f); SetOpacity(_opacitySolid);
+        if (CopyEveryHits > 0) for (int i = CopiesAlive; i < MaxCopies; i++) SpawnCopy();
+        if (FinalSky) BeginFinalSky();
+        _ultTestDue = true;
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: UltimateTest -- the fight starts in the final phase: {Hp} hit point(s), {CopiesAlive} fake(s) out, the ultimate his first move");
+    }
+    /// <summary>Taken into the ultimate (he, or a fake): whatever he was doing is called off; he is shown solid where he hangs (mid-teleport: where he was going)
+    /// and from here the ultimate's node places, shows and poses him.</summary>
+    public void UltBegin(SmsUltimate owner)
+    {
+        AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle(); AbortSlotThrow();
+        if (IsCopy) _ult = owner;
+        if (State == Phase.Arrive) _home = _dest;
+        SetFlash(false); _splitFlashT = 0f; _gapT = 0f; _ultHittable = false; _afterHit = false; _moveIsLick = false; _moveIsRing = false;
+        Position = _home; Rotation = new Vector3(0f, _yaw, 0f);
+        SetOpacity(_opacitySolid); if (_model != null) _model.Visible = true;
+        SetCrownGlow(_crownGlowColor, 0f);
+        State = Phase.Ultimate;
+        PlayClip(BckWait);
+    }
+    /// <summary>What the ultimate changed on him put back -- his size, his tongue's length, whether he can be hit, and (still in it) his opacity and his crown --
+    /// whatever he is doing now (a hit may have taken him out of it).</summary>
+    public void UltRelease()
+    {
+        UltSize(1f); _ultHittable = false;
+        if (_tongue != null) _tongue.Stretch = TongueStretch;
+        if (State == Phase.Ultimate) { SetOpacity(_opacitySolid); if (_model != null) _model.Visible = true; SetCrownGlow(_crownGlowColor, 0f); }
+        if (IsCopy) _ult = null;
+    }
+    /// <summary>Out of the ultimate: back to his wait where he hangs, the gap running (under 0 = his usual gap). One a hit has taken out of it already is left to
+    /// its hurt / its mock.</summary>
+    public void UltEnd(float gap = -1f)
+    {
+        bool inIt = State == Phase.Ultimate;
+        UltRelease();
+        if (!inIt) return;
+        _home = Position; _dest = _home; LastSpot = _home; Rotation = new Vector3(0f, _yaw, 0f);
+        EnterWait(gap >= 0f ? gap : NextGap());
+    }
+    /// <summary>Put at a point (the node's: he hangs about it) turned to a yaw; turned to face a point; his opacity and his crown's (0..1 of his solid; hidden at 0).</summary>
+    public void UltPlace(Vector3 at, float yaw) { GlobalPosition = at; _home = Position; _dest = _home; _yaw = yaw; Rotation = new Vector3(0f, yaw, 0f); }
+    public void UltFace(Vector3 at) { Vector3 d = at - GlobalPosition; d.Y = 0f; if (d.LengthSquared() > 1e-4f) { _yaw = MathF.Atan2(d.X, d.Z); Rotation = new Vector3(0f, _yaw, 0f); } }
+    public float UltYaw => _yaw;
+    public void UltFade(float k) => SplitFade(k);
+    /// <summary>His size (x his own), about the point he hangs at.</summary>
+    public void UltSize(float k) { _ultSize = Mathf.Max(0.05f, k); Scale = Vector3.One * _ultSize; }
+    /// <summary>One of his own clips by its markers (as his attacks play theirs; through: the stretch's end is passed through mid-motion, never held on --
+    /// a marker in the middle of a lunge); any clip of his by name.</summary>
+    public bool UltStretch(string clip, string from, string to, float seconds, bool through = false) => OwnStretch(clip, from, to, seconds, through);
+    public void UltClip(string name) => PlayClip(name);
+    public void UltHittable(bool on) => _ultHittable = on;
+    /// <summary>His crown's glow (k 0 = his crown's own colour back).</summary>
+    public void UltGlow(Color color, float k) { if (k <= 0.001f) SetCrownGlow(_crownGlowColor, 0f); else SetCrownGlow(color, k); }
+    public void UltLaugh(float pitch = 1f) => SplitLaugh(pitch);
+    /// <summary>The teleport's own effects and sounds where he is: the poof out, the flash and poof in.</summary>
+    public void UltPoofOut() { TeleportOutFx(); if (_sound != null && !string.IsNullOrEmpty(VanishSe)) _sound.Play(VanishSe); }
+    public void UltPoofIn() { TeleportInFx(); if (_sound != null && !string.IsNullOrEmpty(ArriveSe)) _sound.Play(ArriveSe); }
+    public void UltSound(string se, float db = 0f, float pitch = 1f) { if (_sound != null && !string.IsNullOrEmpty(se)) _sound.Play(se, db, pitch); }
+    public void UltSoundStop(string se) { if (_sound != null && !string.IsNullOrEmpty(se)) _sound.Stop(se); }
     /// <summary>A copy made for the cutscene: as SpawnCopy, but held unseen in the Split phase for the cutscene to place and show.</summary>
     public SmsKingBooRematch SpawnCopyHeld()
     {
@@ -2446,7 +2619,7 @@ public partial class SmsKingBooRematch : Node3D
     {
         if (!CanBeHit) return false;
         bool midLick = State == Phase.Lick, midSmash = State == Phase.Smash, midLightning = State == Phase.Lightning, midBreath = State == Phase.Breath, midFire = State == Phase.Fireballs || State == Phase.Volley || State == Phase.Circle || State == Phase.Ambush, midWind = State == Phase.Wind;   // 200/201: a volley, a circle or an ambush cut off reads as a fire
-        AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle(); AbortSlotThrow();
+        AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle(); AbortSlotThrow(); AbortUltimate();
         if (IsCopy) CopyHitsTaken++;                                                                             // 178: a copy takes the hit LIKE the real one -- the tumble, then the teleport -- but no damage
         else { Hp = Math.Max(0, Hp - 1); HitsTaken++; }
         if (IsCopy && CopyMock) { BeginMock(by); return true; }                                                  // 191: the fake LAUGHS IT OFF -- no flinch
@@ -2548,6 +2721,7 @@ public partial class SmsKingBooRematch : Node3D
     private void EndMock()
     {
         SetOpacity(_opacitySolid); Rotation = new Vector3(0f, _yaw, 0f); Position = _home; SetCrownGlow(_crownGlowColor, 0f);   // SetCrownGlow puts the crown's opacity back
+        if (UltimateNow != null && UltimateNow.Running) { State = Phase.Ultimate; PlayClip(BckWait); UltimateNow.Rejoin(this); if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the mock is over -- back into the ultimate"); return; }   // 313: hit in the ultimate, a fake laughs it off where it is and goes back in
         if (CopyMockTeleports)                                                                                          // 178's reset: off to another spot, a full gap there
         {
             _afterHit = true; _moveIsLick = false; _moveIsRing = false; State = Phase.Vanish; _fadeT = 0f; MovesMade++;
@@ -2639,6 +2813,8 @@ public partial class SmsKingBooRematch : Node3D
     {
         if (M() == null) { _gapT = 0.5f; return; }
         _moveIsRing = false;                                                                                              // (311: a new move: no ring's hop is under way)
+        // 313: THE ULTIMATE -- in the final phase, once a fight: by chance each move, and for certain at the hit points it is forced at (or in its test fight)
+        if (!lick.HasValue && UltimateReady && (_ultTestDue || Hp <= UltimateForceAtHp || _rng.NextDouble() < UltimateChance) && BeginUltimate()) return;
         Move pick = lick.HasValue ? (lick.Value ? Move.Lick : Move.Hop) : PickMove();
         if (!lick.HasValue && SlotFirstDue) pick = Move.SlotThrow;                                                        // 285: his first move, every fight
         if (pick == Move.Volley && VolleyRing && !IsCopy && !MiddleFree())                                                // 311: the ring is made over the middle -- a copy busy there: another move this time
