@@ -18550,3 +18550,30 @@ The 312 entry above stays as the record of what was built and why its parts were
 byte the tree 311 was verified on. The Mac build: 0 errors. No "inhale" left in `Mario.cs`, `SmsBombBoo.cs`, `SmsKingBooRematch.cs`,
 `KingBooRematch.tscn` or the generator. `attack300.sh` (run h37, headless, the ring): 9 checks, 0 fails, 10 clips of his own in his player
 again (12 with 312's two).
+
+### 313 -- the final-phase ULTIMATE: the shared machinery and THE BIG ONE (code `ca4d559`, 2026-12-08 PST)
+
+**Jaysonn**: "can you make all three?" -- of the three ultimate concepts (the giant, the big one, the star) for the final phase. 313 is the shared
+part and the first of the three; 314 (the star) and 315 (the giant) follow as their own passes.
+
+**What**:
+- An ultimate is one big attack all three King Boos do together, in the final phase only (`UltimateFromHp` 3), rarely (`UltimateChance` 0.1 on each
+  move), and forced straight out of the tumble of the hit that leaves him 1 hit point if it has not happened (`UltimateForceAtHp`). Once a fight
+  (`UltimatesPerFight`). It runs in play, so Mario dodges. Live attacks are faded as it begins. `UltimateKind` picks which (Random by default);
+  `UltimateTest` starts the fight in the final phase with the ultimate as his first move, to see it at once.
+- THE BIG ONE: they vanish and come in 16 m out, 120 degrees apart (one across the middle from Mario); a Bomb Boo rises at the middle; three
+  puffs on the breath clip, the mist streaming from each mouth into it (2.6, 4.6, 7 x a Boo); a held red beat; the drop; a blast that reaches
+  5 m short of the rim. A red disc on the floor shows its reach from the start. Through the puffs a swung Bomb Boo can hit them: the real one hit
+  fizzles it (he takes the hit as ever); a fake hit laughs it off and goes back to blowing. A Bomb Boo is asked of the supply if none is out.
+- New: `SmsUltimate.cs` (base, and `SmsFloorMark`), `SmsUltimateBigOne.cs`, `FloorMark.gdshader` (a disc or lane of light on the floor, clipped to
+  the stone and let down onto the middle platform, which lies 0.1 m lower). `SmsBombBoo` gains `Phase.Big`; the supply gains `SpawnSoon`.
+- Found on the way: with the final blow struck in the ultimate and the game quit 2.2 s on, the exit aborted in libc++ ("mutex lock failed") in
+  2 of 3 runs, none of 3 with the no-GC region off. `_ExitTree` now collects at once when the region was held; 4 of 4 runs after it exit clean.
+- Already there, not this pass's: the casino laugh clip and the wait clip's loop seam (5800 m/s2 every 0.98 s) pop the tongue by themselves; the
+  drive leaves both out.
+
+**Verified** (`ult313.sh`, the real stick and buttons, every frame read): standing 15 / 0 (hit for 1); out to the rim 15 / 0 (clear at 24 m,
+the blast reaches 20.1); a Bomb Boo swung into the real one 13 / 0 (fizzles, no blast); into a fake 15 / 0; the trigger rules 5 / 0 forced (also
+with `SplitCutscene` on), 4 / 0 chance, 2 / 0 off; the final blow in the ultimate 13 / 0 four times, clean exits. On the GPU: no frame of the
+ultimate longer than 27 ms against 33 ms in the ordinary fight on the same screen (120 Hz). Regressions: the seven attacks, with his own clip and
+with it emptied, 14 / 14; `kbclips299` 10 clips; `slot299` 47 / 0. Mac build 0 errors.
