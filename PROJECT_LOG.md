@@ -18493,3 +18493,43 @@ the first Boo clear by 3.4 m, 0.7 s after by 1.1 m, 0.85 s after HIT (run h17); 
 m up, hit (h13); running out on the GPU (h23) 6 checks; `kbclips299.gd`: all ten clips' tracks resolve; `regress306.sh`, the seven attacks one
 after another with his own clips on and off: all pass but the breath's reading above; `slot299.gd` (run t) 47 checks, 0 fails;
 `regress297drive.sh` (run h) 124 checks, 0 fails; `drive297.sh` (run k, GPU) 226 checks, 0 fails.
+
+### 312 -- a tenth attack: the INHALE into the Bomb Boo LASSO (code `07bf849`, 2026-12-07 PST)
+
+**Jaysonn**: "hoenslty i llike the inhale but i think it shouldnt hurt him but lead into the lasso attack.so we can combine 1 and 3, i dont want
+king boo to do any self inflict dmage." (the fireballs stay: he did not follow "replace the fireballs", so they were left alone)
+
+**What**: `InhaleOn` (on; off = he never does it). The real King Boo's alone: a copy never picks it. One attack in four beats.
+- The tell (`InhaleTellSeconds` 0.8): a gasp, then he rears back and up, swelling (`btelesa_inhale`, start .. `pull`).
+- The suction (`InhaleSeconds` 2): Mario is dragged at `InhalePullSpeed` 8 m/s (his run is 12.9, so running straight out still gets clear) to the
+  EYE, a floor spot `InhaleEyeDistance` 7 m in front of him toward Mario, marked by a ring shrinking in twice a second. The nearest free Bomb Boo
+  is hooked and dragged to hang `InhaleHangHeight` 2.8 m over the eye, on the line his tongue comes down along (over the head of a Mario dragged in
+  under it). With none free, a spare made in the tell is pulled UP OUT OF THE FLOOR there, in the supply's own black smoke. He faces the eye.
+- The strike: in the suction's last half second his tongue is whipped up short under his chin (drawn to about half its length, still out of his
+  mouth) and shot back down onto the eye, landing as the suction ends. A Mario still within `InhaleStrikeRadius` 3.5 m (feet under
+  `InhaleStrikeHeight` 2.5 m) is hurt; the camera shakes (`InhaleStrikeShake` 0.3). The Boo is caught on the tongue.
+- The lasso: the game turns him (eased up over `InhaleSpinUpSeconds` 0.7 to `InhaleSpinDegPerSec` 240, `btelesa_lasso_whirl`, no heading of its own)
+  while the Boo rides his tongue at Mario's distance (5 .. 22 m, the rope letting out 9 m/s), skimming 1.3 m over the floor, its fuse flashing red
+  at the end. Mario's feet over `InhaleRopeHitHeight` 1.4 m jump it; it hurts once an attack at most (`InhaleRopeOneHit`).
+- The throw: after `InhaleLassoSeconds` 2.8, as the Boo comes within 25 degrees of Mario's bearing (1.7 s later at the latest) it is lobbed at
+  Mario where he stands; the blast is 5.5 m wide and 3 m high. The turn eases to rest, then `InhaleWatchSeconds` 0.8.
+- King Boo is never hurt by it: a hooked Boo hits nothing, the drive reads his hit points the whole attack. A hit on him lets the Boo go (it
+  floats again). A Boo Mario carries is never taken.
+- New: `Mario.SmsPullToward`; the Bomb Boo's `Hooked` state (`Hook`, `HookPlace`, `Unhook`, `HookRiseSmoke`); clips `btelesa_inhale` and
+  `btelesa_lasso_whirl` (`tools/anim/kbattack_curves.py`, baked); knobs under "The fight (312): the INHALE into the LASSO".
+- Rejected along the way: `btelesa_breath_blow` for the tell (its draw ends in a lunge and then empties him; an inhale fills); the wind's own
+  whirl clip for the lasso (its spin-down is 675 deg/s, a snap against the game's turn); lasso blends of 0.08 / 0.15 s (tongue pops at 2300 ..
+  4000 m/s2) and 0.45 s (pops at the fade's end, 2700): 0.25 reads 1250; the Boo hung at 1.3 m over the eye (it sat in Mario's head); his
+  facing following Mario through the suction (the tongue came down where Mario had run to, not on the eye).
+
+**Verified** (`attack300.sh`, headless, one attack alone in his pool, the real stick and button): standing (o7) 14 checks: the beats, his hit
+points 9 / 9 / 9, Mario dragged to within 0.8 m of the eye and hurt by the strike, the Boo 0.00 m from its hanging place and hooked as the lasso
+began, held on his tongue 696 frames at Mario's distance, 1.2 m up, turned 1155 degrees at 240 deg/s with the rate changing 515 deg/s2 at the
+most, one throw landing on Mario's spot, blasting -0.03 s from its flight, no pop (tongue tip 826, the strike's own lash 2347 against its
+limit 6000); running straight out (p1) 15 checks: 15.5 m from the eye as the tongue lands, 0 strike hits, then hit once by the rope; jumping the
+rope (p2) 15 checks: 0 rope hits in 2 passes, 2 jumps; his own clips off (q1) 2 checks; hit in the suction (`cut306.gd`, run k5) and in the
+lasso (k6) nothing of it is left on him, 4 checks each; `regress306.sh` the seven other attacks, new and old clips, all pass; `kbclips299.gd`
+12 clips; `slot299.gd` (run u 46 / 1, rerun v 47 / 0: its tongue-fling timing check); `regress297drive.sh` (run i) 0 fails; `drive297.sh`
+(GPU; run l 225 / 1, rerun m 226 / 0: the intro camera's ease-out speed, a frame-time reading). GPU pictures (o4, p3) read the tell, the
+suction, the strike (the tongue drawn up short, then down), the lasso and the blast. Found, not changed: `copy306.gd` with the volley alone
+hangs after the copy is made (the copy is freed; the same on `c41aa70`, so not this pass), with the fireballs it passes 4 checks.
