@@ -18871,3 +18871,16 @@ spare at the least); all three and their frames whole in the picture as the firs
 over the arena). `show319.gd` fight 15 / 0: Duo BigOne, Duo Wall, Duo Bolts, Ultimate BigOne, Ultimate Painting, Ultimate Giant; its own-order run 5 / 0.
 `MODE=both` 4 / 0.
 Not run: `regress306` and the other regressions.
+
+### 323 -- the wall's lit floor shows only briefly; the bolts on 20 rings
+
+**Jaysonn:** "one thing i saw on the demo while you were working is for the wall attack you have the ground in red i think we can have that for a shorter
+duration since we still want it to be hard and should only brefily show. and for the thunder instead of 8 lets do like 20 since 8 doesnt cover much ground"
+
+**What:** Wall: the lit floor is up as a pass's wall begins to form and gone `WallMarkSeconds` later (0.9 s; 0 = never lit, 4 or more = lit till the wall is
+through, as before). After that the gap in the wall itself is all there is to read. Bolts: `BoltsCount` 8 to 20 (range 1-32, code clamp 16 to 32); the rings may
+sit closer (`BoltsApart` 0.85 to 0.6) and light quicker (`BoltsMarkStagger` 0.06 to 0.04), so a volley takes about the time it did. Code commit `974ccad`.
+
+**Verified:** `ult313.gd`: wall dodge with a 0.3 s reaction 14 / 0, floor lit to 0.88 s in every pass (new check "the LIT FLOOR is brief"); bolts dodge 12 / 0
+(0.41 and 0.24 s to spare on the ring on his spot); GPU pictures (`bm`) 10 / 0, twenty rings over the stone, none on another. Mac build 0 errors.
+Not run: `regress306` and the other regressions.
