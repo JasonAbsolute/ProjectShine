@@ -22,6 +22,8 @@ using System.Collections.Generic;
 /// out of one lane leaves him in the other; the four corners between them are safe. The gather and the after take DuoPace of their time.
 /// 314b: the lane does not stay lit. Its warning is a few short BURSTS of light (StarTellBursts, StarTellBurstSeconds each) at an even beat through
 /// the tell, the floor dark between them and while he rams (StarLaneInRam); he is off on the beat after the last. The tells are shorter with it.
+/// 314c: no flashes as it ships (StarTellBursts 0). His PATH shows once, steady, for the tell's last StarPathSeconds -- half a second at the most
+/// -- and is dark again as he sets off: it is seen, and he comes.
 /// </summary>
 public partial class SmsUltimateStar : SmsUltimate
 {
@@ -213,7 +215,7 @@ public partial class SmsUltimateStar : SmsUltimate
             who.UltFade(Ease(r.T, 0f, Mathf.Min(0.25f, r.Tell * 0.45f)));
             who.UltGlow(Boss.UltimateCrownColor, 1.2f * Ease(r.T, 0f, r.Tell));
             r.Chev += dt * 14f;                                                                  // (the chevrons walk the way he will come; they run once he is off)
-            // (314b) the warning: a few short bursts of light on his lane, each brighter than the last, the floor dark between them and until he is off
+            // (314c) the warning: his path shown once, steady, for the tell's last half second (314b's bursts of light when StarTellBursts is set)
             r.Light = TellLight(r.T, r.Tell, out float rise);
             if (r.Mark != null && IsInstanceValid(r.Mark)) { r.Mark.Alpha(r.Light); r.Mark.Pulse(rise); r.Mark.Run(r.Chev); }
             if (r.T < r.Tell + r.Delay) return;
@@ -266,11 +268,18 @@ public partial class SmsUltimateStar : SmsUltimate
     }
     /// <summary>(314b) How lit a lane is `t` seconds into a tell of `tell` seconds: StarTellBursts short flashes at an even beat (each
     /// StarTellBurstSeconds, at most 0.65 of a beat; up and down in a frame or two) and nothing between them or after the last -- the ram comes on the
-    /// beat after it. `rise`: the pulse to give the lane, each burst brighter than the one before. With no bursts set, the steady light of 314.</summary>
+    /// beat after it. `rise`: the pulse to give the lane, each burst brighter than the one before. (314c) With no bursts set -- as it ships -- the
+    /// path shows ONCE, steady and bright, for the tell's last StarPathSeconds (at most the whole tell), and by the tell's end it is as lit as it is
+    /// in the ram (StarLaneInRam: dark). One who sets off later than the tell (the star's stagger) waits on a path as it is in the ram.</summary>
     private float TellLight(float t, float tell, out float rise)
     {
         int n = Mathf.Max(0, Boss.StarTellBursts);
-        if (n == 0) { rise = 0.5f * Ease(t, 0f, tell); return Ease(t, 0f, 0.18f); }
+        if (n == 0)
+        {
+            float shown = Mathf.Min(Mathf.Max(0.05f, Boss.StarPathSeconds), tell), from = tell - shown, edge = Mathf.Min(0.04f, shown * 0.3f);
+            rise = 0.9f;
+            return Ease(t, from, from + edge) * Mathf.Lerp(1f, Mathf.Clamp(Boss.StarLaneInRam, 0f, 1f), Ease(t, tell - edge, tell));
+        }
         float beat = Mathf.Max(0.05f, tell) / n;
         int i = Mathf.Clamp((int)(t / beat), 0, n - 1);
         float lit = Mathf.Min(Mathf.Max(0.03f, Boss.StarTellBurstSeconds), beat * 0.65f), ramp = Mathf.Min(0.025f, lit * 0.3f), into = t - i * beat;

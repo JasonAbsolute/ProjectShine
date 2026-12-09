@@ -883,16 +883,19 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public float[] StarSpeeds = { 32f, 38f, 44f };
     [Export(PropertyHint.Range, "0,80,1")] public float StarSideAngle = 40f;
     [Export] public float StarGapSeconds = 0.25f;
-    /// <summary>(314b) The warning before a ram is a few short BURSTS of light on his lane, not a lane that stays lit: StarTellBursts flashes at an even
-    /// beat through the tell, each StarTellBurstSeconds long and brighter than the one before, the floor dark between them -- and he is off on the
-    /// beat after the last. Keep it at 3 or fewer: more flashes than that in a second are hard on the eyes. 0 = the lane lights and stays lit
-    /// through the tell, as in 314. StarLaneInRam: how bright his lane is while he rams down it (0 = dark: the bursts were all the warning there
-    /// is; 1 = lit and running, as in 314).</summary>
-    [Export(PropertyHint.Range, "0,5,1")] public int StarTellBursts = 3;
+    /// <summary>(314c, Jaysonn: "lets make the slide attack not flash but just show his slide path for a breif half second at most to make it more
+    /// reactionarry") The warning before a ram: his PATH lights ONCE on the floor, steady, for the tell's last StarPathSeconds -- half a second;
+    /// never longer than the tell itself -- and is dark again as he sets off. Set it past the tells (1.5) and the path is lit all through the tell.
+    /// StarTellBursts over 0 gives 314b's warning instead: that many short FLASHES at an even beat through the tell, each StarTellBurstSeconds
+    /// long and brighter than the one before, the floor dark between them (3 or fewer: more flashes than that in a second are hard on the eyes).
+    /// StarLaneInRam: how bright his lane is while he rams down it (0 = dark: the warning was all there is; 1 = lit and running, as in 314).</summary>
+    [Export(PropertyHint.Range, "0.1,1.5,0.05")] public float StarPathSeconds = 0.5f;
+    [Export(PropertyHint.Range, "0,5,1")] public int StarTellBursts = 0;
     [Export(PropertyHint.Range, "0.03,0.4,0.01")] public float StarTellBurstSeconds = 0.09f;
     [Export(PropertyHint.Range, "0,1,0.05")] public float StarLaneInRam = 0f;
     /// <summary>The last run, the STAR: all of them at once, their lanes crossing at the arena's middle a sixth of a turn apart, one of them through
-    /// Mario. StarFinalTell: how long the lanes' warning lasts before the first sets off (314b: 0.9 s; it was 1.2); StarFinalSpeed: m/s;
+    /// Mario. StarFinalTell: how long they coil at the rim before the first sets off (314b: 0.9 s; it was 1.2 -- 314c: their paths show for the
+    /// last StarPathSeconds of it, all of them together); StarFinalSpeed: m/s;
     /// StarFinalStagger: seconds between one setting off and the next (so no two are in the middle together).</summary>
     [Export] public float StarFinalTell = 0.9f, StarFinalSpeed = 40f, StarFinalStagger = 0.25f;
     /// <summary>The lane: StarLaneWidth metres of lit floor (7 = his body's whole width), and how far from its middle line a Mario is HIT as he passes
