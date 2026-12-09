@@ -39,7 +39,7 @@ public partial class SmsUltimateWall : SmsUltimate
     private readonly List<Vector3> _back = new();
     private Node3D _root; private PackedScene _scene; private SmsFloorMark _markA, _markB;
     private Vector3 _fwd, _side;                                         // (the way the camera looks, flat: the wall comes the other way; and the wall's own line)
-    private float _half, _d0, _d1, _depth, _prevDepth, _gapX, _passT, _alpha, _booR, _fxT;
+    private float _half, _d0, _d1, _depth, _prevDepth, _gapX, _passT, _alpha, _booR, _fxT, _markT;
     private int _pass = -1, _toMake, _cols, _rows; private bool _poofedOut, _cameBack, _sweeping, _hitThisPass, _ended;
     private float[] _floor = Array.Empty<float>(); private const float FloorStep = 2f;   // (the stone's height, ring by ring out from its middle)
 
@@ -70,6 +70,9 @@ public partial class SmsUltimateWall : SmsUltimate
     public float WallTop { get; private set; }
     public float AlphaNow => _alpha;
     public bool CameBack => _cameBack;
+    /// <summary>321b: how lit the floor is now (0 to 1), and how long it has been since this pass's wall began to form.</summary>
+    public float MarkShown => _pass >= 0 && !_ended ? MarkLevel() : 0f;
+    public float MarkTime => _markT;
 
     private static float Pick(float[] list, int i, float otherwise) => list == null || list.Length == 0 ? otherwise : list[Mathf.Min(i, list.Length - 1)];
     /// <summary>A floor point: `x` metres along the wall's line from the stone's middle, `d` metres toward the far side.</summary>
@@ -222,7 +225,7 @@ public partial class SmsUltimateWall : SmsUltimate
     /// spare -- and the floor it will sweep lit, but for the gap's lane.</summary>
     private void BeginPass(int pass)
     {
-        _pass = pass; _passT = 0f; _sweeping = false; _ended = false; _hitThisPass = false; _depth = _prevDepth = _d0;
+        _pass = pass; _passT = 0f; _markT = 0f; _sweeping = false; _ended = false; _hitThisPass = false; _depth = _prevDepth = _d0;
         // (every pass comes the way the camera looks NOW: it has turned with Mario since the last)
         _fwd = CameraForwardFlat(); _side = _fwd.Rotated(Vector3.Up, -MathF.PI * 0.5f);
         float gapHalf = Mathf.Max(1.5f, Boss.WallGapWidth * 0.5f), speed = Mathf.Max(4f, SpeedNow), form = Mathf.Max(0.3f, Boss.WallFormSeconds);
@@ -256,7 +259,7 @@ public partial class SmsUltimateWall : SmsUltimate
     {
         if (mark != null && IsInstanceValid(mark) && !mark.Fading) mark.FadeOut(0.15f);
         mark = null;
-        if (x1 - x0 < 0.6f) return;
+        if (x1 - x0 < 0.6f || Boss.WallMarkSeconds <= 0.01f) return;
         float mid = (x0 + x1) * 0.5f;
         mark = SmsFloorMark.Strip(FxParent, At(mid, _stoneR + 1f), At(mid, -_stoneR - 1f), x1 - x0, Boss.WallMarkColor, "WallLane");
         mark.Param("fill", 0.09f); mark.Param("edge", 0.95f); mark.Param("edge_m", 0.5f); mark.Param("chevron", 0.4f); mark.Param("chevron_m", 8f);
@@ -280,6 +283,7 @@ public partial class SmsUltimateWall : SmsUltimate
     private void PassTick(float dt)
     {
         _passT += dt;
+        if (!_ended) _markT += dt;
         float form = Mathf.Max(0.3f, Boss.WallFormSeconds), speed = Mathf.Max(4f, SpeedNow);
         if (_ended)
         {
@@ -293,7 +297,7 @@ public partial class SmsUltimateWall : SmsUltimate
             // forming: the Boos pop in from the ends to the middle, the floor lights, the two of them fade in at its ends
             _alpha = Ease(_passT, 0f, Mathf.Min(0.3f, form * 0.5f));
             foreach (var b in _all) if (InIt(b)) { b.UltFade(_alpha); b.UltGlow(Boss.UltimateCrownColor, 0.9f * Ease(_passT, 0f, form)); }
-            MarksLight(Ease(_passT, 0f, form * 0.6f), dt, 10f);
+            MarksLight(dt, 10f);
             if (_passT < form) return;
             _sweeping = true; _passT = 0f;
             Boss.UltSound(Boss.WallSweepSe, Boss.WallDb, 1f + 0.06f * _pass);
@@ -314,7 +318,7 @@ public partial class SmsUltimateWall : SmsUltimate
         float want = (past ? Mathf.Clamp((_depth - (camDepth + 3f)) / 4f, 0f, 1f) : 1f) * Mathf.Clamp((_depth - _d1) / 2f, 0f, 1f);
         _alpha = Mathf.MoveToward(_alpha, want, dt / 0.12f);
         foreach (var b in _all) if (InIt(b)) { b.UltFade(_alpha); b.UltGlow(Boss.UltimateCrownColor, 0.9f); }
-        MarksLight(1f, dt, 34f);
+        MarksLight(dt, 34f);
         // the hit: Mario between where the wall's front and back were this frame, anywhere along it but in the gap
         if (!_hitThisPass && md <= _prevDepth + reach && md >= _depth - reach && Mathf.Abs(mx) <= _half && Mathf.Abs(mx - _gapX) > GapSafeHalf && my < WallTop + 2f)
         {
@@ -334,10 +338,30 @@ public partial class SmsUltimateWall : SmsUltimate
         Boss.UltSound(Boss.WallGoneSe, Boss.WallDb, 1f);
     }
     private float _chev;
-    private void MarksLight(float k, float dt, float run)
+    /// <summary>321b (Jaysonn: "you have the ground in red i think we can have that for a shorter duration since we still want it to be hard and
+    /// should only brefily show"): the lit floor shows only BRIEFLY -- up at once as the wall begins to form and gone WallMarkSeconds after.
+    /// From then on the gap in the wall itself is all there is to read. 0 = the floor never lights; longer than a pass = lit till the wall is
+    /// through, as it was.</summary>
+    private float MarkLevel()
+    {
+        float show = Boss.WallMarkSeconds;
+        if (show <= 0.01f) return 0f;
+        float up = Mathf.Min(0.08f, show * 0.3f), down = Mathf.Min(0.15f, show * 0.4f);
+        return Ease(_markT, 0f, up) * (1f - Ease(_markT, show - down, show));
+    }
+    private void MarksLight(float dt, float run)
     {
         _chev += dt * run;
+        if (_markT >= Boss.WallMarkSeconds) { DropMarks(0.05f); return; }
+        float k = MarkLevel();
         MarkLight(_markA, k); MarkLight(_markB, k);
+    }
+    /// <summary>The floor's light let go: what is still lit fades over the seconds given and frees itself.</summary>
+    private void DropMarks(float seconds)
+    {
+        if (_markA != null && IsInstanceValid(_markA) && !_markA.Fading) _markA.FadeOut(seconds);
+        if (_markB != null && IsInstanceValid(_markB) && !_markB.Fading) _markB.FadeOut(seconds);
+        _markA = null; _markB = null;
     }
     private void MarkLight(SmsFloorMark mark, float k)
     {

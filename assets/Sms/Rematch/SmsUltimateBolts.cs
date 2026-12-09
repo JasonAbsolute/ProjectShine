@@ -103,7 +103,7 @@ public partial class SmsUltimateBolts : SmsUltimate
         if (_boltShader == null) GD.PushWarning($"[SMS ultimate] {Name}: no {BoltShaderPath} -- the bolts come down as plain quads");
         Chorus(bossClip: false, fakeClips: false);
         foreach (var b in _all) b.UltGlow(Boss.BoltsColor, 1.6f);
-        if (Debug) GD.Print($"[SMS ultimate] {Name}: the BOLTS -- {n} of him {ring:F1} m from the middle (the real one's spot {_spots[0]}); {Volleys} volley(s) of {Mathf.Clamp(Boss.BoltsCount, 1, 16)} bolts, rings {Radius:F1} m in radius (the bolt reaches {HitRadius:F1} m), {Mathf.Clamp(Boss.BoltsOnMario, 0, 3)} on Mario's spot and {Mathf.Max(0, Boss.BoltsNear)} within {Boss.BoltsNearRadius:F1} m of him a volley");
+        if (Debug) GD.Print($"[SMS ultimate] {Name}: the BOLTS -- {n} of him {ring:F1} m from the middle (the real one's spot {_spots[0]}); {Volleys} volley(s) of {Mathf.Clamp(Boss.BoltsCount, 1, 32)} bolts, rings {Radius:F1} m in radius (the bolt reaches {HitRadius:F1} m), {Mathf.Clamp(Boss.BoltsOnMario, 0, 3)} on Mario's spot and {Mathf.Max(0, Boss.BoltsNear)} within {Boss.BoltsNearRadius:F1} m of him a volley");
     }
 
     protected override void Tick(float dt)
@@ -276,7 +276,7 @@ public partial class SmsUltimateBolts : SmsUltimate
     {
         ClearBolts();
         _volley = v; _volleyT = 0f; _gapT = -1f; _snapped = false; _opened = false;
-        int n = Mathf.Clamp(Boss.BoltsCount, 1, 16);
+        int n = Mathf.Clamp(Boss.BoltsCount, 1, 32);
         float r = Radius, tell = Mathf.Max(0.3f, Pick(Boss.BoltsTells, v, 1f)), stagger = Mathf.Clamp(Boss.BoltsMarkStagger, 0f, 0.3f);
         float apart = 2f * r * Mathf.Clamp(Boss.BoltsApart, 0f, 1.5f), field = Mathf.Max(1f, _stoneR - r * 0.6f), nearR = Mathf.Max(r * 1.7f, Boss.BoltsNearRadius);
         int onMario = Mathf.Clamp(Boss.BoltsOnMario, 0, Mathf.Min(3, n)), near = Mathf.Clamp(Boss.BoltsNear, 0, n - onMario);
