@@ -7,6 +7,8 @@ using System.Collections.Generic;
 /// scrolling water texture (a BTK the rip lacks), so this is its stand-in: a body of water with deeper blue at the bottom, light streaks, bubbles rising
 /// and a bright surface that ripples with a web of light and a foam edge -- and the surface sloshes. It stays level with the world while Mario's back
 /// leans, and leans and settles with a spring when he starts, stops and turns, so the water moves like water.
+/// 318: it read as too shiny, so its white highlights (the web, the foam, the glint on the bubbles, the pale band and edge) hang on one dial,
+/// Shine, set low: ordinary water with a faint web and soft bubbles. Shine 1 is the water of 290 again.
 /// The body is the tank shell's own geometry (_mat_G_main_tank, a pot that narrows at the lid and the base), drawn a hair inside it, and it RIDES THE
 /// SHELL'S BONE (jnt_G_main, on a BoneAttachment3D): the pack's clips pose that bone away from its rest (housed, it sits 15 u lower), and water placed
 /// in rest space floated out of the top of the pot. The surface is a disc clipped to the pot's radius at its own height (the shell's profile, a 1-D
@@ -22,7 +24,8 @@ public partial class SmsTankWater : Node3D
     [Export] public Color DeepColor { get; set; } = new Color(0.0f, 0.25f, 0.8f);
     /// <summary>The water near the top of the tank. Lighter aqua.</summary>
     [Export] public Color ShallowColor { get; set; } = new Color(0.1f, 0.6f, 1.0f);
-    /// <summary>The surface of the water, and the bright band just under it.</summary>
+    /// <summary>The surface of the water at its palest (Shine 1), and the bright band just under it. With Shine turned down the surface is a mix
+    /// of this and ShallowColor, so it sits nearer the water's own colour.</summary>
     [Export] public Color SurfaceColor { get; set; } = new Color(0.45f, 0.88f, 1.0f);
     /// <summary>The foam at the tank wall and the lines of light drifting over the surface.</summary>
     [Export] public Color FoamColor { get; set; } = new Color(0.95f, 1.0f, 1.0f);
@@ -34,6 +37,10 @@ public partial class SmsTankWater : Node3D
     [Export(PropertyHint.Range, "0,1,0.01")] public float Bubbles { get; set; } = 1.0f;
     /// <summary>How strong the slow light streaks on the water are (0 = plain).</summary>
     [Export(PropertyHint.Range, "0,1,0.01")] public float Streaks { get; set; } = 0.5f;
+    /// <summary>How shiny the water is: one dial for its white highlights -- the web of light and the foam on the surface, the glint on the bubbles,
+    /// the pale band under the surface and the pale edge where the tank curves away -- and for how pale the surface is (turned down, the surface
+    /// sits nearer the water's own colour). 1 = the sparkly water of pass 290, 0 = plain water with no highlights. (318: 0.15; it was 1.)</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")] public float Shine { get; set; } = 0.15f;
     /// <summary>How far inside the glass the water is drawn, in tank units (the tank is about 36 tall and 38 across). Bigger = a thicker glass wall.</summary>
     [Export(PropertyHint.Range, "0,3,0.05")] public float WallInset { get; set; } = 0.5f;
 
@@ -452,6 +459,7 @@ public partial class SmsTankWater : Node3D
             m.SetShaderParameter("surface_alpha", SurfaceOpacity);
             m.SetShaderParameter("bubbles", Bubbles);
             m.SetShaderParameter("streaks", Streaks);
+            m.SetShaderParameter("shine", Shine);
             m.SetShaderParameter("has_profile", _profile != null);
             // the disc stops a little short of the glass so a flat-sided ring never pokes through between the shell's vertices
             m.SetShaderParameter("profile_inset", WallInset + 0.5f);

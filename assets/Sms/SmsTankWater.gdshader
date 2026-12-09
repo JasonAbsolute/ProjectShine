@@ -24,6 +24,9 @@ uniform float body_alpha = 0.86;
 uniform float surface_alpha = 0.92;
 uniform float bubbles = 1.0;
 uniform float streaks = 0.5;
+// 318: how shiny the water is, 0..1 -- one dial for its white highlights (the web of light and the foam on the surface, the glint on the bubbles,
+// the pale band under the surface, the pale edge of the body) and for how pale the surface is. 1 = the look of 290 exactly, 0 = plain water.
+uniform float shine = 0.15;
 // the pot's radius by height (a 1-D float texture over -half_len..+half_len), so the surface disc fits the neck and the belly alike
 uniform bool has_profile = false;
 uniform sampler2D profile_tex : filter_linear, repeat_disable;
@@ -60,6 +63,9 @@ void vertex() {
 
 void fragment() {
 	float t = TIME * wave_speed;
+	float sh = clamp(shine, 0.0, 1.0);
+	// the surface's colour: its own pale colour at full shine, and nearer the water's own colour as the shine goes (a dull surface shows the water)
+	vec3 surf = mix(mix(shallow_color.rgb, surface_color.rgb, 0.45), surface_color.rgb, sh);
 	if (!surface_pass) {
 		if (!FRONT_FACING) discard;
 		float py = plane_y(lp.xz, t);
@@ -80,12 +86,13 @@ void fragment() {
 		vec2 off = (vec2(hash21(id + 3.1), hash21(id + 7.7)) - 0.5) * 0.45;
 		float r = 0.09 + 0.09 * h;
 		float b = smoothstep(r, r * 0.6, length(f - off)) * step(0.62, h);
-		col = mix(col, vec3(1.0), b * 0.75 * bubbles);
+		// (the shine sets how white a bubble is: 0.75 of the way to white at full shine, a soft pale spot without)
+		col = mix(col, vec3(1.0), b * mix(0.22, 0.75, sh) * bubbles);
 		// the light band under the surface and a lighter edge where the wall turns away from the eye
 		float band = smoothstep(2.4, 0.0, depth);
-		col = mix(col, surface_color.rgb, band * 0.6);
+		col = mix(col, surf, band * mix(0.25, 0.6, sh));
 		float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
-		col += fr * 0.22;
+		col += fr * 0.22 * sh;
 		ALBEDO = clamp(col, 0.0, 1.0);
 		ALPHA = clamp(body_alpha + fr * 0.2 + band * 0.18 + b * 0.2 * bubbles, 0.0, 1.0);
 	} else {
@@ -98,9 +105,9 @@ void fragment() {
 		// a caustic web of light lines drifting over the surface
 		float c = abs(sin(p.x * 0.35 + sin(p.y * 0.3 + t * 0.7) * 1.5)) * abs(sin(p.y * 0.35 + sin(p.x * 0.3 - t * 0.6) * 1.5));
 		float web = smoothstep(0.22, 0.0, c);
-		vec3 col = mix(surface_color.rgb, foam_color.rgb, web * 0.65);
+		vec3 col = mix(surf, foam_color.rgb, web * 0.65 * sh);
 		float rim = smoothstep(rmax - 2.6, rmax - 0.2, r2);
-		col = mix(col, foam_color.rgb, rim * 0.85);
+		col = mix(col, foam_color.rgb, rim * mix(0.2, 0.85, sh));
 		ALBEDO = col;
 		ALPHA = clamp(surface_alpha + rim * 0.08, 0.0, 1.0);
 	}
