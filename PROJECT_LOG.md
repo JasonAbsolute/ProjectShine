@@ -18788,3 +18788,42 @@ Phase 1 runs the slot opener then each attack once in order. In phase 2 every hi
 An attack a hit cuts short comes again next. With it off the fight is unchanged.
 
 **Verified:** `show319.gd` plays a whole fight: 15 checks, 0 fails, headless at 3x and on the GPU (164 pictures, 195 s).
+
+### 317b -- phase 2 no longer does the tongue attack
+
+**Jaysonn:** "ok lets remove the tounge attack from the 2nd phase. since adding one boo to king wouldnt make much sense."
+
+**What:** The GIANT is the final phase's alone. The duo has its own kinds (`DuoKinds`: Random, BigOne, Star, and Bolts from 320).
+The knobs `DuoGiantSize` and `DuoGiantSlams` are gone; `SmsUltimateGiant` reads `GiantSize` and `GiantSlams` alone. Code commit `5a854b6`.
+
+**Verified:** `show319.gd` fight 15 checks, 0 fails; `ult313.gd` MODE=both 4 checks, 0 fails (the duo forced at 4 hit points, the ultimate at 1).
+
+### 314c -- the STAR's warning: his slide path shown once, half a second at most
+
+**Jaysonn:** "lets make the slide attack not flash but just show his slide path for a breif half second at most to make it more reactionarry."
+
+**What:** No flashes (`StarTellBursts` 0). His path lights once, steady, for the tell's last `StarPathSeconds` (0.5; never longer than the tell)
+and is dark again as he sets off. On the last run every lane shows together. Tells, speeds, lanes and the hit are unchanged.
+`StarTellBursts` 3 gives 314b's flashes back; `StarPathSeconds` 1.5 with `StarLaneInRam` 1 gives 314's lit lane. Code commit `10f997f`.
+
+**Verified:** With a 0.3 s reaction counted from the path's first light: star dodge 13 checks, 0 fails (0.57 s to spare at the least), duo star dodge
+13 / 0 (0.33 s), stand 13 / 0 (he is rammed). GPU slow motion (`uc`) 12 / 0: the path lit 0.44 s, then the floor dark as he rams.
+
+### 320 -- the BOLTS: phase 2's own attack
+
+**Jaysonn:** "we need a attack for phase two that only happens in phase two instead of the lick attack"
+
+**Jaysonn:** "for the other duo attack we can have one where they charge up lighting bolts and pick 8 rnadom spots on the battled field and then strike in
+those spots. like the lighting attack in luigis mansion 3"
+
+**What:** New `SmsUltimateBolts.cs` (a duo-only kind of `SmsUltimate`) and `GhostBolt.gdshader`. The two come in side by side across the middle from Mario and
+charge: the jolt's crouch, crowns pulsing quicker, a ball of lightning swelling between them, fed by an arc from each crown. Then three volleys of 8 rings.
+The first ring is on the spot Mario stands on, 2 fall within 8 m of him, 5 anywhere on the stone, all picked afresh. Each ring is struck by a bolt out of the
+sky its tell after it lit (1.1, 0.95, 0.85 s), in the order they lit. A bolt shocks Mario within 2.9 m of a ring's middle (the ring is 3.2 m).
+The real one hit from the charge on calls it off. Knobs: group "The DUO (320): the BOLTS" (`BoltsVolleys`, `BoltsCount`, `BoltsTells`, `BoltsRadius`,
+`BoltsOnMario`, `BoltsNear`, ...). `DuoKind` offers Bolts; the showcase's phase 2 shows BigOne, Star, Bolts. Code commit `7d72a21`.
+
+**Verified:** `ult313.gd` (ULT_DUO=1 KIND=bolts): stand 12 checks, 0 fails (3 shocks, health 8 to 5); dodge with a 0.3 s reaction 12 / 0 (0.38, 0.27, 0.16 s to
+spare); the real one hit mid-volley 7 / 0 (called off, no bolt after); GPU smooth 13 / 0 (longest frame 11.6 ms at 120 Hz); GPU pictures (`bg`) 10 / 0.
+`show319.gd` fight 15 / 0: Duo BigOne, Duo Star, Duo Bolts, Ultimate BigOne, Ultimate Star, Ultimate Giant.
+Not run: `regress306` and the other regressions.
