@@ -717,6 +717,10 @@ GIANT_SLANT = -24.0           # degrees under level the first joint of the lying
 #                               the tongue slanting 38 degrees DOWN to it) had everything but his chin above the picture's top edge
 
 
+GIANT_MOUTH_OUT = 0.75                      # 315b: how far the reared tongue's root is turned from straight up to straight out of his mouth (0 to 1)
+GIANT_MOUTH_FALLOFF = (1.0, 0.6, 0.2, 0.0)  # ...and how much of that each of its four joints takes, root first (the tip still climbs)
+
+
 def under_body(d, wide, tall, front, pitch):
     """A direction (to his left, up, forward) as it must be AIMED to come out as `d` on him: his body's squash and stretch (its girth, height and
     depth, along its own tipped axes) lies over everything it carries, his tongue with it -- a tongue aimed level under a squashed, tipped body
@@ -729,7 +733,16 @@ def under_body(d, wide, tall, front, pitch):
 
 def giant_tongue():
     s, c = math.sin(math.radians(GIANT_SLANT)), math.cos(math.radians(GIANT_SLANT))
-    UP = (0.55, 0.80, 0.35, 0.35, 1.0, 0.0, 0.12, 1.0, -0.15, -0.08, 0.95, 0.15)
+    UP0 = (0.55, 0.80, 0.35, 0.35, 1.0, 0.0, 0.12, 1.0, -0.15, -0.08, 0.95, 0.15)
+    # (315b: the reared tongue came up straight across his face and eye. Its first joints are now turned toward straight OUT of his mouth, the
+    # root most, so it leaves the mouth forward and only then climbs. GIANT_MOUTH_OUT 0 = as 315 had it)
+    OUT_OF_MOUTH = (0.20, 0.10, 1.0)
+    UP = ()
+    for j in range(4):
+        w = GIANT_MOUTH_OUT * GIANT_MOUTH_FALLOFF[j]
+        v = [UP0[3 * j + i] * (1.0 - w) + OUT_OF_MOUTH[i] * w for i in range(3)]
+        n = math.sqrt(sum(x * x for x in v)) or 1.0
+        UP += tuple(x / n for x in v)
     # (he LEANS over the arena all through it, looking down at Mario: tipped forward his eyes are lower on him, and in the picture)
     down = dict(wide=1.10, tall=0.90, front=1.12, pitch=22)
     # (the lying part is aimed a hair under level, 0.74 degrees: thinned to half across itself -- tongue_out_thick -- about its second joint's own
