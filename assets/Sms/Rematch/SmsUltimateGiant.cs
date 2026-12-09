@@ -18,8 +18,8 @@ using System.Collections.Generic;
 ///      it -- it lies GiantTongueTop high.
 ///   3  the BURST (GiantBurstSeconds): he shrinks in a flash, the fakes fly out of him, and all three come back in over the arena laughing.
 /// None of them can be hit through it; a Bomb Boo his tongue lands on or sweeps through bursts where it is (no blast).
-/// 317, with TWO of him (phase 2's duo): the one fake flies into him and he swells to DuoGiantSize (smaller: the tongue's outer part is made that
-/// much longer, so it still reaches the far rim); DuoGiantSlams slams, then the sweep; the merge and the burst take DuoPace of their time.
+/// 317b (Jaysonn: "lets remove the tounge attack from the 2nd phase. since adding one boo to king wouldnt make much sense"): the giant is the
+/// FINAL PHASE's alone. Phase 2's duo (317) had a form of it -- one fake flown into him, a smaller giant -- which is gone: the duo never picks it.
 /// HOW IT FITS THE ARENA. The numbers under "the lying tongue" below are read off his clip's "down" pose (GiantOwnClip, on his own size): from
 /// them the game works out how high to hang him so that the tongue's underside clears the stone's kerb, how far out so that his lower lip is
 /// off the rock's side, and how much longer to make the tongue's outer part so that it reaches the far rim. Where it lies is then one straight
@@ -79,9 +79,9 @@ public partial class SmsUltimateGiant : SmsUltimate
     /// <summary>For the drives: the Bomb Boos his tongue has burst.</summary>
     public int BoosBurst { get; private set; }
 
-    /// <summary>317: his full size and his slams -- phase 2's duo has its own (one fake flies into him, not two: DuoGiantSize, DuoGiantSlams).</summary>
-    private float Full => Mathf.Clamp(IsDuo ? Boss.DuoGiantSize : Boss.GiantSize, 1.5f, 4f);
-    public int Slams => Mathf.Max(0, IsDuo ? Boss.DuoGiantSlams : Boss.GiantSlams);
+    /// <summary>His full size and his slams (317b: the duo's own, DuoGiantSize and DuoGiantSlams, went with its giant).</summary>
+    private float Full => Mathf.Clamp(Boss.GiantSize, 1.5f, 4f);
+    public int Slams => Mathf.Max(0, Boss.GiantSlams);
     private float FlatLen => LenAt(_size, _outer);
     /// <summary>The lying part's drawn length at a size, its outer part stretched so much.</summary>
     private static float LenAt(float size, float outer) => (FlatJoints * outer + FlatTip) * size;

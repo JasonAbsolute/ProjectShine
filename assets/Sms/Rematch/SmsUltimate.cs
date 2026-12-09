@@ -11,8 +11,8 @@ using System.Collections.Generic;
 /// they were doing (UltBegin: their Ultimate phase), places, shows and poses them through their Ult hooks, and hands them back to their waits when it is
 /// over (UltEnd). Every attack still live in the arena is faded as it begins (SmsRematchField.Fade).
 /// 317: the same node runs phase 2's DUO (IsDuo) -- the real one and his one fake do one of the kinds together, in its form for two (the boss's knobs
-/// DuoOn, DuoKind, DuoFromHp, DuoChance, DuoForceAtHp, DuosPerFight, DuoTest, and DuoBigOneFeeds, DuoStarRuns, DuoStarGap, DuoGiantSize,
-/// DuoGiantSlams, DuoPace).
+/// DuoOn, DuoKind, DuoFromHp, DuoChance, DuoForceAtHp, DuosPerFight, DuoTest, and DuoBigOneFeeds, DuoStarRuns, DuoStarGap, DuoPace). 317b: the
+/// duo's kinds are the big one and the star -- the giant is the final phase's alone.
 /// This is the part every ultimate shares; each KIND is a class of its own on top of it: <see cref="SmsUltimateBigOne"/> (313),
 /// <see cref="SmsUltimateStar"/> (314), <see cref="SmsUltimateGiant"/> (315).
 /// A hit on the real one calls it off (Abort) where the kind lets him be hit; a fake hit in it laughs the hit off and comes back in (Rejoin).

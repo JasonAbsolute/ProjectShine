@@ -757,8 +757,8 @@ public partial class SmsKingBooRematch : Node3D
     /// phase 2 after every hit do one of the speical attacks and same for phase 3 so we can see them all"): FOR A VIDEO -- tick it and the fight
     /// shows everything he has. His own attacks come in ShowcaseOrder's order, each once before any comes round again (the slot machine is still his
     /// opener, and his teleports between attacks go on as ever); one that a hit CUTS SHORT comes again as his next attack. In PHASE 2 every hit is
-    /// followed by one of the DUO's attacks, and in the FINAL PHASE by one of the ULTIMATE's -- three hits a phase, so all three kinds of each are
-    /// seen, in ShowcaseSpecials' order. They begin straight out of the hit's tumble (on the hit that begins a phase: as his first move after the
+    /// followed by one of the DUO's attacks, and in the FINAL PHASE by one of the ULTIMATE's -- three hits a phase, so every kind of each is
+    /// seen, in ShowcaseSpecials' order (317b: the duo has no giant, so its two come round again on phase 2's third hit). They begin straight out of the hit's tumble (on the hit that begins a phase: as his first move after the
     /// split's cutscene) and only then: no chance, no forcing; UltimateKind, DuoKind, UltimatesPerFight and DuosPerFight are not read. Hold your
     /// hits in phase 1 till he has been through the list and all of it is seen there; what is left of it comes between the specials otherwise.
     /// Leave it off to play the fight.</summary>
@@ -766,7 +766,7 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>The showcase's order, by name: Lick, Smash (the Sleepy Boo), Lightning (the walls), Breath (the freeze), Fireballs (the lava balls),
     /// Wind (the tornados), Volley (the Bomb Boo ring), Ambush (from below), Circle (the Boo circle) -- and SlotThrow, to see the slot machine
     /// again after his opener. Leave a name out and the showcase never does that one; one that is switched off is passed over. Then the order of
-    /// the three kinds for the duo and for the ultimate: BigOne, Star, Giant.</summary>
+    /// the kinds for the duo and for the ultimate: BigOne, Star, Giant (the duo passes the giant over: it is the final phase's alone).</summary>
     [Export] public string ShowcaseOrder = "Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle";
     [Export] public string ShowcaseSpecials = "BigOne, Star, Giant";
     [ExportGroup("The ULTIMATE (313): the final phase's all-three attack")]
@@ -806,8 +806,10 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public bool DuoOn = true;
     /// <summary>WHICH one. Random = one of them, picked afresh each fight. BigOne: the two feed the Bomb Boo turn and turn about (DuoBigOneFeeds
     /// spits). Star: they ram in turn (DuoStarRuns single runs), then both at once along two lanes that CROSS WHERE MARIO STANDS (DuoStarGap).
-    /// Giant: the fake flies into him and he swells to DuoGiantSize; DuoGiantSlams slams of his tongue, then the sweep.</summary>
-    [Export] public UltimateKinds DuoKind = UltimateKinds.Random;
+    /// 317b (Jaysonn: "lets remove the tounge attack from the 2nd phase. since adding one boo to king wouldnt make much sense"): the GIANT is not
+    /// one of the duo's -- his tongue is the final phase's alone, where both fakes fly into him.</summary>
+    public enum DuoKinds { Random, BigOne, Star }
+    [Export] public DuoKinds DuoKind = DuoKinds.Random;
     /// <summary>His hit points left when the duo may begin (6 = phase 2: his first fake is out by then; it may not begin once he is down to the
     /// ultimate's own UltimateFromHp), the chance it begins each time he picks a move there (0 = only when forced), the hit points at which it is
     /// forced if it has not happened (4 = before the hit that ends phase 2; 0 = never forced), and how many a fight may see.</summary>
@@ -816,12 +818,9 @@ public partial class SmsKingBooRematch : Node3D
     [Export(PropertyHint.Range, "0,12,1")] public int DuoForceAtHp = 4;
     [Export(PropertyHint.Range, "1,3,1")] public int DuosPerFight = 1;
     /// <summary>The duo's own numbers, where two of him make for a smaller attack than three: how many Boos the big one is fed (they spit turn and turn
-    /// about; it swells in even steps to its full size), the star's single runs before the cross, and the giant's size and slams (one fake flies
-    /// into him, not two).</summary>
+    /// about; it swells in even steps to its full size), and the star's single runs before the cross.</summary>
     [Export(PropertyHint.Range, "1,6,1")] public int DuoBigOneFeeds = 4;
     [Export(PropertyHint.Range, "0,4,1")] public int DuoStarRuns = 2;
-    [Export(PropertyHint.Range, "1.5,4,0.1")] public float DuoGiantSize = 2.5f;
-    [Export(PropertyHint.Range, "0,4,1")] public int DuoGiantSlams = 2;
     /// <summary>The star's CROSS: with two of him the last run's two lanes cross at right angles ON THE SPOT MARIO STANDS ON (three cross at the
     /// arena's middle), the two coming from either side of where the camera looks -- a step out of one lane leaves him in the other, so he has to
     /// get clear of the corner. The second comes through the crossing this long after the first, seconds (under about 0.45 they pass through each
@@ -2636,14 +2635,19 @@ public partial class SmsKingBooRematch : Node3D
     public bool LastUltimateDuo { get; private set; }
     public bool DuoReady => !IsCopy && DuoOn && AttacksOn && Hp > UltimateFromHp && Hp <= DuoFromHp && CopiesAlive >= 1 && (ShowcaseFight ? _showSpecialDue : DuosMade < DuosPerFight) && UltimateNow == null;
     private bool _duoTestDue;
+    /// <summary>317b: the kinds the ultimate has, and the duo's own (no giant: one fake flown into him would make little of him).</summary>
+    private static readonly UltimateKinds[] UltimateKindsAll = { UltimateKinds.BigOne, UltimateKinds.Star, UltimateKinds.Giant };
+    private static readonly UltimateKinds[] DuoKindsAll = { UltimateKinds.BigOne, UltimateKinds.Star };
     /// <summary>The ultimate begins -- or (317, `duo`) phase 2's duo: its node made (the kind picked: Random = one of those there are) and begun -- it
     /// takes him and every fake out of whatever they were doing. False = it could not begin (no Mario): the move goes on as any other.</summary>
     private bool BeginUltimate(bool duo = false)
     {
         var m = M(); if (m == null || GetParent() == null || IsCopy) return false;
-        var kind = duo ? DuoKind : UltimateKind;
-        if (ShowcaseFight) kind = ShowcaseKind(duo ? DuosMade : UltimatesMade);                                         // 319: the showcase goes through the kinds in its own order, one a hit
-        else if (kind == UltimateKinds.Random) { var kinds = (UltimateKinds[])Enum.GetValues(typeof(UltimateKinds)); kind = kinds[1 + _rng.Next(kinds.Length - 1)]; }
+        // (317b: the duo has kinds of its own -- the giant is not one of them; a kind that is not this one's is picked afresh, as Random is)
+        var mine = duo ? DuoKindsAll : UltimateKindsAll;
+        var kind = duo ? DuoKind switch { DuoKinds.BigOne => UltimateKinds.BigOne, DuoKinds.Star => UltimateKinds.Star, _ => UltimateKinds.Random } : UltimateKind;
+        if (ShowcaseFight) kind = ShowcaseKind(duo ? DuosMade : UltimatesMade, duo);                                    // 319: the showcase goes through the kinds in its own order, one a hit
+        else if (Array.IndexOf(mine, kind) < 0) kind = mine[_rng.Next(mine.Length)];
         SmsUltimate u = kind switch { UltimateKinds.Star => new SmsUltimateStar(), UltimateKinds.Giant => new SmsUltimateGiant(), _ => new SmsUltimateBigOne() };
         u.Name = duo ? $"Duo{DuosMade + 1}{kind}" : $"Ultimate{UltimatesMade + 1}{kind}";
         u.IsDuo = duo;
@@ -3147,16 +3151,19 @@ public partial class SmsKingBooRematch : Node3D
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the SHOWCASE: hit with {Hp} hit point(s) left{(cut ? $" -- the {_showNow} was cut short: it comes again next" : "")}{(_showSpecialDue ? " -- a special is owed for it" : "")}");
         _showNow = Move.None;
     }
-    /// <summary>The kind of the showcase's next special: ShowcaseSpecials' names in turn (BigOne, Star, Giant when it names none), round again after the last.</summary>
-    private UltimateKinds ShowcaseKind(int made)
+    /// <summary>The kind of the showcase's next special: ShowcaseSpecials' names in turn, round again after the last -- those of them that are this
+    /// one's (317b: the duo has no giant, so phase 2 goes BigOne, Star and round again); every kind it has when the list names none of them.</summary>
+    private UltimateKinds ShowcaseKind(int made, bool duo)
     {
+        var mine = duo ? DuoKindsAll : UltimateKindsAll;
         var kinds = new List<UltimateKinds>();
         foreach (var word in (ShowcaseSpecials ?? "").Split(ShowcaseSeparators, StringSplitOptions.RemoveEmptyEntries))
         {
-            if (Enum.TryParse(word, true, out UltimateKinds k) && Enum.IsDefined(typeof(UltimateKinds), k) && k != UltimateKinds.Random) kinds.Add(k);
-            else GD.PushWarning($"[SMS kingboo] {Name}: ShowcaseSpecials names '{word}', which is not a kind -- passed over (BigOne, Star, Giant)");
+            if (!Enum.TryParse(word, true, out UltimateKinds k) || !Enum.IsDefined(typeof(UltimateKinds), k) || k == UltimateKinds.Random)
+            { GD.PushWarning($"[SMS kingboo] {Name}: ShowcaseSpecials names '{word}', which is not a kind -- passed over (BigOne, Star, Giant)"); continue; }
+            if (Array.IndexOf(mine, k) >= 0) kinds.Add(k);
         }
-        if (kinds.Count == 0) { kinds.Add(UltimateKinds.BigOne); kinds.Add(UltimateKinds.Star); kinds.Add(UltimateKinds.Giant); }
+        if (kinds.Count == 0) kinds.AddRange(mine);
         return kinds[Math.Max(0, made) % kinds.Count];
     }
     /// <summary>The doc's near-random pick: a hop by RepositionChance, else an attack by its weight among those that are on.</summary>
