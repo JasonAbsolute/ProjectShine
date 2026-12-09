@@ -18884,3 +18884,11 @@ sit closer (`BoltsApart` 0.85 to 0.6) and light quicker (`BoltsMarkStagger` 0.06
 **Verified:** `ult313.gd`: wall dodge with a 0.3 s reaction 14 / 0, floor lit to 0.88 s in every pass (new check "the LIT FLOOR is brief"); bolts dodge 12 / 0
 (0.41 and 0.24 s to spare on the ring on his spot); GPU pictures (`bm`) 10 / 0, twenty rings over the stone, none on another. Mac build 0 errors.
 Not run: `regress306` and the other regressions.
+
+### 324 -- the Double Stomp (phase 2)
+
+**Jaysonn**: "i think we can think of one new one for the second phase the bomb one is kinda lame in the 2 boo phase" / "Build the Double Stomp for phase 2"
+
+**What**: the duo's Big One is replaced in phase 2 by the Double Stomp. The two Boos take turns slamming onto a lit green circle on Mario's spot, each slam sending a ghost-fire ring to jump. The finale has both come down into one big circle. The Big One is now final-phase only. Knobs are in "The DUO (324): the DOUBLE STOMP". Code `c742ef6`.
+
+**Verified**: driven with the real stick and jump. Dodge 13/0, stand 13/0, called-off 7/0, GPU smooth 14/0, showcase fight 15/0, both-mode 4/0.
