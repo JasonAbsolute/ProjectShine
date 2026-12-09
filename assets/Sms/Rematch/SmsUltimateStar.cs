@@ -17,6 +17,9 @@ using System.Collections.Generic;
 ///      about 7 m out, are safe.
 ///   3  AFTER (StarAfterSeconds): they come back in over the arena laughing; then everyone is back in his wait.
 /// The REAL one can be hit by a swung Bomb Boo while he rams (he flies into it): he takes the hit as ever and the ultimate is over. The fakes cannot.
+/// 317, with TWO of him (phase 2's duo): DuoStarRuns single runs, and the last run is a CROSS ON MARIO -- two lanes at right angles through the
+/// spot he stands on, the two coming from either side of where the camera looks, the second through the crossing DuoStarGap after the first. A step
+/// out of one lane leaves him in the other; the four corners between them are safe. The gather and the after take DuoPace of their time.
 /// </summary>
 public partial class SmsUltimateStar : SmsUltimate
 {
@@ -52,7 +55,11 @@ public partial class SmsUltimateStar : SmsUltimate
     public float LaneHalfWidth => Mathf.Max(1f, Boss.StarLaneWidth) * 0.5f;
     public float HitRadius => Mathf.Max(0.5f, Boss.StarHitRadius);
     public bool CameBack => _cameBack;
-    public int SingleRuns => Mathf.Max(0, Boss.StarRuns);
+    public int SingleRuns => Mathf.Max(0, IsDuo ? Boss.DuoStarRuns : Boss.StarRuns);     // (317: phase 2's duo has its own count)
+    /// <summary>317, for the drives: the last run's lanes cross on the spot Mario stood on as they lit (two of him), not at the arena's middle; and
+    /// where they cross (a floor point).</summary>
+    public bool CrossOnMario { get; private set; }
+    public Vector3 CrossAt { get; private set; }
 
     protected override void OnBegin()
     {
@@ -76,7 +83,7 @@ public partial class SmsUltimateStar : SmsUltimate
     // ---- 0: the gather: the chorus, the crowns, and gone ----
     private void GatherTick(float t)
     {
-        float g = Mathf.Max(0.6f, Boss.StarGatherSeconds);
+        float g = Mathf.Max(0.6f, Boss.StarGatherSeconds * Pace);
         float tOut = 0.45f * g, tGone = 0.8f * g;
         float flare = 1.6f * (1f - Ease(t, 0f, tGone));
         if (t < tGone)
@@ -124,12 +131,28 @@ public partial class SmsUltimateStar : SmsUltimate
             var order = new List<SmsKingBooRematch>(); foreach (var b in _all) if (InIt(b)) order.Add(b);
             for (int i = order.Count - 1; i > 0; i--) { int j = _rng.Next(i + 1); (order[i], order[j]) = (order[j], order[i]); }
             int n = order.Count;
-            for (int k = 0; k < n; k++)
+            float tell = Mathf.Max(0.3f, Boss.StarFinalTell), speed = Mathf.Max(5f, Boss.StarFinalSpeed);
+            CrossOnMario = n == 2; CrossAt = CrossOnMario ? mp : new Vector3(_centre.X, _floorY, _centre.Z);
+            if (CrossOnMario)
             {
-                Vector3 u = u0.Rotated(Vector3.Up, k * MathF.PI / Mathf.Max(1, n));
-                if (k > 0 && u.Dot(cam) < 0f) u = -u;
-                _rams.Add(MakeRam(order[k], _centre, u, beyond, Mathf.Max(0.3f, Boss.StarFinalTell), Mathf.Max(5f, Boss.StarFinalSpeed), k * Mathf.Max(0f, Boss.StarFinalStagger)));
+                // (317) two of him: a CROSS ON MARIO -- two lanes at right angles through the spot he stands on, the two coming from either side of
+                // where the camera looks (an eighth of a turn off it each), so a step out of one lane leaves him in the other: he has to get clear
+                // of the corner. Two lanes through the arena's middle left one of them nowhere near him. The one with the shorter way to the
+                // crossing sets off on the tell; the other so as to come through it DuoStarGap after him (nearer than that their bodies pass
+                // through each other)
+                var a = MakeRam(order[0], mp, cam.Rotated(Vector3.Up, _side * MathF.PI / 4f), beyond, tell, speed, 0f);
+                var b = MakeRam(order[1], mp, cam.Rotated(Vector3.Up, -_side * MathF.PI / 4f), beyond, tell, speed, 0f);
+                float ta = Flat(a.From, mp) / speed, tb = Flat(b.From, mp) / speed, gap = Mathf.Max(0.3f, Boss.DuoStarGap);
+                if (ta <= tb) b.Delay = Mathf.Max(0f, gap - (tb - ta)); else a.Delay = Mathf.Max(0f, gap - (ta - tb));
+                _rams.Add(a); _rams.Add(b);
             }
+            else
+                for (int k = 0; k < n; k++)
+                {
+                    Vector3 u = u0.Rotated(Vector3.Up, k * MathF.PI / Mathf.Max(1, n));
+                    if (k > 0 && u.Dot(cam) < 0f) u = -u;
+                    _rams.Add(MakeRam(order[k], _centre, u, beyond, tell, speed, k * Mathf.Max(0f, Boss.StarFinalStagger)));
+                }
         }
         if (Debug)
             foreach (var r in _rams) GD.Print($"[SMS ultimate] {Name}: run {run + 1}{(run >= SingleRuns ? " (the STAR)" : "")}: {r.Who.Name} from {r.From} to {r.To} ({r.Len:F1} m at {r.Speed:F0} m/s; the tell {r.Tell:F2} s{(r.Delay > 0f ? $", off {r.Delay:F2} s after it" : "")})");
@@ -261,7 +284,7 @@ public partial class SmsUltimateStar : SmsUltimate
     {
         if (!_cameBack) { _cameBack = true; ComeBack(); Chorus(); }
         foreach (var b in _all) if (InIt(b)) b.UltFade(Ease(t, 0f, 0.3f));
-        if (t >= Mathf.Max(0.4f, Boss.StarAfterSeconds)) Finish();
+        if (t >= Mathf.Max(0.4f, Boss.StarAfterSeconds * Pace)) Finish();
     }
     /// <summary>Everyone still in it and out of sight (or down at the floor) comes back in over the arena: at spots about its middle, a third of a turn
     /// apart, at his hover, facing Mario.</summary>

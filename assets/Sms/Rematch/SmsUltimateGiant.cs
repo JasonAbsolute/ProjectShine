@@ -18,6 +18,8 @@ using System.Collections.Generic;
 ///      it -- it lies GiantTongueTop high.
 ///   3  the BURST (GiantBurstSeconds): he shrinks in a flash, the fakes fly out of him, and all three come back in over the arena laughing.
 /// None of them can be hit through it; a Bomb Boo his tongue lands on or sweeps through bursts where it is (no blast).
+/// 317, with TWO of him (phase 2's duo): the one fake flies into him and he swells to DuoGiantSize (smaller: the tongue's outer part is made that
+/// much longer, so it still reaches the far rim); DuoGiantSlams slams, then the sweep; the merge and the burst take DuoPace of their time.
 /// HOW IT FITS THE ARENA. The numbers under "the lying tongue" below are read off his clip's "down" pose (GiantOwnClip, on his own size): from
 /// them the game works out how high to hang him so that the tongue's underside clears the stone's kerb, how far out so that his lower lip is
 /// off the rock's side, and how much longer to make the tongue's outer part so that it reaches the far rim. Where it lies is then one straight
@@ -40,6 +42,10 @@ public partial class SmsUltimateGiant : SmsUltimate
     // the rock's side (his hands, flung out, come 1.5 m from it as he turns to the sweep's edge); and where he hangs at his own size, before he
     // swells: his node over the floor, and beyond the stone's edge
     private const float KerbClear = 0.35f, RimStart = 1.7f, RimPast = 2.5f, RockClear = 1.6f, StartHeight = 4f, StartBeyond = 8f;
+    /// <summary>317: a Bomb Boo whose underside is this near over the lying tongue's top bursts as one touching it does (metres); and the frame the
+    /// tongue has just landed (it came down through whatever floats over the strip).</summary>
+    private const float BooNear = 0.4f;
+    private bool _landed;
 
     /// <summary>For the drives: his size now and the fakes merged; the slam under way (0.., -1 none), its part (0 the tell, 1 the slam, 2 it lies,
     /// 3 the lift) and the slams made; the sweep's part (-1 none, 0 the tell, 1 the slam, 2 the sweep, 3 the lift), its two edges and where it is now
@@ -73,7 +79,9 @@ public partial class SmsUltimateGiant : SmsUltimate
     /// <summary>For the drives: the Bomb Boos his tongue has burst.</summary>
     public int BoosBurst { get; private set; }
 
-    private float Full => Mathf.Clamp(Boss.GiantSize, 1.5f, 4f);
+    /// <summary>317: his full size and his slams -- phase 2's duo has its own (one fake flies into him, not two: DuoGiantSize, DuoGiantSlams).</summary>
+    private float Full => Mathf.Clamp(IsDuo ? Boss.DuoGiantSize : Boss.GiantSize, 1.5f, 4f);
+    public int Slams => Mathf.Max(0, IsDuo ? Boss.DuoGiantSlams : Boss.GiantSlams);
     private float FlatLen => LenAt(_size, _outer);
     /// <summary>The lying part's drawn length at a size, its outer part stretched so much.</summary>
     private static float LenAt(float size, float outer) => (FlatJoints * outer + FlatTip) * size;
@@ -130,7 +138,7 @@ public partial class SmsUltimateGiant : SmsUltimate
         Chorus(bossClip: false);
         foreach (var b in _all) b.UltGlow(Boss.UltimateCrownColor, 1.6f);
         Boss.UltTongue(BaseStretch, 1f);
-        if (!Boss.UltStretch(Boss.GiantOwnClip, "", "rear", Mathf.Max(0.8f, Boss.GiantGatherSeconds))) GD.PushWarning($"[SMS ultimate] {Name}: no clip {Boss.GiantOwnClip} -- the giant has no tongue to slam");
+        if (!Boss.UltStretch(Boss.GiantOwnClip, "", "rear", Mathf.Max(0.8f, Boss.GiantGatherSeconds * Pace))) GD.PushWarning($"[SMS ultimate] {Name}: no clip {Boss.GiantOwnClip} -- the giant has no tongue to slam");
         if (Debug) GD.Print($"[SMS ultimate] {Name}: the GIANT -- x{Full:F1}; he hangs {Flat(NodeAt(Full), _centre):F1} m from the middle, {NodeAt(Full).Y - _floorY:F1} m up; the tongue's outer part x{OuterAt(Full):F2}: it lies {LenAt(Full, OuterAt(Full)):F1} m long, {2f * FlatHalfWide * Full:F1} m wide, its top {KerbClear + FlatThick * Full:F1} m over the floor");
     }
 
@@ -144,13 +152,14 @@ public partial class SmsUltimateGiant : SmsUltimate
             case 2: SweepTick(dt); break;
             case 3: BurstTick(dt); break;
         }
-        if (_lies) { LieHit(); LieBoos(); }
+        if (_lies) { LieHit(); LieBoos(_landed); }
+        _landed = false;
     }
 
     // ---- 0: the merge ----
     private void MergeTick(float dt)
     {
-        float t = StageTime, g = Mathf.Max(0.8f, Boss.GiantGatherSeconds);          // (under 0.8 s the rear-up's clip would be played faster than it is drawn)
+        float t = StageTime, g = Mathf.Max(0.8f, Boss.GiantGatherSeconds * Pace);   // (under 0.8 s the rear-up's clip would be played faster than it is drawn; 317: the duo's is brisker, DuoPace of it -- as its merge, swell and burst are)
         if (_fakeNow < 0)
         {
             // he glides out beyond the rim, turning to face the arena, and sinks once his tongue is up out of its hang (the second half of the
@@ -173,7 +182,7 @@ public partial class SmsUltimateGiant : SmsUltimate
             if (_size < Full - 0.01f) { Swell(Full); return; }                                  // (a fake dropped out on its way: he swells the rest by himself -- short of his size his tongue would hang over the floor)
             Boss.UltSound(Boss.LaughSe, Boss.LaughDb, Mathf.Clamp(Boss.GiantLaughPitch, 0.4f, 1.5f));
             SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, 0.4f);
-            if (Boss.GiantSlams > 0) { NextStage(1); BeginSlam(0); }
+            if (Slams > 0) { NextStage(1); BeginSlam(0); }
             else if (Boss.GiantSweep) { NextStage(2); BeginSweep(); }                           // (GiantSlams 0: straight to the sweep)
             else NextStage(3);
             return;
@@ -181,7 +190,7 @@ public partial class SmsUltimateGiant : SmsUltimate
         // a fake flies into him: slow off its mark, fast at the end, shrinking and fading as it goes in
         var f = _fakes[_fakeNow];
         _fakeT += dt;
-        float u = Mathf.Clamp(_fakeT / Mathf.Max(0.2f, Boss.GiantMergeSeconds), 0f, 1f), e = u * u;
+        float u = Mathf.Clamp(_fakeT / Mathf.Max(0.2f, Boss.GiantMergeSeconds * Pace), 0f, 1f), e = u * u;
         Vector3 into = Boss.BodyPoint + Vector3.Up * (0.4f * _size);
         if (InIt(f))
         {
@@ -210,7 +219,7 @@ public partial class SmsUltimateGiant : SmsUltimate
     private void SwellTick(float dt)
     {
         _swellT += dt;
-        float k = Mathf.Clamp(_swellT / Mathf.Max(0.05f, Boss.GiantSwellSeconds), 0f, 1f);
+        float k = Mathf.Clamp(_swellT / Mathf.Max(0.05f, Boss.GiantSwellSeconds * Pace), 0f, 1f);
         _size = Mathf.Lerp(_sizeFrom, _sizeTo, Mathf.SmoothStep(0f, 1f, k));
         Boss.UltSize(_size);
         if (Stage <= 2) Put();
@@ -226,7 +235,7 @@ public partial class SmsUltimateGiant : SmsUltimate
         float want = MathF.Atan2(mp.X - n.X, mp.Z - n.Z);
         _yawFrom = _yawOff; _yawTo = Mathf.Wrap(want - _yawIn, -MathF.PI, MathF.PI);
         LightStrip(_yawTo);
-        if (Debug) GD.Print($"[SMS ultimate] {Name}: slam {slam + 1} of {Boss.GiantSlams}: the strip {Mathf.RadToDeg(_yawTo):F1} degrees off the middle, through Mario at {mp}; the tell {Tell(slam):F2} s");
+        if (Debug) GD.Print($"[SMS ultimate] {Name}: slam {slam + 1} of {Slams}: the strip {Mathf.RadToDeg(_yawTo):F1} degrees off the middle, through Mario at {mp}; the tell {Tell(slam):F2} s");
     }
     private float Tell(int slam) { var t = Boss.GiantTells; return t == null || t.Length == 0 ? 0.9f : Mathf.Max(0.2f, t[Mathf.Min(slam, t.Length - 1)]); }
     /// <summary>The strip the tongue will lie on, lit along a heading (off the line to the arena's middle).</summary>
@@ -260,7 +269,7 @@ public partial class SmsUltimateGiant : SmsUltimate
             case 3:
                 if (!LiftTick()) break;
                 SlamsMade++;
-                if (_slam + 1 < Mathf.Max(0, Boss.GiantSlams)) BeginSlam(_slam + 1);
+                if (_slam + 1 < Slams) BeginSlam(_slam + 1);
                 else if (Boss.GiantSweep) { NextStage(2); BeginSweep(); }
                 else { NextStage(3); }
                 break;
@@ -281,7 +290,7 @@ public partial class SmsUltimateGiant : SmsUltimate
         if (_partT < s) return false;
         // it lands
         _outer = OuterAt(_size); Boss.UltTongue(BaseStretch, _outer);
-        _lies = true;
+        _lies = true; _landed = true;
         Boss.UltSound(Boss.GiantSlamSe, Boss.GiantSlamDb, 0.8f);
         SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, 0.9f);
         if (_mark != null && IsInstanceValid(_mark)) { _mark.Alpha(1.6f); _mark.Pulse(1f); }
@@ -333,8 +342,11 @@ public partial class SmsUltimateGiant : SmsUltimate
     }
 
     /// <summary>While it lies: a Bomb Boo the tongue lies on or sweeps into BURSTS where it is (its own burst, no blast -- nothing can be hit through
-    /// the giant, and a Boo left floating there would stand half in the tongue). One Mario carries goes too, if it swings into it.</summary>
-    private void LieBoos()
+    /// the giant, and a Boo left floating there would stand half in the tongue). One Mario carries goes too, if it swings into it.
+    /// 317: as it LANDS it has come down through whatever floats over the strip, so a Boo over it bursts at any height (a Boo bobs up to 1.8 m
+    /// clear of the floor: one that was up as the tongue landed was left floating a hand's breadth over it); and while it lies or sweeps, one within
+    /// BooNear of its top goes as one touching it does.</summary>
+    private void LieBoos(bool landing = false)
     {
         Vector3 a = FlatFrom, b = FlatTo;
         Vector2 A = new(a.X, a.Z), ab = new Vector2(b.X, b.Z) - A;
@@ -346,8 +358,9 @@ public partial class SmsUltimateGiant : SmsUltimate
             if (boo == null || !IsInstanceValid(boo) || boo.State == SmsBombBoo.Phase.Gone || boo.IsBig || boo.IsLobbed) continue;
             Vector3 p = boo.GlobalPosition; Vector2 P = new(p.X, p.Z);                         // (its origin is its body's middle)
             float k = Mathf.Clamp((P - A).Dot(ab) / l2, 0f, 1f), reach = boo.BodyReach;
-            if ((P - (A + ab * k)).Length() > TongueHalfWidth + 0.5f * reach || p.Y - reach - _floorY > TongueTop) continue;
-            if (Debug) GD.Print($"[SMS ultimate] {Name}: the tongue bursts {boo.Name} ({boo.State}) at {p}");
+            if ((P - (A + ab * k)).Length() > TongueHalfWidth + 0.5f * reach) continue;
+            if (!landing && p.Y - reach - _floorY > TongueTop + BooNear) continue;
+            if (Debug) GD.Print($"[SMS ultimate] {Name}: the tongue {(landing ? "lands on" : "bursts")} {boo.Name} ({boo.State}) at {p}");
             boo.Explode(false);
             BoosBurst++;
         }
@@ -444,7 +457,7 @@ public partial class SmsUltimateGiant : SmsUltimate
     // ---- 3: the burst: back to his own size, the fakes out of him, all three back over the arena ----
     private void BurstTick(float dt)
     {
-        float t = StageTime, burst = Mathf.Max(0.8f, Boss.GiantBurstSeconds);
+        float t = StageTime, burst = Mathf.Max(0.8f, Boss.GiantBurstSeconds * Pace);
         if (!_burstSet)
         {
             _burstSet = true; _lies = false;
@@ -488,7 +501,7 @@ public partial class SmsUltimateGiant : SmsUltimate
         }
         if (!_chorused && t >= tShrunk + 0.3f * (burst - tShrunk)) { _chorused = true; Chorus(); }
         if (t >= burst) BurstDone = true;
-        if (t >= burst + Mathf.Max(0f, Boss.GiantAfterSeconds)) Finish();
+        if (t >= burst + Mathf.Max(0f, Boss.GiantAfterSeconds * Pace)) Finish();
     }
     private float YawToMario(Vector3 from) { Vector3 d = _mario.GlobalPosition - from; return MathF.Atan2(d.X, d.Z); }
 

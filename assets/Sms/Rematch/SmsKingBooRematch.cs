@@ -779,6 +779,44 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>FOR TRYING IT: the fight starts in the final phase -- his hit points down to UltimateFromHp, both fakes out, the final sky -- with no slot
     /// machine opener, and the ultimate is his first move. Leave it off to play the fight.</summary>
     [Export] public bool UltimateTest = false;
+    [ExportGroup("The DUO (317): phase 2's attack for the two of him")]
+    /// <summary>317 (Jaysonn: "we should also make attacks like this for phase 2 that invloce just the 2. the real and the fake. the tounge attack
+    /// works and sliding attack but the bomb one should be different. mind you i still want these to be hard to dodge"): in PHASE 2 -- the real King Boo
+    /// and his first fake, from DuoFromHp hit points down to the final phase's -- the TWO of them do one of the ultimates together, in its form for two,
+    /// once a fight. Each move of his there it begins by DuoChance (rare); and if he gets down to DuoForceAtHp hit points without having done it, it
+    /// begins straight out of that hit's tumble -- so it is always seen before the hit that ends the phase. Off = never. It is run by the same node
+    /// as the ultimate (SmsUltimate, told it is a duo) and uses each kind's own knobs, but for the few below.</summary>
+    [Export] public bool DuoOn = true;
+    /// <summary>WHICH one. Random = one of them, picked afresh each fight. BigOne: the two feed the Bomb Boo turn and turn about (DuoBigOneFeeds
+    /// spits). Star: they ram in turn (DuoStarRuns single runs), then both at once along two lanes that CROSS WHERE MARIO STANDS (DuoStarGap).
+    /// Giant: the fake flies into him and he swells to DuoGiantSize; DuoGiantSlams slams of his tongue, then the sweep.</summary>
+    [Export] public UltimateKinds DuoKind = UltimateKinds.Random;
+    /// <summary>His hit points left when the duo may begin (6 = phase 2: his first fake is out by then; it may not begin once he is down to the
+    /// ultimate's own UltimateFromHp), the chance it begins each time he picks a move there (0 = only when forced), the hit points at which it is
+    /// forced if it has not happened (4 = before the hit that ends phase 2; 0 = never forced), and how many a fight may see.</summary>
+    [Export(PropertyHint.Range, "1,12,1")] public int DuoFromHp = 6;
+    [Export(PropertyHint.Range, "0,1,0.01")] public float DuoChance = 0.1f;
+    [Export(PropertyHint.Range, "0,12,1")] public int DuoForceAtHp = 4;
+    [Export(PropertyHint.Range, "1,3,1")] public int DuosPerFight = 1;
+    /// <summary>The duo's own numbers, where two of him make for a smaller attack than three: how many Boos the big one is fed (they spit turn and turn
+    /// about; it swells in even steps to its full size), the star's single runs before the cross, and the giant's size and slams (one fake flies
+    /// into him, not two).</summary>
+    [Export(PropertyHint.Range, "1,6,1")] public int DuoBigOneFeeds = 4;
+    [Export(PropertyHint.Range, "0,4,1")] public int DuoStarRuns = 2;
+    [Export(PropertyHint.Range, "1.5,4,0.1")] public float DuoGiantSize = 2.5f;
+    [Export(PropertyHint.Range, "0,4,1")] public int DuoGiantSlams = 2;
+    /// <summary>The star's CROSS: with two of him the last run's two lanes cross at right angles ON THE SPOT MARIO STANDS ON (three cross at the
+    /// arena's middle), the two coming from either side of where the camera looks -- a step out of one lane leaves him in the other, so he has to
+    /// get clear of the corner. The second comes through the crossing this long after the first, seconds (under about 0.45 they pass through each
+    /// other).</summary>
+    [Export(PropertyHint.Range, "0.3,1.5,0.05")] public float DuoStarGap = 0.5f;
+    /// <summary>How brisk the duo is about its beginning and its end: the gathering before the attack and the coming back after it take this much of
+    /// the ultimate's own time (1 = as long as the ultimate's; 0.6 = four tenths off). The attack itself -- every tell, speed and hit -- is as the
+    /// ultimate's.</summary>
+    [Export(PropertyHint.Range, "0.4,1,0.05")] public float DuoPace = 0.6f;
+    /// <summary>FOR TRYING IT: the fight starts in phase 2 -- his hit points down to DuoFromHp, his first fake out -- with no slot machine opener, and
+    /// the duo is his first move. Leave it off to play the fight. (UltimateTest, ticked as well, wins.)</summary>
+    [Export] public bool DuoTest = false;
     [ExportGroup("The ULTIMATE (313, 316): the BIG ONE")]
     /// <summary>The big one's beats (316: it is FED, not blown up -- Jaysonn: "we need to make it much faster and we need to use a different effect rather
     /// then the blowing attack"; about 4 seconds from its start to the blast, where the blowing took 10). The gather: they laugh together, vanish, and
@@ -1033,7 +1071,7 @@ public partial class SmsKingBooRematch : Node3D
     public SmsSlotThrow SlotThrow => _slotThrow != null && IsInstanceValid(_slotThrow) ? _slotThrow : null;
     public bool SlotHeld => SlotThrow != null && _slotThrow.IsHeld;
     public int SlotStage => State == Phase.SlotThrow ? _slotStage : -1;
-    public bool SlotFirstDue => !IsCopy && SlotThrowOn && SlotThrowFirst && SlotThrows == 0 && (SlotThrowAfterMiss || !FightAfterMiss) && !UltimateTest;   // (313: no opener in the ultimate's test fight)
+    public bool SlotFirstDue => !IsCopy && SlotThrowOn && SlotThrowFirst && SlotThrows == 0 && (SlotThrowAfterMiss || !FightAfterMiss) && !UltimateTest && !DuoTest;   // (313, 317: no opener in the ultimate's test fight, nor in the duo's)
     /// <summary>285b: the fight restarted after Mario's death (the intro reads GameData.CameFromMiss and sets this before his spawn): no card, no cutscene, no
     /// slot machine opener unless SlotThrowAfterMiss (Jaysonn: after a death "it spawns in weird and looks unnatural").</summary>
     public bool FightAfterMiss { get; set; }
@@ -2258,6 +2296,7 @@ public partial class SmsKingBooRematch : Node3D
                     SpawnCopy();
                 }
                 if (UltimateReady && Hp <= UltimateForceAtHp && BeginUltimate()) return;                            // 313: down to the hit points the ultimate is forced at and it has not been seen: it begins straight out of this tumble
+                if (DuoReady && Hp <= DuoForceAtHp && BeginUltimate(duo: true)) return;                             // 317: the same for phase 2's duo
                 if (TeleportAfterHit)                                                                               // 178: the "reset" -- away to another spot, a full gap there
                 {
                     _afterHit = true; _moveIsLick = false; _moveIsRing = false; State = Phase.Vanish; _fadeT = 0f; MovesMade++;
@@ -2564,18 +2603,26 @@ public partial class SmsKingBooRematch : Node3D
     public bool UltimateReady => !IsCopy && UltimateOn && AttacksOn && Hp > 0 && Hp <= UltimateFromHp && UltimatesMade < UltimatesPerFight && UltimateNow == null;
     public bool UltimateHittable => State == Phase.Ultimate && _ultHittable;
     public float UltimateSize => _ultSize;
-    /// <summary>The ultimate begins: its node made (the kind picked: Random = one of those there are) and begun -- it takes him and every fake out of whatever
-    /// they were doing. False = it could not begin (no Mario): the move goes on as any other.</summary>
-    private bool BeginUltimate()
+    /// <summary>317, for the drives: how many duos this fight has seen, whether the last one begun was a duo, and whether one may begin now -- phase 2:
+    /// under DuoFromHp hit points and over the ultimate's own, a fake out to do it with.</summary>
+    public int DuosMade { get; private set; }
+    public bool LastUltimateDuo { get; private set; }
+    public bool DuoReady => !IsCopy && DuoOn && AttacksOn && Hp > UltimateFromHp && Hp <= DuoFromHp && CopiesAlive >= 1 && DuosMade < DuosPerFight && UltimateNow == null;
+    private bool _duoTestDue;
+    /// <summary>The ultimate begins -- or (317, `duo`) phase 2's duo: its node made (the kind picked: Random = one of those there are) and begun -- it
+    /// takes him and every fake out of whatever they were doing. False = it could not begin (no Mario): the move goes on as any other.</summary>
+    private bool BeginUltimate(bool duo = false)
     {
         var m = M(); if (m == null || GetParent() == null || IsCopy) return false;
-        var kind = UltimateKind;
+        var kind = duo ? DuoKind : UltimateKind;
         if (kind == UltimateKinds.Random) { var kinds = (UltimateKinds[])Enum.GetValues(typeof(UltimateKinds)); kind = kinds[1 + _rng.Next(kinds.Length - 1)]; }
         SmsUltimate u = kind switch { UltimateKinds.Star => new SmsUltimateStar(), UltimateKinds.Giant => new SmsUltimateGiant(), _ => new SmsUltimateBigOne() };
-        u.Name = $"Ultimate{UltimatesMade + 1}{kind}";
+        u.Name = duo ? $"Duo{DuosMade + 1}{kind}" : $"Ultimate{UltimatesMade + 1}{kind}";
+        u.IsDuo = duo;
         (GetTree().CurrentScene ?? GetParent()).AddChild(u);
-        _ult = u; UltimatesMade++; MovesMade++; LastMove = Move.Ultimate; LastUltimate = kind; _ultTestDue = false;
-        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: THE ULTIMATE ({kind}; {Hp} hit point(s) left, {CopiesAlive} fake(s) out; {UltimatesMade} of {UltimatesPerFight} this fight)");
+        _ult = u; MovesMade++; LastMove = Move.Ultimate; LastUltimate = kind; LastUltimateDuo = duo;
+        if (duo) { DuosMade++; _duoTestDue = false; } else { UltimatesMade++; _ultTestDue = false; }
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: {(duo ? "THE DUO" : "THE ULTIMATE")} ({kind}; {Hp} hit point(s) left, {CopiesAlive} fake(s) out; {(duo ? $"{DuosMade} of {DuosPerFight}" : $"{UltimatesMade} of {UltimatesPerFight}")} this fight)");
         u.Begin(this, m);
         EmitSignal(SignalName.UltimateStarted, (int)kind);
         return true;
@@ -2601,6 +2648,17 @@ public partial class SmsKingBooRematch : Node3D
     /// the ultimate due as his first move.</summary>
     private void UltimateTestSetup()
     {
+        // 317, DuoTest: his hit points down to phase 2's, his first fake made (no cutscene), and the duo due as his first move
+        if (DuoTest && !UltimateTest && !IsCopy && DuoOn)
+        {
+            int hp2 = Mathf.Clamp(DuoFromHp, 1, HitPoints);
+            if (Hp > hp2) { Hp = hp2; HitsTaken = HitPoints - hp2; }
+            _opacitySolid = Mathf.Clamp(GhostOpacity + OpacityPerHit * HitsTaken, 0.1f, 1f); SetOpacity(_opacitySolid);
+            if (CopyEveryHits > 0 && CopiesAlive < 1 && MaxCopies >= 1) SpawnCopy();
+            _duoTestDue = true;
+            if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: DuoTest -- the fight starts in phase 2: {Hp} hit point(s), {CopiesAlive} fake(s) out, the duo his first move");
+            return;
+        }
         if (!UltimateTest || IsCopy || !UltimateOn) return;
         int hp = Mathf.Clamp(UltimateFromHp, 1, HitPoints);
         if (Hp > hp) { Hp = hp; HitsTaken = HitPoints - hp; }
@@ -2947,6 +3005,8 @@ public partial class SmsKingBooRematch : Node3D
         _moveIsRing = false;                                                                                              // (311: a new move: no ring's hop is under way)
         // 313: THE ULTIMATE -- in the final phase, once a fight: by chance each move, and for certain at the hit points it is forced at (or in its test fight)
         if (!lick.HasValue && UltimateReady && (_ultTestDue || Hp <= UltimateForceAtHp || _rng.NextDouble() < UltimateChance) && BeginUltimate()) return;
+        // 317: THE DUO -- in phase 2, once a fight, by the same rule: by chance each move, and for certain at the hit points it is forced at (or in its test fight)
+        if (!lick.HasValue && DuoReady && (_duoTestDue || Hp <= DuoForceAtHp || _rng.NextDouble() < DuoChance) && BeginUltimate(duo: true)) return;
         Move pick = lick.HasValue ? (lick.Value ? Move.Lick : Move.Hop) : PickMove();
         if (!lick.HasValue && SlotFirstDue) pick = Move.SlotThrow;                                                        // 285: his first move, every fight
         if (pick == Move.Volley && VolleyRing && !IsCopy && !MiddleFree())                                                // 311: the ring is made over the middle -- a copy busy there: another move this time

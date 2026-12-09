@@ -10,6 +10,9 @@ using System.Collections.Generic;
 /// runs it, in play -- the world is not frozen, Mario dodges -- as the split's cutscene runs its line: it takes the real one and every fake out of whatever
 /// they were doing (UltBegin: their Ultimate phase), places, shows and poses them through their Ult hooks, and hands them back to their waits when it is
 /// over (UltEnd). Every attack still live in the arena is faded as it begins (SmsRematchField.Fade).
+/// 317: the same node runs phase 2's DUO (IsDuo) -- the real one and his one fake do one of the kinds together, in its form for two (the boss's knobs
+/// DuoOn, DuoKind, DuoFromHp, DuoChance, DuoForceAtHp, DuosPerFight, DuoTest, and DuoBigOneFeeds, DuoStarRuns, DuoStarGap, DuoGiantSize,
+/// DuoGiantSlams, DuoPace).
 /// This is the part every ultimate shares; each KIND is a class of its own on top of it: <see cref="SmsUltimateBigOne"/> (313),
 /// <see cref="SmsUltimateStar"/> (314), <see cref="SmsUltimateGiant"/> (315).
 /// A hit on the real one calls it off (Abort) where the kind lets him be hit; a fake hit in it laughs the hit off and comes back in (Rejoin).
@@ -20,6 +23,14 @@ public abstract partial class SmsUltimate : Node
     [Signal] public delegate void FinishedEventHandler(bool aborted);
 
     public SmsKingBooRematch Boss { get; private set; }
+    /// <summary>317: it is phase 2's DUO -- the real one and his one fake -- not the final phase's ultimate. Each kind runs with however many of him
+    /// there are; as a duo it reads the few numbers that differ for two from the boss's Duo knobs. Set by the boss before Begin.</summary>
+    public bool IsDuo { get; set; }
+    /// <summary>For the drives: how many of him are in it (the real one and the fakes taken into it as it began).</summary>
+    public int HowMany => _all.Count;
+    /// <summary>317: how much of its own time a kind's beginning and end take -- the gathering before the attack, the coming back after it. 1 for the
+    /// ultimate; the boss's DuoPace for the duo, which is brisker about both. The attack itself (every tell, speed and hit) is never scaled.</summary>
+    public float Pace => IsDuo && Boss != null ? Mathf.Clamp(Boss.DuoPace, 0.4f, 1f) : 1f;
     /// <summary>The fakes in it, and everyone in it (the real one first).</summary>
     public IReadOnlyList<SmsKingBooRematch> Fakes => _fakes;
     public IReadOnlyList<SmsKingBooRematch> Everyone => _all;

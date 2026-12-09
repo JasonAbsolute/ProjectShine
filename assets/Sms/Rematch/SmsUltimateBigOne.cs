@@ -79,11 +79,15 @@ public partial class SmsUltimateBigOne : SmsUltimate
     private float _size = 1f, _sizeFrom = 1f, _sizeTo = 1f, _swellT = -1f, _tell, _gap, _flight, _swell, _feedsLen;
     private bool _poofedOut, _cameIn, _rose;
 
+    /// <summary>Its size once a feed is in: BigOneSizes, one a feed -- or, where there are not as many sizes as feeds (317: the duo's four), even
+    /// steps from the size it came up at to the last of them.</summary>
     private float SizeAfter(int feed)
     {
-        var sizes = Boss.BigOneSizes;
+        var sizes = Boss.BigOneSizes; int feeds = _feeds.Count;
         if (sizes == null || sizes.Length == 0) return 1f + 2f * (feed + 1);
-        return Mathf.Max(1f, sizes[Mathf.Min(feed, sizes.Length - 1)]);
+        if (sizes.Length == feeds) return Mathf.Max(1f, sizes[Mathf.Min(feed, sizes.Length - 1)]);
+        float start = Mathf.Max(0.5f, Boss.BigOneStartSize), full = Mathf.Max(start, sizes[^1]);
+        return Mathf.Lerp(start, full, Mathf.Clamp((feed + 1f) / Mathf.Max(1, feeds), 0f, 1f));
     }
 
     protected override void OnBegin()
@@ -113,7 +117,7 @@ public partial class SmsUltimateBigOne : SmsUltimate
         // (his rearing back and thrust take BigOneSpitSeconds -- 0.8 s, a touch slower than the clip's own 0.7: each begins that long before his
         // spit, the first one's while they are still coming in at their spots, so the first Boo leaves a mouth BigOneFeedTell after the gather)
         float spit = Mathf.Max(0.2f, Boss.BigOneSpitSeconds);
-        int feeds = Mathf.Max(1, Boss.BigOneFeeds);
+        int feeds = Mathf.Max(1, IsDuo ? Boss.DuoBigOneFeeds : Boss.BigOneFeeds);            // (317: phase 2's duo has its own count)
         var lastOf = new int[n]; for (int i = 0; i < n; i++) lastOf[i] = -1;
         for (int k = 0; k < feeds; k++)
         {
@@ -165,7 +169,7 @@ public partial class SmsUltimateBigOne : SmsUltimate
             case 1: FeedsTick(t, dt); break;
             case 2: HoldTick(t); break;
             case 3: if (Blasted || Boo == null) NextStage(4); else if (t > 4f) { if (Debug) GD.Print($"[SMS ultimate] {Name}: the big one never landed -- on"); NextStage(4); } break;
-            case 4: if (t >= Mathf.Max(0.2f, Boss.BigOneAfterSeconds)) Finish(); break;
+            case 4: if (t >= Mathf.Max(0.2f, Boss.BigOneAfterSeconds * Pace)) Finish(); break;
         }
         MarkTick();
         // a spitter whose clip has run to its end: his wait's clip (he is never left frozen in the clip's last frame)
@@ -181,7 +185,7 @@ public partial class SmsUltimateBigOne : SmsUltimate
     // ---- 0: the gather ----
     private void GatherTick(float t)
     {
-        float g = Mathf.Max(0.8f, Boss.BigOneGatherSeconds);
+        float g = Mathf.Max(0.8f, Boss.BigOneGatherSeconds * Pace);                  // (317: the duo's gather and after are brisker, DuoPace of them)
         float tOut = 0.35f * g, tGone = 0.55f * g, tIn = 0.80f * g;
         // the crowns' flare dies down as they go
         float flare = 1.6f * (1f - Ease(t, 0f, tGone));
