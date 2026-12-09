@@ -18658,3 +18658,57 @@ fake still laughing as its turn came (tell 3.3) the real one spat its share, 16 
 pictures 14 / 0 twice; smooth 18 / 0, its longest frame 22.3 ms against 32.4 ms in the ordinary fight after it. The star 12 / 0 and the giant
 16 / 0 on this build; the volley's own drives pass. The drive now has every frame drawn when its window is covered (someone at the Mac):
 `DisplayServer.register_additional_output`. Mac build 0 errors.
+
+### 317 -- THE DUO: phase 2's attack for the two of him, each ultimate in its form for two (code `5bc1ee9`, 2026-12-08 PST)
+
+**Jaysonn**: "we should also make attacks like this for phase 2 that invloce just the 2. the real and the fake. the tounge attack works and sliding
+attack but the bomb one should be different ... mind you i still want these to be hard to dodge". (What he was told it would be, and let stand: the
+slide as a cross of two lanes, a smaller giant with two slams and the sweep, the fed bomb done by two; rare, once a fight, forced before the hit
+that ends phase 2; about 9 to 10 s each.)
+
+**What**:
+- In PHASE 2 (6 to 4 hit points: the real King Boo and his first fake) the two do one of the ultimate's three kinds together, once a fight. The rule
+  is the ultimate's own: by `DuoChance` (0.1) each move of his, and forced straight out of the tumble of the hit that leaves him `DuoForceAtHp` (4),
+  so it is always seen before the hit that ends the phase. A fight that goes its length sees one duo, then one ultimate.
+- The same node runs it (`SmsUltimate.IsDuo`): each kind runs with however many of him there are, and reads the few numbers that differ for two.
+- The BIG ONE for two: side by side they feed the Bomb Boo turn and turn about, `DuoBigOneFeeds` (4) spits -- real, fake, real, fake -- and it
+  swells in even steps (x1.5 as it comes up, then 2.9, 4.25, 5.6, 7). The blast 3.8 s after it begins, the whole floor but 5 m of rim; over at 4.6 s.
+- The STAR for two: `DuoStarRuns` (2) single runs, the real one and then the fake (tells 0.8 and 0.65 s), then a CROSS ON MARIO: two lanes at right
+  angles through the spot he stands on, the two coming from 45 degrees either side of where the camera looks, the second through the crossing
+  `DuoStarGap` (0.5 s) after the first -- nearer than about 0.45 s they pass through each other. A step out of one lane leaves him in the other: he
+  has to get clear of the corner. 10.6 s. First cut, thrown out: two lanes through the arena's middle, as three cross. With Mario 10 m from the
+  middle the second lane was nowhere near him, so the last run was one more single run with a longer tell.
+- The GIANT for two: the one fake flies into him and he swells to `DuoGiantSize` (x2.5; the tongue's outer part is made that much longer, x4.7, so
+  it still reaches the far rim), `DuoGiantSlams` (2) slams (tells 0.9 and 0.8 s) and the sweep, which is jumped. 10.1 s.
+- `DuoPace` (0.6): the gathering before the attack and the coming back after it take that much of the ultimate's time (the giant's merge, swell and
+  burst with them). The attack itself -- every tell, speed and hit -- is the ultimate's. Without it the three ran 5.3, 11.5 and 11.9 s.
+- With two they come back in at the two sides of the arena, not one of them over Mario's head (`ReturnSpots`).
+- The giant's tongue and the Bomb Boos (the ultimate's giant too): as it LANDS it bursts a Boo over its strip at any height -- it came down through
+  it -- and while it lies or sweeps, one within 0.4 m of its top. Before, only a Boo whose underside was under the tongue's top burst. A Boo bobs
+  0.7 to 1 m up and down, so one that was up was left floating over the lying tongue (read: 0.05 m clear of it for 64 frames under the duo's
+  thinner tongue, its top 1.30 m against the ultimate's 1.49).
+- Knobs, "The DUO (317): phase 2's attack for the two of him": `DuoOn`, `DuoKind` (Random = one of the three, picked afresh each fight), `DuoFromHp`,
+  `DuoChance`, `DuoForceAtHp`, `DuosPerFight`, `DuoBigOneFeeds`, `DuoStarRuns`, `DuoStarGap`, `DuoGiantSize`, `DuoGiantSlams`, `DuoPace`, and
+  `DuoTest` (the fight starts in phase 2 with no slot machine opener and the duo is his first move; `UltimateTest` wins if both are ticked).
+
+**Verified** (`ult313.sh` with `ULT_DUO=1`, the real stick and buttons):
+- The big one for two: standing still 17 / 0 (the blast 3.85 s in, over at 4.6 s); to the rim from 10 m off the middle 17 / 0 (out of its reach
+  1.7 s in, 2.1 s to spare); a Bomb Boo swung into the real one fizzles it 13 / 0, into the fake 16 / 0; pictures 14 / 0; smooth 18 / 0 (its
+  longest frame 25.9 ms against 30.4 ms in the ordinary fight after it).
+- The star for two: standing still 12 / 0 (rammed 3 times, health 8 to 5; 10.6 s); dodged 12 / 0 twice (the nearest a rammer's middle came 5.9 m;
+  the hit reaches 2.8). The cross as read: 2 lanes 90 degrees apart, both through his spot, the two from 45 degrees either side of the camera, the
+  second 0.5 s after the first, their middles never nearer each other than 13.9 m. A swung Bomb Boo held beside the real one's lane stops it
+  11 / 0, and at 4 hit points (4 to 3, into the final phase) 11 / 0. Pictures 11 / 0; smooth 13 / 0 (33.0 ms against 41.1 ms).
+- The giant for two: standing still 16 / 0 (10.1 s); dodged 16 / 0 (the sweep jumped, his feet 2.4 m up over a tongue 1.30 m high); pictures 15 / 0;
+  smooth 17 / 0 (25.6 ms against 25.0 ms, limit 38). As a slam lands no Boo is left over its strip (2 landings read a run, 0 left).
+- The rule: forced 5 / 0 (straight out of the tumble of the hit that leaves him 4, the fake taken in with him); by chance 4 / 0 (his next move with
+  the chance at 1, and no second one in 8 more moves); `DuoOn` off 2 / 0; a whole fight on the forced rules alone 4 / 0 twice (the duo at 4 hit
+  points, the ultimate at 1: one of each).
+- The ultimates of three on this build: the big one 17 / 0 (the blast 3.71 s in, over at 4.95 s), the star 12 / 0 standing (13.9 s) and 12 / 0
+  dodged, the giant 16 / 0 standing (14.2 s) and 16 / 0 dodged, the forced trigger 5 / 0.
+- The old drives: `regress306` 14 of 14; King Boo's 12 clips, 0 fails; `slot299` 47 / 0 (its first run failed the tongue's fling in the heave, the
+  timing-bound check that has passed on a rerun before; the opener's code is untouched); `regress297drive` 124 passes; `drive297` on the GPU
+  226 / 0; `mid311` 0 fails; the volley's drive 9 / 0. Mac build 0 errors.
+- The drive: a duo mode (`ULT_DUO=1`), `MODE=both`, the cross read and dodged (out along a corner between the lanes), and a Mario who steps away
+  from a floating Bomb Boo where he would only have stood: one touched him as the sweep came in a smooth run, and a hurt Mario cannot jump. Its
+  Boo check no longer asks for a burst a run: none need burst, a Boo that is up floats over the tongue.
