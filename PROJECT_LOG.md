@@ -18827,3 +18827,47 @@ The real one hit from the charge on calls it off. Knobs: group "The DUO (320): t
 spare); the real one hit mid-volley 7 / 0 (called off, no bolt after); GPU smooth 13 / 0 (longest frame 11.6 ms at 120 Hz); GPU pictures (`bg`) 10 / 0.
 `show319.gd` fight 15 / 0: Duo BigOne, Duo Star, Duo Bolts, Ultimate BigOne, Ultimate Star, Ultimate Giant.
 Not run: `regress306` and the other regressions.
+
+### 321 -- the WALL OF BOOS: phase 2's attack in the dash's place
+
+**Jaysonn:** "ok i feel the dash attack is not vey good do we have any other ideas?"
+
+**Jaysonn:** "ok i do like wall of boos lets do that for the slide duo attack. since we only need two boos for that. and lets do painting trap for the 3rd
+phase"
+
+**What:** New `SmsUltimateWall.cs` (a duo-only kind of `SmsUltimate`). The two King Boos laugh, vanish and come back at the two ends of a wall of small
+Boos that spans the stone, and drive it across the floor at Mario. The wall stands 6.4 m, so there is no jumping it: there is one gap, and Mario runs to it.
+Three passes, each faster (26, 31, 36 m/s), each with its gap in a new place. The wall comes from the far side as the camera looks and sweeps toward it. As it
+forms the floor it will sweep lights, all but the lane the gap runs down: the dark lane is the way through. The gap is never where Mario stands; it is to one
+side of him, reachable with 0.5 s to spare after a 0.3 s reaction, and never further than 16 m. The wall is 71 hotel Boos packed like bricks (24 along, 3
+rows), following the real floor's height, tipped forward, fading only once past Mario. Neither King Boo can be hit through it. The duo no longer does the
+dash: `DuoKinds` is Random / BigOne / Wall / Bolts; the star's code for two stays in `SmsUltimateStar.cs`, unused. Knobs: group "The DUO (321): the WALL OF
+BOOS" (`WallPasses`, `WallSpeeds`, `WallGapWidth`, `WallGapReach`, `WallSpareSeconds`, `WallRows`, `WallBooScale`, ...). Code commit `16a6630`.
+
+**Verified:** `ult313.gd` (ULT_DUO=1 KIND=wall): stand 13 checks, 0 fails (hit by all three passes, health 8 to 5); dodge with a 0.3 s reaction 13 / 0
+(0.76, 0.61, 0.74 s to spare); no Boo nearer the real floor than 0.18 m, the lowest row never more than 0.53 m over it; GPU pictures (`wf`) 11 / 0; GPU smooth
+13 / 0 (8.34 ms average at 120 Hz, longest frame 22 ms against the ordinary fight's own 29 ms in the same run). `show319.gd` fight 15 / 0; `MODE=both` 4 / 0.
+
+### 322 -- the PAINTING TRAP: the final phase's attack in the dash's place
+
+**Jaysonn:** "and lets do painting trap for the 3rd phase"
+
+**What:** New `SmsUltimatePainting.cs` (a final-phase-only kind of `SmsUltimate`) and `PaintingCanvas.gdshader`, after Luigi's Mansion's portraits. The
+three laugh, vanish and come back in a row beyond the arena's far edge as the camera sees it, each with a gold picture frame standing beside him like a
+portrait. Then two rounds: in a round each of them in turn throws his frame at Mario, 0.55 s apart. The moment a frame is cast a gold rectangle lights on the
+floor where it will land, exactly its outline (10 x 7 m). The frame turns flat as it flies and drops 1.1 s after the rectangle lit (1.0 s in the second
+round). Mario inside the rectangle as it lands is caught and hurt, at most once a round. The aim leads his run (`PaintingLead` 0.65), so he has to turn, not
+just keep running. The frame is built in code; its picture is a swirl of purple fire. None of the three can be hit through it. `FloorMark.gdshader` gained a
+rectangle shape (`SmsFloorMark.Rect`). The first build had the three in a ring round the arena with the frame over the crown; the GPU pictures showed the top
+of the screen cutting them off, so they moved to the row beyond the far edge (12 m out, where his tongue stops short of the stone). The final phase no longer
+does the dash: `UltimateKinds` is Random / BigOne / Painting / Giant, and `ShowcaseSpecials` defaults to "BigOne, Wall, Painting, Giant, Bolts".
+`SmsUltimateStar.cs` and its knobs stay, unused, their group marked RETIRED. Knobs: group "The ULTIMATE (322): the PAINTING TRAP" (`PaintingRounds`,
+`PaintingFallSeconds`, `PaintingChainGap`, `PaintingLead`, `PaintingLong`, `PaintingShort`, `PaintingBeyondEdge`, `PaintingHangHeight`, ...). Code commit
+`87b4bd8`.
+
+**Verified:** `ult313.gd` (KIND=painting): stand 16 checks, 0 fails (caught once a round, health 8 to 6); dodge with a 0.3 s reaction 16 / 0 (0.27 s to
+spare at the least); all three and their frames whole in the picture as the first is cast; GPU pictures (`pi`) 14 / 0; GPU smooth 17 / 0 (8.42 ms average at
+120 Hz, longest frame 26 ms against the ordinary fight's own 37 ms in the same run); called off mid-attack by the drive 7 / 0 (nothing left, the three back
+over the arena). `show319.gd` fight 15 / 0: Duo BigOne, Duo Wall, Duo Bolts, Ultimate BigOne, Ultimate Painting, Ultimate Giant; its own-order run 5 / 0.
+`MODE=both` 4 / 0.
+Not run: `regress306` and the other regressions.
