@@ -758,7 +758,7 @@ public partial class SmsKingBooRematch : Node3D
     /// shows everything he has. His own attacks come in ShowcaseOrder's order, each once before any comes round again (the slot machine is still his
     /// opener, and his teleports between attacks go on as ever); one that a hit CUTS SHORT comes again as his next attack. In PHASE 2 every hit is
     /// followed by one of the DUO's attacks, and in the FINAL PHASE by one of the ULTIMATE's -- three hits a phase, so every kind of each is
-    /// seen, in ShowcaseSpecials' order (each phase has kinds of its own: 321, 322 -- phase 2 shows BigOne, Wall, Bolts and the final phase
+    /// seen, in ShowcaseSpecials' order (each phase has kinds of its own: 321, 322, 324 -- phase 2 shows Stomp, Wall, Bolts and the final phase
     /// BigOne, Painting, Giant). They begin straight out of the hit's tumble (on the hit that begins a phase: as his first move after the
     /// split's cutscene) and only then: no chance, no forcing; UltimateKind, DuoKind, UltimatesPerFight and DuosPerFight are not read. Hold your
     /// hits in phase 1 till he has been through the list and all of it is seen there; what is left of it comes between the specials otherwise.
@@ -767,10 +767,10 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>The showcase's order, by name: Lick, Smash (the Sleepy Boo), Lightning (the walls), Breath (the freeze), Fireballs (the lava balls),
     /// Wind (the tornados), Volley (the Bomb Boo ring), Ambush (from below), Circle (the Boo circle) -- and SlotThrow, to see the slot machine
     /// again after his opener. Leave a name out and the showcase never does that one; one that is switched off is passed over. Then the order of
-    /// the specials' kinds: BigOne, Wall, Painting, Giant, Bolts -- each phase does those of them that are its own (the duo: BigOne, Wall,
+    /// the specials' kinds: Stomp, Wall, Bolts, BigOne, Painting, Giant -- each phase does those of them that are its own (the duo: Stomp, Wall,
     /// Bolts; the ultimate: BigOne, Painting, Giant). Star, the dash, is still a name it knows, but no phase does it any more (321, 322).</summary>
     [Export] public string ShowcaseOrder = "Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle";
-    [Export] public string ShowcaseSpecials = "BigOne, Wall, Painting, Giant, Bolts";
+    [Export] public string ShowcaseSpecials = "Stomp, Wall, Bolts, BigOne, Painting, Giant";
     [ExportGroup("The ULTIMATE (313): the final phase's all-three attack")]
     /// <summary>313 (Jaysonn: "an desperatio attack in the final phase would be very cool as a all three cordinated attack ... an ultimate attack for the final
     /// phase. that happens rarely but is triggered before the final hit if it hasent happened yet"; then, of the concepts put to him, "can you make all three?"):
@@ -808,13 +808,15 @@ public partial class SmsKingBooRematch : Node3D
     /// begins straight out of that hit's tumble -- so it is always seen before the hit that ends the phase. Off = never. It is run by the same node
     /// as the ultimate (SmsUltimate, told it is a duo) and uses each kind's own knobs, but for the few below.</summary>
     [Export] public bool DuoOn = true;
-    /// <summary>WHICH one. Random = one of them, picked afresh each fight. BigOne: the two feed the Bomb Boo turn and turn about (DuoBigOneFeeds
-    /// spits). Wall (321): the two hold the ends of a WALL OF BOOS and drive it across the whole floor -- one gap in it to run to (its knobs are
+    /// <summary>WHICH one. Random = one of them, picked afresh each fight. Stomp (324): the DOUBLE STOMP -- the two take turns slamming down on
+    /// Mario's spot, each slam sending a ring of ghost fire across the floor to jump (its knobs are in their own group below). It has the
+    /// place of the big one (Jaysonn: "the bomb one is kinda lame in the 2 boo phase"), which the duo no longer does -- the big one is the
+    /// final phase's alone. Wall (321): the two hold the ends of a WALL OF BOOS and drive it across the whole floor -- one gap in it to run to (its knobs are
     /// in their own group below). It has the place of the dash (317's star for two: Jaysonn, "i feel the dash attack is not vey good"), which the
     /// duo no longer does. 317b (Jaysonn: "lets remove the tounge attack from the 2nd phase. since adding one boo to king wouldnt make much
     /// sense"): the GIANT is not one of the duo's either -- his tongue is the final phase's alone. Bolts (320): the duo's OWN -- they charge
     /// lightning between them and call bolts down on rings that light about the floor (its knobs are in their own group below).</summary>
-    public enum DuoKinds { Random, BigOne, Wall, Bolts }
+    public enum DuoKinds { Random, Stomp, Wall, Bolts }
     [Export] public DuoKinds DuoKind = DuoKinds.Random;
     /// <summary>His hit points left when the duo may begin (6 = phase 2: his first fake is out by then; it may not begin once he is down to the
     /// ultimate's own UltimateFromHp), the chance it begins each time he picks a move there (0 = only when forced), the hit points at which it is
@@ -823,8 +825,8 @@ public partial class SmsKingBooRematch : Node3D
     [Export(PropertyHint.Range, "0,1,0.01")] public float DuoChance = 0.1f;
     [Export(PropertyHint.Range, "0,12,1")] public int DuoForceAtHp = 4;
     [Export(PropertyHint.Range, "1,3,1")] public int DuosPerFight = 1;
-    /// <summary>The duo's own number for the big one, where two of him make for a smaller attack than three: how many Boos it is fed (they spit
-    /// turn and turn about; it swells in even steps to its full size).</summary>
+    /// <summary>RETIRED with the duo's big one (324: the double stomp has its place, and nothing reads this while the duo does not feed a Bomb
+    /// Boo): the duo's own number for the big one -- how many Boos it was fed.</summary>
     [Export(PropertyHint.Range, "1,6,1")] public int DuoBigOneFeeds = 4;
     /// <summary>RETIRED with the dash (321: the duo does not ram any more, and nothing reads these two while the dash stays out of the fight):
     /// the star's single runs for two, and how long after the first the second came through the cross on Mario's spot.</summary>
@@ -837,6 +839,57 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>FOR TRYING IT: the fight starts in phase 2 -- his hit points down to DuoFromHp, his first fake out -- with no slot machine opener, and
     /// the duo is his first move. Leave it off to play the fight. (UltimateTest, ticked as well, wins.)</summary>
     [Export] public bool DuoTest = false;
+    [ExportGroup("The DUO (324): the DOUBLE STOMP")]
+    /// <summary>324 (Jaysonn: "i think we can think of one new one for the second phase the bomb one is kinda lame in the 2 boo phase"; of the
+    /// ideas put to him: "Build the Double Stomp for phase 2"): the duo's kind in the big one's place. The gather (StompGatherSeconds): the two
+    /// laugh and vanish. Then StompRounds rounds; in a round each of them in turn SLAMS down on Mario: he comes in over the spot, a circle
+    /// lights on the floor under him -- that is where he lands -- he rears up, and StompTells seconds after the circle lit (a number a round;
+    /// the last is used for any round past the list; smaller = harder) he drops. Mario inside the circle as he lands is crushed. The slam
+    /// sends a RING OF GHOST FIRE out across the whole floor: jump it. He lies squashed a moment and is gone. StompBreaths: the seconds
+    /// from one slam's landing to the next one's circle lighting (a number a round; the one after the rounds' is the finale's) -- the time
+    /// Mario needs to come down from his jump over the ring: under about 0.4 the circle lights on a Mario still in the air, who lands
+    /// with no time left to run out of it (smaller = harder). After the last they come back in over the arena (StompReturnRadius metres
+    /// from its middle), laugh (StompAfterSeconds) and go back to their waits. Neither can be hit through it.</summary>
+    [Export] public float StompGatherSeconds = 1.1f;
+    [Export(PropertyHint.Range, "1,6,1")] public int StompRounds = 2;
+    [Export] public float[] StompTells = { 1.1f, 1.0f };
+    [Export] public float[] StompBreaths = { 0.65f, 0.65f, 0.65f };
+    [Export] public float StompAfterSeconds = 1.1f, StompReturnRadius = 16f;
+    /// <summary>The FINALE, after the rounds: BOTH come down at once, side by side -- the DOUBLE stomp -- into ONE big circle
+    /// (StompFinaleRadius metres: it has to hold the two of them) lit on Mario's spot: run for its edge. They land StompFinaleTell
+    /// seconds after it lit, StompFinaleApart metres apart across the camera's view, and one ring goes out from the pair. Off = the
+    /// rounds and no more.</summary>
+    [Export] public bool StompFinale = true;
+    [Export] public float StompFinaleTell = 1.35f, StompFinaleRadius = 7.8f, StompFinaleApart = 7.2f;
+    /// <summary>WHERE he lands: on Mario's spot as the circle lights, led by StompLead of his run over the tell (0 = where he stands; 0.5 =
+    /// halfway to where a straight run would have him by then, so running on in a straight line does not get clear). StompRadius: the
+    /// circle's radius, metres; StompHitK: how much of it his body reaches (0.9: a little inside the light -- out of the light is always
+    /// safe).</summary>
+    [Export(PropertyHint.Range, "0,1,0.05")] public float StompLead = 0.5f;
+    [Export] public float StompRadius = 4.4f;
+    [Export(PropertyHint.Range, "0.5,1,0.05")] public float StompHitK = 0.9f;
+    /// <summary>The slam itself: how far he rears up over his hover before he drops (metres), how long the drop takes (seconds), how long he
+    /// lies squashed (seconds) and how flat (StompSquash: 1 = not at all, 0.5 = half his height), how see-through he goes while he is
+    /// BETWEEN THE CAMERA AND MARIO (StompHideOpacity: 1 = he stays solid -- he is big, and a Mario behind him is hidden), the shake, the
+    /// dust (0 = none), and how high over the floor his middle rests when he is down (StompRestHeight, metres at his own height: set so
+    /// his underside sits on the stone).</summary>
+    [Export] public float StompRise = 3f, StompDropSeconds = 0.16f, StompSitSeconds = 0.3f;
+    [Export(PropertyHint.Range, "0.3,1,0.05")] public float StompSquash = 0.55f;
+    [Export(PropertyHint.Range, "0.15,1,0.05")] public float StompHideOpacity = 0.4f;
+    [Export] public float StompShake = 0.55f;
+    [Export(PropertyHint.Range, "0,24,1")] public int StompDustPuffs = 10;
+    [Export] public float StompRestHeight = 2.6f;
+    /// <summary>The RING OF GHOST FIRE: how fast it spreads (metres a second: faster than Mario runs, so there is no outrunning it), how wide
+    /// its band on the floor is and how high its flames stand (metres), and StompRingHitHeight: Mario's feet under this height as the band
+    /// passes are burned (metres: a plain jump clears it). Its two colours (its bright and its deep), and the circle's.</summary>
+    [Export] public float StompRingSpeed = 18f, StompRingWidth = 1.3f, StompRingFlames = 1.3f, StompRingHitHeight = 0.8f;
+    [Export] public Color StompRingColor = new Color(0.78f, 1f, 0.9f), StompRingColorDeep = new Color(0.08f, 0.85f, 0.5f);
+    [Export] public Color StompMarkColor = new Color(0.35f, 1f, 0.7f, 0.85f);
+    /// <summary>His own clip for it (the smash's call: he rears up, then chops down), and the sounds: as he comes in over the spot, the drop,
+    /// the landing, as he goes -- with their level.</summary>
+    [Export] public string StompOwnClip = "btelesa_smash_call";
+    [Export] public string StompAppearSe = "MSD_SE_EN_TELESA_APPEAR", StompDropSe = "MSD_SE_BS_BSPAKU_FLY_NVOICE", StompLandSe = "MSD_SE_BS_BSPAKU_FALL_END", StompGoneSe = "MSD_SE_EN_TELESA_DISAPPEAR";
+    [Export(PropertyHint.Range, "-12,12,0.5")] public float StompDb = 0f;
     [ExportGroup("The DUO (321): the WALL OF BOOS")]
     /// <summary>321 (Jaysonn: "i feel the dash attack is not vey good do we have any other ideas?"; then, of the ideas put to him, "i do like wall
     /// of boos lets do that for the slide duo attack. since we only need two boos for that"): the two King Boos hold the ends of a WALL OF BOOS
@@ -2783,9 +2836,9 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>320: every kind of special there is, the ultimate's and the duo's together (the knobs UltimateKind and DuoKind each offer their
     /// own). 317b: the kinds the ultimate has, and the duo's -- no giant (one fake flown into him would make little of him); 320: the bolts,
     /// which are the duo's alone.</summary>
-    public enum SpecialKinds { None, BigOne, Star, Giant, Bolts, Wall, Painting }
+    public enum SpecialKinds { None, BigOne, Star, Giant, Bolts, Wall, Painting, Stomp }
     private static readonly SpecialKinds[] UltimateKindsAll = { SpecialKinds.BigOne, SpecialKinds.Painting, SpecialKinds.Giant };   // (322: the painting trap has the dash's place)
-    private static readonly SpecialKinds[] DuoKindsAll = { SpecialKinds.BigOne, SpecialKinds.Wall, SpecialKinds.Bolts };   // (321: the wall of Boos has the dash's place)
+    private static readonly SpecialKinds[] DuoKindsAll = { SpecialKinds.Stomp, SpecialKinds.Wall, SpecialKinds.Bolts };   // (321: the wall of Boos has the dash's place; 324: the double stomp has the big one's)
     /// <summary>The ultimate begins -- or (317, `duo`) phase 2's duo: its node made (the kind picked: Random = one of those there are) and begun -- it
     /// takes him and every fake out of whatever they were doing. False = it could not begin (no Mario): the move goes on as any other.</summary>
     private bool BeginUltimate(bool duo = false)
@@ -2794,11 +2847,11 @@ public partial class SmsKingBooRematch : Node3D
         // (317b: the duo has kinds of its own -- the giant is not one of them; a kind that is not this one's is picked afresh, as Random is)
         var mine = duo ? DuoKindsAll : UltimateKindsAll;
         SpecialKinds kind = duo
-            ? DuoKind switch { DuoKinds.BigOne => SpecialKinds.BigOne, DuoKinds.Wall => SpecialKinds.Wall, DuoKinds.Bolts => SpecialKinds.Bolts, _ => SpecialKinds.None }
+            ? DuoKind switch { DuoKinds.Stomp => SpecialKinds.Stomp, DuoKinds.Wall => SpecialKinds.Wall, DuoKinds.Bolts => SpecialKinds.Bolts, _ => SpecialKinds.None }
             : UltimateKind switch { UltimateKinds.BigOne => SpecialKinds.BigOne, UltimateKinds.Painting => SpecialKinds.Painting, UltimateKinds.Giant => SpecialKinds.Giant, _ => SpecialKinds.None };
         if (ShowcaseFight) kind = ShowcaseKind(duo ? DuosMade : UltimatesMade, duo);                                    // 319: the showcase goes through the kinds in its own order, one a hit
         else if (Array.IndexOf(mine, kind) < 0) kind = mine[_rng.Next(mine.Length)];
-        SmsUltimate u = kind switch { SpecialKinds.Star => new SmsUltimateStar(), SpecialKinds.Giant => new SmsUltimateGiant(), SpecialKinds.Bolts => new SmsUltimateBolts(), SpecialKinds.Wall => new SmsUltimateWall(), SpecialKinds.Painting => new SmsUltimatePainting(), _ => new SmsUltimateBigOne() };
+        SmsUltimate u = kind switch { SpecialKinds.Star => new SmsUltimateStar(), SpecialKinds.Giant => new SmsUltimateGiant(), SpecialKinds.Bolts => new SmsUltimateBolts(), SpecialKinds.Wall => new SmsUltimateWall(), SpecialKinds.Painting => new SmsUltimatePainting(), SpecialKinds.Stomp => new SmsUltimateStomp(), _ => new SmsUltimateBigOne() };
         u.Name = duo ? $"Duo{DuosMade + 1}{kind}" : $"Ultimate{UltimatesMade + 1}{kind}";
         u.IsDuo = duo;
         (GetTree().CurrentScene ?? GetParent()).AddChild(u);
@@ -2891,6 +2944,9 @@ public partial class SmsKingBooRematch : Node3D
     public void UltFade(float k) => SplitFade(k);
     /// <summary>His size (x his own), about the point he hangs at.</summary>
     public void UltSize(float k) { _ultSize = Mathf.Max(0.05f, k); Scale = Vector3.One * _ultSize; }
+    /// <summary>324 (the stomp): squashed or drawn up about the point he hangs at -- wide: x his width and depth, tall: x his height (1, 1 = as he
+    /// is). UltSize, and so the ultimate's end, puts him back.</summary>
+    public void UltSquash(float wide, float tall) { Scale = new Vector3(_ultSize * Mathf.Max(0.05f, wide), _ultSize * Mathf.Max(0.05f, tall), _ultSize * Mathf.Max(0.05f, wide)); }
     /// <summary>One of his own clips by its markers (as his attacks play theirs; through: the stretch's end is passed through mid-motion, never held on --
     /// a marker in the middle of a lunge); any clip of his by name.</summary>
     public bool UltStretch(string clip, string from, string to, float seconds, bool through = false) => OwnStretch(clip, from, to, seconds, through);
@@ -3302,7 +3358,7 @@ public partial class SmsKingBooRematch : Node3D
         _showNow = Move.None;
     }
     /// <summary>The kind of the showcase's next special: ShowcaseSpecials' names in turn, round again after the last -- those of them that are this
-    /// one's (each phase has kinds of its own, so phase 2 goes BigOne, Wall, Bolts and the final phase BigOne, Painting, Giant; 321, 322: the
+    /// one's (each phase has kinds of its own, so phase 2 goes Stomp, Wall, Bolts and the final phase BigOne, Painting, Giant; 321, 322, 324: the
     /// star is no phase's any more); every kind it has when the list names none of them.</summary>
     private SpecialKinds ShowcaseKind(int made, bool duo)
     {
@@ -3311,7 +3367,7 @@ public partial class SmsKingBooRematch : Node3D
         foreach (var word in (ShowcaseSpecials ?? "").Split(ShowcaseSeparators, StringSplitOptions.RemoveEmptyEntries))
         {
             if (!Enum.TryParse(word, true, out SpecialKinds k) || !Enum.IsDefined(typeof(SpecialKinds), k) || k == SpecialKinds.None)
-            { GD.PushWarning($"[SMS kingboo] {Name}: ShowcaseSpecials names '{word}', which is not a kind -- passed over (BigOne, Wall, Painting, Giant, Bolts)"); continue; }
+            { GD.PushWarning($"[SMS kingboo] {Name}: ShowcaseSpecials names '{word}', which is not a kind -- passed over (Stomp, Wall, Bolts, BigOne, Painting, Giant)"); continue; }
             if (Array.IndexOf(mine, k) >= 0) kinds.Add(k);
         }
         if (kinds.Count == 0) kinds.AddRange(mine);
