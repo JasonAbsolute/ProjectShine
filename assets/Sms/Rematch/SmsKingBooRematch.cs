@@ -860,17 +860,25 @@ public partial class SmsKingBooRematch : Node3D
     /// fakes in turn: a lane lights on the floor through the spot Mario stands on, the rammer sinks to the floor beyond the rim coiling for the run's
     /// tell (StarTells: seconds, a number a run; the last is used for any run past the list) and rams down it at the run's speed (StarSpeeds, m/s).
     /// The first comes from straight ahead as the camera looks, the others from StarSideAngle degrees to either side of that. StarGapSeconds: the
-    /// pause between two runs.</summary>
+    /// pause between two runs. (314b: the tells are 0.6, 0.5, 0.4 s -- more sudden; they were 0.8, 0.65, 0.5.)</summary>
     [Export] public float StarGatherSeconds = 1.3f;
     [Export(PropertyHint.Range, "0,6,1")] public int StarRuns = 3;
-    [Export] public float[] StarTells = { 0.8f, 0.65f, 0.5f };
+    [Export] public float[] StarTells = { 0.6f, 0.5f, 0.4f };
     [Export] public float[] StarSpeeds = { 32f, 38f, 44f };
     [Export(PropertyHint.Range, "0,80,1")] public float StarSideAngle = 40f;
     [Export] public float StarGapSeconds = 0.25f;
+    /// <summary>(314b) The warning before a ram is a few short BURSTS of light on his lane, not a lane that stays lit: StarTellBursts flashes at an even
+    /// beat through the tell, each StarTellBurstSeconds long and brighter than the one before, the floor dark between them -- and he is off on the
+    /// beat after the last. Keep it at 3 or fewer: more flashes than that in a second are hard on the eyes. 0 = the lane lights and stays lit
+    /// through the tell, as in 314. StarLaneInRam: how bright his lane is while he rams down it (0 = dark: the bursts were all the warning there
+    /// is; 1 = lit and running, as in 314).</summary>
+    [Export(PropertyHint.Range, "0,5,1")] public int StarTellBursts = 3;
+    [Export(PropertyHint.Range, "0.03,0.4,0.01")] public float StarTellBurstSeconds = 0.09f;
+    [Export(PropertyHint.Range, "0,1,0.05")] public float StarLaneInRam = 0f;
     /// <summary>The last run, the STAR: all of them at once, their lanes crossing at the arena's middle a sixth of a turn apart, one of them through
-    /// Mario. StarFinalTell: how long the lanes are lit before the first sets off; StarFinalSpeed: m/s; StarFinalStagger: seconds between one setting
-    /// off and the next (so no two are in the middle together).</summary>
-    [Export] public float StarFinalTell = 1.2f, StarFinalSpeed = 40f, StarFinalStagger = 0.25f;
+    /// Mario. StarFinalTell: how long the lanes' warning lasts before the first sets off (314b: 0.9 s; it was 1.2); StarFinalSpeed: m/s;
+    /// StarFinalStagger: seconds between one setting off and the next (so no two are in the middle together).</summary>
+    [Export] public float StarFinalTell = 0.9f, StarFinalSpeed = 40f, StarFinalStagger = 0.25f;
     /// <summary>The lane: StarLaneWidth metres of lit floor (7 = his body's whole width), and how far from its middle line a Mario is HIT as he passes
     /// (StarHitRadius: 2.8 = what his body reaches at Mario's height, a little inside the light -- out of the light is always safe). StarRamHeight: his
     /// node over the floor as he rams (4.6 = his underside 0.85 m off the stone: there is no jumping him). StarBeyond: how far outside the stone's edge

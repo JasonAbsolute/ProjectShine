@@ -20,6 +20,8 @@ using System.Collections.Generic;
 /// 317, with TWO of him (phase 2's duo): DuoStarRuns single runs, and the last run is a CROSS ON MARIO -- two lanes at right angles through the
 /// spot he stands on, the two coming from either side of where the camera looks, the second through the crossing DuoStarGap after the first. A step
 /// out of one lane leaves him in the other; the four corners between them are safe. The gather and the after take DuoPace of their time.
+/// 314b: the lane does not stay lit. Its warning is a few short BURSTS of light (StarTellBursts, StarTellBurstSeconds each) at an even beat through
+/// the tell, the floor dark between them and while he rams (StarLaneInRam); he is off on the beat after the last. The tells are shorter with it.
 /// </summary>
 public partial class SmsUltimateStar : SmsUltimate
 {
@@ -30,7 +32,7 @@ public partial class SmsUltimateStar : SmsUltimate
     private sealed class Ram
     {
         public SmsKingBooRematch Who; public Vector3 From, To, Dir; public float Len, Speed, Tell, Delay, Yaw;
-        public float T, S, Chev; public bool Off, Done, Shook, MarkGone; public Vector3 Prev;
+        public float T, S, Chev, Light; public bool Off, Done, Shook, MarkGone; public Vector3 Prev;
         public SmsFloorMark Mark; public GpuParticles3D Dust;
     }
     private readonly List<Ram> _rams = new();
@@ -51,6 +53,8 @@ public partial class SmsUltimateStar : SmsUltimate
     public float RamAlong(int i) => i >= 0 && i < _rams.Count ? _rams[i].S : 0f;
     public float RamLength(int i) => i >= 0 && i < _rams.Count ? _rams[i].Len : 0f;
     public float RamSpeed(int i) => i >= 0 && i < _rams.Count ? _rams[i].Speed : 0f;
+    /// <summary>(314b) How brightly a ram's lane is lit this frame (0 = dark, 1 = full): the tell's bursts are read off it.</summary>
+    public float RamLight(int i) => i >= 0 && i < _rams.Count ? _rams[i].Light : 0f;
     public int LanesLit { get { int n = 0; foreach (var r in _rams) if (r.Mark != null && IsInstanceValid(r.Mark) && !r.Mark.Fading) n++; return n; } }
     public float LaneHalfWidth => Mathf.Max(1f, Boss.StarLaneWidth) * 0.5f;
     public float HitRadius => Mathf.Max(0.5f, Boss.StarHitRadius);
@@ -209,7 +213,9 @@ public partial class SmsUltimateStar : SmsUltimate
             who.UltFade(Ease(r.T, 0f, Mathf.Min(0.25f, r.Tell * 0.45f)));
             who.UltGlow(Boss.UltimateCrownColor, 1.2f * Ease(r.T, 0f, r.Tell));
             r.Chev += dt * 14f;                                                                  // (the chevrons walk the way he will come; they run once he is off)
-            if (r.Mark != null && IsInstanceValid(r.Mark)) { r.Mark.Alpha(Ease(r.T, 0f, 0.18f)); r.Mark.Pulse(0.5f * Ease(r.T, 0f, r.Tell)); r.Mark.Run(r.Chev); }
+            // (314b) the warning: a few short bursts of light on his lane, each brighter than the last, the floor dark between them and until he is off
+            r.Light = TellLight(r.T, r.Tell, out float rise);
+            if (r.Mark != null && IsInstanceValid(r.Mark)) { r.Mark.Alpha(r.Light); r.Mark.Pulse(rise); r.Mark.Run(r.Chev); }
             if (r.T < r.Tell + r.Delay) return;
             // off
             r.Off = true; r.T = 0f; r.S = 0f; r.Prev = r.From;
@@ -236,10 +242,13 @@ public partial class SmsUltimateStar : SmsUltimate
         if (r.Mark != null && IsInstanceValid(r.Mark) && !r.Mark.Fading)
         {
             r.Chev += dt * 40f;
-            r.Mark.Pulse(0.9f); r.Mark.Run(r.Chev);
+            // (314b) dark while he rams unless StarLaneInRam says otherwise: the bursts were the warning
+            r.Light = Mathf.Clamp(Boss.StarLaneInRam, 0f, 1f);
+            r.Mark.Alpha(r.Light); r.Mark.Pulse(0.9f); r.Mark.Run(r.Chev);
             // (the lane goes dark once he is past the stone's far edge)
             if (!onStone && r.S > r.Len * 0.5f) { r.Mark.FadeOut(0.25f); r.MarkGone = true; }
         }
+        else r.Light = 0f;
         // the hit: Mario within reach of the stretch of lane his body covered this frame (no jumping him: he fills the lane from the floor up)
         Vector3 mp = _mario.GlobalPosition;
         if (SegmentDistanceFlat(mp, r.Prev, at) <= HitRadius && mp.Y - _floorY < Mathf.Max(3.9f, Boss.StarRamHeight) + 4f && HurtMario(new Vector3(at.X, mp.Y, at.Z) - r.Dir * 2f))
@@ -254,6 +263,19 @@ public partial class SmsUltimateStar : SmsUltimate
         Hide(who);
         if (r.Dust != null && IsInstanceValid(r.Dust)) { r.Dust.Emitting = false; FreeLater(r.Dust, 1.2); r.Dust = null; }
         if (r.Mark != null && IsInstanceValid(r.Mark)) { r.Mark.FadeOut(0.25f); r.MarkGone = true; }
+    }
+    /// <summary>(314b) How lit a lane is `t` seconds into a tell of `tell` seconds: StarTellBursts short flashes at an even beat (each
+    /// StarTellBurstSeconds, at most 0.65 of a beat; up and down in a frame or two) and nothing between them or after the last -- the ram comes on the
+    /// beat after it. `rise`: the pulse to give the lane, each burst brighter than the one before. With no bursts set, the steady light of 314.</summary>
+    private float TellLight(float t, float tell, out float rise)
+    {
+        int n = Mathf.Max(0, Boss.StarTellBursts);
+        if (n == 0) { rise = 0.5f * Ease(t, 0f, tell); return Ease(t, 0f, 0.18f); }
+        float beat = Mathf.Max(0.05f, tell) / n;
+        int i = Mathf.Clamp((int)(t / beat), 0, n - 1);
+        float lit = Mathf.Min(Mathf.Max(0.03f, Boss.StarTellBurstSeconds), beat * 0.65f), ramp = Mathf.Min(0.025f, lit * 0.3f), into = t - i * beat;
+        rise = 0.9f * (i + 1) / n;
+        return Ease(into, 0f, ramp) * (1f - Ease(into, lit - ramp, lit));
     }
     /// <summary>A point's distance from a stretch of floor (a to b), flat.</summary>
     private static float SegmentDistanceFlat(Vector3 p, Vector3 a, Vector3 b)
