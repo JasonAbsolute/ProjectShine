@@ -769,7 +769,7 @@ public partial class SmsKingBooRematch : Node3D
     /// again after his opener. Leave a name out and the showcase never does that one; one that is switched off is passed over. Then the order of
     /// the specials' kinds: BigOne, Star, Giant, Bolts -- each phase does those of them that are its own (the duo no giant, the ultimate no bolts).</summary>
     [Export] public string ShowcaseOrder = "Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle";
-    [Export] public string ShowcaseSpecials = "BigOne, Star, Giant, Bolts";
+    [Export] public string ShowcaseSpecials = "BigOne, Wall, Star, Giant, Bolts";
     [ExportGroup("The ULTIMATE (313): the final phase's all-three attack")]
     /// <summary>313 (Jaysonn: "an desperatio attack in the final phase would be very cool as a all three cordinated attack ... an ultimate attack for the final
     /// phase. that happens rarely but is triggered before the final hit if it hasent happened yet"; then, of the concepts put to him, "can you make all three?"):
@@ -806,12 +806,12 @@ public partial class SmsKingBooRematch : Node3D
     /// as the ultimate (SmsUltimate, told it is a duo) and uses each kind's own knobs, but for the few below.</summary>
     [Export] public bool DuoOn = true;
     /// <summary>WHICH one. Random = one of them, picked afresh each fight. BigOne: the two feed the Bomb Boo turn and turn about (DuoBigOneFeeds
-    /// spits). Star: they ram in turn (DuoStarRuns single runs), then both at once along two lanes that CROSS WHERE MARIO STANDS (DuoStarGap).
-    /// 317b (Jaysonn: "lets remove the tounge attack from the 2nd phase. since adding one boo to king wouldnt make much sense"): the GIANT is not
-    /// one of the duo's -- his tongue is the final phase's alone, where both fakes fly into him. Bolts (320): the duo's OWN, which the final
-    /// phase never does -- they charge lightning between their crowns and call bolts down on rings that light about the floor (its knobs are in
-    /// their own group below).</summary>
-    public enum DuoKinds { Random, BigOne, Star, Bolts }
+    /// spits). Wall (321): the two hold the ends of a WALL OF BOOS and drive it across the whole floor -- one gap in it to run to (its knobs are
+    /// in their own group below). It has the place of the dash (317's star for two: Jaysonn, "i feel the dash attack is not vey good"), which the
+    /// duo no longer does. 317b (Jaysonn: "lets remove the tounge attack from the 2nd phase. since adding one boo to king wouldnt make much
+    /// sense"): the GIANT is not one of the duo's either -- his tongue is the final phase's alone. Bolts (320): the duo's OWN -- they charge
+    /// lightning between them and call bolts down on rings that light about the floor (its knobs are in their own group below).</summary>
+    public enum DuoKinds { Random, BigOne, Wall, Bolts }
     [Export] public DuoKinds DuoKind = DuoKinds.Random;
     /// <summary>His hit points left when the duo may begin (6 = phase 2: his first fake is out by then; it may not begin once he is down to the
     /// ultimate's own UltimateFromHp), the chance it begins each time he picks a move there (0 = only when forced), the hit points at which it is
@@ -820,14 +820,12 @@ public partial class SmsKingBooRematch : Node3D
     [Export(PropertyHint.Range, "0,1,0.01")] public float DuoChance = 0.1f;
     [Export(PropertyHint.Range, "0,12,1")] public int DuoForceAtHp = 4;
     [Export(PropertyHint.Range, "1,3,1")] public int DuosPerFight = 1;
-    /// <summary>The duo's own numbers, where two of him make for a smaller attack than three: how many Boos the big one is fed (they spit turn and turn
-    /// about; it swells in even steps to its full size), and the star's single runs before the cross.</summary>
+    /// <summary>The duo's own number for the big one, where two of him make for a smaller attack than three: how many Boos it is fed (they spit
+    /// turn and turn about; it swells in even steps to its full size).</summary>
     [Export(PropertyHint.Range, "1,6,1")] public int DuoBigOneFeeds = 4;
+    /// <summary>RETIRED with the dash (321: the duo does not ram any more, and nothing reads these two while the dash stays out of the fight):
+    /// the star's single runs for two, and how long after the first the second came through the cross on Mario's spot.</summary>
     [Export(PropertyHint.Range, "0,4,1")] public int DuoStarRuns = 2;
-    /// <summary>The star's CROSS: with two of him the last run's two lanes cross at right angles ON THE SPOT MARIO STANDS ON (three cross at the
-    /// arena's middle), the two coming from either side of where the camera looks -- a step out of one lane leaves him in the other, so he has to
-    /// get clear of the corner. The second comes through the crossing this long after the first, seconds (under about 0.45 they pass through each
-    /// other).</summary>
     [Export(PropertyHint.Range, "0.3,1.5,0.05")] public float DuoStarGap = 0.5f;
     /// <summary>How brisk the duo is about its beginning and its end: the gathering before the attack and the coming back after it take this much of
     /// the ultimate's own time (1 = as long as the ultimate's; 0.6 = four tenths off). The attack itself -- every tell, speed and hit -- is as the
@@ -836,6 +834,42 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>FOR TRYING IT: the fight starts in phase 2 -- his hit points down to DuoFromHp, his first fake out -- with no slot machine opener, and
     /// the duo is his first move. Leave it off to play the fight. (UltimateTest, ticked as well, wins.)</summary>
     [Export] public bool DuoTest = false;
+    [ExportGroup("The DUO (321): the WALL OF BOOS")]
+    /// <summary>321 (Jaysonn: "i feel the dash attack is not vey good do we have any other ideas?"; then, of the ideas put to him, "i do like wall
+    /// of boos lets do that for the slide duo attack. since we only need two boos for that"): the two King Boos hold the ends of a WALL OF BOOS
+    /// that spans the whole arena and drive it across the floor at Mario. There is ONE GAP in it; the wall is too tall to jump, so he runs to the
+    /// gap. The gather (WallGatherSeconds): they laugh and vanish. Then WallPasses passes: the wall FORMS beyond the far rim as the camera looks
+    /// (WallFormSeconds: the Boos pop in from its ends to its middle, the floor it will sweep lights -- all but the lane the gap runs down) and
+    /// SWEEPS the stone toward the camera at the pass's speed (WallSpeeds: m/s, a number a pass; the last is used for any pass past the list).
+    /// WallGapSeconds: the pause between two passes. After the last they come back in over the arena (WallReturnRadius from its middle) and
+    /// laugh (WallAfterSeconds).</summary>
+    [Export] public float WallGatherSeconds = 1.2f;
+    [Export(PropertyHint.Range, "1,6,1")] public int WallPasses = 3;
+    [Export] public float[] WallSpeeds = { 26f, 31f, 36f };
+    [Export] public float WallFormSeconds = 0.7f, WallGapSeconds = 0.35f, WallAfterSeconds = 1.2f, WallReturnRadius = 16f;
+    /// <summary>The GAP: how wide it is (WallGapWidth metres: Mario is safe a little inside its edges, where the floor is dark). It is picked
+    /// afresh each pass, to one side of Mario or the other -- never where he stands, and on the stone at his depth -- as far off as a Mario who
+    /// runs straight for it can make before the wall reaches him with WallSpareSeconds to spare (smaller = harder), and never further than
+    /// WallGapReach metres from him.</summary>
+    [Export] public float WallGapWidth = 6f, WallGapReach = 16f;
+    [Export(PropertyHint.Range, "0.1,1.5,0.05")] public float WallSpareSeconds = 0.5f;
+    /// <summary>The wall itself, its Boos packed as bricks are. WallBooScale: their size (x the hotel Boo's own 1.4 m: 1.6 = 2.2 m across).
+    /// WallBooSpacing: how close they stand (1 = shoulder to shoulder; a little under = overlapping, no daylight between them; over = apart).
+    /// WallRows: how many rows of them it stands, each row sat in the gaps of the one under it (3 = 6.4 m: there is no jumping it; more rows = more
+    /// Boos to draw). WallFloorGap: how far over the floor the lowest hang (metres: small, so there is no way under). WallLean: how far they tip
+    /// forward as it charges (degrees; 0 = upright). WallThickness: how far front to back it hits (metres). WallBeyond: how far outside the
+    /// stone's edge it forms and ends. Then the colour of the lit floor; whether they laugh as every pass forms (else the first alone); the
+    /// sounds as it forms, as it sets off and as it goes, and their level.</summary>
+    [Export(PropertyHint.Range, "0.6,3,0.05")] public float WallBooScale = 1.6f;
+    [Export(PropertyHint.Range, "0.6,1.6,0.05")] public float WallBooSpacing = 0.95f;
+    [Export(PropertyHint.Range, "1,5,1")] public int WallRows = 3;
+    [Export(PropertyHint.Range, "0,1.5,0.05")] public float WallFloorGap = 0.35f;
+    [Export(PropertyHint.Range, "0,40,1")] public float WallLean = 14f;
+    [Export] public float WallThickness = 2.4f, WallBeyond = 3f;
+    [Export] public Color WallMarkColor = new Color(1f, 0.3f, 0.14f, 0.8f);
+    [Export] public bool WallLaughEachPass = false;
+    [Export] public string WallFormSe = "MSD_SE_EN_TELESA_APPEAR", WallSweepSe = "MSD_SE_BS_BSPAKU_FLY_NVOICE", WallGoneSe = "MSD_SE_EN_TELESA_DISAPPEAR";
+    [Export(PropertyHint.Range, "-12,12,0.5")] public float WallDb = 0f;
     [ExportGroup("The DUO (320): the BOLTS -- phase 2's own attack")]
     /// <summary>320 (Jaysonn: "we need a attack for phase two that only happens in phase two instead of the lick attack"; "they charge up lighting
     /// bolts and pick 8 rnadom spots on the battled field and then strike in those spots. like the lighting attack in luigis mansion 3"): the
@@ -2682,9 +2716,9 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>320: every kind of special there is, the ultimate's and the duo's together (the knobs UltimateKind and DuoKind each offer their
     /// own). 317b: the kinds the ultimate has, and the duo's -- no giant (one fake flown into him would make little of him); 320: the bolts,
     /// which are the duo's alone.</summary>
-    public enum SpecialKinds { None, BigOne, Star, Giant, Bolts }
+    public enum SpecialKinds { None, BigOne, Star, Giant, Bolts, Wall }
     private static readonly SpecialKinds[] UltimateKindsAll = { SpecialKinds.BigOne, SpecialKinds.Star, SpecialKinds.Giant };
-    private static readonly SpecialKinds[] DuoKindsAll = { SpecialKinds.BigOne, SpecialKinds.Star, SpecialKinds.Bolts };
+    private static readonly SpecialKinds[] DuoKindsAll = { SpecialKinds.BigOne, SpecialKinds.Wall, SpecialKinds.Bolts };   // (321: the wall of Boos has the dash's place)
     /// <summary>The ultimate begins -- or (317, `duo`) phase 2's duo: its node made (the kind picked: Random = one of those there are) and begun -- it
     /// takes him and every fake out of whatever they were doing. False = it could not begin (no Mario): the move goes on as any other.</summary>
     private bool BeginUltimate(bool duo = false)
@@ -2693,11 +2727,11 @@ public partial class SmsKingBooRematch : Node3D
         // (317b: the duo has kinds of its own -- the giant is not one of them; a kind that is not this one's is picked afresh, as Random is)
         var mine = duo ? DuoKindsAll : UltimateKindsAll;
         SpecialKinds kind = duo
-            ? DuoKind switch { DuoKinds.BigOne => SpecialKinds.BigOne, DuoKinds.Star => SpecialKinds.Star, DuoKinds.Bolts => SpecialKinds.Bolts, _ => SpecialKinds.None }
+            ? DuoKind switch { DuoKinds.BigOne => SpecialKinds.BigOne, DuoKinds.Wall => SpecialKinds.Wall, DuoKinds.Bolts => SpecialKinds.Bolts, _ => SpecialKinds.None }
             : UltimateKind switch { UltimateKinds.BigOne => SpecialKinds.BigOne, UltimateKinds.Star => SpecialKinds.Star, UltimateKinds.Giant => SpecialKinds.Giant, _ => SpecialKinds.None };
         if (ShowcaseFight) kind = ShowcaseKind(duo ? DuosMade : UltimatesMade, duo);                                    // 319: the showcase goes through the kinds in its own order, one a hit
         else if (Array.IndexOf(mine, kind) < 0) kind = mine[_rng.Next(mine.Length)];
-        SmsUltimate u = kind switch { SpecialKinds.Star => new SmsUltimateStar(), SpecialKinds.Giant => new SmsUltimateGiant(), SpecialKinds.Bolts => new SmsUltimateBolts(), _ => new SmsUltimateBigOne() };
+        SmsUltimate u = kind switch { SpecialKinds.Star => new SmsUltimateStar(), SpecialKinds.Giant => new SmsUltimateGiant(), SpecialKinds.Bolts => new SmsUltimateBolts(), SpecialKinds.Wall => new SmsUltimateWall(), _ => new SmsUltimateBigOne() };
         u.Name = duo ? $"Duo{DuosMade + 1}{kind}" : $"Ultimate{UltimatesMade + 1}{kind}";
         u.IsDuo = duo;
         (GetTree().CurrentScene ?? GetParent()).AddChild(u);
