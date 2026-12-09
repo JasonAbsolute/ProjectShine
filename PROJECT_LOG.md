@@ -18712,3 +18712,28 @@ that ends phase 2; about 9 to 10 s each.)
 - The drive: a duo mode (`ULT_DUO=1`), `MODE=both`, the cross read and dodged (out along a corner between the lanes), and a Mario who steps away
   from a floating Bomb Boo where he would only have stood: one touched him as the sweep came in a smooth run, and a hurt Mario cannot jump. Its
   Boo check no longer asks for a burst a run: none need burst, a Boo that is up floats over the tongue.
+
+### 318 -- FLUDD's tank water is less shiny: its white highlights on one dial, `Shine` (code `79f9a84`, 2026-12-08 PST)
+
+**Jaysonn**: "can you go and modify the water tank on fludd? i think its alittle too shiny water. i want it to lookalittle more noramlish".
+
+**What**:
+- What read as shiny, in pictures taken with the game's own camera and close without a fill light: a near-white surface with a white web of light
+  and a white foam ring, white dots for bubbles that glint as they rise, a pale band under the surface and a pale edge round the body. At the size
+  the tank has in play (about 60 x 70 px at 1080p, 10 m from the camera) that is a pale glowing lid with white specks under it.
+- One dial for all of it: `Shine` on `TankWater` (Look group, 0 to 1, now 0.15). The shader's `shine` scales the web (0.65 x shine), the foam at
+  the glass (0.85 down to 0.2), the white of a bubble (0.75 of the way to white down to 0.22), the band under the surface (0.6 down to 0.25) and
+  the pale edge (0.22 x shine), and brings the surface's colour toward the water's own (at 0 it is 55 % `ShallowColor`, 45 % `SurfaceColor`).
+- At 0.15 the water is plain blue water with a calm lighter top, a faint web on it and soft pale bubbles. `Shine` 1 is the water of 290 again, term
+  for term; 0 is flat water with no web. The colours, `Bubbles`, `Streaks`, the ripples, the slosh and the glass are as they were.
+- Tried and passed over: 0.3 (the lid still pale with a clear web and white specks as played: hard to tell from before at that size); a calmer
+  blue for the body with half the bubbles (he asked about the shine, not the colour, and it added little).
+
+**Verified** (GPU, 1080p):
+- `tank318.gd` (new: the lit casino and the plaza, the game's own camera behind Mario after a short run, close shots from behind at three tank
+  levels, three-quarter and from above, no fill light): 11 / 0 on the shipped defaults.
+- The share of near-white pixels over the water (every channel over 200): as played 9.1 % -> 0.2 %, close from behind 6.5 % -> 0.0 %, in the
+  casino 9.7 % -> 3.0 %.
+- `Shine` 1 against the pictures taken before the change: the water's mean colour within 0.6 levels out of 255 in all three views.
+- `tank290.gd` (the water rides the pot, the level, the slosh): 23 / 0, as before the change. Mac build 0 errors.
+- Pictures: `report318/318_tank_water.png` (before over after: as played, from behind, from above, in the casino).
