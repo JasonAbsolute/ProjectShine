@@ -18770,3 +18770,11 @@ sudden like "oh hes coming at me!" just needs to e slighlty harder".
   the star's three lanes flash together three times and the three come out of the dark.
 - No scene saves a star knob, so the new defaults are what plays. Mac build 0 errors.
 - Pictures: `report314b/314b_star_bursts.png` (flash, dark, flash, flash, dark, and he comes).
+
+### 315b -- the GIANT's tongue comes out of his mouth
+
+**Jaysonn:** "can we make the tounge animation look a bit better from it comeing out of his mouth?"
+
+**What:** The reared tongue pose in `tools/anim/kbattack_curves.py` is blended toward straight out of the mouth (`GIANT_MOUTH_OUT` 0.75, `GIANT_MOUTH_FALLOFF`). Before, it stood up across his face and eye. The clip `btelesa_giant_tongue` was rebaked. Timing and hit line are unchanged. Code commit `169cbca`.
+
+**Verified:** GPU close-ups (`kq`) show the tongue leaving the mouth forward, no clipping. Clip check CL fails=0. Giant run fails=0.
