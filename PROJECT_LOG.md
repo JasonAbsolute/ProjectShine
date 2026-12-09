@@ -18737,3 +18737,36 @@ that ends phase 2; about 9 to 10 s each.)
 - `Shine` 1 against the pictures taken before the change: the water's mean colour within 0.6 levels out of 255 in all three views.
 - `tank290.gd` (the water rides the pot, the level, the slosh): 23 / 0, as before the change. Mac build 0 errors.
 - Pictures: `report318/318_tank_water.png` (before over after: as played, from behind, from above, in the casino).
+
+### 314b -- the STAR's warning is three short flashes on his lane, not a lane that stays lit; shorter tells (code `30f1f45`, 2026-12-08 PST)
+
+**Jaysonn**: "for the ultimates can we have the slide attack telligrpah only be a few short burst? its kinda easy to dodge and should be more
+sudden like "oh hes coming at me!" just needs to e slighlty harder".
+
+**What**:
+- The slide attack is the STAR's rams (`SmsUltimateStar`). In 314 a ram's lane lit as its tell began and stayed lit, chevrons running, until
+  he was past: about two seconds of a lit strip under Mario on the first run. Stepping out of the light was all there was to it.
+- Now the warning is `StarTellBursts` (3) short flashes of the lane at an even beat through the tell, each `StarTellBurstSeconds` (0.09 s) and
+  brighter than the one before, the floor dark between them and after the last. He is off on the beat after the last flash, and the lane
+  stays dark while he rams (`StarLaneInRam` 0): the flashes are all the warning there is. A ram held back after the tell (the star's stagger,
+  the duo's gap) waits in the dark.
+- The tells are shorter with it: `StarTells` 0.6 / 0.5 / 0.4 s (were 0.8 / 0.65 / 0.5) and `StarFinalTell` 0.9 s (was 1.2). The speeds, the
+  lanes, the hit and his clips are as they were. Standing still, the first light to his reaching Mario is 1.89 / 1.55 / 1.37 s on the single
+  runs and 2.06 s for the star: 0.2 / 0.15 / 0.1 / 0.3 s less than 314.
+- The duo's star (317) runs the same code: its single runs and its cross on Mario flash the same way.
+- Three flashes at the most by default. More than three flashes in a second are hard on the eyes, and the knob's note says so.
+- Going back: `StarTellBursts` 0, `StarLaneInRam` 1 and the old tells give 314's look exactly. A faint lane while he rams is `StarLaneInRam`
+  about 0.3.
+- Passed over: only shortening the steady light (he asked for short bursts).
+
+**Verified**:
+- `ult313.gd` now reads each lane's light every frame (`RamLight`), counts its bursts and their lengths, checks the lane's light while he rams,
+  and can hold Mario's stick for a reaction time (`ULT_REACT`). Its speed measure skipped every frame of a slowed game on a 120 Hz screen
+  (the frames fell under its floor): the floor now scales with the time scale.
+- Headless, dodged with a 0.3 s reaction: 13 / 0. Mario is out of reach with 1.20 / 0.43 / 0.56 / 1.08 s to spare; with 314's settings in the
+  same drive 1.41 / 0.98 / 0.68 / 1.41 s. Tighter, still fair.
+- Headless: stood still 13 / 0 (every run hits him); the real one hit with a swung Bomb Boo 11 / 0; the duo's star dodged 13 / 0.
+- GPU at a quarter speed, 1080p: 12 / 0. Three flashes a lane, two pictures each at 25 a second, the floor dark between them and as he rams;
+  the star's three lanes flash together three times and the three come out of the dark.
+- No scene saves a star knob, so the new defaults are what plays. Mac build 0 errors.
+- Pictures: `report314b/314b_star_bursts.png` (flash, dark, flash, flash, dark, and he comes).
