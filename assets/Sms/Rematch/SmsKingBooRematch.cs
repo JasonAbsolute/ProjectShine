@@ -752,6 +752,23 @@ public partial class SmsKingBooRematch : Node3D
     [Export(PropertyHint.Range, "-12,12,0.5")] public float SlotThudDb = 6f;
     [Export(PropertyHint.Range, "0,40,1")] public int SlotDebris = 14;
     [Export(PropertyHint.Range, "0.2,3,0.05")] public float SlotShardKick = 1.35f;
+    [ExportGroup("The SHOWCASE (319): every attack once, for a video")]
+    /// <summary>319 (Jaysonn: "for the youtube video lets have king boo do at least every attack once, so in phase one go thru the normal attacks,
+    /// phase 2 after every hit do one of the speical attacks and same for phase 3 so we can see them all"): FOR A VIDEO -- tick it and the fight
+    /// shows everything he has. His own attacks come in ShowcaseOrder's order, each once before any comes round again (the slot machine is still his
+    /// opener, and his teleports between attacks go on as ever); one that a hit CUTS SHORT comes again as his next attack. In PHASE 2 every hit is
+    /// followed by one of the DUO's attacks, and in the FINAL PHASE by one of the ULTIMATE's -- three hits a phase, so all three kinds of each are
+    /// seen, in ShowcaseSpecials' order. They begin straight out of the hit's tumble (on the hit that begins a phase: as his first move after the
+    /// split's cutscene) and only then: no chance, no forcing; UltimateKind, DuoKind, UltimatesPerFight and DuosPerFight are not read. Hold your
+    /// hits in phase 1 till he has been through the list and all of it is seen there; what is left of it comes between the specials otherwise.
+    /// Leave it off to play the fight.</summary>
+    [Export] public bool ShowcaseFight = false;
+    /// <summary>The showcase's order, by name: Lick, Smash (the Sleepy Boo), Lightning (the walls), Breath (the freeze), Fireballs (the lava balls),
+    /// Wind (the tornados), Volley (the Bomb Boo ring), Ambush (from below), Circle (the Boo circle) -- and SlotThrow, to see the slot machine
+    /// again after his opener. Leave a name out and the showcase never does that one; one that is switched off is passed over. Then the order of
+    /// the three kinds for the duo and for the ultimate: BigOne, Star, Giant.</summary>
+    [Export] public string ShowcaseOrder = "Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle";
+    [Export] public string ShowcaseSpecials = "BigOne, Star, Giant";
     [ExportGroup("The ULTIMATE (313): the final phase's all-three attack")]
     /// <summary>313 (Jaysonn: "an desperatio attack in the final phase would be very cool as a all three cordinated attack ... an ultimate attack for the final
     /// phase. that happens rarely but is triggered before the final hit if it hasent happened yet"; then, of the concepts put to him, "can you make all three?"):
@@ -1302,6 +1319,7 @@ public partial class SmsKingBooRematch : Node3D
     {
         if (State != Phase.Hidden || Engine.IsEditorHint() || CopyMayNot("spawn")) return;
         State = Phase.Appear; _home = Position; _hoverT = 0f;   // the hover bobs about where he was put
+        _showBag.Clear(); _showNow = Move.None; _showSpecialDue = false;   // 319: the showcase starts afresh with the fight
         Hp = Math.Max(1, HitPoints); HitsTaken = 0;
         if (_model != null) _model.Visible = true;
         if (_tongue != null) { _tongue.Stretch = TongueStretch; _tongue.OuterStretch = 1f; _tongue.On = TongueStretch > 1.001f; }
@@ -2297,14 +2315,15 @@ public partial class SmsKingBooRematch : Node3D
             if (Hp > 0 || IsCopy)
             {
                 if (IsCopy && UltimateNow != null && UltimateNow.Running) { State = Phase.Ultimate; PlayClip(BckWait); UltimateNow.Rejoin(this); return; }   // 313: a fake hit in the ultimate (CopyMock off: it tumbled) goes back in
+                bool splitNow = _copyPending;                                                                       // (319: a fake made in this very frame, with no cutscene, is not swept into a showcase special out of this tumble: that begins as his next move)
                 if (_copyPending)                                                                                   // 177: the split
                 {
                     _copyPending = false;
                     if (SplitCutscene && !IsCopy && BeginSplitCutscene()) return;                                       // 188: the split's cutscene -- the line of him, the laugh, the card; the fight resumes after
                     SpawnCopy();
                 }
-                if (UltimateReady && Hp <= UltimateForceAtHp && BeginUltimate()) return;                            // 313: down to the hit points the ultimate is forced at and it has not been seen: it begins straight out of this tumble
-                if (DuoReady && Hp <= DuoForceAtHp && BeginUltimate(duo: true)) return;                             // 317: the same for phase 2's duo
+                if (UltimateReady && (Hp <= UltimateForceAtHp || (ShowcaseFight && !splitNow)) && BeginUltimate()) return;                            // 313: down to the hit points the ultimate is forced at and it has not been seen: it begins straight out of this tumble
+                if (DuoReady && (Hp <= DuoForceAtHp || (ShowcaseFight && !splitNow)) && BeginUltimate(duo: true)) return;   // (319: in the showcase the hit's special begins straight out of its tumble, as the forced one does)                             // 317: the same for phase 2's duo
                 if (TeleportAfterHit)                                                                               // 178: the "reset" -- away to another spot, a full gap there
                 {
                     _afterHit = true; _moveIsLick = false; _moveIsRing = false; State = Phase.Vanish; _fadeT = 0f; MovesMade++;
@@ -2608,14 +2627,14 @@ public partial class SmsKingBooRematch : Node3D
     public SmsUltimate UltimateNow => _ult != null && IsInstanceValid(_ult) ? _ult : null;
     public int UltimatesMade { get; private set; }
     public UltimateKinds LastUltimate { get; private set; }
-    public bool UltimateReady => !IsCopy && UltimateOn && AttacksOn && Hp > 0 && Hp <= UltimateFromHp && UltimatesMade < UltimatesPerFight && UltimateNow == null;
+    public bool UltimateReady => !IsCopy && UltimateOn && AttacksOn && Hp > 0 && Hp <= UltimateFromHp && (ShowcaseFight ? _showSpecialDue : UltimatesMade < UltimatesPerFight) && UltimateNow == null;   // (319: in the showcase one is owed for every hit, however many that makes)
     public bool UltimateHittable => State == Phase.Ultimate && _ultHittable;
     public float UltimateSize => _ultSize;
     /// <summary>317, for the drives: how many duos this fight has seen, whether the last one begun was a duo, and whether one may begin now -- phase 2:
     /// under DuoFromHp hit points and over the ultimate's own, a fake out to do it with.</summary>
     public int DuosMade { get; private set; }
     public bool LastUltimateDuo { get; private set; }
-    public bool DuoReady => !IsCopy && DuoOn && AttacksOn && Hp > UltimateFromHp && Hp <= DuoFromHp && CopiesAlive >= 1 && DuosMade < DuosPerFight && UltimateNow == null;
+    public bool DuoReady => !IsCopy && DuoOn && AttacksOn && Hp > UltimateFromHp && Hp <= DuoFromHp && CopiesAlive >= 1 && (ShowcaseFight ? _showSpecialDue : DuosMade < DuosPerFight) && UltimateNow == null;
     private bool _duoTestDue;
     /// <summary>The ultimate begins -- or (317, `duo`) phase 2's duo: its node made (the kind picked: Random = one of those there are) and begun -- it
     /// takes him and every fake out of whatever they were doing. False = it could not begin (no Mario): the move goes on as any other.</summary>
@@ -2623,13 +2642,15 @@ public partial class SmsKingBooRematch : Node3D
     {
         var m = M(); if (m == null || GetParent() == null || IsCopy) return false;
         var kind = duo ? DuoKind : UltimateKind;
-        if (kind == UltimateKinds.Random) { var kinds = (UltimateKinds[])Enum.GetValues(typeof(UltimateKinds)); kind = kinds[1 + _rng.Next(kinds.Length - 1)]; }
+        if (ShowcaseFight) kind = ShowcaseKind(duo ? DuosMade : UltimatesMade);                                         // 319: the showcase goes through the kinds in its own order, one a hit
+        else if (kind == UltimateKinds.Random) { var kinds = (UltimateKinds[])Enum.GetValues(typeof(UltimateKinds)); kind = kinds[1 + _rng.Next(kinds.Length - 1)]; }
         SmsUltimate u = kind switch { UltimateKinds.Star => new SmsUltimateStar(), UltimateKinds.Giant => new SmsUltimateGiant(), _ => new SmsUltimateBigOne() };
         u.Name = duo ? $"Duo{DuosMade + 1}{kind}" : $"Ultimate{UltimatesMade + 1}{kind}";
         u.IsDuo = duo;
         (GetTree().CurrentScene ?? GetParent()).AddChild(u);
         _ult = u; MovesMade++; LastMove = Move.Ultimate; LastUltimate = kind; LastUltimateDuo = duo;
         if (duo) { DuosMade++; _duoTestDue = false; } else { UltimatesMade++; _ultTestDue = false; }
+        _showSpecialDue = false; _showNow = Move.None;                                                                    // 319: the hit's special is paid; no attack of his own is under way
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: {(duo ? "THE DUO" : "THE ULTIMATE")} ({kind}; {Hp} hit point(s) left, {CopiesAlive} fake(s) out; {(duo ? $"{DuosMade} of {DuosPerFight}" : $"{UltimatesMade} of {UltimatesPerFight}")} this fight)");
         u.Begin(this, m);
         EmitSignal(SignalName.UltimateStarted, (int)kind);
@@ -2663,7 +2684,7 @@ public partial class SmsKingBooRematch : Node3D
             if (Hp > hp2) { Hp = hp2; HitsTaken = HitPoints - hp2; }
             _opacitySolid = Mathf.Clamp(GhostOpacity + OpacityPerHit * HitsTaken, 0.1f, 1f); SetOpacity(_opacitySolid);
             if (CopyEveryHits > 0 && CopiesAlive < 1 && MaxCopies >= 1) SpawnCopy();
-            _duoTestDue = true;
+            _duoTestDue = true; _showSpecialDue = ShowcaseFight;                                            // (319: with the showcase on as well, its first duo is the one owed)
             if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: DuoTest -- the fight starts in phase 2: {Hp} hit point(s), {CopiesAlive} fake(s) out, the duo his first move");
             return;
         }
@@ -2673,7 +2694,7 @@ public partial class SmsKingBooRematch : Node3D
         _opacitySolid = Mathf.Clamp(GhostOpacity + OpacityPerHit * HitsTaken, 0.1f, 1f); SetOpacity(_opacitySolid);
         if (CopyEveryHits > 0) for (int i = CopiesAlive; i < MaxCopies; i++) SpawnCopy();
         if (FinalSky) BeginFinalSky();
-        _ultTestDue = true;
+        _ultTestDue = true; _showSpecialDue = ShowcaseFight;
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: UltimateTest -- the fight starts in the final phase: {Hp} hit point(s), {CopiesAlive} fake(s) out, the ultimate his first move");
     }
     /// <summary>Taken into the ultimate (he, or a fake): whatever he was doing is called off; he is shown solid where he hangs (mid-teleport: where he was going)
@@ -2816,10 +2837,11 @@ public partial class SmsKingBooRematch : Node3D
     public bool TakeHit(SmsBombBoo by)
     {
         if (!CanBeHit) return false;
+        var stateAtHit = State; int lickStageAtHit = _lickStage;                                                 // (319: what the hit broke in on, for the showcase)
         bool midLick = State == Phase.Lick, midSmash = State == Phase.Smash, midLightning = State == Phase.Lightning, midBreath = State == Phase.Breath, midFire = State == Phase.Fireballs || State == Phase.Volley || State == Phase.Circle || State == Phase.Ambush, midWind = State == Phase.Wind;   // 200/201: a volley, a circle or an ambush cut off reads as a fire
         AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle(); AbortSlotThrow(); AbortUltimate();
         if (IsCopy) CopyHitsTaken++;                                                                             // 178: a copy takes the hit LIKE the real one -- the tumble, then the teleport -- but no damage
-        else { Hp = Math.Max(0, Hp - 1); HitsTaken++; }
+        else { Hp = Math.Max(0, Hp - 1); HitsTaken++; if (ShowcaseFight) ShowcaseHit(stateAtHit, lickStageAtHit); }   // (319: the showcase's count of the hit)
         if (IsCopy && CopyMock) { BeginMock(by); return true; }                                                  // 191: the fake LAUGHS IT OFF -- no flinch
         State = Phase.Hurt; _hurtT = 0f; _hurtYaw0 = _yaw; Position = _home;
         string hurtClip = !string.IsNullOrEmpty(HurtClip) && _anim != null && _anim.HasAnimation(HurtClip) ? HurtClip : BckHit;   // 177: the casino's tumble, else the flinch
@@ -3012,9 +3034,10 @@ public partial class SmsKingBooRematch : Node3D
         if (M() == null) { _gapT = 0.5f; return; }
         _moveIsRing = false;                                                                                              // (311: a new move: no ring's hop is under way)
         // 313: THE ULTIMATE -- in the final phase, once a fight: by chance each move, and for certain at the hit points it is forced at (or in its test fight)
-        if (!lick.HasValue && UltimateReady && (_ultTestDue || Hp <= UltimateForceAtHp || _rng.NextDouble() < UltimateChance) && BeginUltimate()) return;
+        // (319: in the showcase a special is ready only when a hit is owed one -- then it is his move for certain; the chance is not rolled)
+        if (!lick.HasValue && UltimateReady && (_ultTestDue || ShowcaseFight || Hp <= UltimateForceAtHp || _rng.NextDouble() < UltimateChance) && BeginUltimate()) return;
         // 317: THE DUO -- in phase 2, once a fight, by the same rule: by chance each move, and for certain at the hit points it is forced at (or in its test fight)
-        if (!lick.HasValue && DuoReady && (_duoTestDue || Hp <= DuoForceAtHp || _rng.NextDouble() < DuoChance) && BeginUltimate(duo: true)) return;
+        if (!lick.HasValue && DuoReady && (_duoTestDue || ShowcaseFight || Hp <= DuoForceAtHp || _rng.NextDouble() < DuoChance) && BeginUltimate(duo: true)) return;
         Move pick = lick.HasValue ? (lick.Value ? Move.Lick : Move.Hop) : PickMove();
         if (!lick.HasValue && SlotFirstDue) pick = Move.SlotThrow;                                                        // 285: his first move, every fight
         if (pick == Move.Volley && VolleyRing && !IsCopy && !MiddleFree())                                                // 311: the ring is made over the middle -- a copy busy there: another move this time
@@ -3023,6 +3046,7 @@ public partial class SmsKingBooRematch : Node3D
             if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the arena's middle is taken by a copy at work -- no ring now: {pick}{(pick == Move.Volley ? " all the same (nothing else to pick): the volley where he stands" : "")}");
         }
         LastMove = pick;
+        if (ShowcaseFight && !IsCopy) ShowcaseTook(pick);                                                                 // 319: this one is off the showcase's list
         if (pick == Move.SlotThrow) { BeginSlotThrow(); return; }
         if (pick == Move.Smash) { BeginSmash(); return; }
         if (pick == Move.Lightning) { BeginLightning(); return; }
@@ -3039,6 +3063,102 @@ public partial class SmsKingBooRematch : Node3D
         if (_sound != null && !string.IsNullOrEmpty(VanishSe)) _sound.Play(VanishSe);
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: vanishes from {GlobalPosition} ({(_moveIsLick ? "for the LICK" : "to another spot")})");
     }
+    // ---- 319: THE SHOWCASE -- every attack once, for a video (ShowcaseFight) -------------------------------------------------------------------------------
+    /// <summary>The attacks the showcase has still to show this time round, in order (empty: the list is read afresh at the next pick); the attack of
+    /// his own under way, taken off it; and whether a special -- the duo's in phase 2, the ultimate's in the final phase -- is owed for a hit.</summary>
+    private readonly List<Move> _showBag = new(); private Move _showNow = Move.None; private bool _showSpecialDue;
+    /// <summary>319, for the drives: the showcase's list as it stands, and whether a special is owed.</summary>
+    public string ShowcaseLeft => string.Join(",", _showBag);
+    public bool ShowcaseSpecialDue => _showSpecialDue;
+    private static readonly char[] ShowcaseSeparators = { ',', ';', ' ' };
+    /// <summary>Whether the showcase may do this attack at all: it is one of his own and it is switched on.</summary>
+    private bool ShowcaseIsOn(Move mv) => mv switch
+    {
+        Move.Lick => true,
+        Move.Smash => SmashOn && SmashScene != null,
+        Move.Lightning => LightningOn,
+        Move.Breath => BreathOn,
+        Move.Fireballs => FireballsOn,
+        Move.Wind => WindOn,
+        Move.Volley => VolleyOn,
+        Move.Ambush => AmbushOn,
+        Move.Circle => CircleOn,
+        Move.SlotThrow => SlotThrowOn,
+        _ => false
+    };
+    /// <summary>... and whether he can do it NOW: the ring needs the arena's middle free of a fake at work, and there is one Boo circle and one slot
+    /// machine at a time. One that cannot be done now keeps its place in the list; the next that can is done.</summary>
+    private bool ShowcaseCanNow(Move mv) => ShowcaseIsOn(mv) && mv switch
+    {
+        Move.Volley => !VolleyRing || MiddleFree(),
+        Move.Circle => Circle == null,
+        Move.SlotThrow => SlotThrow == null,
+        _ => true
+    };
+    /// <summary>The list read afresh from ShowcaseOrder: every name that is an attack of his and switched on, in the order written.</summary>
+    private void ShowcaseRefill()
+    {
+        _showBag.Clear();
+        foreach (var word in (ShowcaseOrder ?? "").Split(ShowcaseSeparators, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!Enum.TryParse(word, true, out Move mv) || !Enum.IsDefined(typeof(Move), mv) || mv == Move.None || mv == Move.Hop || mv == Move.Ultimate)
+            { GD.PushWarning($"[SMS kingboo] {Name}: ShowcaseOrder names '{word}', which is not an attack of his -- passed over (Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle, SlotThrow)"); continue; }
+            if (ShowcaseIsOn(mv)) _showBag.Add(mv);
+        }
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the SHOWCASE's list is read afresh: {(_showBag.Count > 0 ? ShowcaseLeft : "nothing in it that is switched on -- his attacks by their weights")}");
+    }
+    /// <summary>The showcase's next attack: the first on the list that he can do now (the list read afresh when it has run out). None = nothing on it
+    /// can be done now. The attack stays on the list till StartMove has settled on it (ShowcaseTook).</summary>
+    private Move ShowcaseNext()
+    {
+        if (_showBag.Count == 0) ShowcaseRefill();
+        foreach (var mv in _showBag) if (ShowcaseCanNow(mv)) return mv;
+        return Move.None;
+    }
+    /// <summary>His move is settled: an attack is under way and comes off the list (a teleport is no attack).</summary>
+    private void ShowcaseTook(Move pick)
+    {
+        _showNow = pick == Move.Hop || pick == Move.None ? Move.None : pick;
+        if (_showNow == Move.None) return;
+        int i = _showBag.IndexOf(pick);
+        if (i >= 0) _showBag.RemoveAt(i);
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the SHOWCASE: {pick}{(i >= 0 ? "" : " (not from its list)")} -- still to show this time round: {(_showBag.Count > 0 ? ShowcaseLeft : "nothing, the list is through")}");
+    }
+    /// <summary>The real one is hit. An attack of his own that the hit CUT SHORT goes back to the head of the list, to be seen whole (a lick whose
+    /// whip is already past is seen; an ambush can only be hit once he is up out of the floor, so it is seen too). And from phase 2 on the hit is
+    /// owed a special: the duo's or the ultimate's, as his hit points say.</summary>
+    private void ShowcaseHit(Phase was, int lickStage)
+    {
+        bool cut = _showNow != Move.None && was switch
+        {
+            Phase.Lick => _showNow == Move.Lick && lickStage < 2,
+            Phase.Smash => _showNow == Move.Smash,
+            Phase.Lightning => _showNow == Move.Lightning,
+            Phase.Breath => _showNow == Move.Breath,
+            Phase.Fireballs => _showNow == Move.Fireballs,
+            Phase.Wind => _showNow == Move.Wind,
+            Phase.Volley => _showNow == Move.Volley,
+            Phase.Circle => _showNow == Move.Circle,
+            Phase.SlotThrow => _showNow == Move.SlotThrow,
+            _ => false
+        };
+        if (cut) _showBag.Insert(0, _showNow);
+        _showSpecialDue = Hp > 0 && Hp <= Math.Max(DuoFromHp, UltimateFromHp);
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the SHOWCASE: hit with {Hp} hit point(s) left{(cut ? $" -- the {_showNow} was cut short: it comes again next" : "")}{(_showSpecialDue ? " -- a special is owed for it" : "")}");
+        _showNow = Move.None;
+    }
+    /// <summary>The kind of the showcase's next special: ShowcaseSpecials' names in turn (BigOne, Star, Giant when it names none), round again after the last.</summary>
+    private UltimateKinds ShowcaseKind(int made)
+    {
+        var kinds = new List<UltimateKinds>();
+        foreach (var word in (ShowcaseSpecials ?? "").Split(ShowcaseSeparators, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (Enum.TryParse(word, true, out UltimateKinds k) && Enum.IsDefined(typeof(UltimateKinds), k) && k != UltimateKinds.Random) kinds.Add(k);
+            else GD.PushWarning($"[SMS kingboo] {Name}: ShowcaseSpecials names '{word}', which is not a kind -- passed over (BigOne, Star, Giant)");
+        }
+        if (kinds.Count == 0) { kinds.Add(UltimateKinds.BigOne); kinds.Add(UltimateKinds.Star); kinds.Add(UltimateKinds.Giant); }
+        return kinds[Math.Max(0, made) % kinds.Count];
+    }
     /// <summary>The doc's near-random pick: a hop by RepositionChance, else an attack by its weight among those that are on.</summary>
     private Move PickMove()
     {
@@ -3050,6 +3170,7 @@ public partial class SmsKingBooRematch : Node3D
             return rc < cf ? Move.Fireballs : rc < cf + cb ? Move.Breath : Move.Volley;
         }
         if (_rng.NextDouble() < RepositionChance) return Move.Hop;
+        if (ShowcaseFight) { var shown = ShowcaseNext(); if (shown != Move.None) return shown; }                    // 319: the showcase's next attack (none of its list can be done now: the pick by weight below)
         float wl = Mathf.Max(0f, LickWeight), ws = SmashOn && SmashScene != null ? Mathf.Max(0f, SmashWeight) : 0f, wg = LightningOn ? Mathf.Max(0f, LightningWeight) : 0f, wb = BreathOn ? Mathf.Max(0f, BreathWeight) : 0f, wf = FireballsOn ? Mathf.Max(0f, FireballWeight) : 0f, ww = WindOn ? Mathf.Max(0f, WindWeight) : 0f, wv = VolleyOn ? Mathf.Max(0f, VolleyWeight) : 0f;
         float wa = AmbushOn ? Mathf.Max(0f, AmbushWeight) : 0f, wc = CircleOn && Circle == null ? Mathf.Max(0f, CircleWeight) : 0f;   // 201: one circle at a time
         float wt = SlotThrowOn && SlotThrow == null ? Mathf.Max(0f, SlotThrowWeight) : 0f;                                             // 285: one machine at a time (0 by default: the throw is his opener alone)
