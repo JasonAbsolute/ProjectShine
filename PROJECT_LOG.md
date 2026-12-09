@@ -18778,3 +18778,13 @@ sudden like "oh hes coming at me!" just needs to e slighlty harder".
 **What:** The reared tongue pose in `tools/anim/kbattack_curves.py` is blended toward straight out of the mouth (`GIANT_MOUTH_OUT` 0.75, `GIANT_MOUTH_FALLOFF`). Before, it stood up across his face and eye. The clip `btelesa_giant_tongue` was rebaked. Timing and hit line are unchanged. Code commit `169cbca`.
 
 **Verified:** GPU close-ups (`kq`) show the tongue leaving the mouth forward, no clipping. Clip check CL fails=0. Giant run fails=0.
+
+### 319 -- the SHOWCASE: every attack once, for the video
+
+**Jaysonn:** "for the youtube video lets have king boo do at least every attack once, so in phase one go thru the normal attacks, phase 2 after every hit do one of the speical attacks and same for phase 3 so we can see them all"
+
+**What:** New `ShowcaseFight` knob on King Boo (off by default; group "The SHOWCASE (319)"), with `ShowcaseOrder` and `ShowcaseSpecials`.
+Phase 1 runs the slot opener then each attack once in order. In phase 2 every hit is followed by a duo kind, in the final phase by an ultimate kind (BigOne, Star, Giant).
+An attack a hit cuts short comes again next. With it off the fight is unchanged.
+
+**Verified:** `show319.gd` plays a whole fight: 15 checks, 0 fails, headless at 3x and on the GPU (164 pictures, 195 s).
