@@ -758,8 +758,8 @@ public partial class SmsKingBooRematch : Node3D
     /// shows everything he has. His own attacks come in ShowcaseOrder's order, each once before any comes round again (the slot machine is still his
     /// opener, and his teleports between attacks go on as ever); one that a hit CUTS SHORT comes again as his next attack. In PHASE 2 every hit is
     /// followed by one of the DUO's attacks, and in the FINAL PHASE by one of the ULTIMATE's -- three hits a phase, so every kind of each is
-    /// seen, in ShowcaseSpecials' order (317b, 320: the duo has no giant and the ultimate no bolts -- phase 2 shows BigOne, Star, Bolts and the
-    /// final phase BigOne, Star, Giant). They begin straight out of the hit's tumble (on the hit that begins a phase: as his first move after the
+    /// seen, in ShowcaseSpecials' order (each phase has kinds of its own: 321, 322 -- phase 2 shows BigOne, Wall, Bolts and the final phase
+    /// BigOne, Painting, Giant). They begin straight out of the hit's tumble (on the hit that begins a phase: as his first move after the
     /// split's cutscene) and only then: no chance, no forcing; UltimateKind, DuoKind, UltimatesPerFight and DuosPerFight are not read. Hold your
     /// hits in phase 1 till he has been through the list and all of it is seen there; what is left of it comes between the specials otherwise.
     /// Leave it off to play the fight.</summary>
@@ -767,9 +767,10 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>The showcase's order, by name: Lick, Smash (the Sleepy Boo), Lightning (the walls), Breath (the freeze), Fireballs (the lava balls),
     /// Wind (the tornados), Volley (the Bomb Boo ring), Ambush (from below), Circle (the Boo circle) -- and SlotThrow, to see the slot machine
     /// again after his opener. Leave a name out and the showcase never does that one; one that is switched off is passed over. Then the order of
-    /// the specials' kinds: BigOne, Star, Giant, Bolts -- each phase does those of them that are its own (the duo no giant, the ultimate no bolts).</summary>
+    /// the specials' kinds: BigOne, Wall, Painting, Giant, Bolts -- each phase does those of them that are its own (the duo: BigOne, Wall,
+    /// Bolts; the ultimate: BigOne, Painting, Giant). Star, the dash, is still a name it knows, but no phase does it any more (321, 322).</summary>
     [Export] public string ShowcaseOrder = "Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle";
-    [Export] public string ShowcaseSpecials = "BigOne, Wall, Star, Giant, Bolts";
+    [Export] public string ShowcaseSpecials = "BigOne, Wall, Painting, Giant, Bolts";
     [ExportGroup("The ULTIMATE (313): the final phase's all-three attack")]
     /// <summary>313 (Jaysonn: "an desperatio attack in the final phase would be very cool as a all three cordinated attack ... an ultimate attack for the final
     /// phase. that happens rarely but is triggered before the final hit if it hasent happened yet"; then, of the concepts put to him, "can you make all three?"):
@@ -779,11 +780,13 @@ public partial class SmsKingBooRematch : Node3D
     /// still live in the arena fades away. Off = never.</summary>
     [Export] public bool UltimateOn = true;
     /// <summary>WHICH ultimate. Random = one of them, picked afresh each fight. BigOne (313, 316): they gather about the arena's middle and feed one Bomb
-    /// Boo, each spitting a Boo into it, till it is a giant -- hit the real King Boo before it is full and it fizzles; else it blasts the whole floor but the rim. Star (314): they take turns
-    /// ramming across the floor along lit lanes, faster each run, then all three at once in a star -- step out of the light. Giant (315): the fakes
+    /// Boo, each spitting a Boo into it, till it is a giant -- hit the real King Boo before it is full and it fizzles; else it blasts the whole floor but the rim.
+    /// Painting (322): from beyond the arena's far edge each of them slams a huge gold picture frame down flat where Mario is, one after another in a
+    /// quick chain -- run out of the lit rectangle before it lands (its knobs are in their own group below). It has the place of the dash (314's
+    /// star: Jaysonn, "i feel the dash attack is not vey good"), which the ultimate no longer does. Giant (315): the fakes
     /// fly into him and he swells to three times his size beyond the rim; he slams his tongue down on lit strips, then sweeps it across the whole
     /// floor -- jump it.</summary>
-    public enum UltimateKinds { Random, BigOne, Star, Giant }
+    public enum UltimateKinds { Random, BigOne, Painting, Giant }
     [Export] public UltimateKinds UltimateKind = UltimateKinds.Random;
     /// <summary>His hit points left when the ultimate may begin (3 = the final phase: both fakes are out by then), the chance it begins each time he picks a
     /// move there (0 = only when forced), the hit points at which it is forced if it has not happened (1 = before the final hit; 0 = never forced), and how
@@ -946,8 +949,64 @@ public partial class SmsKingBooRematch : Node3D
     /// once -- so there is always one to stop it with. After the blast they laugh BigOneAfterSeconds and go back to their waits.</summary>
     [Export] public bool BigOneAskForBoo = true;
     [Export] public float BigOneAfterSeconds = 1.2f;
-    [ExportGroup("The ULTIMATE (314): the STAR")]
-    /// <summary>The star's beats. The gather (StarGatherSeconds): they laugh together and vanish. Then StarRuns single runs, the real one first and the
+    [ExportGroup("The ULTIMATE (322): the PAINTING TRAP")]
+    /// <summary>322 (Jaysonn: "i feel the dash attack is not vey good do we have any other ideas?"; then, of the ideas put to him, "lets do
+    /// painting trap for the 3rd phase"): Luigi's Mansion's portraits. The gather (PaintingGatherSeconds): the three laugh, vanish and come
+    /// back in a row beyond the arena's far edge, each rearing up with a huge GOLD PICTURE FRAME standing beside him like a portrait.
+    /// Then PaintingRounds rounds. In a round each of them in turn SLAMS his frame down flat on the floor where Mario is: a gold rectangle
+    /// lights on the floor the moment he casts it -- that is where it lands -- and the frame flies over it and drops, PaintingFallSeconds after
+    /// the rectangle lit (seconds, a number a round; the last is used for any round past the list; smaller = harder). One frame follows another
+    /// PaintingChainGap seconds apart. Mario inside the rectangle as it lands is caught and hurt: run out of it. The frame lies where it
+    /// landed PaintingStaySeconds and is gone; PaintingRoundGap: the pause between two rounds, as they bring out new frames. After the last
+    /// they vanish and come back in over the arena (PaintingReturnRadius metres from its middle, at their hover), laugh PaintingAfterSeconds
+    /// and go back to their waits. None of them can be hit through it.</summary>
+    [Export] public float PaintingGatherSeconds = 1.6f;
+    [Export(PropertyHint.Range, "1,4,1")] public int PaintingRounds = 2;
+    [Export] public float[] PaintingFallSeconds = { 1.1f, 1.0f };
+    [Export(PropertyHint.Range, "0.2,1.5,0.05")] public float PaintingChainGap = 0.55f;
+    [Export] public float PaintingRoundGap = 0.7f, PaintingStaySeconds = 0.7f, PaintingAfterSeconds = 1f, PaintingReturnRadius = 17f;
+    /// <summary>WHERE they hang through it: in a row along the arena's far edge as the camera sees it, so all three are in the picture and none
+    /// of them stands between the camera and Mario. PaintingBeyondEdge: how far out beyond the stone's edge, metres (at least 11.5: out
+    /// there no frame can come down on any of them, and his tongue, which his chop throws ten metres toward Mario, stops short of the
+    /// stone). PaintingHangHeight: how high over the floor's level, metres -- LOW: the camera looks down on the arena, and at his usual
+    /// hover out there the top of the screen cuts him off. PaintingSpread: how far apart along the edge, degrees of the arena's round (40
+    /// to 70). PaintingHeldSize: how big the frame beside him is, of its full size (it grows to its full size as it flies).</summary>
+    [Export(PropertyHint.Range, "11.5,18,0.5")] public float PaintingBeyondEdge = 12f;
+    [Export(PropertyHint.Range, "0,12,0.5")] public float PaintingHangHeight = 1.5f;
+    [Export(PropertyHint.Range, "40,70,1")] public float PaintingSpread = 50f;
+    [Export(PropertyHint.Range, "0.3,1,0.05")] public float PaintingHeldSize = 0.7f;
+    /// <summary>The frame: how long and how wide it is (metres: the lit rectangle is exactly its outline). PaintingLead: where it is aimed --
+    /// 0 = the spot Mario stands on as it is cast; 1 = the spot he will have reached when it lands if he runs on as he is; between = between
+    /// (0.65: a Mario who only keeps running straight is caught -- he has to turn out of its way; standing still it is on his own spot). Its
+    /// long side lies the way he is running. PaintingGrace: how far inside the rectangle's edge he is still safe (metres). PaintingDropHeight:
+    /// how high over the floor it hangs before it drops, and PaintingSlamSeconds: how long the drop itself takes.</summary>
+    [Export(PropertyHint.Range, "4,16,0.5")] public float PaintingLong = 10f;
+    [Export(PropertyHint.Range, "3,12,0.5")] public float PaintingShort = 7f;
+    [Export(PropertyHint.Range, "0,1,0.05")] public float PaintingLead = 0.65f;
+    [Export(PropertyHint.Range, "0,1,0.05")] public float PaintingGrace = 0.3f;
+    [Export] public float PaintingDropHeight = 10f, PaintingSlamSeconds = 0.2f;
+    /// <summary>Its look: the frame's gold and the brighter gold of its trim; the colour of the picture in it (the portraits' purple fire) and
+    /// how bright that is; the colour of the rectangle lit on the floor; how hard the camera shakes as one lands (0 = not at all); and how
+    /// much dust a landing throws out from under the frame -- puffs to a spot, six spots round it (0 = none).</summary>
+    [Export] public Color PaintingGold = new Color(0.95f, 0.66f, 0.16f);
+    [Export] public Color PaintingTrim = new Color(1f, 0.86f, 0.42f);
+    [Export] public Color PaintingCanvasColor = new Color(0.5f, 0.14f, 0.82f);
+    [Export(PropertyHint.Range, "0.2,2,0.05")] public float PaintingCanvasGlow = 1f;
+    [Export] public Color PaintingMarkColor = new Color(1f, 0.7f, 0.18f, 0.85f);
+    [Export(PropertyHint.Range, "0,1,0.05")] public float PaintingShake = 0.3f;
+    [Export(PropertyHint.Range, "0,12,1")] public int PaintingDustPuffs = 4;
+    /// <summary>His own clip for it (the Sleepy Boo smash's: he rears up, arms thrown up, and chops his whole body forward and down as he casts
+    /// the frame; empty, or not there: he casts it in his wait's pose). The sounds as a frame comes out, as it is cast, as it lands, as it
+    /// catches Mario and as it goes, and their level.</summary>
+    [Export] public string PaintingOwnClip = "btelesa_smash_call";
+    [Export] public string PaintingAppearSe = "MSD_SE_EN_TELESA_APPEAR", PaintingThrowSe = "MSD_SE_BS_BSPAKU_FLY_NVOICE", PaintingSlamSe = "MSD_SE_BS_BSPAKU_FALL_END";
+    [Export] public string PaintingCaughtSe = "MSD_SE_EN_TELESA_FIX", PaintingGoneSe = "MSD_SE_EN_TELESA_DISAPPEAR";
+    [Export(PropertyHint.Range, "-12,12,0.5")] public float PaintingDb = 0f;
+    [ExportGroup("The ULTIMATE (314): the STAR -- RETIRED, the dash is out of the fight")]
+    /// <summary>RETIRED (321, 322: Jaysonn, "i feel the dash attack is not vey good" -- phase 2 does the wall of Boos in its place and the final
+    /// phase the painting trap; nothing in the fight begins the star any more, and its knobs below are read by nothing while it stays out. Its
+    /// code, SmsUltimateStar, is kept).
+    /// The star's beats. The gather (StarGatherSeconds): they laugh together and vanish. Then StarRuns single runs, the real one first and the
     /// fakes in turn: a lane lights on the floor through the spot Mario stands on, the rammer sinks to the floor beyond the rim coiling for the run's
     /// tell (StarTells: seconds, a number a run; the last is used for any run past the list) and rams down it at the run's speed (StarSpeeds, m/s).
     /// The first comes from straight ahead as the camera looks, the others from StarSideAngle degrees to either side of that. StarGapSeconds: the
@@ -2716,8 +2775,8 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>320: every kind of special there is, the ultimate's and the duo's together (the knobs UltimateKind and DuoKind each offer their
     /// own). 317b: the kinds the ultimate has, and the duo's -- no giant (one fake flown into him would make little of him); 320: the bolts,
     /// which are the duo's alone.</summary>
-    public enum SpecialKinds { None, BigOne, Star, Giant, Bolts, Wall }
-    private static readonly SpecialKinds[] UltimateKindsAll = { SpecialKinds.BigOne, SpecialKinds.Star, SpecialKinds.Giant };
+    public enum SpecialKinds { None, BigOne, Star, Giant, Bolts, Wall, Painting }
+    private static readonly SpecialKinds[] UltimateKindsAll = { SpecialKinds.BigOne, SpecialKinds.Painting, SpecialKinds.Giant };   // (322: the painting trap has the dash's place)
     private static readonly SpecialKinds[] DuoKindsAll = { SpecialKinds.BigOne, SpecialKinds.Wall, SpecialKinds.Bolts };   // (321: the wall of Boos has the dash's place)
     /// <summary>The ultimate begins -- or (317, `duo`) phase 2's duo: its node made (the kind picked: Random = one of those there are) and begun -- it
     /// takes him and every fake out of whatever they were doing. False = it could not begin (no Mario): the move goes on as any other.</summary>
@@ -2728,10 +2787,10 @@ public partial class SmsKingBooRematch : Node3D
         var mine = duo ? DuoKindsAll : UltimateKindsAll;
         SpecialKinds kind = duo
             ? DuoKind switch { DuoKinds.BigOne => SpecialKinds.BigOne, DuoKinds.Wall => SpecialKinds.Wall, DuoKinds.Bolts => SpecialKinds.Bolts, _ => SpecialKinds.None }
-            : UltimateKind switch { UltimateKinds.BigOne => SpecialKinds.BigOne, UltimateKinds.Star => SpecialKinds.Star, UltimateKinds.Giant => SpecialKinds.Giant, _ => SpecialKinds.None };
+            : UltimateKind switch { UltimateKinds.BigOne => SpecialKinds.BigOne, UltimateKinds.Painting => SpecialKinds.Painting, UltimateKinds.Giant => SpecialKinds.Giant, _ => SpecialKinds.None };
         if (ShowcaseFight) kind = ShowcaseKind(duo ? DuosMade : UltimatesMade, duo);                                    // 319: the showcase goes through the kinds in its own order, one a hit
         else if (Array.IndexOf(mine, kind) < 0) kind = mine[_rng.Next(mine.Length)];
-        SmsUltimate u = kind switch { SpecialKinds.Star => new SmsUltimateStar(), SpecialKinds.Giant => new SmsUltimateGiant(), SpecialKinds.Bolts => new SmsUltimateBolts(), SpecialKinds.Wall => new SmsUltimateWall(), _ => new SmsUltimateBigOne() };
+        SmsUltimate u = kind switch { SpecialKinds.Star => new SmsUltimateStar(), SpecialKinds.Giant => new SmsUltimateGiant(), SpecialKinds.Bolts => new SmsUltimateBolts(), SpecialKinds.Wall => new SmsUltimateWall(), SpecialKinds.Painting => new SmsUltimatePainting(), _ => new SmsUltimateBigOne() };
         u.Name = duo ? $"Duo{DuosMade + 1}{kind}" : $"Ultimate{UltimatesMade + 1}{kind}";
         u.IsDuo = duo;
         (GetTree().CurrentScene ?? GetParent()).AddChild(u);
@@ -3235,8 +3294,8 @@ public partial class SmsKingBooRematch : Node3D
         _showNow = Move.None;
     }
     /// <summary>The kind of the showcase's next special: ShowcaseSpecials' names in turn, round again after the last -- those of them that are this
-    /// one's (317b, 320: the duo has no giant and the ultimate no bolts, so phase 2 goes BigOne, Star, Bolts and the final phase BigOne, Star,
-    /// Giant); every kind it has when the list names none of them.</summary>
+    /// one's (each phase has kinds of its own, so phase 2 goes BigOne, Wall, Bolts and the final phase BigOne, Painting, Giant; 321, 322: the
+    /// star is no phase's any more); every kind it has when the list names none of them.</summary>
     private SpecialKinds ShowcaseKind(int made, bool duo)
     {
         var mine = duo ? DuoKindsAll : UltimateKindsAll;
@@ -3244,7 +3303,7 @@ public partial class SmsKingBooRematch : Node3D
         foreach (var word in (ShowcaseSpecials ?? "").Split(ShowcaseSeparators, StringSplitOptions.RemoveEmptyEntries))
         {
             if (!Enum.TryParse(word, true, out SpecialKinds k) || !Enum.IsDefined(typeof(SpecialKinds), k) || k == SpecialKinds.None)
-            { GD.PushWarning($"[SMS kingboo] {Name}: ShowcaseSpecials names '{word}', which is not a kind -- passed over (BigOne, Star, Giant, Bolts)"); continue; }
+            { GD.PushWarning($"[SMS kingboo] {Name}: ShowcaseSpecials names '{word}', which is not a kind -- passed over (BigOne, Wall, Painting, Giant, Bolts)"); continue; }
             if (Array.IndexOf(mine, k) >= 0) kinds.Add(k);
         }
         if (kinds.Count == 0) kinds.AddRange(mine);

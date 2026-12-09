@@ -200,9 +200,9 @@ public abstract partial class SmsUltimate : Node
     protected Node FxParent => GetTree()?.CurrentScene ?? GetParent();
 }
 
-/// <summary>313: A MARK OF LIGHT ON THE ARENA'S FLOOR -- a disc (everything inside it will be hit) or a strip (a lane) -- for the ultimates' tells: a flat
+/// <summary>313: A MARK OF LIGHT ON THE ARENA'S FLOOR -- a disc (everything inside it will be hit), a strip (a lane) or (322) a rectangle -- for the ultimates' tells: a flat
 /// quad lying just over the stone with FloorMark.gdshader on it (measured in metres; clipped to the stone's edge). Made by <see cref="Disc"/> /
-/// <see cref="Strip"/>, shown with <see cref="Alpha"/> and <see cref="Pulse"/>, and let go with <see cref="FadeOut"/> (it fades and frees itself, whoever
+/// <see cref="Strip"/> / <see cref="Rect"/>, shown with <see cref="Alpha"/> and <see cref="Pulse"/>, and let go with <see cref="FadeOut"/> (it fades and frees itself, whoever
 /// made it).</summary>
 public partial class SmsFloorMark : MeshInstance3D
 {
@@ -268,6 +268,14 @@ public partial class SmsFloorMark : MeshInstance3D
         Vector3 d = to - from; d.Y = 0f; float len = Mathf.Max(0.1f, d.Length());
         var m = Make(parent, name, new Vector2(width, len), 1f, color);
         m.Place(from, to);
+        return m;
+    }
+    /// <summary>322: a RECTANGLE about a floor point, `along` metres long the way `yaw` points and `across` metres wide -- everything inside it
+    /// will be hit; its line runs round all four edges.</summary>
+    public static SmsFloorMark Rect(Node parent, Vector3 floorPoint, float across, float along, float yaw, Color color, string name = "FloorMarkRect")
+    {
+        var m = Make(parent, name, new Vector2(across, along), 2f, color);
+        m.GlobalTransform = new Transform3D(new Basis(Vector3.Up, yaw), OnFloor(floorPoint));
         return m;
     }
     /// <summary>A strip moved: from one floor point to another (its length stays what it was made with).</summary>
