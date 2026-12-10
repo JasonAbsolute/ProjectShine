@@ -2715,3 +2715,17 @@ stuck in the painting the boos laugh and throw it at the ground shattering it an
   Commits: `66e0966` SMS 330 (code) and its log commit with this file.
   To try: PRESS BUILD first (C# changed). Knobs on King Boo: `PaintingTrap`, `PaintingTrapSize`, `PaintingTrapRiseSeconds`,
   `PaintingTrapHoldSeconds`, `PaintingTrapThrowSeconds`, `PaintingShards`, `PaintingShatterSe`, `PaintingShatterDb`, `PaintingSoundWide`.
+
+SMS 331 (same branch; 2026-12-10, pushed by Kiro): the Boo Snake, phase 1's own special. Jaysonn: "ok just to shoot me ideas what about
+an ult for just the solo phase? after the seocnd hit he does an ultimate attack. any ideas?" then "i kinda like the boo snake lets make
+it and see how it feels"
+  Changed: once a fight, straight out of the tumble of his second hit (7 hit points), King Boo goes beyond the far edge and a line of 40
+  Boos pours from his mouth onto the spot Mario stood on, then follows the exact path Mario ran, 1.4 s behind (0.9 by the end), for 12 s.
+  Keep moving and do not cross your own trail, or jump it. Every 2.6 s a fence of 5 Boos drops across his way on a lit strip (this
+  replaced the card's single lobbed Boo: one big lap beat the snake). A hit ends it. He glides round to stay on the far side as the
+  camera turns, and a Boo in the air is a see-through ghost till it lands. The showcase now shows the snake at 7 hit points.
+  Commits: `0ca2cb7` SMS 331 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). Tick `SoloTest` on King Boo to get the snake as his first move. Knobs on King Boo: `SoloOn`,
+  `SoloAtHp`, `SnakeSeconds`, `SnakeDelay`, `SnakeDelayEnd`, `SnakeBoos`, `SnakeSpacing`, `SnakeEndsOnHit`, `SnakeFences`,
+  `SnakeFenceBoos`, `SnakeFenceEvery`, `SnakeFenceTell`, `SnakeFenceAhead`, `SnakeFenceSit`, `SnakeTrail`, `SnakeFarSide`,
+  `SnakeFarSideRate`, `SnakeAirOpacity`, `SnakeArcHeight`, `SnakeBeyondEdge`, `SnakeHangHeight`, `SnakeSoundWide`.
