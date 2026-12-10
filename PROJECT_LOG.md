@@ -18892,3 +18892,11 @@ Not run: `regress306` and the other regressions.
 **What**: the duo's Big One is replaced in phase 2 by the Double Stomp. The two Boos take turns slamming onto a lit green circle on Mario's spot, each slam sending a ghost-fire ring to jump. The finale has both come down into one big circle. The Big One is now final-phase only. Knobs are in "The DUO (324): the DOUBLE STOMP". Code `c742ef6`.
 
 **Verified**: driven with the real stick and jump. Dodge 13/0, stand 13/0, called-off 7/0, GPU smooth 14/0, showcase fight 15/0, both-mode 4/0.
+
+### 325 -- the Double Stomp's ring is Boos
+
+**Jaysonn**: "do you think instead of ring of fire we use the boos like the boolouses attack?" / "yeah make the ring boos that go out."
+
+**What**: each slam of the Double Stomp now sends a ring of Boos bursting out from under King Boo, in place of 324's ring of ghost fire. They are the hotel Boo the Boolossus's wave uses, 24 a slam and 32 for the finale. Unlike that wave they do not slow down and hang: they keep going and pop away at the arena's edge. A Boo hits where it is drawn, and a jump clears it. `StompRing.gdshader` and the fire's knobs are gone; the new knobs (`StompBoos`, `StompFinaleBoos`, `StompBooScale`, `StompBooFloorGap`, `StompBooLean`, `StompBooHitK`, `StompBoosSe`) are in "The DUO (324): the DOUBLE STOMP". `StompRingSpeed` is 16. Code `81e1e3e`.
+
+**Verified**: driven with the real stick and jump. Dodge 14/0, standing still 14/0, running out of the circles but never jumping 15/0 (3 Boo hits), called-off 7/0, GPU capture 11/0, GPU smooth 15/0 (longest frame 26.2 ms), showcase fight 15/0, both-mode 4/0.
