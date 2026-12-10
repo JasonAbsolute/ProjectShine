@@ -2696,3 +2696,13 @@ playing 326 and 327: "lets make it so the bomb boos dont spawn in during the ult
   Commits: `a9254ca` SMS 328 (code) and its log commit with this file.
   To try: PRESS BUILD first (C# changed). The knobs are on `BombBooSpawner` in `RematchArena.tscn`: `MaxOut`, `HoldInSpecials`,
   `AfterSpecialDelay`; and `BigOneAskForBoo` on King Boo (on = the one exception, one Boo in the big one).
+
+SMS 329 (same branch; 2026-12-09, pushed by Kiro): the giant's tongue, longer, hangs normally, winds up, then slams; its sounds heard.
+Jaysonn: "the tounge on the tounge attack should be alittle longer..." / "...he should have it normal and wind it upthen it slams down
+for the slam ones" / "also the tounge attack needs sounds"
+  Changed: the lying tongue reaches 5 m past the far rim (was 2.5) and hangs longer. It hangs as in his wait, winds up for the last 0.8 s
+  of each tell, slams at the same moment as before, then is reeled in along the floor and dropped to hang. Its sounds were faded to
+  near silence by distance (he is ~80 m from the camera); they now play at their own level, with a new wind-up swing and landing slap.
+  Commits: `11e3321` SMS 329 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). Knobs on King Boo: `GiantReach`, `GiantTongueLong`, `GiantWindSeconds`, `GiantLiftSeconds`,
+  `GiantSoundWide`, `GiantWindSe`, `GiantSlapSe`, `GiantWindDb`, `GiantSlapDb`.
