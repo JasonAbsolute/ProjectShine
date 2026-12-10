@@ -26,8 +26,8 @@ using System.Collections.Generic;
 public partial class SmsUltimatePainting : SmsUltimate
 {
     public override string KindName => "Painting";
-    private const string WaitClip = "btelesa_wait", CanvasShaderPath = "res://assets/Sms/Rematch/PaintingCanvas.gdshader", NoisePath = "res://assets/Sms/Rematch/Sky/lm_gaku_fire01.png";
-    private const float Bar = 0.9f, Deep = 0.5f;                         // (the frame's make: how wide its bars are and how deep it is, metres)
+    private const string WaitClip = "btelesa_wait", CanvasShaderPath = "res://assets/Sms/Rematch/PaintingCanvas.gdshader";
+    private const float Bar = SmsPaintingFrame.Bar, Deep = SmsPaintingFrame.Deep;   // (the frame's make: how wide its bars are and how deep it is, metres)
     private const float Release = 0.16f;                                 // (a cast: this long after the rectangle lights the frame leaves his side -- his chop is at its lowest 0.22 s in)
     private const float FirstCast = 0.25f, CastSeconds = 0.5f, LastCastSeconds = 1f;
     // (a frame held: its near edge this far to his side -- clear of his body and his arms thrown out; this far forward of him; this much over
@@ -48,7 +48,7 @@ public partial class SmsUltimatePainting : SmsUltimate
     private readonly List<Throw> _frames = new();
     private readonly List<Vector3> _spots = new(), _back = new(); private readonly List<int> _order = new();
     private Throw[] _held = Array.Empty<Throw>(); private float[] _yaw = Array.Empty<float>(), _toWait = Array.Empty<float>(); private int[] _side = Array.Empty<int>();
-    private ArrayMesh _mesh; private Shader _canvasShader; private Texture2D _noise;
+    private ArrayMesh _mesh; private Material _goldMat, _glowMat;
     private int _round = -1, _cast, _ids; private float _roundT, _restT, _fxT, _hs = 0.7f; private bool _poofedOut, _reared, _roundCaught, _out;
 
     /// <summary>For the drives: how many rounds there are to be and the one under way (-1 none); how many frames have landed and how many of
@@ -105,9 +105,7 @@ public partial class SmsUltimatePainting : SmsUltimate
         int n = _all.Count;
         _held = new Throw[n]; _yaw = new float[n]; _toWait = new float[n]; _side = new int[n];
         _hs = Mathf.Clamp(Boss.PaintingHeldSize, 0.3f, 1f);
-        _canvasShader = ResourceLoader.Exists(CanvasShaderPath) ? GD.Load<Shader>(CanvasShaderPath) : null;
-        _noise = ResourceLoader.Exists(NoisePath) ? GD.Load<Texture2D>(NoisePath) : null;
-        if (_canvasShader == null) GD.PushWarning($"[SMS ultimate] {Name}: no {CanvasShaderPath} -- the frames have a plain purple picture");
+        if (!ResourceLoader.Exists(CanvasShaderPath)) GD.PushWarning($"[SMS ultimate] {Name}: no {CanvasShaderPath} -- the frames have a plain purple picture");
         BuildMesh();
         Chorus(bossClip: false, fakeClips: false);
         foreach (var b in _all) { b.UltGlow(Boss.PaintingGold, 1.6f); b.UltHittable(false); }
@@ -131,65 +129,28 @@ public partial class SmsUltimatePainting : SmsUltimate
         }
     }
 
-    // ---- the frame itself: gold bars, a brighter trim standing a little proud of them, bosses at its corners; and the picture in it ----
-    /// <summary>The frame's gold, built once for all of them: one mesh, the bars and bosses its first surface and the trim its second. It
-    /// lies in its own X (its long side) and Z, its face its +Y; it is the same on both faces.</summary>
+    // ---- the frame itself (326: SmsPaintingFrame makes it -- a gilded moulding, carved, a rosette at each corner, a glow round it) ----
+    /// <summary>What every frame shares, made once: the gold's mesh and its material, and the glow's.</summary>
     private void BuildMesh()
     {
-        float w = Long, h = Short, hx = w * 0.5f, hz = h * 0.5f;
-        var gold = new SurfaceTool(); gold.Begin(Mesh.PrimitiveType.Triangles);
-        var trim = new SurfaceTool(); trim.Begin(Mesh.PrimitiveType.Triangles);
-        static void Box(SurfaceTool st, float sx, float sy, float sz, float x, float z) => st.AppendFrom(new BoxMesh { Size = new Vector3(sx, sy, sz) }, 0, new Transform3D(Basis.Identity, new Vector3(x, 0f, z)));
-        static void Dome(SurfaceTool st, float radius, float height, float x, float y, float z)
-        {
-            var dome = new SphereMesh { Radius = radius, Height = height, IsHemisphere = true, RadialSegments = 16, Rings = 5 };
-            st.AppendFrom(dome, 0, new Transform3D(Basis.Identity, new Vector3(x, y, z)));
-            st.AppendFrom(dome, 0, new Transform3D(new Basis(Vector3.Right, MathF.PI), new Vector3(x, -y, z)));
-        }
-        const float lip = 0.22f, bead = 0.18f, boss = 0.72f, bossDeep = Deep + 0.22f;
-        for (int s = -1; s <= 1; s += 2)
-        {
-            Box(gold, w, Deep, Bar, 0f, s * (hz - Bar * 0.5f));                                   // the long bars
-            Box(gold, Bar, Deep, h - 2f * Bar, s * (hx - Bar * 0.5f), 0f);                        // the short bars
-            Box(trim, w - 2f * Bar + 2f * lip, Deep + 0.16f, lip, 0f, s * (hz - Bar + lip * 0.5f));   // the lip round the picture
-            Box(trim, lip, Deep + 0.16f, h - 2f * Bar, s * (hx - Bar + lip * 0.5f), 0f);
-            Box(trim, w, Deep + 0.1f, bead, 0f, s * (hz - bead * 0.5f));                          // the bead round its outside
-            Box(trim, bead, Deep + 0.1f, h - 2f * bead, s * (hx - bead * 0.5f), 0f);
-            Dome(trim, 0.4f, 0.26f, 0f, Deep * 0.5f, s * (hz - Bar * 0.5f));                      // a stud at the middle of each long bar
-            for (int c = -1; c <= 1; c += 2)
-            {
-                float x = c * (hx - Bar * 0.5f), z = s * (hz - Bar * 0.5f);
-                gold.AppendFrom(new CylinderMesh { TopRadius = boss, BottomRadius = boss, Height = bossDeep, RadialSegments = 20, Rings = 1 }, 0, new Transform3D(Basis.Identity, new Vector3(x, 0f, z)));
-                Dome(trim, 0.46f, 0.3f, x, bossDeep * 0.5f, z);                                   // the corners' bosses, a dome on each
-            }
-        }
-        _mesh = gold.Commit(); trim.Commit(_mesh);
-        Color g = Boss.PaintingGold, tr = Boss.PaintingTrim;
-        _mesh.SurfaceSetMaterial(0, new StandardMaterial3D { AlbedoColor = g, Metallic = 0.4f, Roughness = 0.36f, MetallicSpecular = 0.7f, EmissionEnabled = true, Emission = g, EmissionEnergyMultiplier = 0.4f, RimEnabled = true, Rim = 0.5f, RimTint = 0.35f });
-        _mesh.SurfaceSetMaterial(1, new StandardMaterial3D { AlbedoColor = tr, Metallic = 0.4f, Roughness = 0.28f, MetallicSpecular = 0.8f, EmissionEnabled = true, Emission = tr, EmissionEnergyMultiplier = 0.55f, RimEnabled = true, Rim = 0.6f, RimTint = 0.3f });
+        _mesh = SmsPaintingFrame.BuildGold(Long, Short);
+        _goldMat = SmsPaintingFrame.MakeGold(Long, Short, Boss.PaintingGold, Boss.PaintingTrim, Boss.PaintingCanvasColor, Boss.PaintingCarving, Boss.PaintingSheen);
+        _glowMat = Boss.PaintingFrameGlow > 0.01f ? SmsPaintingFrame.MakeGlow(Long, Short, GlowReach, Boss.PaintingTrim, Boss.PaintingCanvasColor, Boss.PaintingFrameGlow) : null;
     }
-    /// <summary>A frame made: the gold, and the picture -- lying at the back of the frame, as a picture does (so, the frame flat on the floor,
-    /// just over it), seen from both sides. It throws no shadow: the light is low, and its shadow lay well to one side of where it was going
-    /// to land -- the rectangle lit on the floor is the one thing that says where.</summary>
+    private float GlowReach => Mathf.Clamp(Boss.PaintingGlowReach, 0.3f, 4f);
+    /// <summary>A frame made: the gold, the picture lying at its back (seen from both sides) and the glow round it. It throws no shadow: the
+    /// light is low, and its shadow lay well to one side of where it was going to land -- the rectangle lit on the floor is the one thing
+    /// that says where.</summary>
     private Node3D MakeFrame(out ShaderMaterial canvas)
     {
-        var root = new Node3D { TopLevel = true, Visible = false };
-        FxParent.AddChild(root);
-        root.AddChild(new MeshInstance3D { Name = "Gold", Mesh = _mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-        Vector2 size = new(Long - 2f * Bar + 0.06f, Short - 2f * Bar + 0.06f);
-        var picture = new MeshInstance3D { Name = "Picture", Mesh = new QuadMesh { Size = size, Orientation = PlaneMesh.OrientationEnum.Y }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-        canvas = null;
-        Color tint = Boss.PaintingCanvasColor;
-        if (_canvasShader != null)
+        var root = new SmsPaintingFrame
         {
-            canvas = new ShaderMaterial { Shader = _canvasShader };
-            canvas.SetShaderParameter("noise_tex", _noise); canvas.SetShaderParameter("tint", new Vector3(tint.R, tint.G, tint.B)); canvas.SetShaderParameter("size_m", size);
-            canvas.SetShaderParameter("glow", Mathf.Max(0.1f, Boss.PaintingCanvasGlow)); canvas.SetShaderParameter("flash", 0f);
-            picture.MaterialOverride = canvas;
-        }
-        else picture.MaterialOverride = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled, AlbedoColor = tint };
-        root.AddChild(picture);
-        picture.Position = new Vector3(0f, -Deep * 0.5f + 0.06f, 0f);
+            TopLevel = true, Visible = false, Long = Long, Short = Short, Gold = Boss.PaintingGold, Trim = Boss.PaintingTrim, CanvasTint = Boss.PaintingCanvasColor,
+            CanvasGlow = Boss.PaintingCanvasGlow, Glow = _glowMat != null ? Boss.PaintingFrameGlow : 0f, GlowReach = GlowReach, GoldMesh = _mesh, GoldMaterial = _goldMat, GlowMaterial = _glowMat,
+        };
+        FxParent.AddChild(root);
+        root.Build();
+        canvas = root.Canvas;
         return root;
     }
     /// <summary>One of them brings a frame out: it pops in beside him, standing on end, its face the way he looks.</summary>
@@ -361,6 +322,7 @@ public partial class SmsUltimatePainting : SmsUltimate
         f.State = 1; f.T = 0f; f.Fall = fall; f.Centre = aim; f.Along = along; f.Layer = layer; f.Released = false;
         f.Mark = SmsFloorMark.Rect(FxParent, aim, Short, Long, MathF.Atan2(along.X, along.Z), Boss.PaintingMarkColor, "PaintingMark");
         f.Mark.Param("fill", 0.1f); f.Mark.Param("edge", 1f); f.Mark.Param("edge_m", 0.45f);
+        f.Mark.Param("frame_m", Bar);                                    // (326: the rectangle is drawn as the frame's own outline -- its bars, its corner blocks)
         if (!b.UltStretch(Clip, last ? "last" : "up", last ? "" : "back", last ? LastCastSeconds : CastSeconds)) b.UltClip(WaitClip);
         if (last) _toWait[i] = Time + LastCastSeconds;
         if (Debug) GD.Print($"[SMS ultimate] {Name}: {b.Name} CASTS frame {f.Id} at {Time:F2} s -- its rectangle {Flat(aim, mp):F1} m from Mario (he runs {speed:F1} m/s), lands in {fall:F2} s{(layer > 0 ? $", over {layer} other(s)" : "")}; it has {Flat(aim, b.GlobalPosition):F0} m to fly");

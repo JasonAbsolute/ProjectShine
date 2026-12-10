@@ -797,6 +797,11 @@ public partial class SmsKingBooRematch : Node3D
     [Export(PropertyHint.Range, "1,3,1")] public int UltimatesPerFight = 1;
     /// <summary>All three crowns flare this colour as the ultimate begins (no other attack's: green).</summary>
     [Export] public Color UltimateCrownColor = new Color(0.4f, 1f, 0.35f);
+    /// <summary>326 (Jaysonn: "can you make sure all the graphics your making with the attacks look good? ... giving a little glow maybe?"):
+    /// the LIGHT ON THE FLOOR that shows where a special attack will hit -- the big one's disc, the painting's rectangle, the giant's strips,
+    /// the stomp's circles, the wall's lane, the bolts' rings. Its edge was a flat band; it is a hot line right on the edge now, with its glow
+    /// dying away inward (the same shape, the same place, the same timing). 1 = that; 0 = the flat band it was; between = between.</summary>
+    [Export(PropertyHint.Range, "0,1,0.05")] public float UltimateMarkGlow = 1f;
     /// <summary>FOR TRYING IT: the fight starts in the final phase -- his hit points down to UltimateFromHp, both fakes out, the final sky -- with no slot
     /// machine opener, and the ultimate is his first move. Leave it off to play the fight.</summary>
     [Export] public bool UltimateTest = false;
@@ -1061,13 +1066,23 @@ public partial class SmsKingBooRematch : Node3D
     [Export(PropertyHint.Range, "0,1,0.05")] public float PaintingLead = 0.65f;
     [Export(PropertyHint.Range, "0,1,0.05")] public float PaintingGrace = 0.3f;
     [Export] public float PaintingDropHeight = 10f, PaintingSlamSeconds = 0.2f;
-    /// <summary>Its look: the frame's gold and the brighter gold of its trim; the colour of the picture in it (the portraits' purple fire) and
+    /// <summary>Its look: the frame's gold and the brighter gold of its lights; the colour of the picture in it (the portraits' purple fire) and
     /// how bright that is; the colour of the rectangle lit on the floor; how hard the camera shakes as one lands (0 = not at all); and how
     /// much dust a landing throws out from under the frame -- puffs to a spot, six spots round it (0 = none).</summary>
     [Export] public Color PaintingGold = new Color(0.95f, 0.66f, 0.16f);
     [Export] public Color PaintingTrim = new Color(1f, 0.86f, 0.42f);
     [Export] public Color PaintingCanvasColor = new Color(0.5f, 0.14f, 0.82f);
     [Export(PropertyHint.Range, "0.2,2,0.05")] public float PaintingCanvasGlow = 1f;
+    /// <summary>326 (Jaysonn: "can you make sure all the graphics your making with the attacks look good? Like making sure the painting frame
+    /// has nice graphics on it? Like the oriole graphics giving a little glow maybe?"): the frame is a gilded picture frame (SmsPaintingFrame)
+    /// -- a moulding with a rope edge, eggs and darts along its broad band and a row of pearls, a rosette at each corner with leaves running
+    /// out along the bars, a crest at the middle of each bar. PaintingCarving: how deep the carving on its bars reads (0 = smooth gold; 1 =
+    /// as made). PaintingSheen: how bright the glint that crosses the gold every few seconds is (0 = none). PaintingFrameGlow: how bright
+    /// the soft glow round its outside is (0 = none), and PaintingGlowReach: how far out from the frame's edge that goes, metres.</summary>
+    [Export(PropertyHint.Range, "0,2,0.05")] public float PaintingCarving = 1f;
+    [Export(PropertyHint.Range, "0,3,0.05")] public float PaintingSheen = 1f;
+    [Export(PropertyHint.Range, "0,3,0.05")] public float PaintingFrameGlow = 1f;
+    [Export(PropertyHint.Range, "0.3,4,0.1")] public float PaintingGlowReach = 1.3f;
     [Export] public Color PaintingMarkColor = new Color(1f, 0.7f, 0.18f, 0.85f);
     [Export(PropertyHint.Range, "0,1,0.05")] public float PaintingShake = 0.3f;
     [Export(PropertyHint.Range, "0,12,1")] public int PaintingDustPuffs = 4;

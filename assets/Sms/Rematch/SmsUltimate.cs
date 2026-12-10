@@ -90,6 +90,7 @@ public abstract partial class SmsUltimate : Node
                 _insetR = Mathf.Max(_insetR, hi);
             }
         SmsFloorMark.ReadFloor(_centre, _stoneR, _floorY, _insetR, drop);
+        SmsFloorMark.EdgeGlow = boss.UltimateMarkGlow;
         FieldFaded = SmsRematchField.Fade(mario, Name, Debug); FieldFadedNote = SmsRematchField.LastNote;
         foreach (var b in _all) b.UltBegin(this);
         Running = true; Time = 0f; Stage = 0; StageTime = 0f;
@@ -226,6 +227,9 @@ public partial class SmsFloorMark : MeshInstance3D
     {
         StoneCentre = stoneCentre; StoneRadius = stoneRadius; FloorY = floorY; InsetRadius = insetDrop > 0.005f ? insetRadius : 0f; InsetDrop = insetDrop > 0.005f ? insetDrop : 0f;
     }
+    /// <summary>326: how much every mark's edge line GLOWS (the boss's UltimateMarkGlow, read as an ultimate begins): 0 = the flat band it was;
+    /// 1 = a hot line right on the edge with its glow dying away inward.</summary>
+    public static float EdgeGlow { get; set; } = 1f;
     /// <summary>A floor point at the height a mark lies at.</summary>
     private static Vector3 OnFloor(Vector3 p) => float.IsNaN(FloorY) ? p + Vector3.Up * Lift : new Vector3(p.X, FloorY + Lift, p.Z);
 
@@ -239,6 +243,7 @@ public partial class SmsFloorMark : MeshInstance3D
         {
             m._mat = new ShaderMaterial { Shader = shader, RenderPriority = 2 };
             m._mat.SetShaderParameter("color", color); m._mat.SetShaderParameter("shape", shape); m._mat.SetShaderParameter("size_m", size); m._mat.SetShaderParameter("alpha", 0f);
+            m._mat.SetShaderParameter("glow", Mathf.Clamp(EdgeGlow, 0f, 1f));
             if (StoneRadius > 1f)
             {
                 m._mat.SetShaderParameter("stone_centre", StoneCentre); m._mat.SetShaderParameter("stone_radius", StoneRadius);
