@@ -2706,3 +2706,12 @@ for the slam ones" / "also the tounge attack needs sounds"
   Commits: `11e3321` SMS 329 (code) and its log commit with this file.
   To try: PRESS BUILD first (C# changed). Knobs on King Boo: `GiantReach`, `GiantTongueLong`, `GiantWindSeconds`, `GiantLiftSeconds`,
   `GiantSoundWide`, `GiantWindSe`, `GiantSlapSe`, `GiantWindDb`, `GiantSlapDb`.
+
+SMS 330 (same branch; 2026-12-09, pushed by Kiro): the painting trap, Mario stuck in the picture, then shattered. Jaysonn: "also the
+tounge attack needs sounds same with the painting. and also lets make the painting one alittle more fun where if you get hit mario get
+stuck in the painting the boos laugh and throw it at the ground shattering it and then mario takes damage"
+  Changed: a frame landing on Mario holds him in the picture; it stands up facing the camera, they laugh, its King Boo throws it down
+  and it shatters, and only then is he hurt, once. The painting's sounds now play at their own level (distance had faded them out).
+  Commits: `66e0966` SMS 330 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). Knobs on King Boo: `PaintingTrap`, `PaintingTrapSize`, `PaintingTrapRiseSeconds`,
+  `PaintingTrapHoldSeconds`, `PaintingTrapThrowSeconds`, `PaintingShards`, `PaintingShatterSe`, `PaintingShatterDb`, `PaintingSoundWide`.
