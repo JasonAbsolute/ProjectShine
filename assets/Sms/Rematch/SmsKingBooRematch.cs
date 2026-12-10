@@ -94,6 +94,9 @@ using System.Linq;
 /// the hit that leaves him UltimateForceAtHp. He begins it (BeginUltimate) and a node of its own runs it (<see cref="SmsUltimate"/>; the kinds:
 /// <see cref="SmsUltimateBigOne"/>, 315's <see cref="SmsUltimateGiant"/>, 322's <see cref="SmsUltimatePainting"/>) through the Ult hooks here, as the split's cutscene runs through its own; his phase through it is Ultimate. UltimateTest
 /// starts a fight in the final phase with the ultimate his first move. Signals UltimateStarted(kind), UltimateEnded(aborted).
+/// 331 (Jaysonn: "what about an ult for just the solo phase? after the seocnd hit he does an ultimate attack" ... "i kinda like the boo snake lets make
+/// it and see how it feels"): PHASE 1 has a special of its own too, once a fight, straight out of the tumble of the hit that leaves him SoloAtHp:
+/// THE BOO SNAKE (<see cref="SmsUltimateSnake"/>; SoloOn, SoloAtHp, SoloTest and the Snake knobs) -- he alone, run by the same node and hooks.
 /// </summary>
 public partial class SmsKingBooRematch : Node3D
 {
@@ -771,6 +774,74 @@ public partial class SmsKingBooRematch : Node3D
     /// Bolts; the ultimate: BigOne, Painting, Giant).</summary>
     [Export] public string ShowcaseOrder = "Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle";
     [Export] public string ShowcaseSpecials = "Stomp, Wall, Bolts, BigOne, Painting, Giant";
+    [ExportGroup("The SOLO (331): phase 1's BOO SNAKE")]
+    /// <summary>331 (Jaysonn: "what about an ult for just the solo phase? after the seocnd hit he does an ultimate attack"; of the ideas put to
+    /// him: "i kinda like the boo snake lets make it and see how it feels"): in PHASE 1 -- he is alone, no fake out yet -- King Boo does one big
+    /// attack of his own, once a fight: THE BOO SNAKE. It begins straight out of the tumble of the hit that leaves him SoloAtHp hit points
+    /// (7 = after his second hit; 0 = never). Off = never. It belongs to phase 1: keep SoloAtHp over the hit points at which his first fake
+    /// splits off (9 hit points, a fake every 3 hits: 6) -- at that or under, the snake never comes. It is run by the same node as the duo
+    /// and the ultimate (SmsUltimate; its kind is SmsUltimateSnake), so the Bomb Boo supply keeps away through it as through those.</summary>
+    [Export] public bool SoloOn = true;
+    [Export(PropertyHint.Range, "0,12,1")] public int SoloAtHp = 7;
+    /// <summary>FOR TRYING IT: the fight starts as ever -- all his hit points, nobody split off -- but with no slot machine opener, and the Boo
+    /// Snake is his first move. Leave it off to play the fight. (UltimateTest or DuoTest, ticked as well, wins.)</summary>
+    [Export] public bool SoloTest = false;
+    /// <summary>THE SNAKE. The gather (SnakeGatherSeconds): he laughs, vanishes, and comes back beyond the arena's far edge as the camera sees
+    /// it (SnakeBeyondEdge metres out from the edge, SnakeHangHeight over the floor's level), rearing back. Then for SnakeSeconds a LINE OF
+    /// BOOS pours out of his mouth, arcs over the arena (SnakeArcHeight: how high) and comes down on the spot Mario stood on as it began --
+    /// and from there it FOLLOWS THE EXACT PATH MARIO RAN, its head SnakeDelay seconds behind him (SnakeDelayEnd by the end: it closes up;
+    /// smaller = harder). Stand still that long and the head is on him. The line keeps growing as long as Boos are left to come out
+    /// (SnakeBoos of them, SnakeSpacing metres apart: 40 at 2 m = a line 78 m long), so the floor fills with the road he ran. Touching a
+    /// Boo hurts: do not cross your own trail -- or JUMP it (a Boo is 2 m to its top). After it he comes back over the arena
+    /// (SnakeReturnRadius metres from its middle), laughs (SnakeAfterSeconds) and goes back to his wait. He cannot be hit through it.</summary>
+    [Export] public float SnakeGatherSeconds = 1.5f, SnakeSeconds = 12f, SnakeAfterSeconds = 1f, SnakeReturnRadius = 16f;
+    [Export(PropertyHint.Range, "0.5,3,0.05")] public float SnakeDelay = 1.4f;
+    [Export(PropertyHint.Range, "0.5,3,0.05")] public float SnakeDelayEnd = 0.9f;
+    [Export(PropertyHint.Range, "8,80,1")] public int SnakeBoos = 40;
+    [Export(PropertyHint.Range, "1.2,4,0.1")] public float SnakeSpacing = 2f;
+    /// <summary>A hit ENDS it (on): the Boo that touches Mario is the last -- they laugh and the whole line pops away, so the snake costs one
+    /// hit at the most. Off: the line runs on to its time (it cannot hit again for SnakeHitGrace seconds).</summary>
+    [Export] public bool SnakeEndsOnHit = true;
+    [Export] public float SnakeHitGrace = 2.5f;
+    /// <summary>The Boos: their size (x the hotel Boo's own 1.4 m: 1.25 = 1.75 m across, 2 m to its top -- the Double Stomp's ring's), how
+    /// far over the floor their undersides ride (metres: small, so there is no way under), and how much of a Boo hits (0.85: a little inside
+    /// its body, and its top lower by as much -- a touch that looks like a miss is a miss).</summary>
+    [Export(PropertyHint.Range, "0.5,2.5,0.05")] public float SnakeBooScale = 1.25f;
+    [Export] public float SnakeBooFloorGap = 0.2f;
+    [Export(PropertyHint.Range, "0.5,1.2,0.05")] public float SnakeBooHitK = 0.85f;
+    /// <summary>The FENCES (off = none): without them one big lap of the arena beats the snake. Every SnakeFenceEvery seconds (the first
+    /// SnakeFenceFirst seconds in) a ROW of SnakeFenceBoos Boos breaks off in the air and drops shoulder to shoulder ACROSS THE WAY MARIO
+    /// IS RUNNING, on a strip lit on the floor ahead of him SnakeFenceTell seconds before they are down -- where his run will have him
+    /// SnakeFenceAhead seconds after that (smaller = it comes down closer in front of him = harder). Jump it or go round. It sits there
+    /// SnakeFenceSit seconds and pops. The strip is exactly as wide as the Boos hit. None is dropped while he is hardly moving.</summary>
+    [Export] public bool SnakeFences = true;
+    [Export(PropertyHint.Range, "1,9,1")] public int SnakeFenceBoos = 5;
+    [Export] public float SnakeFenceFirst = 3f, SnakeFenceEvery = 2.6f, SnakeFenceTell = 0.9f, SnakeFenceAhead = 0.35f, SnakeFenceSit = 2.5f;
+    /// <summary>The look: SnakeTrail -- glowing dots on the floor along the road Mario ran, between him and the line's head: where the Boos
+    /// are about to go (off = none). SnakeColor: the dots', the circles' and his crown's colour through it. Where he hangs through it (see
+    /// above), and how high the line arcs over the arena on its way down from his mouth.</summary>
+    [Export] public bool SnakeTrail = true;
+    [Export] public Color SnakeColor = new Color(0.62f, 0.82f, 1f);
+    [Export(PropertyHint.Range, "11.5,18,0.5")] public float SnakeBeyondEdge = 12f;
+    [Export(PropertyHint.Range, "0,12,0.5")] public float SnakeHangHeight = 1.5f;
+    [Export(PropertyHint.Range, "2,16,0.5")] public float SnakeArcHeight = 7f;
+    /// <summary>He KEEPS TO THE FAR SIDE (on): as the camera turns with Mario he glides round the arena, beyond its edge, to stay where
+    /// the camera is looking -- in the picture, never beside the camera or between it and Mario. SnakeFarSideRate: how fast he may go
+    /// round, in degrees of the arena a second (Mario's own lap near the edge turns the camera about 40). Off: he stays on the spot he
+    /// came in on.</summary>
+    [Export] public bool SnakeFarSide = true;
+    [Export(PropertyHint.Range, "10,240,5")] public float SnakeFarSideRate = 120f;
+    /// <summary>A Boo IN THE AIR cannot hurt, and looks it: on its way from his mouth -- the line's over the arena, a fence's to its strip
+    /// -- it is a see-through ghost, this solid (0.45 = under half; 1 = as solid as one on the floor), and turns solid as it lands.</summary>
+    [Export(PropertyHint.Range, "0.15,1,0.05")] public float SnakeAirOpacity = 0.45f;
+    /// <summary>His own clip through it (he holds its thrust, mouth open, while the Boos come out). The sounds: the line setting out, a Boo
+    /// leaving his mouth (one in three is heard), the head or a fence coming down, Boos popping away -- and their level. SnakeSoundWide: he
+    /// hangs beyond the far rim, about 80 m from the camera, where the game's distance rule fades a sound to nothing: on, they are heard
+    /// all over the arena at their own level.</summary>
+    [Export] public string SnakeOwnClip = "btelesa_boo_spit";
+    [Export] public string SnakeStartSe = "MSD_SE_BS_BSPAKU_FLY_NVOICE", SnakeBooSe = "MSD_SE_EN_TELESA_APPEAR", SnakeFenceSe = "BOOLOSSUS_PON", SnakePopSe = "MSD_SE_EN_TELESA_DISAPPEAR";
+    [Export(PropertyHint.Range, "-12,12,0.5")] public float SnakeDb = 0f;
+    [Export] public bool SnakeSoundWide = true;
     [ExportGroup("The ULTIMATE (313): the final phase's all-three attack")]
     /// <summary>313 (Jaysonn: "an desperatio attack in the final phase would be very cool as a all three cordinated attack ... an ultimate attack for the final
     /// phase. that happens rarely but is triggered before the final hit if it hasent happened yet"; then, of the concepts put to him, "can you make all three?"):
@@ -1308,7 +1379,7 @@ public partial class SmsKingBooRematch : Node3D
     public SmsSlotThrow SlotThrow => _slotThrow != null && IsInstanceValid(_slotThrow) ? _slotThrow : null;
     public bool SlotHeld => SlotThrow != null && _slotThrow.IsHeld;
     public int SlotStage => State == Phase.SlotThrow ? _slotStage : -1;
-    public bool SlotFirstDue => !IsCopy && SlotThrowOn && SlotThrowFirst && SlotThrows == 0 && (SlotThrowAfterMiss || !FightAfterMiss) && !UltimateTest && !DuoTest;   // (313, 317: no opener in the ultimate's test fight, nor in the duo's)
+    public bool SlotFirstDue => !IsCopy && SlotThrowOn && SlotThrowFirst && SlotThrows == 0 && (SlotThrowAfterMiss || !FightAfterMiss) && !UltimateTest && !DuoTest && !SoloTest;   // (313, 317, 331: no opener in the ultimate's test fight, nor in the duo's or the solo's)
     /// <summary>285b: the fight restarted after Mario's death (the intro reads GameData.CameFromMiss and sets this before his spawn): no card, no cutscene, no
     /// slot machine opener unless SlotThrowAfterMiss (Jaysonn: after a death "it spawns in weird and looks unnatural").</summary>
     public bool FightAfterMiss { get; set; }
@@ -2531,6 +2602,7 @@ public partial class SmsKingBooRematch : Node3D
                 }
                 if (UltimateReady && (Hp <= UltimateForceAtHp || (ShowcaseFight && !splitNow)) && BeginUltimate()) return;                            // 313: down to the hit points the ultimate is forced at and it has not been seen: it begins straight out of this tumble
                 if (DuoReady && (Hp <= DuoForceAtHp || (ShowcaseFight && !splitNow)) && BeginUltimate(duo: true)) return;   // (319: in the showcase the hit's special begins straight out of its tumble, as the forced one does)                             // 317: the same for phase 2's duo
+                if (SoloReady && SoloDue && BeginUltimate(solo: true)) return;                                         // 331: phase 1's Boo Snake, straight out of the tumble of the hit that leaves him SoloAtHp
                 if (TeleportAfterHit)                                                                               // 178: the "reset" -- away to another spot, a full gap there
                 {
                     _afterHit = true; _moveIsLick = false; _moveIsRing = false; State = Phase.Vanish; _fadeT = 0f; MovesMade++;
@@ -2843,32 +2915,43 @@ public partial class SmsKingBooRematch : Node3D
     public bool LastUltimateDuo { get; private set; }
     public bool DuoReady => !IsCopy && DuoOn && AttacksOn && Hp > UltimateFromHp && Hp <= DuoFromHp && CopiesAlive >= 1 && (ShowcaseFight ? _showSpecialDue : DuosMade < DuosPerFight) && UltimateNow == null;
     private bool _duoTestDue;
+    /// <summary>331, for the drives: how many solo specials (the Boo Snake) this fight has seen, whether the last special begun was one, and
+    /// whether one may begin now -- PHASE 1 alone: no fake has ever split off this fight and none is about to (a King Boo left alone
+    /// again later, his fakes popped, is not in phase 1).</summary>
+    public int SolosMade { get; private set; }
+    public bool LastUltimateSolo { get; private set; }
+    public bool SoloReady => !IsCopy && SoloOn && AttacksOn && Hp > 0 && CopiesMade == 0 && !_copyPending && SolosMade < 1 && UltimateNow == null;
+    private bool SoloDue => _soloTestDue || (SoloAtHp > 0 && Hp <= SoloAtHp);
+    private bool _soloTestDue;
     /// <summary>320: every kind of special there is, the ultimate's and the duo's together (the knobs UltimateKind and DuoKind each offer their
     /// own). 317b: the kinds the ultimate has, and the duo's -- no giant (one fake flown into him would make little of him); 320: the bolts,
-    /// which are the duo's alone.</summary>
-    public enum SpecialKinds { None, BigOne, Giant, Bolts, Wall, Painting, Stomp }
+    /// which are the duo's alone. 331: the snake, which is phase 1's alone (he does it by himself).</summary>
+    public enum SpecialKinds { None, BigOne, Giant, Bolts, Wall, Painting, Stomp, Snake }
     private static readonly SpecialKinds[] UltimateKindsAll = { SpecialKinds.BigOne, SpecialKinds.Painting, SpecialKinds.Giant };   // (322: the painting trap has the dash's place)
     private static readonly SpecialKinds[] DuoKindsAll = { SpecialKinds.Stomp, SpecialKinds.Wall, SpecialKinds.Bolts };   // (321: the wall of Boos has the dash's place; 324: the double stomp has the big one's)
     /// <summary>The ultimate begins -- or (317, `duo`) phase 2's duo: its node made (the kind picked: Random = one of those there are) and begun -- it
     /// takes him and every fake out of whatever they were doing. False = it could not begin (no Mario): the move goes on as any other.</summary>
-    private bool BeginUltimate(bool duo = false)
+    private bool BeginUltimate(bool duo = false, bool solo = false)
     {
         var m = M(); if (m == null || GetParent() == null || IsCopy) return false;
+        if (solo) duo = false;                                                                                           // (331: phase 1's own -- he does it alone)
         // (317b: the duo has kinds of its own -- the giant is not one of them; a kind that is not this one's is picked afresh, as Random is)
         var mine = duo ? DuoKindsAll : UltimateKindsAll;
         SpecialKinds kind = duo
             ? DuoKind switch { DuoKinds.Stomp => SpecialKinds.Stomp, DuoKinds.Wall => SpecialKinds.Wall, DuoKinds.Bolts => SpecialKinds.Bolts, _ => SpecialKinds.None }
             : UltimateKind switch { UltimateKinds.BigOne => SpecialKinds.BigOne, UltimateKinds.Painting => SpecialKinds.Painting, UltimateKinds.Giant => SpecialKinds.Giant, _ => SpecialKinds.None };
-        if (ShowcaseFight) kind = ShowcaseKind(duo ? DuosMade : UltimatesMade, duo);                                    // 319: the showcase goes through the kinds in its own order, one a hit
+        if (solo) kind = SpecialKinds.Snake;                                                                             // 331: phase 1 has the one kind
+        else if (ShowcaseFight) kind = ShowcaseKind(duo ? DuosMade : UltimatesMade, duo);                               // 319: the showcase goes through the kinds in its own order, one a hit
         else if (Array.IndexOf(mine, kind) < 0) kind = mine[_rng.Next(mine.Length)];
-        SmsUltimate u = kind switch { SpecialKinds.Giant => new SmsUltimateGiant(), SpecialKinds.Bolts => new SmsUltimateBolts(), SpecialKinds.Wall => new SmsUltimateWall(), SpecialKinds.Painting => new SmsUltimatePainting(), SpecialKinds.Stomp => new SmsUltimateStomp(), _ => new SmsUltimateBigOne() };
-        u.Name = duo ? $"Duo{DuosMade + 1}{kind}" : $"Ultimate{UltimatesMade + 1}{kind}";
+        SmsUltimate u = kind switch { SpecialKinds.Giant => new SmsUltimateGiant(), SpecialKinds.Bolts => new SmsUltimateBolts(), SpecialKinds.Wall => new SmsUltimateWall(), SpecialKinds.Painting => new SmsUltimatePainting(), SpecialKinds.Stomp => new SmsUltimateStomp(), SpecialKinds.Snake => new SmsUltimateSnake(), _ => new SmsUltimateBigOne() };
+        u.Name = solo ? $"Solo{SolosMade + 1}{kind}" : duo ? $"Duo{DuosMade + 1}{kind}" : $"Ultimate{UltimatesMade + 1}{kind}";
         u.IsDuo = duo;
         (GetTree().CurrentScene ?? GetParent()).AddChild(u);
-        _ult = u; MovesMade++; LastMove = Move.Ultimate; LastUltimate = kind; LastUltimateDuo = duo;
-        if (duo) { DuosMade++; _duoTestDue = false; } else { UltimatesMade++; _ultTestDue = false; }
-        _showSpecialDue = false; _showNow = Move.None;                                                                    // 319: the hit's special is paid; no attack of his own is under way
-        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: {(duo ? "THE DUO" : "THE ULTIMATE")} ({kind}; {Hp} hit point(s) left, {CopiesAlive} fake(s) out; {(duo ? $"{DuosMade} of {DuosPerFight}" : $"{UltimatesMade} of {UltimatesPerFight}")} this fight)");
+        _ult = u; MovesMade++; LastMove = Move.Ultimate; LastUltimate = kind; LastUltimateDuo = duo; LastUltimateSolo = solo;
+        if (solo) { SolosMade++; _soloTestDue = false; } else if (duo) { DuosMade++; _duoTestDue = false; } else { UltimatesMade++; _ultTestDue = false; }
+        if (!solo) _showSpecialDue = false;                                                                               // 319: the hit's special is paid (331: the solo is no hit's due in the showcase: it comes by the fight's own rule)
+        _showNow = Move.None;                                                                                             // (no attack of his own is under way)
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: move {MovesMade}: {(solo ? "THE SOLO" : duo ? "THE DUO" : "THE ULTIMATE")} ({kind}; {Hp} hit point(s) left, {CopiesAlive} fake(s) out; {(solo ? $"{SolosMade} of 1" : duo ? $"{DuosMade} of {DuosPerFight}" : $"{UltimatesMade} of {UltimatesPerFight}")} this fight)");
         u.Begin(this, m);
         EmitSignal(SignalName.UltimateStarted, (int)kind);
         return true;
@@ -2894,6 +2977,13 @@ public partial class SmsKingBooRematch : Node3D
     /// the ultimate due as his first move.</summary>
     private void UltimateTestSetup()
     {
+        // 331, SoloTest: the fight as it starts (all his hit points, nobody split off), the Boo Snake due as his first move
+        if (SoloTest && !UltimateTest && !DuoTest && !IsCopy && SoloOn)
+        {
+            _soloTestDue = true;
+            if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: SoloTest -- the fight starts in phase 1: {Hp} hit point(s), {CopiesAlive} fake(s) out, the Boo Snake his first move");
+            return;
+        }
         // 317, DuoTest: his hit points down to phase 2's, his first fake made (no cutscene), and the duo due as his first move
         if (DuoTest && !UltimateTest && !IsCopy && DuoOn)
         {
@@ -3218,6 +3308,8 @@ public partial class SmsKingBooRematch : Node3D
         if (!lick.HasValue && UltimateReady && (_ultTestDue || ShowcaseFight || Hp <= UltimateForceAtHp || _rng.NextDouble() < UltimateChance) && BeginUltimate()) return;
         // 317: THE DUO -- in phase 2, once a fight, by the same rule: by chance each move, and for certain at the hit points it is forced at (or in its test fight)
         if (!lick.HasValue && DuoReady && (_duoTestDue || ShowcaseFight || Hp <= DuoForceAtHp || _rng.NextDouble() < DuoChance) && BeginUltimate(duo: true)) return;
+        // 331: THE SOLO -- phase 1's Boo Snake, once a fight: owed from the hit that leaves him SoloAtHp (it begins out of that hit's tumble; here if it could not), or in its test fight
+        if (!lick.HasValue && SoloReady && SoloDue && BeginUltimate(solo: true)) return;
         Move pick = lick.HasValue ? (lick.Value ? Move.Lick : Move.Hop) : PickMove();
         if (!lick.HasValue && SlotFirstDue) pick = Move.SlotThrow;                                                        // 285: his first move, every fight
         if (pick == Move.Volley && VolleyRing && !IsCopy && !MiddleFree())                                                // 311: the ring is made over the middle -- a copy busy there: another move this time
