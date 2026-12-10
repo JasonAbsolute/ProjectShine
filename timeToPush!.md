@@ -2295,7 +2295,7 @@ tools/anim/fluddtaken_curves.py. Still open: the seagulls (not yet, per Jaysonn)
   SnatchDelay; Mario's clip is ma_fludd_taken in his AnimationPlayer (scrub it in the Animation panel).
   The PC (192.168.1.222) is on feature/petey-268 (last pulled at `685f079`; pull to `8e16abe` + this file's commit): F6 the four scenes above, then the rematch for 285 / 285b / 285c / 285d / 287 and its intro + win for 292, then either casino for 286 and 291, then CharacterSelect.tscn for 288 and the colours for 289, and FLUDD's pot for 290 / 290b.
 
-### #22 -- queued 2026-12-04 17:05 PST, 294 added 2026-12-04 18:20 PST, 295 added 2026-12-04 22:30 PST, 296 added 2026-12-05 01:30 PST, 297 added 2026-12-05 03:50 PST, 298 added 2026-12-05 05:25 PST, 299 added 2026-12-06 02:55 PST, 300 to 306 added 2026-12-06 12:55 PST, 307 and 308 added 2026-12-06 21:45 PST, 309 added 2026-12-06 22:30 PST, 310 added 2026-12-06 23:45 PST, 311 added 2026-12-07 02:55 PST, 312 added 2026-12-07 19:40 PST, 312b (312 taken out again) added 2026-12-07 20:35 PST, 313 added 2026-12-08 00:15 PST, 314 added 2026-12-08 01:30 PST, 315 added 2026-12-08 12:10 PST, 316 added 2026-12-08 14:50 PST, 317 added 2026-12-08 18:25 PST, 318 added 2026-12-08 19:40 PST, 314b added 2026-12-08 20:45 PST (Kiro; pushed by Kiro 2026-12-04 at his word "pc is on you can push it to the pc", 296 on 2026-12-05 at "can you push it to the pc?", 297 and 298 the same day as this branch's routine, 299 on 2026-12-06 after he played it on the Mac: "ok amazing attack looks great", 300 to 306 the same day at "do them all and then i can judge theme", 307 and 308 that evening as he played them on the PC, 309 the same evening at "lets see the chomp", 310 that night at "lets try the jolt one", 311 after it at "king boo teleports to the middle that spits 6 of them out around him", 312 that night at "i llike the inhale but i think it shouldnt hurt him but lead into the lasso attack", 312b later that night at "not the biggest fan of the lasso attack. and inhale. lets remove it", 313 right after at "can you make all three?", 314 and 315 after it at "lets make the other ones in one go. just finish them!", 316 at "Go with feed it", 317 with it at "we should also make attacks like this for phase 2 that invloce just the 2. the real and the fake", 318 that evening at "can you go and modify the water tank on fludd? i think its alittle too shiny water", 314b after it at "for the ultimates can we have the slide attack telligrpah only be a few short burst? its kinda easy to dodge and should be more sudden") -- PUSH ONLY for now (SMS 293 + 294 + 295 + 296 + 297 + 298 + 299 + 300 to 306 + 307 + 308 + 309 + 310 + 311 + 312 + 312b, which takes 312 out again, + 313 + 314 + 315 + 316 + 317 + 318 + 314b) -- the Boos HOLD the FLUDD; Mario's arm; the glide; the early music cues; the snatch's beats and sounds, the thrown landing's thud, the pickup chime; Mario ACTS the snatch (the whole body, in his clip); the look-about and the battle stance as whole-body clips, King Boo up out of the floor on one smooth path; his hands reach for FLUDD, the stance's light bounce, the camera glides to the stand-off; his open hands drawn solid; King Boo swings the slot machine round himself and hurls it; his whole body does each of his other seven attacks; the intro plays on one spot whatever the player does in the fall; the thunder walls as a chomp, the walls his jaws, then as a jolt with his tongue out; his Bomb Boo attack redone as a ring of six, spat all round him from over the arena's middle; in the final phase an ULTIMATE all three do together (the big one, fed a Boo by each of them; the star; the giant); in phase 2 a DUO the two of him do together (each of those three in its form for two); the water in FLUDD's tank less shiny; the star's warning three short flashes, not a lit lane
+### #22 -- queued 2026-12-04 17:05 PST, 294 added 2026-12-04 18:20 PST, 295 added 2026-12-04 22:30 PST, 296 added 2026-12-05 01:30 PST, 297 added 2026-12-05 03:50 PST, 298 added 2026-12-05 05:25 PST, 299 added 2026-12-06 02:55 PST, 300 to 306 added 2026-12-06 12:55 PST, 307 and 308 added 2026-12-06 21:45 PST, 309 added 2026-12-06 22:30 PST, 310 added 2026-12-06 23:45 PST, 311 added 2026-12-07 02:55 PST, 312 added 2026-12-07 19:40 PST, 312b (312 taken out again) added 2026-12-07 20:35 PST, 313 added 2026-12-08 00:15 PST, 314 added 2026-12-08 01:30 PST, 315 added 2026-12-08 12:10 PST, 316 added 2026-12-08 14:50 PST, 317 added 2026-12-08 18:25 PST, 318 added 2026-12-08 19:40 PST, 314b added 2026-12-08 20:45 PST, 315b, 319, 317b, 314c and 320 to 327 added 2026-12-09 21:40 PST in one go (these notes had fallen behind; each pass's own date is on its entry below) (Kiro; pushed by Kiro 2026-12-04 at his word "pc is on you can push it to the pc", 296 on 2026-12-05 at "can you push it to the pc?", 297 and 298 the same day as this branch's routine, 299 on 2026-12-06 after he played it on the Mac: "ok amazing attack looks great", 300 to 306 the same day at "do them all and then i can judge theme", 307 and 308 that evening as he played them on the PC, 309 the same evening at "lets see the chomp", 310 that night at "lets try the jolt one", 311 after it at "king boo teleports to the middle that spits 6 of them out around him", 312 that night at "i llike the inhale but i think it shouldnt hurt him but lead into the lasso attack", 312b later that night at "not the biggest fan of the lasso attack. and inhale. lets remove it", 313 right after at "can you make all three?", 314 and 315 after it at "lets make the other ones in one go. just finish them!", 316 at "Go with feed it", 317 with it at "we should also make attacks like this for phase 2 that invloce just the 2. the real and the fake", 318 that evening at "can you go and modify the water tank on fludd? i think its alittle too shiny water", 314b after it at "for the ultimates can we have the slide attack telligrpah only be a few short burst? its kinda easy to dodge and should be more sudden", 315b to 326 over 2026-12-08 and 2026-12-09 as he asked for each (his words are on the entries below), 327 at "Ok so any clean up you think you gotta do") -- PUSH ONLY for now (SMS 293 + 294 + 295 + 296 + 297 + 298 + 299 + 300 to 306 + 307 + 308 + 309 + 310 + 311 + 312 + 312b, which takes 312 out again, + 313 + 314 + 315 + 316 + 317 + 318 + 314b + 315b + 319 + 317b + 314c + 320 + 321 + 322 + 323 + 324 + 325 + 326 + 327, which takes 314's dash out again) -- the Boos HOLD the FLUDD; Mario's arm; the glide; the early music cues; the snatch's beats and sounds, the thrown landing's thud, the pickup chime; Mario ACTS the snatch (the whole body, in his clip); the look-about and the battle stance as whole-body clips, King Boo up out of the floor on one smooth path; his hands reach for FLUDD, the stance's light bounce, the camera glides to the stand-off; his open hands drawn solid; King Boo swings the slot machine round himself and hurls it; his whole body does each of his other seven attacks; the intro plays on one spot whatever the player does in the fall; the thunder walls as a chomp, the walls his jaws, then as a jolt with his tongue out; his Bomb Boo attack redone as a ring of six, spat all round him from over the arena's middle; in the final phase an ULTIMATE all three do together (the big one, fed a Boo by each of them; the painting trap, with gilded frames; the giant); in phase 2 a DUO the two of him do together (the double stomp with its ring of Boos; the wall of Boos; the bolts); a SHOWCASE switch that shows every attack once for a video; the water in FLUDD's tank less shiny; a glowing edge on every special's floor light. The dash (314's star, with 314b and 314c) was built on this branch and taken out again by 327
 SMS 293 (branch feature/snatch-293, off main at bac45fe): Jaysonn, after playing 292: "the boos flying away with fludd are not looking ike they are
 carryinging him very good or aligned. same with the outro. and marios left arm looks like hes bending it the wrong way. and we need to transition
 alittle better from that scene to the next. since its a bit hard cut? it just seems eraly silent." The pack now HANGS UNDER the Boos from its top:
@@ -2587,3 +2587,95 @@ harder".
   STAR": `StarTellBursts` (flashes, 3; keep it at 3 or fewer), `StarTellBurstSeconds` (how long each lasts), `StarLaneInRam` (the lane's light
   while he rams: 0 dark, 1 lit as before, about 0.3 for a faint one), `StarTells` and `StarFinalTell` (how long the warning lasts). The old look
   is `StarTellBursts` 0 with `StarLaneInRam` 1.
+SMS 315b (same branch; 2026-12-08, pushed by Kiro): the GIANT's tongue comes forward out of his mouth. Jaysonn: "can we make the tounge animation
+look a bit better from it comeing out of his mouth?"
+  Changed: as he rears his tongue up it now leaves his mouth going forward. Before, it stood up across his face and eye. Only the clip
+  `btelesa_giant_tongue` changed (made again from `tools/anim/kbattack_curves.py`); the timing and where the tongue hits are as they were.
+  Commits: `169cbca` SMS 315b (code) and its log commit `8e99d4b`.
+  To try: on King Boo set `UltimateKind` Giant and tick `UltimateTest`.
+SMS 319 (same branch; 2026-12-08, pushed by Kiro): the SHOWCASE, every attack once for a video. Jaysonn: "for the youtube video lets have king boo do
+at least every attack once, so in phase one go thru the normal attacks, phase 2 after every hit do one of the speical attacks and same for phase 3
+so we can see them all".
+  Changed: a switch, `ShowcaseFight`, off by default: with it off the fight is as it was. On, phase 1 runs the slot machine and then each of his
+  attacks once in `ShowcaseOrder`'s order. In phase 2 every hit is followed by one of the duo's attacks, and in the final phase by one of the
+  ultimate's, in `ShowcaseSpecials`' order. An attack that a hit cuts short comes again next.
+  Commits: `96d6c3c` SMS 319 (code) and its log commit `dd6548f`.
+  To try: tick `ShowcaseFight` on King Boo (group "The SHOWCASE (319): every attack once, for a video"). `ShowcaseSpecials` is now
+  "Stomp, Wall, Bolts, BigOne, Painting, Giant".
+SMS 317b (same branch; 2026-12-08, pushed by Kiro): phase 2 no longer does the tongue attack. Jaysonn: "ok lets remove the tounge attack from the
+2nd phase. since adding one boo to king wouldnt make much sense."
+  Changed: the GIANT is the final phase's alone. The knobs `DuoGiantSize` and `DuoGiantSlams` are gone.
+  Commits: `5a854b6` SMS 317b (code); logged with 320 in `48806c2`.
+  To try: nothing to set. Phase 2 never picks the giant.
+SMS 314c (same branch; 2026-12-08, pushed by Kiro): the dash's warning is his slide path shown once, for half a second at most. Jaysonn: "lets make
+the slide attack not flash but just show his slide path for a breif half second at most to make it more reactionarry."
+  Changed: no flashes. His path lit once, steady, for the last half second of the warning, and was dark again as he set off.
+  Commits: `10f997f` SMS 314c (code); logged with 320 in `48806c2`.
+  To try: nothing. The dash was taken out of the fight by 321 and 322, and its code was removed by 327.
+SMS 320 (same branch; 2026-12-09, pushed by Kiro): the BOLTS, phase 2's own attack. Jaysonn: "we need a attack for phase two that only happens in
+phase two instead of the lick attack" and "for the other duo attack we can have one where they charge up lighting bolts and pick 8 rnadom spots on
+the battled field and then strike in those spots. like the lighting attack in luigis mansion 3".
+  Changed: the two come in side by side and charge a ball of lightning between them, then call bolts down in three volleys. Rings light on the
+  floor (the first on the spot Mario stands on, some near him, the rest anywhere) and each is struck a moment after it lit, in the order they
+  lit. A bolt shocks Mario inside its ring. Hitting the real one during the charge calls it off. 323 raised the rings from 8 to 20 a volley.
+  Commits: `7d72a21` SMS 320 (code) and the log commit `48806c2`.
+  To try: on King Boo set `DuoKind` Bolts and tick `DuoTest`. The knobs are in "The DUO (320): the BOLTS -- phase 2's own attack":
+  `BoltsVolleys`, `BoltsCount`, `BoltsTells` (seconds from a ring lighting to its bolt), `BoltsRadius`, `BoltsOnMario`, `BoltsNear`.
+SMS 321 (same branch; 2026-12-09, pushed by Kiro): the WALL OF BOOS, phase 2's attack in the dash's place. Jaysonn: "ok i feel the dash attack is
+not vey good do we have any other ideas?" then "ok i do like wall of boos lets do that for the slide duo attack. since we only need two boos for
+that. and lets do painting trap for the 3rd phase".
+  Changed: the two hold the ends of a wall of small Boos that spans the stone and drive it across the floor at Mario. It stands 6.4 m, so there
+  is no jumping it: each pass has one gap, and Mario runs to it. Three passes, each faster (26, 31, 36 m/s), the gap in a new place each time
+  and always in reach. As a wall forms, the floor it will sweep lights red, all but the lane the gap runs down. 323 made that light brief. The
+  duo no longer does the dash.
+  Commits: `16a6630` SMS 321 (code); logged with 322 in `98976c0`.
+  To try: on King Boo set `DuoKind` Wall and tick `DuoTest`. The knobs are in "The DUO (321): the WALL OF BOOS": `WallPasses`, `WallSpeeds`,
+  `WallGapWidth`, `WallGapReach`, `WallSpareSeconds`, `WallMarkSeconds` (how long the floor stays lit), `WallRows`, `WallBooScale`.
+SMS 322 (same branch; 2026-12-09, pushed by Kiro): the PAINTING TRAP, the final phase's attack in the dash's place. Jaysonn: "and lets do painting
+trap for the 3rd phase".
+  Changed: the three come back in a row beyond the arena's far edge, each with a gold picture frame beside him. In two rounds each in turn throws
+  his frame at Mario, 0.55 s apart. A gold rectangle lights on the floor where the frame will land (10 x 7 m), and the frame drops flat on it
+  about a second later. Mario inside the rectangle as it lands is caught and hurt, at most once a round. The aim leads his run, so he has to
+  turn. The final phase no longer does the dash. 326 rebuilt the frame as a gilded one.
+  Commits: `87b4bd8` SMS 322 (code) and the log commit `98976c0`.
+  To try: on King Boo set `UltimateKind` Painting and tick `UltimateTest`. The knobs are in "The ULTIMATE (322): the PAINTING TRAP":
+  `PaintingRounds`, `PaintingFallSeconds`, `PaintingChainGap`, `PaintingLead`, `PaintingLong`, `PaintingShort`.
+SMS 323 (same branch; 2026-12-09, pushed by Kiro): the wall's lit floor shows only briefly; the bolts come down on 20 rings. Jaysonn: "one thing i
+saw on the demo while you were working is for the wall attack you have the ground in red i think we can have that for a shorter duration since we
+still want it to be hard and should only brefily show. and for the thunder instead of 8 lets do like 20 since 8 doesnt cover much ground".
+  Changed: the wall's lit floor is up as a wall begins to form and gone 0.9 s later. After that the gap in the wall itself is all there is to
+  read. The bolts: 20 rings a volley, was 8. The rings may sit closer and light quicker, so a volley takes about the time it did.
+  Commits: `974ccad` SMS 323 (code) and its log commit `88c7c1b`.
+  To try: as 320 and 321. `WallMarkSeconds` (0 = never lit, 4 or more = lit till the wall is through), `BoltsCount`, `BoltsApart`,
+  `BoltsMarkStagger`.
+SMS 324 (same branch; 2026-12-09, pushed by Kiro): the DOUBLE STOMP, a phase-2 attack in the Big One's place. Jaysonn: "i think we can think of one
+new one for the second phase the bomb one is kinda lame in the 2 boo phase" then "Build the Double Stomp for phase 2".
+  Changed: the two take turns slamming down onto a lit circle on Mario's spot, and the finale has both come down into one big circle. Each slam
+  sends a ring out across the floor to jump (ghost fire here, Boos from 325). The Big One is the final phase's alone now.
+  Commits: `c742ef6` SMS 324 (code) and its log commit `04a69ed`.
+  To try: on King Boo set `DuoKind` Stomp and tick `DuoTest`. The knobs are in "The DUO (324): the DOUBLE STOMP".
+SMS 325 (same branch; 2026-12-09, pushed by Kiro): the Double Stomp's ring is Boos that rush out. Jaysonn: "do you think instead of ring of fire we
+use the boos like the boolouses attack?" then "yeah make the ring boos that go out."
+  Changed: each slam sends a ring of small Boos bursting out from under King Boo, 24 a slam and 32 for the finale. They keep going and pop away
+  at the arena's edge. A Boo hits where it is drawn, and a jump clears it. The ghost-fire ring and its shader are gone.
+  Commits: `81e1e3e` SMS 325 (code) and its log commit `9973167`.
+  To try: as 324. `StompBoos`, `StompFinaleBoos`, `StompRingSpeed` (16), `StompBooScale`, `StompBooFloorGap`, `StompBooLean`, `StompBooHitK`,
+  `StompBoosSe`.
+SMS 326 (same branch; 2026-12-09, pushed by Kiro): a gilded frame for the painting trap, and a glowing edge on every special's floor light.
+Jaysonn: "Also can you make sure all the graphics your making with the attacks look good? Like making sure the painting frame has nice graphics on
+it? Like the oriole graphics giving a little glow maybe?"
+  Changed: the painting trap's frame is a gilded picture frame (a rope edge, eggs and darts, pearls, a rosette and leaves at each corner, a
+  crest on each bar, a moulded outer side), with a glint that crosses it and a soft glow that lies on the floor under a landed frame. It is
+  still 10 x 7 m. The light on the floor for all six specials has a thin hot line on its edge with the glow fading inward, where it had a flat
+  band. Shape, place, timing and hit areas are as they were. The painting's rectangle is drawn as the frame's own outline.
+  Commits: `444bc7a` SMS 326 (code) and its log commit `a70ecd3`.
+  To try: as 322. `PaintingCarving`, `PaintingSheen`, `PaintingFrameGlow`, `PaintingGlowReach` in the painting's group, and `UltimateMarkGlow`
+  (0 = the flat band it was) for every special's floor light.
+SMS 327 (same branch; 2026-12-09, pushed by Kiro): CLEAN-UP before the pull request. Jaysonn: "Ok so any clean up you think you gotta do".
+  Changed: nothing in how the fight plays or looks. Taken out: the dash's code (`SmsUltimateStar.cs`, built in 314 and out of the fight since
+  321 and 322), its group of 24 knobs marked RETIRED, the three boss hooks only it used, and the three retired duo knobs (`DuoBigOneFeeds`,
+  `DuoStarRuns`, `DuoStarGap`). Also two older knobs that nothing read (`BurstColor` on the Bomb Boo, `PlayWithoutGameData` on the intro) and
+  an unused variable. The dash's clip `btelesa_ram` is kept in the library as a spare. These notes were brought up to date (315b to 327).
+  Commits: `ca4eb1e` SMS 327 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). Nothing new to see in the fight. In the inspector King Boo no longer shows the RETIRED group.
+  Still to do before the pull request: `regress306` and the other regressions (the log marks them not run from 320 on).
