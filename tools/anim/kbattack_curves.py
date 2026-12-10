@@ -640,67 +640,6 @@ def breath_blow():
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------
-# 314 -- THE STAR's RAM: he coils, and hurls himself along the floor like a shell.
-#   0      .. "wind"   0.50  the tell (the lane lights): he draws back and up, coiling -- squat and wide, the arms flung up, the jaws opening
-#   "wind" .. "ram"    0.32  he is off: the whole body thrown long and narrow (in a fifth of a second), tipped at where he goes, the jaws wide,
-#                            the arms swept back along his sides, the tail straight out behind -- and the tongue blown back along his left cheek
-#                            a little after the rest of him
-#   "ram"  .. "again"  0.60  the run (a loop: "again" is "ram"'s pose): he shudders with the speed -- the tongue, the tail and the arms fluttering
-#                            in the wind of it (two beats of the flutter to the loop, so it joins itself)
-#   "again" .. end     0.60  the run goes on a fifth of a second more (the loop's seam is never at its end), then out of it: up into his wait's pose
-# HE RAMS LOW -- the game hangs him with his underside just over the floor -- so nothing of him may hang under his body: the tongue never drops
-# (his wait's own hangs 7 m), and the tail stays up.
-def ram():
-    # (gently at first: the game is still fading in from his wait. The tongue starts up out of its hang at once -- he is low over the floor)
-    # (coiled, the tongue is up out of its hang and out to his LEFT, its end curled up -- out at Mario it stood before his eyes, seen from the floor)
-    COIL = pose(wide=1.16, tall=1.10, front=0.84, pitch=-4, rise=22, ahead=-70, len_r=1.25, len_l=1.25, hand_r=1.2, hand_l=1.2, jaw_up=8, jaw_low=6,
-                tongue_to=(0.85, -0.25, 0.60, 1.0, -0.10, 0.25, 0.95, 0.20, -0.10, 0.70, 0.45, -0.25), tail=16, crown_tip=-6, **both((0.75, 0.75, 0.1)))
-    # (the run: the tongue out of the left of his mouth and blown back, standing off his cheek like a scarf -- level, a little over his mouth)
-    RAM = pose(wide=0.86, tall=0.88, front=1.36, pitch=9, rise=0, ahead=45, len_r=1.5, len_l=1.5, hand_r=1.15, hand_l=1.15, jaw_up=20, jaw_low=16,
-               tongue_to=(1.0, 0.0, 0.30, 1.0, 0.10, -0.20, 0.80, 0.15, -0.75, 0.60, 0.10, -1.0), tail=14, crown_tip=-14, **both((0.45, 0.12, -0.9)))
-    R = pose(tongue_to=HANG)
-    # (the run goes on as it is for a fifth of a second past "again": the game carries him back from wherever he is past it by the loop's own
-    # length, so the loop joins itself exactly -- nothing of the way out of it is ever shown in the run)
-    t_wind, t_long, t_ram, t_again, t_out, length = 0.50, 0.70, 0.82, 1.42, 1.62, 2.02
-    # (his body is long a fifth of a second after he is off; his tongue is blown back a little after it -- "ram" is where it has come to rest)
-    late = lambda k: mix(COIL, RAM, k)["tongue_to"]
-    score = [
-        (0.00, mix(R, R, 0.0, lap=1.0)), (0.06, mix(R, COIL, 0.04, lap=1.0)),
-        (0.26, mix(R, COIL, 0.62, lap=0.2)),
-        (t_wind - 0.08, COIL), (t_wind, mix(COIL, COIL, 0.0, rise=26, ahead=-78)),                 # coiled: a held beat, still drawing back ...
-        (t_wind + 0.08, mix(COIL, RAM, 0.30, tongue_to=late(0.12))),
-        (t_long - 0.04, mix(COIL, RAM, 0.94, front=1.44, wide=0.82, tongue_to=late(0.50))),         # ... and off: a hair past long ...
-        (t_long, mix(RAM, RAM, 0.0, tongue_to=late(0.66))),
-        (t_ram, RAM), (t_again, RAM), (t_out, RAM),                                                 # ... into the run
-        (t_out + 0.12, mix(RAM, R, 0.30)),
-        (t_out + 0.30, mix(RAM, R, 0.90)), (length, R),
-    ]
-    base = curves(score)
-    # the wind of it: none before he is off, all of it through the run, none as he comes out of it. Two beats to the loop: it joins itself.
-    wind = pchip([(0.0, 0), (t_wind + 0.06, 0), (t_ram, 1.0), (t_out, 1.0), (t_out + 0.15, 0), (length, 0)])
-    hz = 2.0 / (t_again - t_ram)
-
-    def flutter(amount, phase=0.0, k=1.0): return lambda t: amount * wind(t) * math.sin(2.0 * math.pi * hz * k * (t - t_ram) + phase)
-
-    def plus(part, *offsets): return lambda t: tuple(a + f(t) for a, f in zip(base[part](t), offsets))
-
-    def add(part, f): return lambda t: base[part](t) + f(t)
-
-    nil = lambda t: 0.0
-    run = {
-        # (the tongue's flutter: a wave running down it -- each joint a little later than the one before, more of it toward the tip -- up and down)
-        "tongue_to": plus("tongue_to", nil, flutter(0.03, 0.0), nil, nil, flutter(0.06, -1.0), nil, nil, flutter(0.10, -2.0), flutter(0.04, -2.0),
-                          nil, flutter(0.13, -3.0), flutter(0.05, -3.0)),
-        "tail": add("tail", flutter(4.0, 1.4)), "tail_side": add("tail_side", flutter(6.0, 0.3)),
-        "arm_r": plus("arm_r", nil, flutter(0.06, 0.5), nil), "arm_l": plus("arm_l", nil, flutter(0.06, 2.1), nil),
-        # (his body rocks once to the loop, and breathes twice)
-        "crown_tip": add("crown_tip", flutter(3.0, 1.0)), "roll": add("roll", flutter(1.6, 0.0, 0.5)),
-        "tall": add("tall", flutter(0.012, 0.0, 1.0)),
-    }
-    return dict(name="btelesa_ram", length=length, score=score, markers={"wind": t_wind, "ram": t_ram, "again": t_again}, curves=run, fps=60)
-
-
-# ------------------------------------------------------------------------------------------------------------------------------------------------
 # 315 -- THE GIANT's TONGUE: he rears it up like a whip, and SLAMS it down flat across the floor.
 #   0      .. "rear"   0.60  he rears: drawn back and up, swelling tall, the jaws opening, the tongue lifted out of its hang and held up like a
 #                            whip, off to his left (to his left: straight up it stood before his eyes, seen from the floor)
@@ -774,7 +713,7 @@ def giant_tongue():
     return dict(name="btelesa_giant_tongue", length=length, score=score, markers={"rear": t_rear, "down": t_down, "again": t_again}, fps=60)
 
 
-CLIPS = [walls_clap, walls_chomp, walls_jolt, smash_call, wind_whirl, fire_pop, boo_spit, ring_stir, breath_blow, ram, giant_tongue]
+CLIPS = [walls_clap, walls_chomp, walls_jolt, smash_call, wind_whirl, fire_pop, boo_spit, ring_stir, breath_blow, giant_tongue]
 
 
 def write(make):

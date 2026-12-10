@@ -16,7 +16,6 @@
 [ext_resource type="Animation" path="res://assets/Sms/Rematch/Anims/btelesa_breath_blow.tres" id="14_blow"]
 [ext_resource type="Animation" path="res://assets/Sms/Rematch/Anims/btelesa_walls_chomp.tres" id="15_chomp"]
 [ext_resource type="Animation" path="res://assets/Sms/Rematch/Anims/btelesa_walls_jolt.tres" id="16_jolt"]
-[ext_resource type="Animation" path="res://assets/Sms/Rematch/Anims/btelesa_ram.tres" id="17_ram"]
 [ext_resource type="Animation" path="res://assets/Sms/Rematch/Anims/btelesa_giant_tongue.tres" id="18_giant"]
 
 [sub_resource type="Gradient" id="Gradient_chika_env"]
@@ -78,7 +77,6 @@ _data = {
 &"btelesa_breath_blow": ExtResource("14_blow"),
 &"btelesa_fire_pop": ExtResource("11_fire"),
 &"btelesa_giant_tongue": ExtResource("18_giant"),
-&"btelesa_ram": ExtResource("17_ram"),
 &"btelesa_ring_stir": ExtResource("13_stir"),
 &"btelesa_slot_swing": ExtResource("7_swing"),
 &"btelesa_smash_call": ExtResource("9_smash"),
