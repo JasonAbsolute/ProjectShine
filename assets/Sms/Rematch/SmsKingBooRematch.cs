@@ -1088,6 +1088,24 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public string PaintingAppearSe = "MSD_SE_EN_TELESA_APPEAR", PaintingThrowSe = "MSD_SE_BS_BSPAKU_FLY_NVOICE", PaintingSlamSe = "MSD_SE_BS_BSPAKU_FALL_END";
     [Export] public string PaintingCaughtSe = "MSD_SE_EN_TELESA_FIX", PaintingGoneSe = "MSD_SE_EN_TELESA_DISAPPEAR";
     [Export(PropertyHint.Range, "-12,12,0.5")] public float PaintingDb = 0f;
+    /// <summary>330 (Jaysonn: "the tounge attack needs sounds same with the painting"): the painting's sounds were played, but they hang beyond the far
+    /// rim, about 80 m from the camera, where the game's distance rule fades a sound to nothing. PaintingSoundWide plays them heard all over the
+    /// arena at their own level (false = from each King Boo, as before).</summary>
+    [Export] public bool PaintingSoundWide = true;
+    /// <summary>330 (Jaysonn: "if you get hit mario get stuck in the painting the boos laugh and throw it at the ground shattering it and then mario
+    /// takes damage"): THE TRAP. A frame that lands on Mario no longer hurts him there: he is STUCK IN THE PICTURE -- held still, his shocked pose,
+    /// tinted the canvas's purple -- as the frame rises up off the floor and stands on end, PaintingTrapSize of its size, facing the camera
+    /// (PaintingTrapRiseSeconds); it hangs there while they all LAUGH (PaintingTrapHoldSeconds); then the King Boo whose frame it is THROWS IT
+    /// DOWN at the floor (PaintingTrapThrowSeconds) and it SHATTERS -- gold and purple shards and glass, the glass-break sound (PaintingShatterSe)
+    /// -- and only then is Mario hurt, once. The next round waits for it. Off = the old catch: hurt as it lands.</summary>
+    [Export] public bool PaintingTrap = true;
+    [Export(PropertyHint.Range, "0.3,0.7,0.02")] public float PaintingTrapSize = 0.55f;
+    [Export(PropertyHint.Range, "0.3,1.5,0.05")] public float PaintingTrapRiseSeconds = 0.6f;
+    [Export(PropertyHint.Range, "0.4,2.5,0.05")] public float PaintingTrapHoldSeconds = 1.1f;
+    [Export(PropertyHint.Range, "0.2,1,0.05")] public float PaintingTrapThrowSeconds = 0.45f;
+    [Export(PropertyHint.Range, "0,80,1")] public int PaintingShards = 34;
+    [Export] public string PaintingShatterSe = "MSD_SE_OBJ_GLASS_BREAK";
+    [Export(PropertyHint.Range, "-12,12,0.5")] public float PaintingShatterDb = 2f;
     [ExportGroup("The ULTIMATE (315): the GIANT")]
     /// <summary>The giant's size (x his own: 3 = he is 24 m across), and the merge: the real one glides out beyond the rim on the side the camera
     /// looks at (GiantGatherSeconds), each fake flies into him (GiantMergeSeconds a fake) and he swells a step with each (GiantSwellSeconds). How

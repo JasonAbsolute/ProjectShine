@@ -11671,6 +11671,9 @@ public partial class Mario : CharacterBody3D
     public string SmsEyeNow => leftEyeMaterial == null ? "none" : leftEyeMaterial.AlbedoTexture == awakeEyeTexture ? "awake" : leftEyeMaterial.AlbedoTexture == sleepingEyeTexture ? "sleep" : leftEyeMaterial.AlbedoTexture == hurtEyeTexture ? "hurt" : leftEyeMaterial.AlbedoTexture == tiredEyeTexture ? "tired" : "other";
     /// <summary>167: the frost fog's colour (an ice blue; framebuffer values as the damage pink is) and a thaw's immunity to another freeze (ticks).</summary>
     public static readonly Color SmsFrostFog = new Color(0.55f, 0.85f, 1f);
+    /// <summary>330: a hold that is not ice (the painting trap: Mario stuck in a picture) tints the fog its own colour instead; set it right after
+    /// SmsFreezeFor. The thaw clears it.</summary>
+    public Color? SmsFrostFogTint { get; set; }
     public const int FrostImmunityTicks = 60;
     /// <summary>167, for the ice and the drives: he is in the frost (not the kick's two-frame freeze), his pose is held by it, how many times he has been, the seconds left.</summary>
     public bool SmsFrosted => _smsFrostHold && _smsFreezeTicks > 0;
@@ -11691,7 +11694,7 @@ public partial class Mario : CharacterBody3D
     private void SmsThaw()
     {
         if (!_smsFrostHold) return;
-        _smsFrostHold = false; _smsFreezeTicks = 0;
+        _smsFrostHold = false; _smsFreezeTicks = 0; SmsFrostFogTint = null;
         _smsFreezeImmunityTicks = Math.Max(_smsFreezeImmunityTicks, FrostImmunityTicks);
         if (_smsFrostClip != "" && animPlayer != null) { animPlayer.Stop(true); _smsFrostClip = ""; SleepStatus(false); }   // 171: the shock frame let go (the pose kept until the tree's next frame), the eyes open
         if (animTree != null && animTree.CallbackModeProcess == AnimationMixer.AnimationCallbackModeProcess.Manual) animTree.CallbackModeProcess = _smsFrostTreeMode;
@@ -20429,7 +20432,7 @@ public partial class Mario : CharacterBody3D
         // addDamageFog() (MarioDraw.cpp 2184): the fog while mInvincibilityFrames > 0, OR while DIRTY on SLIP paint -- yellow-green (0x82, 0x96, 0x00)
         // while mStandingOnGraffitoTimer > 240, the damage pink (0xFF, 0x00, 0x80) below it (the HP tick comes at 360); never while talking
         bool smsSlipDirty = _smsDirty && _smsPollution == SmsPollution.Slip;
-        _smsBodyOverlay?.SetFogColor(_smsFrostHold ? SmsFrostFog : (smsSlipDirty && _smsFogTimer > SmsParams.Dirty.FogTimeYellow ? SmsBodyOverlay.GoopYellow : SmsBodyOverlay.DamagePink));   // 167: the frost's ice blue first
+        _smsBodyOverlay?.SetFogColor(_smsFrostHold ? (SmsFrostFogTint ?? SmsFrostFog) : (smsSlipDirty && _smsFogTimer > SmsParams.Dirty.FogTimeYellow ? SmsBodyOverlay.GoopYellow : SmsBodyOverlay.DamagePink));   // 167: the frost's ice blue first
         _smsBodyOverlay?.SetDamageFog((_smsInvincibleTicks > 0 || smsSlipDirty || _smsFrostHold) && stateOfMario != MarioState.talking);
         if (_smsBodyOverlay != null) _smsBodyOverlay.SteadyFog = _smsFrostHold;   // 167: the frost holds the fog steady (no damage pulse)
         // addDirty() (MarioDraw.cpp 2139, every frame from MarioMain.cpp 136): mDirty into every body / hand material's konst alpha -- the goop

@@ -127,6 +127,7 @@ public partial class SmsUltimatePainting : SmsUltimate
             FrameTick(_frames[i], dt);
             if (_frames[i].State == 3) _frames.RemoveAt(i);
         }
+        ShardsTick(dt);
     }
 
     // ---- the frame itself (326: SmsPaintingFrame makes it -- a gilded moulding, carved, a rosette at each corner, a glow round it) ----
@@ -161,7 +162,7 @@ public partial class SmsUltimatePainting : SmsUltimate
         f.Frame = MakeFrame(out f.Canvas); f.Frame.Name = $"PaintingFrame{f.Id}";
         _held[i] = f; _frames.Add(f);
         Hold(f, 0f);
-        b.UltSound(Boss.PaintingAppearSe, Boss.PaintingDb, 0.9f + 0.08f * i);
+        Snd(b, Boss.PaintingAppearSe, Boss.PaintingDb, 0.9f + 0.08f * i);
     }
     /// <summary>A frame he holds: BESIDE him (the side he was given as he came in), a little forward, standing on end like a portrait and
     /// turned a little to the line he looks along, bobbing; `lean` (radians): tipped forward and lifted, as he chops it away.</summary>
@@ -286,7 +287,7 @@ public partial class SmsUltimatePainting : SmsUltimate
         _roundT += dt;
         float gap = Mathf.Max(0.2f, Boss.PaintingChainGap);
         while (_cast < _order.Count && _roundT >= FirstCast + _cast * gap) { Cast(_order[_cast]); _cast++; }
-        if (_cast < _order.Count || PendingCount > 0) { _restT = 0f; return; }
+        if (_cast < _order.Count || PendingCount > 0 || _trap != null) { _restT = 0f; return; }   // (330: and a trap plays out before the next round)
         // every frame of the round is down: the next round after the pause (they have new frames out by then) -- or, after the last, once
         // the last frame is gone
         _restT += dt;
@@ -335,6 +336,7 @@ public partial class SmsUltimatePainting : SmsUltimate
             case 0: f.Size = Mathf.MoveToward(f.Size, 1f, dt / 0.3f); Hold(f, 0f); break;
             case 1: f.T += dt; f.Size = Mathf.MoveToward(f.Size, 1f, dt / 0.3f); CastTick(f); break;
             case 2: f.T += dt; LyingTick(f, dt); break;
+            case 4: f.T += dt; TrapTick(f, dt); break;
         }
     }
     /// <summary>A frame cast: at his side a moment yet, tipping forward and lifting with his chop; then through the air to over its
@@ -359,7 +361,7 @@ public partial class SmsUltimatePainting : SmsUltimate
             Quaternion a = Lying(f.Along).GetRotationQuaternion(), b = Lying(-f.Along).GetRotationQuaternion();
             if (MathF.Abs(f.FromQ.Dot(b)) > MathF.Abs(f.FromQ.Dot(a))) { f.Along = -f.Along; a = b; }
             f.ToQ = a;
-            if (Live(f.Who)) f.Who.UltSound(Boss.PaintingThrowSe, Boss.PaintingDb, 1f + 0.05f * _round);
+            Snd(f.Who, Boss.PaintingThrowSe, Boss.PaintingDb, 1f + 0.05f * _round);
         }
         Vector3 at; Quaternion q = f.ToQ; float size = 1f;
         if (f.T < tOver)
@@ -389,7 +391,12 @@ public partial class SmsUltimatePainting : SmsUltimate
         float along = m.Dot(f.Along), across = m.Dot(f.Along.Cross(Vector3.Up));
         Vector2 half = HitHalf;
         bool inside = MathF.Abs(along) <= half.X && MathF.Abs(across) <= half.Y && my < 6f;
-        if (inside && !_roundCaught)
+        if (inside && !_roundCaught && Boss.PaintingTrap && _trap == null && BeginTrap(f))
+        {
+            f.Caught = true; _roundCaught = true; Caught++; f.Flash = 1f;
+            if (!string.IsNullOrEmpty(Boss.PaintingCaughtSe)) SmsActorSound.Attach(_mario)?.Play(Boss.PaintingCaughtSe);
+        }
+        else if (inside && !_roundCaught && !Boss.PaintingTrap)
         {
             Vector3 from = m.LengthSquared() > 0.36f ? f.Centre : f.Centre - f.Along;
             if (HurtMario(new Vector3(from.X, _mario.GlobalPosition.Y, from.Z)))
@@ -399,7 +406,7 @@ public partial class SmsUltimatePainting : SmsUltimate
             }
         }
         LastLandId = f.Id; LastLandCaught = f.Caught; LastLandMario = new Vector2(MathF.Abs(along), MathF.Abs(across));
-        if (Live(f.Who)) f.Who.UltSound(Boss.PaintingSlamSe, Boss.PaintingDb, 0.95f + 0.06f * (Slams % 3));
+        Snd(f.Who, Boss.PaintingSlamSe, Boss.PaintingDb, 0.95f + 0.06f * (Slams % 3));
         float shake = Mathf.Clamp(Boss.PaintingShake, 0f, 1f) * (f.Caught ? 1.5f : 1f);
         if (shake > 0.01f) SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, shake);
         // the rectangle's light bursts out from under the frame, the same all round, and is gone
@@ -441,13 +448,222 @@ public partial class SmsUltimatePainting : SmsUltimate
     {
         float stay = Mathf.Max(0.2f, Boss.PaintingStaySeconds) + (f.Caught ? 0.25f : 0f);
         const float gone = 0.22f;
-        if (!f.Renewed && f.T >= 0.25f) { f.Renewed = true; if (_round + 1 < Rounds && Stage == 1) BringOut(f.Slot); }
+        if (!f.Renewed && f.T >= 0.25f && _trap == null) { f.Renewed = true; if (_round + 1 < Rounds && Stage == 1) BringOut(f.Slot); }   // (330: none while a trap plays: see EndTrap)
         if (f.Flash > 0f) { f.Flash = Mathf.MoveToward(f.Flash, 0f, dt / 0.5f); f.Canvas?.SetShaderParameter("flash", f.Flash); }
         float bounce = f.T < 0.35f ? 0.2f * MathF.Exp(-f.T * 10f) * MathF.Abs(MathF.Sin(f.T * 20f)) : 0f;
         float k = f.T <= stay ? 1f : 1f - Ease(f.T, stay, stay + gone);
-        if (f.T > stay && !f.GoneSaid) { f.GoneSaid = true; if (Live(f.Who)) f.Who.UltSound(Boss.PaintingGoneSe, Boss.PaintingDb - 3f, 1.1f); }
+        if (f.T > stay && !f.GoneSaid) { f.GoneSaid = true; Snd(f.Who, Boss.PaintingGoneSe, Boss.PaintingDb - 3f, 1.1f); }
         if (f.T >= stay + gone) { f.Frame.QueueFree(); f.Frame = null; f.State = 3; return; }
         f.Frame.GlobalTransform = new Transform3D(Lying(f.Along).Scaled(Vector3.One * Mathf.Max(0.01f, k)), new Vector3(f.Centre.X, RestY(f) + bounce + (1f - k) * 0.8f, f.Centre.Z));
+    }
+
+    // ---- 330: THE TRAP -- Mario stuck in the picture, the laugh, the throw, the shatter, and then the hurt ----
+    private Throw _trap; private int _trapPart; private Vector3 _trapFace, _trapMarioFrom; private Quaternion _trapFromQ; private float _trapFromY, _trapCamUp;
+    private readonly List<Shard> _shards = new();
+    private sealed class Shard { public MeshInstance3D Node; public Vector3 Vel, Axis; public float Spin, Life, Half, Shrink; public bool Bounced; }
+    /// <summary>For the drives: traps begun and ended in a shatter; the part of the one under way (0 none, 1 rising, 2 hung while they laugh,
+    /// 3 thrown down); the shards made and still out.</summary>
+    public int Traps { get; private set; }
+    public int Shatters { get; private set; }
+    public int TrapPart => _trap != null ? _trapPart : 0;
+    public int ShardsMade { get; private set; }
+    public int ShardsOut => _shards.Count;
+    private float TrapSize => Mathf.Clamp(Boss.PaintingTrapSize, 0.3f, 0.7f);
+    private float RiseS => Mathf.Clamp(Boss.PaintingTrapRiseSeconds, 0.3f, 1.5f);
+    private float HoldS => Mathf.Clamp(Boss.PaintingTrapHoldSeconds, 0.4f, 2.5f);
+    private float ThrowS => Mathf.Clamp(Boss.PaintingTrapThrowSeconds, 0.2f, 1f);
+    /// <summary>A sound of the painting: heard all over the arena (PaintingSoundWide) or from the King Boo, as before.</summary>
+    private void Snd(SmsKingBooRematch who, string se, float db, float pitch) { if (Boss.PaintingSoundWide) SoundWide(se, db, pitch); else if (Live(who)) who.UltSound(se, db, pitch); }
+    /// <summary>Where a frame stands while it holds him: over where it landed, on end, its face to the camera, its bottom edge this high up.</summary>
+    private Vector3 TrapAt(Throw f, float up) => new(f.Centre.X, _floorY + Long * TrapSize * 0.5f + up, f.Centre.Z);
+    /// <summary>The frame has landed on Mario: he is held still in it (refused -- false -- if he cannot be: hurt, invincible, down).</summary>
+    private bool BeginTrap(Throw f)
+    {
+        var m = _mario; if (m == null || !IsInstanceValid(m)) return false;
+        float total = RiseS + HoldS + ThrowS + 0.5f;                                              // (the shatter lets him go before this runs out)
+        if (!m.SmsFreezeFor(total)) return false;
+        var tint = Boss.PaintingCanvasColor.Lightened(0.35f); m.SmsFrostFogTint = tint;
+        _trap = f; _trapPart = 1; f.State = 4; f.T = 0f; Traps++;
+        var cam = GetViewport()?.GetCamera3D();
+        Vector3 face = cam != null ? cam.GlobalPosition - f.Centre : -CameraForwardFlat(); _trapCamUp = face.Y; face.Y = 0f;
+        _trapFace = face.LengthSquared() > 0.01f ? face.Normalized() : Vector3.Back;
+        _trapCamUp = face.LengthSquared() > 0.01f ? Mathf.Clamp(MathF.Atan2(_trapCamUp, face.Length()), 0f, 1.0f) : 0f;   // (how steeply the camera looks down on it: it leans back that much, its face to the lens)
+        _trapFromQ = Lying(f.Along).GetRotationQuaternion(); _trapFromY = RestY(f); _trapMarioFrom = m.GlobalPosition;
+        m.SmsDemoFace(_trapFace);
+        if (Debug) GD.Print($"[SMS ultimate] {Name}: frame {f.Id} TRAPS Mario at {Time:F2} s -- he is held in the picture {total:F2} s at the most");
+        return true;
+    }
+    private void TrapTick(Throw f, float dt)
+    {
+        if (f.Frame == null || !IsInstanceValid(f.Frame)) { EndTrap(f, false); return; }
+        float rise = RiseS, hold = HoldS, thr = ThrowS, size = TrapSize;
+        var toQ = new Quaternion(Vector3.Up.Cross(_trapFace).Normalized(), -0.8f * _trapCamUp) * Portrait(_trapFace).GetRotationQuaternion();
+        Vector3 at; Quaternion q = toQ; float s = size, tremble = 0f;
+        if (f.T < rise)
+        {
+            float u = Ease(f.T, 0f, rise);
+            Vector3 hi = TrapAt(f, 2f); at = new Vector3(hi.X, Mathf.Lerp(_trapFromY, hi.Y, u) + 1.2f * MathF.Sin(u * MathF.PI), hi.Z);
+            q = _trapFromQ.Slerp(toQ, u); s = Mathf.Lerp(1f, size, u);
+        }
+        else if (f.T < rise + hold)
+        {
+            if (_trapPart < 2)
+            {
+                _trapPart = 2;
+                // they LAUGH: each of them his laugh's clip, and the chorus heard over the arena
+                // (his laugh's clip for one with no frame beside him -- the trap's own King Boo; one holding a frame laughs as he holds it:
+                // the laugh's clip throws his tongue about, through the frame at his side)
+                for (int i = 0; i < _all.Count; i++)
+                {
+                    var b = _all[i]; if (!InIt(b)) continue;
+                    float pitch = b == Boss ? 1f : 1f + ((i % 2 == 0) ? 1f : -1f) * Boss.SplitLaughSpread;
+                    if (_held[i] == null) b.UltLaugh(pitch);
+                    else if (!Boss.PaintingSoundWide) b.UltSound(Boss.LaughSe, Boss.LaughDb, pitch);
+                }
+                if (Boss.PaintingSoundWide) { SoundWide(Boss.LaughSe, Boss.LaughDb, 1f); SoundWide(Boss.LaughSe, Boss.LaughDb - 3f, 1.15f); }
+                if (Debug) GD.Print($"[SMS ultimate] {Name}: frame {f.Id} holds Mario up at {Time:F2} s -- they laugh");
+            }
+            float k = (f.T - rise) / hold;
+            at = TrapAt(f, 2f + 0.18f * MathF.Sin((f.T - rise) * 5f)); tremble = 0.06f * MathF.Sin((f.T - rise) * 31f) * (0.4f + 0.6f * k);
+        }
+        else if (f.T < rise + hold + thr)
+        {
+            if (_trapPart < 3)
+            {
+                _trapPart = 3;
+                // its King Boo throws it down: his chop, and the frame goes up a little and then down hard onto its edge
+                if (Live(f.Who) && InIt(f.Who)) { if (!f.Who.UltStretch(Clip, "up", "back", thr + 0.15f)) f.Who.UltClip(WaitClip); _toWait[f.Slot] = 0f; }
+                Snd(f.Who, Boss.PaintingThrowSe, Boss.PaintingDb, 1.1f);
+            }
+            float u = (f.T - rise - hold) / thr, up;
+            if (u < 0.35f) up = 2f + 1.4f * Ease(u, 0f, 0.35f);
+            else { float d = (u - 0.35f) / 0.65f; up = Mathf.Lerp(3.4f, 0f, d * d); }
+            at = TrapAt(f, up);
+            float tip = u < 0.35f ? -0.12f * Ease(u, 0f, 0.35f) : Mathf.Lerp(-0.12f, 0.3f, (u - 0.35f) / 0.65f);   // (back as it goes up, forward as it comes down)
+            q = new Quaternion(Vector3.Up.Cross(_trapFace).Normalized(), tip) * toQ;
+        }
+        else { Shatter(f); return; }
+        if (tremble != 0f) q = new Quaternion(_trapFace, tremble) * q;
+        f.Frame.GlobalTransform = new Transform3D(new Basis(q).Scaled(Vector3.One * Mathf.Max(0.01f, s)), at);
+        if (f.Flash > 0f) { f.Flash = Mathf.MoveToward(f.Flash, 0.35f, dt / 0.6f); f.Canvas?.SetShaderParameter("flash", f.Flash); }
+        // Mario in the picture: in front of its canvas, about its middle, his face to the camera
+        var m = _mario;
+        if (m != null && IsInstanceValid(m) && m.SmsFrosted)
+        {
+            var basis = new Basis(q);
+            Vector3 normal = basis.Y.Normalized(), upAxis = basis.X.Normalized();
+            Vector3 spot = at + normal * (Deep * s * 0.5f + 0.1f) - upAxis * 0.85f;
+            float w = f.T < rise ? Ease(f.T, 0f, rise * 0.8f) : 1f;
+            m.GlobalPosition = _trapMarioFrom.Lerp(spot, w);
+            m.Velocity = Vector3.Zero;
+        }
+    }
+    /// <summary>It hits the floor and SHATTERS: the frame gone, its pieces flung out; Mario let go and hurt, once.</summary>
+    private void Shatter(Throw f)
+    {
+        Vector3 c = TrapAt(f, 0f), low = new(c.X, _floorY + 0.3f, c.Z);
+        Shatters++;
+        Snd(f.Who, Boss.PaintingShatterSe, Boss.PaintingShatterDb, 1f);
+        Snd(f.Who, Boss.PaintingSlamSe, Boss.PaintingDb, 0.85f);
+        SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, Mathf.Clamp(Boss.PaintingShake, 0f, 1f) * 1.8f);
+        MakeShards(f, c);
+        var parent = FxParent;
+        if (parent != null && Boss.PaintingDustPuffs > 0) SmsSmashFx.Smoke(parent, low, 2.4f, Mathf.Clamp(Boss.PaintingDustPuffs, 0, 12) * 3, new Color(0.8f, 0.74f, 0.68f, 0.55f));
+        if (parent != null) SmsSmashFx.Smoke(parent, c, 2.0f, 14, new Color(Boss.PaintingCanvasColor.R, Boss.PaintingCanvasColor.G, Boss.PaintingCanvasColor.B, 0.6f));
+        if (Debug) GD.Print($"[SMS ultimate] {Name}: frame {f.Id} SHATTERS at {Time:F2} s -- {ShardsMade} shard(s) out");
+        EndTrap(f, true);
+    }
+    /// <summary>The trap is over: the frame freed; Mario let go -- and, if it shattered, hurt (from behind the picture: thrown out toward the camera).</summary>
+    private void EndTrap(Throw f, bool hurt)
+    {
+        if (f.Frame != null && IsInstanceValid(f.Frame)) f.Frame.QueueFree();
+        f.Frame = null; f.State = 3;
+        // (they bring out their next frames only now: through the trap their hands are free -- they laugh with their whole bodies, and his
+        // laugh's clip throws his tongue about, through a frame held at his side; and the one who throws it has nothing in the way)
+        f.Renewed = true;
+        if (hurt && _round + 1 < Rounds && Stage == 1) { for (int i = 0; i < _all.Count; i++) if (_held[i] == null && InIt(_all[i]) && !Casting(i)) BringOut(i); }
+        var m = _mario;
+        if (m != null && IsInstanceValid(m))
+        {
+            bool held = m.SmsFrosted;
+            if (held) m.SmsThawNow("the painting trap");
+            m.SmsFrostFogTint = null;
+            if (hurt && held)
+            {
+                Vector3 from = m.GlobalPosition - _trapFace * 1.5f;
+                bool hit = HurtMario(from);
+                if (Debug) GD.Print($"[SMS ultimate] {Name}: Mario let go at {Time:F2} s -- {(hit ? "HURT" : "not hurt (he could not be)")}");
+            }
+        }
+        _trap = null; _trapPart = 0;
+    }
+    /// <summary>The shards: pieces of the gilt moulding (boxes in its gold), of the picture (thin purple panes, glowing) and glass glints, flung
+    /// out of the frame's face and up, tumbling, bouncing once, lying a moment, then shrinking away.</summary>
+    private void MakeShards(Throw f, Vector3 c)
+    {
+        var parent = FxParent; int n = Mathf.Clamp(Boss.PaintingShards, 0, 80);
+        if (parent == null || n == 0) return;
+        float s = TrapSize, tall = Long * s, wide = Short * s;
+        var gold = new StandardMaterial3D { AlbedoColor = Boss.PaintingGold, Metallic = 0.7f, Roughness = 0.35f };
+        var trim = new StandardMaterial3D { AlbedoColor = Boss.PaintingTrim, Metallic = 0.6f, Roughness = 0.3f };
+        var canvas = new StandardMaterial3D { AlbedoColor = Boss.PaintingCanvasColor, EmissionEnabled = true, Emission = Boss.PaintingCanvasColor, EmissionEnergyMultiplier = 0.6f, Roughness = 0.6f };
+        var glass = new StandardMaterial3D { AlbedoColor = new Color(0.9f, 0.95f, 1f, 0.55f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, EmissionEnabled = true, Emission = new Color(0.85f, 0.9f, 1f), EmissionEnergyMultiplier = 0.8f, Roughness = 0.05f };
+        Vector3 across = Vector3.Up.Cross(_trapFace).Normalized();
+        for (int i = 0; i < n; i++)
+        {
+            float u = (float)_rng.NextDouble();
+            Material mat; Vector3 size; Vector3 local;
+            if (u < 0.45f)
+            {
+                // a length of the moulding, from one of its four bars
+                mat = u < 0.32f ? gold : trim;
+                bool side = _rng.Next(2) == 0; float len = Rnd(0.5f, 1.3f) * s * 2f;
+                size = new Vector3(len, Bar * s * Rnd(0.5f, 0.9f), Deep * s * Rnd(0.6f, 1f));
+                local = side ? new Vector3((_rng.Next(2) == 0 ? -1 : 1) * (wide * 0.5f - Bar * s * 0.5f), Rnd(-tall * 0.45f, tall * 0.45f), 0f)
+                             : new Vector3(Rnd(-wide * 0.45f, wide * 0.45f), (_rng.Next(2) == 0 ? -1 : 1) * (tall * 0.5f - Bar * s * 0.5f), 0f);
+            }
+            else if (u < 0.8f) { mat = canvas; size = new Vector3(Rnd(0.35f, 0.9f), Rnd(0.35f, 0.9f), 0.04f); local = new Vector3(Rnd(-wide * 0.4f, wide * 0.4f), Rnd(-tall * 0.4f, tall * 0.4f), 0f); }
+            else { mat = glass; size = new Vector3(Rnd(0.12f, 0.32f), Rnd(0.12f, 0.32f), 0.03f); local = new Vector3(Rnd(-wide * 0.4f, wide * 0.4f), Rnd(-tall * 0.4f, tall * 0.4f), 0.05f); }
+            var mi = new MeshInstance3D { Name = $"PaintingShard{i}", Mesh = new BoxMesh { Size = size, Material = mat }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            parent.AddChild(mi);
+            Vector3 p = c + across * local.X + Vector3.Up * local.Y + _trapFace * local.Z;
+            Vector3 outward = across * local.X + Vector3.Up * (local.Y * 0.3f); outward = outward.LengthSquared() > 1e-3f ? outward.Normalized() : across;
+            Vector3 vel = outward * Rnd(3f, 8f) + _trapFace * Rnd(1f, 5f) + Vector3.Up * Rnd(4f, 9f);
+            mi.GlobalTransform = new Transform3D(new Basis(new Vector3(Rnd(-1f, 1f), Rnd(-1f, 1f), Rnd(-1f, 1f)).Normalized(), Rnd(0f, MathF.Tau)), p);
+            _shards.Add(new Shard { Node = mi, Vel = vel, Axis = new Vector3(Rnd(-1f, 1f), Rnd(-1f, 1f), Rnd(-1f, 1f)).Normalized(), Spin = Rnd(3f, 10f), Life = Rnd(0.8f, 1.2f), Half = Mathf.Min(size.X, Mathf.Min(size.Y, size.Z)) * 0.5f });
+            ShardsMade++;
+        }
+    }
+    private float Rnd(float a, float b) => a + (float)_rng.NextDouble() * (b - a);
+    /// <summary>His frame of this round is still to be cast (held: no new one for him) -- or is in the air.</summary>
+    private bool Casting(int i) { foreach (var f in _frames) if (f.Slot == i && f.State == 1) return true; return false; }
+    private void ShardsTick(float dt)
+    {
+        for (int i = _shards.Count - 1; i >= 0; i--)
+        {
+            var s = _shards[i];
+            if (s.Node == null || !IsInstanceValid(s.Node)) { _shards.RemoveAt(i); continue; }
+            s.Life -= dt;
+            if (s.Life <= 0f)
+            {
+                s.Shrink += dt;
+                float k = 1f - Mathf.Clamp(s.Shrink / 0.25f, 0f, 1f);
+                if (k <= 0.01f) { s.Node.QueueFree(); _shards.RemoveAt(i); continue; }
+                s.Node.Scale = Vector3.One * k;
+                continue;
+            }
+            s.Vel.Y -= 22f * dt;
+            Vector3 p = s.Node.GlobalPosition + s.Vel * dt;
+            if (p.Y - s.Half < _floorY && s.Vel.Y < 0f && Flat(p, _centre) < _stoneR)
+            {
+                p.Y = _floorY + s.Half;
+                if (!s.Bounced) { s.Vel.Y = -s.Vel.Y * 0.3f; s.Vel.X *= 0.55f; s.Vel.Z *= 0.55f; s.Spin *= 0.5f; s.Bounced = true; }
+                else { s.Vel.Y = 0f; s.Vel.X *= MathF.Exp(-6f * dt); s.Vel.Z *= MathF.Exp(-6f * dt); s.Spin *= MathF.Exp(-8f * dt); }
+            }
+            var b = s.Node.GlobalTransform.Basis.Orthonormalized();
+            if (s.Spin > 0.01f) b = new Basis(s.Axis, s.Spin * dt) * b;
+            s.Node.GlobalTransform = new Transform3D(b, p);
+        }
     }
 
     // ---- 2: after: gone from beyond the edge and in over the arena, laughing, their crowns going dark; and back to their waits ----
@@ -492,6 +708,9 @@ public partial class SmsUltimatePainting : SmsUltimate
 
     protected override void OnOver(bool aborted)
     {
+        if (_trap != null) EndTrap(_trap, false);                                               // (330: called off with Mario in a picture: he is let go, not hurt)
+        foreach (var s in _shards) if (s.Node != null && IsInstanceValid(s.Node)) s.Node.QueueFree();
+        _shards.Clear();
         foreach (var f in _frames)
         {
             if (f.Mark != null && IsInstanceValid(f.Mark) && !f.Mark.Fading) f.Mark.FadeOut(0.2f);
