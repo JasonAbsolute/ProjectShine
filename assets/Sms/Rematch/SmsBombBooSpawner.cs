@@ -18,6 +18,10 @@ using System.Collections.Generic;
 /// up THROUGH the floor in black smoke (SmsBombBoo.RiseFromUnder) as the eyes go out and the pool fades. The Fog group.
 /// Pass 287 (Jaysonn: "the bomb boos dont start spawning until after the first slot machine attack to not distract from this moment"): while King Boo's slot
 /// machine opener (285) is due, the supply HOLDS at the fight's start and begins once the machine has landed (WaitForSlotThrow, AfterSlotDelay, SlotWaitMax).
+/// Pass 328 (Jaysonn: "lets make it so the bomb boos dont spawn in during the ultimate attacks", "lets only allow one bomb boo to be spawned in", "the bomb
+/// boos should delay alittle bit after the ult for spawning just so king boo and fakes have a chance to get some attacks off"): ONE Bomb Boo out at a
+/// time (MaxOut 1); the supply HOLDS while one of his specials runs -- phase 2's duo or the final phase's ultimate (HoldInSpecials) -- and for
+/// AfterSpecialDelay seconds after it is over.
 /// </summary>
 public partial class SmsBombBooSpawner : Node3D
 {
@@ -37,7 +41,16 @@ public partial class SmsBombBooSpawner : Node3D
     [Export(PropertyHint.Range, "0,10,0.5")] public float EdgeMargin = 2.5f, MinFromLast = 6f, MinFromBoos = 3f;
     [ExportGroup("Supply")]
     [Export] public float FirstDelay = 1.5f, SpawnInterval = 6f, FogSeconds = 1.1f, ClearPause = 2f;
-    [Export(PropertyHint.Range, "1,12,1")] public int MaxOut = 2;
+    /// <summary>How many Bomb Boos may be out at once. 328 (Jaysonn: "lets only allow one bomb boo to be spawned in"): ONE -- it was 2. While one is out
+    /// (floating, in Mario's hand, or a dud of King Boo's volley lying on the floor) no spot forms; the next comes SpawnInterval after it is gone.</summary>
+    [Export(PropertyHint.Range, "1,12,1")] public int MaxOut = 1;
+    /// <summary>328 (Jaysonn: "lets make it so the bomb boos dont spawn in during the ultimate attacks"): while one of his SPECIAL attacks runs -- phase 2's
+    /// duo or the final phase's ultimate -- no spot forms and no Bomb Boo comes up. A spot that was forming as the special begins is called off (its eyes
+    /// and pool fade, no Boo). A Bomb Boo already out stays, and can still be swung. Off = the supply goes on through the specials, as before 328.</summary>
+    [Export] public bool HoldInSpecials = true;
+    /// <summary>328 (Jaysonn: "the bomb boos should delay alittle bit after the ult for spawning just so king boo and fakes have a chance to get some
+    /// attacks off"): seconds after a special is over before the next spot may form (a Boo is out of it FogSeconds later). 0 = no pause.</summary>
+    [Export(PropertyHint.Range, "0,30,0.5")] public float AfterSpecialDelay = 8f;
     /// <summary>The fog's and the Boo's point: this far over the floor found under the spawn point.</summary>
     [Export] public float FloorOffset = 0.3f;
     /// <summary>Start without waiting for the intro's FightReady.</summary>
@@ -89,6 +102,14 @@ public partial class SmsBombBooSpawner : Node3D
     public bool EyesShown => _eyes != null && _eyes.Visible && EyesAlpha > 0.5f;
     public Vector3 EyesPoint => _eyes != null ? _eyes.GlobalPosition : Vector3.Zero;
     public float EyesOffMarioDeg { get; private set; } = 180f;
+    /// <summary>328, for the drives: a special runs (the duo or the ultimate), how long of the pause after the last one is left, whether a spot is being
+    /// held back right now (for either), how many specials it has seen and how many forming spots it has called off as one began.</summary>
+    public bool InSpecial => _inSpecial;
+    public float AfterSpecialLeft => _afterLeft;
+    public bool Held => (HoldInSpecials && _inSpecial && !_specialAsk) || _afterLeft > 0f;
+    public int SpecialsSeen { get; private set; }
+    public int SpotsCalledOff { get; private set; }
+    private bool _inSpecial, _specialAsk; private float _afterLeft;   // 328
 
     private float _timer; private bool _fogging; private GpuParticles3D _fog; private Vector3 _fogAt; private float _fogT;
     private bool _slotWaiting, _slotWaited; private float _slotWaitT;   // 287
@@ -172,14 +193,50 @@ public partial class SmsBombBooSpawner : Node3D
     }
 
     /// <summary>313 (the ultimate's big one: there must be a Bomb Boo to stop it with): if none is out and no spot is forming, the next spot begins within
-    /// `within` seconds instead of when its timer says. True = one is out, forming, or now due.</summary>
-    public bool SpawnSoon(float within = 0f)
+    /// `within` seconds instead of when its timer says. True = one is out, forming, or now due. 328: while a special runs the supply is held
+    /// (HoldInSpecials) and does not answer -- false, nothing changed -- unless the asker says `evenInSpecial` (the big one's own knob, BigOneAskForBoo:
+    /// the one exception, for that one Boo). The pause after a special (AfterSpecialDelay) is kept whoever asks.</summary>
+    public bool SpawnSoon(float within = 0f, bool evenInSpecial = false)
     {
         if (!Running || !Enabled) return false;
+        bool special = _boss != null && IsInstanceValid(_boss) && _boss.UltimateNow != null;                          // (asked as a special begins: before this node's own tick has seen it)
+        if (special && evenInSpecial) _specialAsk = true;                                                             // (the one exception: a spot forming as it begins is kept, not called off)
         if (OutNow > 0 || _fogging) return true;
+        if (special && HoldInSpecials && !evenInSpecial)
+        {
+            if (DebugPrint) GD.Print($"[SMS bomb supply] {Name}: asked for a Boo soon -- not while a special runs (HoldInSpecials)");
+            return false;
+        }
         _timer = Mathf.Min(_timer, Mathf.Max(0f, within));
-        if (DebugPrint) GD.Print($"[SMS bomb supply] {Name}: asked for a Boo soon -- the next spot in {_timer:F1} s");
+        if (DebugPrint) GD.Print($"[SMS bomb supply] {Name}: asked for a Boo soon -- the next spot in {_timer:F1} s{(_afterLeft > 0f ? $" (after the pause that follows a special: {_afterLeft:F1} s left)" : "")}");
         return true;
+    }
+    /// <summary>328: a special's beginning and end, read off King Boo each tick. As one begins, a spot that is forming is called off (HoldInSpecials);
+    /// as one ends, the pause before the next spot begins (AfterSpecialDelay), counted down from then whatever else the supply is waiting for.</summary>
+    private void SpecialTick(float dt)
+    {
+        bool now = _boss != null && IsInstanceValid(_boss) && _boss.UltimateNow != null;
+        if (now && !_inSpecial)
+        {
+            _inSpecial = true; _afterLeft = 0f; SpecialsSeen++;
+            bool called = HoldInSpecials && _fogging && !_specialAsk;
+            if (called) CallOffSpot();
+            if (DebugPrint) GD.Print($"[SMS bomb supply] {Name}: a SPECIAL begins -- {(HoldInSpecials ? "no spot forms while it runs" : "the supply goes on through it (HoldInSpecials off)")}{(called ? "; the spot that was forming is called off" : "")} ({OutNow} out)");
+        }
+        else if (!now && _inSpecial)
+        {
+            _inSpecial = false; _specialAsk = false; _afterLeft = Mathf.Max(0f, AfterSpecialDelay);
+            if (DebugPrint) GD.Print($"[SMS bomb supply] {Name}: the special is OVER -- no spot for {_afterLeft:F1} s (AfterSpecialDelay; {OutNow} out, the next was due in {Mathf.Max(0f, _timer):F1} s)");
+        }
+        else if (!now && _afterLeft > 0f) _afterLeft = Mathf.Max(0f, _afterLeft - dt);
+    }
+    /// <summary>328: the spot that was forming goes with no Boo -- its mist stops, its eyes and pool fade as they do when a Boo comes up. The Boo it
+    /// would have brought is due the moment the hold is over.</summary>
+    private void CallOffSpot()
+    {
+        _fogging = false; if (_fog != null) _fog.Emitting = false;
+        _fading = true; _fadeT = 0f; _riseSeconds = 0.3f;
+        _timer = 0f; SpotsCalledOff++;
     }
     /// <summary>Every Boo on the field gone (the doc: King Boo's hit clears them), the fog with them.</summary>
     public void ClearAll()
@@ -191,6 +248,7 @@ public partial class SmsBombBooSpawner : Node3D
     public override void _PhysicsProcess(double delta)
     {
         if (Engine.IsEditorHint()) return;
+        SpecialTick((float)delta);                                                                                    // 328: a special's beginning and end (and the pause after it)
         if (_slotWaiting && !Running) SlotWaitTick((float)delta);                                                     // 287: holding for the first throw's landing
         if (!Running) return;
         float dt = (float)delta;
@@ -210,7 +268,8 @@ public partial class SmsBombBooSpawner : Node3D
         if (OutNow >= MaxOut) return;
         _timer -= dt;
         if (_timer > 0f) return;
-        _timer = SpawnInterval;
+        if (Held) { _timer = 0f; return; }                                                                            // 328: due, but held for a special or the pause after one -- it comes the moment the hold is over
+        _timer = SpawnInterval; _specialAsk = false;
         Vector3 at = PickPoint();
         StartFog(at);
     }

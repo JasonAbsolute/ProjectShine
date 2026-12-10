@@ -1020,8 +1020,10 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public Color BigOneMarkColor = new Color(1f, 0.25f, 0.12f, 0.75f);
     /// <summary>Through the feeds every one of them can be hit by a swung Bomb Boo: a hit on the REAL one fizzles the big Boo (he takes the hit as ever); a
     /// fake laughs it off where it is and comes back in (the real one spits its share meanwhile). BigOneAskForBoo: if no Bomb Boo is out or on its way as it begins, the supply is asked for one at
-    /// once -- so there is always one to stop it with. After the blast they laugh BigOneAfterSeconds and go back to their waits.</summary>
-    [Export] public bool BigOneAskForBoo = true;
+    /// once -- so there is always one to stop it with. 328 (Jaysonn: "lets make it so the bomb boos dont spawn in during the ultimate attacks"): OFF now --
+    /// no Bomb Boo comes up during a special, so the big one is stopped only with a Boo that was already out as it began; with none, run for the rim.
+    /// On = the one exception to the supply's hold (SmsBombBooSpawner.HoldInSpecials). After the blast they laugh BigOneAfterSeconds and go back to their waits.</summary>
+    [Export] public bool BigOneAskForBoo = false;
     [Export] public float BigOneAfterSeconds = 1.2f;
     [ExportGroup("The ULTIMATE (322): the PAINTING TRAP")]
     /// <summary>322 (Jaysonn: "i feel the dash attack is not vey good do we have any other ideas?"; then, of the ideas put to him, "lets do

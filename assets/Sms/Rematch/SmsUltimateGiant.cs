@@ -465,7 +465,8 @@ public partial class SmsUltimateGiant : SmsUltimate
             _sizeFrom = _size; _yawFrom = _yawOff;
             Boss.UltFlash(0.25f); Boss.UltSound(Boss.VanishSe, 2f, 0.8f);
             SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, 0.5f);
-            // (his tongue has burst what Bomb Boos were out: the supply brings the next one soon, so there is one to swing as the fight goes on)
+            // (his tongue has burst what Bomb Boos were out: the supply is asked for the next one soon. 328: with the supply held through a special
+            // -- HoldInSpecials, on -- it does not answer, and the next Boo comes AfterSpecialDelay after the giant is over; this asks only with the hold off)
             foreach (Node node in FxParent.FindChildren("*", "", true, false)) if (node is SmsBombBooSpawner s) { s.SpawnSoon(0.5f); break; }
         }
         // he shrinks where he hangs (the tongue its own length again), then glides back in over the arena

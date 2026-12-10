@@ -23,7 +23,8 @@ using System.Collections.Generic;
 ///   2  the HELD BEAT (BigOneHoldSeconds): full -- it flashes solid red and shakes.
 ///   3  the DROP: it falls on the middle and BLASTS. Mario anywhere on the stone is hit, but within BigOneSafeRim of its edge.
 ///   4  AFTER (BigOneAfterSeconds): they laugh; then everyone is back in his wait where he hangs.
-/// If no Bomb Boo is out or forming as it begins, the supply is asked for one at once (BigOneAskForBoo): there is always one to stop it with.
+/// With BigOneAskForBoo on, if no Bomb Boo is out or forming as it begins the supply is asked for one at once, so there is always one to stop it
+/// with. 328: that knob is OFF by default -- no Bomb Boo comes up during a special -- so it is stopped only with a Boo that was already out.
 /// </summary>
 public partial class SmsUltimateBigOne : SmsUltimate
 {
@@ -136,7 +137,7 @@ public partial class SmsUltimateBigOne : SmsUltimate
         _boo = MakeBoo("BigOneBoo");
         if (_boo != null) _boo.Blasted += OnBlasted;
         else GD.PushWarning($"[SMS ultimate] {Name}: no Bomb Boo scene -- the big one runs with nothing to feed");
-        if (Boss.BigOneAskForBoo && supply != null) AskedForBoo = supply.SpawnSoon(0.3f);
+        if (Boss.BigOneAskForBoo && supply != null) AskedForBoo = supply.SpawnSoon(0.3f, evenInSpecial: true);       // (328: the knob is the one exception to the supply's hold through a special)
         // the mark: the blast's reach, from now
         _mark = SmsFloorMark.Disc(FxParent, _centre, BlastRadius, Boss.BigOneMarkColor, "BigOneMark");
         _mark.Param("fill", 0.22f); _mark.Param("edge", 1.0f); _mark.Param("edge_m", 0.8f);
