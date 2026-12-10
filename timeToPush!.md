@@ -2687,3 +2687,12 @@ too".
   Commits: `6ca8357` SMS 327b and its log commit with this file.
   To try: no Build needed for this one (no C# changed). If the editor asks to reload King Boo's scene, reload it. His clip list no longer has
   `btelesa_ram`.
+SMS 328 (same branch; 2026-12-09, pushed by Kiro): the Bomb Boo supply, one at a time, none during a special, a pause after one. Jaysonn, after
+playing 326 and 327: "lets make it so the bomb boos dont spawn in during the ultimate attacks" / "lets only allow one bomb boo to be spawned in" /
+"the bomb boos should delay alittle bit after the ult for spawning just so king boo and fakes have a chance to get some attacks off."
+  Changed: one Bomb Boo of the supply out at a time (was two). While phase 2's duo or the final phase's ultimate runs, no spot forms and no
+  Boo comes up; a spot forming as one begins is called off; a Boo already out stays. After it is over the supply waits 8 s before the next spot.
+  The Big One no longer asks for a Boo as it begins, so it is stopped only by one already out; with none, run for the rim.
+  Commits: `a9254ca` SMS 328 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). The knobs are on `BombBooSpawner` in `RematchArena.tscn`: `MaxOut`, `HoldInSpecials`,
+  `AfterSpecialDelay`; and `BigOneAskForBoo` on King Boo (on = the one exception, one Boo in the big one).
