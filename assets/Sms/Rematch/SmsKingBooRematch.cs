@@ -809,7 +809,7 @@ public partial class SmsKingBooRematch : Node3D
     /// as the ultimate (SmsUltimate, told it is a duo) and uses each kind's own knobs, but for the few below.</summary>
     [Export] public bool DuoOn = true;
     /// <summary>WHICH one. Random = one of them, picked afresh each fight. Stomp (324): the DOUBLE STOMP -- the two take turns slamming down on
-    /// Mario's spot, each slam sending a ring of ghost fire across the floor to jump (its knobs are in their own group below). It has the
+    /// Mario's spot, each slam sending a ring of Boos out across the floor to jump (its knobs are in their own group below). It has the
     /// place of the big one (Jaysonn: "the bomb one is kinda lame in the 2 boo phase"), which the duo no longer does -- the big one is the
     /// final phase's alone. Wall (321): the two hold the ends of a WALL OF BOOS and drive it across the whole floor -- one gap in it to run to (its knobs are
     /// in their own group below). It has the place of the dash (317's star for two: Jaysonn, "i feel the dash attack is not vey good"), which the
@@ -845,7 +845,7 @@ public partial class SmsKingBooRematch : Node3D
     /// laugh and vanish. Then StompRounds rounds; in a round each of them in turn SLAMS down on Mario: he comes in over the spot, a circle
     /// lights on the floor under him -- that is where he lands -- he rears up, and StompTells seconds after the circle lit (a number a round;
     /// the last is used for any round past the list; smaller = harder) he drops. Mario inside the circle as he lands is crushed. The slam
-    /// sends a RING OF GHOST FIRE out across the whole floor: jump it. He lies squashed a moment and is gone. StompBreaths: the seconds
+    /// sends a RING OF BOOS out across the whole floor (325): jump it. He lies squashed a moment and is gone. StompBreaths: the seconds
     /// from one slam's landing to the next one's circle lighting (a number a round; the one after the rounds' is the finale's) -- the time
     /// Mario needs to come down from his jump over the ring: under about 0.4 the circle lights on a Mario still in the air, who lands
     /// with no time left to run out of it (smaller = harder). After the last they come back in over the arena (StompReturnRadius metres
@@ -879,11 +879,26 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public float StompShake = 0.55f;
     [Export(PropertyHint.Range, "0,24,1")] public int StompDustPuffs = 10;
     [Export] public float StompRestHeight = 2.6f;
-    /// <summary>The RING OF GHOST FIRE: how fast it spreads (metres a second: faster than Mario runs, so there is no outrunning it), how wide
-    /// its band on the floor is and how high its flames stand (metres), and StompRingHitHeight: Mario's feet under this height as the band
-    /// passes are burned (metres: a plain jump clears it). Its two colours (its bright and its deep), and the circle's.</summary>
-    [Export] public float StompRingSpeed = 18f, StompRingWidth = 1.3f, StompRingFlames = 1.3f, StompRingHitHeight = 0.8f;
-    [Export] public Color StompRingColor = new Color(0.78f, 1f, 0.9f), StompRingColorDeep = new Color(0.08f, 0.85f, 0.5f);
+    /// <summary>325 (Jaysonn, of 324's ring of ghost fire: "do you think instead of ring of fire we use the boos like the boolouses attack?";
+    /// then "yeah make the ring boos that go out"): the RING OF BOOS a slam sends out. As the Boolossus's wave, but they do not slow and
+    /// hang: they go on out and pop away at the stone's edge. StompBoos: how many a slam sends, evenly round it (StompFinaleBoos: how many
+    /// the finale's big circle sends). StompRingSpeed: how fast they go (metres a second: faster than Mario runs, so there is no outrunning
+    /// them). StompBooScale: their size (x the hotel Boo's own 1.4 m: 1.25 = 1.75 m across, 2 m to its top). StompBooFloorGap: how far
+    /// over the floor their undersides ride (metres: small, so there is no way under -- a jump clears them). StompBooLean: how far they
+    /// tip into the rush (degrees). StompBooHitK: how much of a Boo hits (0.85: a little inside its body, and its top lower by as much;
+    /// 1 = all of its body). Near the slam they are shoulder to shoulder, a wall to jump (24 of them: out to about 8 m from the slam; the
+    /// finale's 32: about 10.5 m); further out there is room between two of them (more Boos = shut further out, and more to draw).
+    /// StompBoosSe: the sound as they burst out.</summary>
+    [Export(PropertyHint.Range, "4,40,1")] public int StompBoos = 24;
+    [Export(PropertyHint.Range, "4,56,1")] public int StompFinaleBoos = 32;
+    [Export] public float StompRingSpeed = 16f;
+    [Export(PropertyHint.Range, "0.5,2.5,0.05")] public float StompBooScale = 1.25f;
+    [Export] public float StompBooFloorGap = 0.2f, StompBooLean = 15f;
+    [Export(PropertyHint.Range, "0.5,1.2,0.05")] public float StompBooHitK = 0.85f;
+    [Export] public string StompBoosSe = "BOOLOSSUS_PON";
+    /// <summary>The slam's own light -- his glow as he winds up and the flash under him as he lands: its bright and its deep. And the
+    /// circle's colour.</summary>
+    [Export] public Color StompGlowColor = new Color(0.78f, 1f, 0.9f), StompGlowColorDeep = new Color(0.08f, 0.85f, 0.5f);
     [Export] public Color StompMarkColor = new Color(0.35f, 1f, 0.7f, 0.85f);
     /// <summary>His own clip for it (the smash's call: he rears up, then chops down), and the sounds: as he comes in over the spot, the drop,
     /// the landing, as he goes -- with their level.</summary>

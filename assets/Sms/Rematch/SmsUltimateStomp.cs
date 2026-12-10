@@ -10,8 +10,8 @@ using System.Collections.Generic;
 ///   1  the SLAMS: StompRounds rounds, each of them slamming once a round, turn and turn about. A slam: he comes in at his hover over a
 ///      spot -- Mario's, led by StompLead of his run -- and a CIRCLE lights on the floor under him: that is where he lands. He rears up
 ///      (StompRise), and StompTells seconds after the circle lit he DROPS. Mario inside the circle as he lands (less the grace of
-///      StompHitK) is crushed. The landing sends a RING OF GHOST FIRE out across the whole floor at StompRingSpeed: Mario on the floor
-///      as its band passes -- his feet under StompRingHitHeight -- is burned; a jump clears it. He lies squashed StompSitSeconds, springs
+///      StompHitK) is crushed. The landing sends a RING OF BOOS bursting out from under him across the whole floor at StompRingSpeed:
+///      a Boo that runs through a Mario on the floor hits him; a jump clears them. He lies squashed StompSitSeconds, springs
 ///      up and is gone. StompBreaths: the seconds from one slam's landing to the next one's circle lighting -- the time Mario needs to
 ///      come down from his jump over the ring (with less, the circle lights on a Mario who is still in the air and he lands with no
 ///      time left to run out of it). Then the FINALE (StompFinale): BOTH come down at once, side by side, into ONE big circle
@@ -20,13 +20,25 @@ using System.Collections.Generic;
 ///      waits.
 /// Neither can be hit through it. Their tongues are drawn in for it (a tongue that hangs five metres under him would go through the floor).
 /// One of them that comes between the camera and Mario goes see-through (StompHideOpacity): he is big, and Mario has to be seen.
+///
+/// SMS 325 (Jaysonn, of 324's ring of ghost fire: "do you think instead of ring of fire we use the boos like the boolouses attack?"; then
+/// "yeah make the ring boos that go out"): the ring a slam sends is BOOS, as the Boolossus's wave is -- the hotel Boo, StompBoos of them
+/// round the ring (StompFinaleBoos round the finale's), each riding straight out from the slam, facing the way it goes. Unlike the
+/// Boolossus's they do not slow and hang: they go on out at StompRingSpeed and pop away at the stone's edge (a slam lands every second
+/// and three quarters; rings that hung three seconds would stand two deep round Mario with the next circle already lit on him). A Boo
+/// hits as it is drawn: Mario within its body's reach as it comes through, his feet under its top. Near the slam they are shoulder to
+/// shoulder -- the ring is a wall to jump; far out there is room between two of them. 324's fire (StompRing.gdshader) is in the history.
 /// </summary>
 public partial class SmsUltimateStomp : SmsUltimate
 {
     public override string KindName => "Stomp";
-    private const string WaitClip = "btelesa_wait", ShaderPath = "res://assets/Sms/Rematch/StompRing.gdshader", NoisePath = "res://assets/Sms/Rematch/Sky/lm_gaku_fire01.png";
+    private const string WaitClip = "btelesa_wait", BooScenePath = "res://models/Eniemes/Telesa/telesa.glb", GhostShaderPath = "res://assets/Sms/Rematch/GhostBoo.gdshader", BooClip = "telesa_wait";
     private const float AppearSeconds = 0.14f, LeaveSeconds = 0.38f, LeaveHop = 3f, RingStartK = 0.55f, MarioHalf = 0.3f, TongueIn = 0.15f, BodyRadius = 3.4f;
-    private const int RingSegments = 128;
+    private const float BooUnit = 0.013434f;                             // (the hotel Boo's glb in metres: the wall's, the Boo circle's and the Boolossus's wave Boos' scale)
+    // the hotel Boo at its own size, in metres: its body's half width, how far its lowest point hangs under its origin (the model stands on
+    // its origin) and how far over it its top is
+    private const float BooHalf = 0.7f, BooFoot = 0.13f, BooTop = 1.31f, BooPopSeconds = 0.1f;
+    private const int BoosAFrame = 4;
 
     private sealed class Slam
     {
@@ -35,13 +47,21 @@ public partial class SmsUltimateStomp : SmsUltimate
         public Slam With;                                                   // (the finale: the slam whose circle this one shares -- he lands beside him in it)
         public bool Locked, Dropping, Landed, Leaving, Gone, Crushed;
     }
+    /// <summary>One Boo of a ring: the way it rides out from the slam (and the yaw that faces it that way), how big it is drawn now (0 = not
+    /// at all: it grows as it comes out from under him), whether it is popping away at the stone's edge, and whether it is gone.</summary>
+    private sealed class RingBoo
+    {
+        public Node3D Node; public Vector3 Dir; public float Yaw, Phase, Size; public bool Going, Out;
+    }
     private sealed class Ring
     {
-        public int Id; public Node3D Root; public ShaderMaterial Flame, Glow; public Vector3 At; public float R, PrevR, Age, End, Arm; public bool Hit;
+        public int Id; public Vector3 At; public float R, PrevR, Age, End, Arm; public bool Hit; public readonly List<RingBoo> Boos = new();
     }
     private readonly List<Slam> _slams = new(); private readonly List<Ring> _rings = new(); private readonly List<Vector3> _back = new();
-    private Shader _shader; private Texture2D _noise; private ArrayMesh _mesh;
-    private bool _poofedOut, _cameBack; private int _ringIds;
+    // the Boos: made a few a frame from the gather on and handed from ring to ring (a ring's go back as it ends), their materials shared by all
+    private Node3D _root; private PackedScene _scene; private Shader _ghost;
+    private readonly List<Node3D> _free = new(); private readonly Dictionary<Material, ShaderMaterial> _shared = new();
+    private bool _poofedOut, _cameBack; private int _ringIds, _boosMade, _boosWanted;
 
     // ---- for the drives ----
     public int Rounds => Mathf.Clamp(Boss.StompRounds, 1, 6);
@@ -54,10 +74,20 @@ public partial class SmsUltimateStomp : SmsUltimate
     public float Drop => Mathf.Clamp(Boss.StompDropSeconds, 0.06f, 0.5f);
     public float Sit => Mathf.Clamp(Boss.StompSitSeconds, 0.05f, 2f);
     public float RingSpeed => Mathf.Max(2f, Boss.StompRingSpeed);
-    public float RingWidth => Mathf.Clamp(Boss.StompRingWidth, 0.3f, 6f);
-    /// <summary>How far either side of the ring's own radius Mario is in its band (half its width and his own half).</summary>
-    public float RingHalf => RingWidth * 0.5f + MarioHalf;
-    public float RingHitHeight => Mathf.Max(0.2f, Boss.StompRingHitHeight);
+    public int BooCount => Mathf.Clamp(Boss.StompBoos, 4, 40);
+    public int FinaleBooCount => Mathf.Clamp(Boss.StompFinaleBoos, 4, 56);
+    /// <summary>A ring Boo's size (x the hotel Boo's own 1.4 m) and how far over the floor its underside rides.</summary>
+    public float BooSize => Mathf.Clamp(Boss.StompBooScale, 0.5f, 2.5f);
+    public float BooGap => Mathf.Clamp(Boss.StompBooFloorGap, 0.05f, 2f);
+    private float BooHitK => Mathf.Clamp(Boss.StompBooHitK, 0.5f, 1.2f);
+    /// <summary>How far from its middle a Boo's body hits, flat (its body's half width, less the grace of StompBooHitK).</summary>
+    public float BooReach => BooHalf * BooSize * BooHitK;
+    /// <summary>A Boo's top as it is drawn, over the floor.</summary>
+    public float BooTopHeight => BooGap + (BooFoot + BooTop) * BooSize;
+    /// <summary>How far either side of the ring's own radius -- and of a Boo's own line out -- Mario is in a Boo's way (its reach and his own half).</summary>
+    public float RingHalf => BooReach + MarioHalf;
+    /// <summary>Mario's feet under this height over the floor as a Boo comes through him are hit: the Boo's top, less the grace of StompBooHitK.</summary>
+    public float RingHitHeight => BooGap + (BooFoot + BooTop) * BooSize * Mathf.Min(1f, BooHitK);
     public int SlamCount => _slams.Count;
     public int SlamsMade { get; private set; }
     public int CirclesMade { get; private set; }
@@ -91,43 +121,48 @@ public partial class SmsUltimateStomp : SmsUltimate
     public int RingId(int i) => i >= 0 && i < _rings.Count ? _rings[i].Id : -1;
     public Vector3 RingAt(int i) => i >= 0 && i < _rings.Count ? _rings[i].At : Vector3.Zero;
     public float RingRadius(int i) => i >= 0 && i < _rings.Count ? _rings[i].R : -1f;
-    /// <summary>The radius a ring burns from (inside it is the slam's own reach: the ring comes out from under him).</summary>
+    /// <summary>The radius a ring hits from (inside it is the slam's own reach: its Boos come out from under him, growing, and are whole by here).</summary>
     public float RingArm(int i) => i >= 0 && i < _rings.Count ? _rings[i].Arm : 0f;
     public bool RingSpent(int i) => i >= 0 && i < _rings.Count && _rings[i].Hit;
+    /// <summary>A ring's Boos: how many it was sent with, how many are still on the stone, and one of them -- its node (null: none drawn),
+    /// the way it rides out, and whether it hits now (whole, and not popping away at the stone's edge).</summary>
+    public int RingBoos(int i) => i >= 0 && i < _rings.Count ? _rings[i].Boos.Count : 0;
+    public int RingBoosIn(int i) { int n = 0; if (i >= 0 && i < _rings.Count) foreach (var b in _rings[i].Boos) if (!b.Out) n++; return n; }
+    private RingBoo BooOf(int i, int j) => i >= 0 && i < _rings.Count && j >= 0 && j < _rings[i].Boos.Count ? _rings[i].Boos[j] : null;
+    public Node3D RingBooNode(int i, int j) { var b = BooOf(i, j); return b != null && !b.Out && b.Node != null && IsInstanceValid(b.Node) ? b.Node : null; }
+    public Vector3 RingBooDir(int i, int j) => BooOf(i, j)?.Dir ?? Vector3.Zero;
+    public bool RingBooHits(int i, int j) { var b = BooOf(i, j); return b != null && !b.Out && !b.Going && _rings[i].R >= _rings[i].Arm; }
+    /// <summary>The Boos made so far, how many the stomp wants standing by (as many as are ever out at once), and how many stand by now.</summary>
+    public int BoosMade => _boosMade;
+    public int BoosWanted => _boosWanted;
+    public int BoosFree => _free.Count;
+    /// <summary>How many Boos had to be made on the spot as a ring went out (0: every ring found its Boos standing by).</summary>
+    public int BoosMadeLate { get; private set; }
+    /// <summary>The last Boo that hit Mario: its ring, and how far from its middle (on the line it rode that frame) Mario's own middle was.</summary>
+    public int LastHitRing { get; private set; } = -1;
+    public float LastHitMiss { get; private set; } = -1f;
 
     private static float Pick(float[] list, int i, float otherwise) => list == null || list.Length == 0 ? otherwise : list[Mathf.Min(i, list.Length - 1)];
     private string Clip => Boss.StompOwnClip;
 
     protected override void OnBegin()
     {
-        _shader = ResourceLoader.Exists(ShaderPath) ? GD.Load<Shader>(ShaderPath) : null;
-        _noise = ResourceLoader.Exists(NoisePath) ? GD.Load<Texture2D>(NoisePath) : null;
-        if (_shader == null) GD.PushWarning($"[SMS ultimate] {Name}: no {ShaderPath} -- the rings are plain bands");
-        _mesh = RingMesh(RingSegments);
+        _scene = ResourceLoader.Exists(BooScenePath) ? GD.Load<PackedScene>(BooScenePath) : null;
+        if (_scene == null) GD.PushWarning($"[SMS ultimate] {Name}: no {BooScenePath} -- the rings run with no Boos drawn");
+        _ghost = ResourceLoader.Exists(GhostShaderPath) ? GD.Load<Shader>(GhostShaderPath) : null;
+        var parent = FxParent;
+        if (parent != null) { _root = new Node3D { Name = "StompBoos", TopLevel = true }; parent.AddChild(_root); }
+        // (as many as are ever out at once: two slams' rings, or the last slam's and the finale's)
+        _boosWanted = Mathf.Max(2 * BooCount, BooCount + (Finale ? FinaleBooCount : 0));
         Chorus(bossClip: false, fakeClips: false);
-        foreach (var b in _all) b.UltGlow(Boss.StompRingColorDeep, 1.6f);
-        if (Debug) GD.Print($"[SMS ultimate] {Name}: the DOUBLE STOMP -- {_all.Count} of him, {Rounds} round(s){(Finale ? " and the finale" : "")}; the circle {Radius:F1} m in radius (his body reaches {HitRadius:F1}){(Finale ? $", the finale's {FinaleRadius:F1} (they reach {FinaleRadius * HitK:F1})" : "")}; the ring {RingSpeed:F0} m/s, its band {RingWidth:F1} m wide, burning under {RingHitHeight:F1} m");
-    }
-
-    /// <summary>A ring of unit radius, its vertices all on the circle: StompRing.gdshader puts them where the ring is now -- by their UV's v
-    /// up the flames, or across the band on the floor.</summary>
-    private static ArrayMesh RingMesh(int segs)
-    {
-        var st = new SurfaceTool();
-        st.Begin(Mesh.PrimitiveType.Triangles);
-        for (int i = 0; i < segs; i++)
-        {
-            float a0 = i * MathF.Tau / segs, a1 = (i + 1) * MathF.Tau / segs, u0 = i / (float)segs, u1 = (i + 1) / (float)segs;
-            Vector3 p0 = new(MathF.Cos(a0), 0f, MathF.Sin(a0)), p1 = new(MathF.Cos(a1), 0f, MathF.Sin(a1));
-            st.SetUV(new Vector2(u0, 0f)); st.AddVertex(p0); st.SetUV(new Vector2(u1, 0f)); st.AddVertex(p1); st.SetUV(new Vector2(u1, 1f)); st.AddVertex(p1);
-            st.SetUV(new Vector2(u0, 0f)); st.AddVertex(p0); st.SetUV(new Vector2(u1, 1f)); st.AddVertex(p1); st.SetUV(new Vector2(u0, 1f)); st.AddVertex(p0);
-        }
-        return st.Commit();
+        foreach (var b in _all) b.UltGlow(Boss.StompGlowColorDeep, 1.6f);
+        if (Debug) GD.Print($"[SMS ultimate] {Name}: the DOUBLE STOMP -- {_all.Count} of him, {Rounds} round(s){(Finale ? " and the finale" : "")}; the circle {Radius:F1} m in radius (his body reaches {HitRadius:F1}){(Finale ? $", the finale's {FinaleRadius:F1} (they reach {FinaleRadius * HitK:F1})" : "")}; a ring: {BooCount} Boos{(Finale ? $" ({FinaleBooCount} the finale's)" : "")} at {RingSpeed:F0} m/s, each {2f * BooHalf * BooSize:F2} m across and {BooTopHeight:F2} m to its top (its underside {BooGap:F2} m over the floor), hitting {BooReach:F2} m from its middle and under {RingHitHeight:F2} m; shoulder to shoulder out to {BooCount * RingHalf / MathF.PI:F1} m from the slam{(Finale ? $" (the finale's {FinaleBooCount * RingHalf / MathF.PI:F1})" : "")}; {_boosWanted} Boos to stand by");
     }
 
     protected override void Tick(float dt)
     {
         float t = StageTime;
+        MakeBoos(BoosAFrame);
         switch (Stage)
         {
             case 0: GatherTick(t); break;
@@ -145,13 +180,13 @@ public partial class SmsUltimateStomp : SmsUltimate
         if (t < tGone)
         {
             float k = Ease(t, tOut, tGone), flare = 1.6f * (1f - Ease(t, 0f, tGone));
-            foreach (var b in _all) if (InIt(b)) { b.UltFade(1f - k); b.UltGlow(Boss.StompRingColorDeep, flare); }
+            foreach (var b in _all) if (InIt(b)) { b.UltFade(1f - k); b.UltGlow(Boss.StompGlowColorDeep, flare); }
         }
         else if (!_poofedOut)
         {
             _poofedOut = true;
             // (gone: and their tongues drawn in while nobody sees it -- he comes down on his underside, and his tongue hangs far under it)
-            foreach (var b in _all) if (InIt(b)) { b.UltPoofOut(); b.UltFade(0f); b.UltGlow(Boss.StompRingColorDeep, 0f); b.UltHittable(false); b.UltClip(WaitClip); b.UltTongue(TongueIn, 1f); }
+            foreach (var b in _all) if (InIt(b)) { b.UltPoofOut(); b.UltFade(0f); b.UltGlow(Boss.StompGlowColorDeep, 0f); b.UltHittable(false); b.UltClip(WaitClip); b.UltTongue(TongueIn, 1f); }
         }
         if (t >= g) { NextStage(1); BeginSlams(); }
     }
@@ -281,7 +316,7 @@ public partial class SmsUltimateStomp : SmsUltimate
             y = _hover + rise * (1f - (1f - k) * (1f - k));                                               // up fast, slowing: he hangs at the top
             wide = Mathf.Lerp(1f, 0.9f, st); tall = Mathf.Lerp(1f, 1.14f, st);
             if (k > 0.7f) y += 0.07f * MathF.Sin(at * 70f) * (k - 0.7f) / 0.3f;
-            b.UltGlow(Boss.StompRingColorDeep, 0.5f + 1.1f * k * k);
+            b.UltGlow(Boss.StompGlowColorDeep, 0.5f + 1.1f * k * k);
         }
         else
         {
@@ -294,7 +329,7 @@ public partial class SmsUltimateStomp : SmsUltimate
             k = Mathf.Clamp((at - wind) / drop, 0f, 1f);
             wide = Mathf.Lerp(0.9f, 0.8f, k); tall = Mathf.Lerp(1.14f, 1.3f, k);
             y = Mathf.Lerp(_hover + rise, RestHeight * 1.3f, k * k);
-            b.UltGlow(Boss.StompRingColor, 1.6f);
+            b.UltGlow(Boss.StompGlowColor, 1.6f);
         }
         b.UltSquash(wide, tall); b.UltFade(Shown(s, Ease(at, 0f, AppearSeconds)));
         b.UltPlace(new Vector3(s.Place.X, _floorY + y, s.Place.Z), s.Yaw);
@@ -307,12 +342,12 @@ public partial class SmsUltimateStomp : SmsUltimate
     /// <summary>How high over the floor his middle rests when he is down, at his own height (his underside then sits on the stone).</summary>
     private float RestHeight => Mathf.Max(0.2f, Boss.StompRestHeight);
     /// <summary>He lands: the thud, the dust and a flash of light from under him. The one whose circle it is: the circle goes out, the
-    /// shake; Mario inside their reach is crushed; and the ring of ghost fire sets out.</summary>
+    /// shake; Mario inside their reach is crushed; and the ring of Boos bursts out.</summary>
     private void Land(Slam s)
     {
         s.Landed = true; SlamsMade++;
         var b = s.Who;
-        Color c = Boss.StompRingColor;
+        Color c = Boss.StompGlowColor;
         b.UltSound(Boss.StompLandSe, Boss.StompDb, 0.92f + 0.04f * s.Round);
         b.UltGlow(c, 1.8f);
         var parent = FxParent;
@@ -356,91 +391,164 @@ public partial class SmsUltimateStomp : SmsUltimate
             if (k >= 1f)
             {
                 s.Gone = true;
-                b.UltFade(0f); b.UltGlow(Boss.StompRingColorDeep, 0f); b.UltSquash(1f, 1f); b.UltClip(WaitClip);
+                b.UltFade(0f); b.UltGlow(Boss.StompGlowColorDeep, 0f); b.UltSquash(1f, 1f); b.UltClip(WaitClip);
                 return;
             }
         }
         float wide = Mathf.Clamp(1f / MathF.Sqrt(Mathf.Max(0.2f, tall)), 0.8f, 1.2f);                    // (no wider: in the finale the two lie side by side)
         b.UltSquash(wide, tall); b.UltFade(Shown(s, alpha));
-        b.UltGlow(Boss.StompRingColor, 1.8f * (1f - Ease(at, 0f, 0.35f)));
+        b.UltGlow(Boss.StompGlowColor, 1.8f * (1f - Ease(at, 0f, 0.35f)));
         b.UltPlace(new Vector3(s.Place.X, _floorY + RestHeight * tall + hop, s.Place.Z), s.Yaw);
     }
 
-    // ---- the rings of ghost fire ----
+    // ---- the rings of Boos ----
+    /// <summary>A few of the rings' Boos made this frame (no frame makes them all), till as many stand by as are ever out at once.</summary>
+    private void MakeBoos(int most)
+    {
+        for (int made = 0; made < most && _boosMade < _boosWanted; made++)
+        {
+            var node = MakeBoo(); if (node == null) return;
+            _free.Add(node);
+        }
+    }
+    /// <summary>One Boo: the hotel Boo (the wall's, and the Boolossus's wave's), its materials shared by all the stomp's, its wait clip
+    /// playing from a moment of its own; hidden till a ring takes it.</summary>
+    private Node3D MakeBoo()
+    {
+        if (_scene == null || _root == null || !IsInstanceValid(_root)) return null;
+        var node = _scene.Instantiate<Node3D>(); node.Name = $"StompBoo{++_boosMade}";
+        _root.AddChild(node);
+        node.Scale = Vector3.One * 0.001f; node.Visible = false;
+        foreach (Node n in node.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            var mi = (MeshInstance3D)n; if (mi.Mesh == null) continue;
+            mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
+            {
+                var src = mi.GetActiveMaterial(s); if (src == null) continue;
+                if (!_shared.TryGetValue(src, out var mine))
+                {
+                    if (src is ShaderMaterial own) { mine = (ShaderMaterial)own.Duplicate(); mine.SetShaderParameter("fade", 1f); }
+                    else if (_ghost != null)
+                    {
+                        mine = new ShaderMaterial { Shader = _ghost };
+                        if (src is BaseMaterial3D bm && bm.AlbedoTexture != null) mine.SetShaderParameter("base_tex", bm.AlbedoTexture);
+                        mine.SetShaderParameter("use_vertex_color", false); mine.SetShaderParameter("lift", 1f); mine.SetShaderParameter("glow", 0.25f); mine.SetShaderParameter("opacity", 1f);
+                    }
+                    else continue;
+                    _shared[src] = mine;
+                }
+                mi.SetSurfaceOverrideMaterial(s, mine);
+            }
+        }
+        foreach (Node n in node.FindChildren("*", "AnimationPlayer", true, false))
+        {
+            if (n is not AnimationPlayer ap || !ap.HasAnimation(BooClip)) continue;
+            ap.GetAnimation(BooClip).LoopMode = Animation.LoopModeEnum.Linear; ap.Play(BooClip); ap.Seek(GD.Randf() * (float)ap.GetAnimation(BooClip).Length, true);
+            break;
+        }
+        return node;
+    }
+    private Node3D Take()
+    {
+        if (_free.Count == 0) { var made = MakeBoo(); if (made != null) BoosMadeLate++; return made; }   // (none standing by: one made on the spot)
+        var node = _free[^1]; _free.RemoveAt(_free.Count - 1);
+        return node;
+    }
+    private void Give(RingBoo b)
+    {
+        if (b.Node != null && IsInstanceValid(b.Node)) { b.Node.Visible = false; _free.Add(b.Node); }
+        b.Node = null; b.Out = true;
+    }
+    /// <summary>A slam's ring sets out: its Boos evenly round it (from a turn of its own, so no two rings' Boos ride the same lines), under
+    /// him and too small to see; they grow as they come out and are whole at the edge of his reach.</summary>
     private void MakeRing(Slam s)
     {
-        var parent = FxParent; if (parent == null) return;
-        var root = new Node3D { Name = "StompRing", TopLevel = true };
-        parent.AddChild(root);
-        root.GlobalPosition = new Vector3(s.Spot.X, _floorY + 0.06f, s.Spot.Z);
         float arm = s.Radius * HitK;
-        var r = new Ring { Id = ++_ringIds, Root = root, At = new Vector3(s.Spot.X, _floorY, s.Spot.Z), R = arm * RingStartK, Arm = arm, End = Flat(s.Spot, _centre) + _stoneR + 1.5f };
+        var r = new Ring { Id = ++_ringIds, At = new Vector3(s.Spot.X, _floorY, s.Spot.Z), R = arm * RingStartK, Arm = arm, End = Flat(s.Spot, _centre) + _stoneR + 1.5f };
         r.PrevR = r.R;
-        r.Glow = RingPart(root, "Glow", true); r.Flame = RingPart(root, "Flame", false);
+        int n = s.Round >= Rounds ? FinaleBooCount : BooCount;
+        float a0 = (float)(_rng.NextDouble() * Math.Tau);
+        for (int i = 0; i < n; i++)
+        {
+            float a = a0 + i * MathF.Tau / n;
+            r.Boos.Add(new RingBoo { Node = Take(), Dir = new Vector3(MathF.Sin(a), 0f, MathF.Cos(a)), Yaw = a, Phase = (float)(_rng.NextDouble() * Math.Tau) });
+        }
         _rings.Add(r); RingsMade++;
-        ShowRing(r, 0f);
+        s.Who.UltSound(Boss.StompBoosSe, Boss.StompDb, 1f);
+        DrawRing(r, 0f);
+        if (Debug) GD.Print($"[SMS ultimate] {Name}: ring {r.Id}: {n} Boos burst out from under slam {s.Index + 1} (whole and hitting from {arm:F1} m out; {_free.Count} standing by{(BoosMadeLate > 0 ? $", {BoosMadeLate} made on the spot so far" : "")})");
     }
-    private ShaderMaterial RingPart(Node3D root, string name, bool band)
+    /// <summary>A ring's Boos drawn where they are: each on its line out, facing the way it goes and tipped into it, bobbing; growing as it
+    /// comes out from under him (whole at the edge of his reach) and popping away at the stone's edge. False once none is left on the stone.</summary>
+    private bool DrawRing(Ring r, float dt)
     {
-        var mi = new MeshInstance3D { Name = name, Mesh = _mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-90f, -1f, -90f), new Vector3(180f, 10f, 180f)) };
-        ShaderMaterial mat = null;
-        if (_shader != null)
+        float size = BooSize, scale = BooUnit * size, lean = Mathf.DegToRad(Mathf.Clamp(Boss.StompBooLean, 0f, 40f));
+        // (the bob is small enough that an underside never dips to the floor)
+        float grown = Ease(r.R, r.Arm * RingStartK, r.Arm), y = _floorY + BooGap + BooFoot * size, bob = Mathf.Min(0.07f, BooGap * 0.4f), rim = _stoneR - BooHalf * size;
+        bool any = false;
+        foreach (var b in r.Boos)
         {
-            mat = new ShaderMaterial { Shader = _shader, RenderPriority = band ? 2 : 3 };
-            mat.SetShaderParameter("floor_band", band ? 1f : 0f);
-            mat.SetShaderParameter("height", Mathf.Max(0.2f, Boss.StompRingFlames)); mat.SetShaderParameter("width", band ? RingWidth * 1.9f : RingWidth);
-            mat.SetShaderParameter("color_a", new Vector3(Boss.StompRingColor.R, Boss.StompRingColor.G, Boss.StompRingColor.B));
-            mat.SetShaderParameter("color_b", new Vector3(Boss.StompRingColorDeep.R, Boss.StompRingColorDeep.G, Boss.StompRingColorDeep.B));
-            mat.SetShaderParameter("noise_tex", _noise);
-            mat.SetShaderParameter("stone_centre", _centre); mat.SetShaderParameter("stone_radius", _stoneR);
-            mat.SetShaderParameter("alpha", 0f);
-            mi.MaterialOverride = mat;
+            if (b.Out) continue;
+            Vector3 p = r.At + b.Dir * r.R;
+            if (!b.Going && Flat(p, _centre) > rim) b.Going = true;
+            if (b.Going)
+            {
+                b.Size = Mathf.MoveToward(b.Size, 0f, dt / BooPopSeconds);
+                if (b.Size <= 0.001f) { Give(b); continue; }
+            }
+            else b.Size = grown;
+            any = true;
+            if (b.Node == null || !IsInstanceValid(b.Node)) continue;
+            bool shown = b.Size > 0.01f;
+            if (b.Node.Visible != shown) b.Node.Visible = shown;
+            if (!shown) continue;
+            // (a touch over its size as it pops in)
+            float pop = b.Size < 1f ? b.Size * (1f + 0.35f * MathF.Sin(b.Size * MathF.PI)) : 1f;
+            p.Y = y + bob * MathF.Sin(Time * 3.1f + b.Phase);
+            b.Node.GlobalTransform = new Transform3D((new Basis(Vector3.Up, b.Yaw) * new Basis(Vector3.Right, lean)).Scaled(Vector3.One * (scale * pop)), p);
         }
-        else
-        {
-            Color c = Boss.StompRingColor;
-            mi.MaterialOverride = new StandardMaterial3D { Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BlendMode = BaseMaterial3D.BlendModeEnum.Add, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled, AlbedoColor = new Color(c.R, c.G, c.B, 0.5f) };
-            mi.Visible = !band;
-        }
-        root.AddChild(mi);
-        return mat;
+        return any;
     }
-    private void ShowRing(Ring r, float alpha)
-    {
-        if (r.Root == null || !IsInstanceValid(r.Root)) return;
-        if (r.Flame != null) { r.Flame.SetShaderParameter("radius", r.R); r.Flame.SetShaderParameter("alpha", alpha); }
-        if (r.Glow != null) { r.Glow.SetShaderParameter("radius", r.R); r.Glow.SetShaderParameter("alpha", alpha * 0.8f); }
-        if (r.Flame == null) r.Root.Scale = new Vector3(r.R, Mathf.Max(0.2f, Boss.StompRingFlames), r.R);            // (no shader: the plain band, scaled)
-    }
-    /// <summary>Every ring spreads at StompRingSpeed, to the far rim and off; Mario on the floor where its band is -- between where it was a
-    /// frame ago and where it is now -- is burned, once a ring. It burns from the edge of the slam's own reach outward.</summary>
+    /// <summary>Every ring spreads at StompRingSpeed till its last Boo is off the stone. A Boo hits as it is drawn: Mario on the stone, his
+    /// feet under its top, within its reach of where it rode this frame -- from where it was a frame ago to where it is now -- once a
+    /// ring. They hit from the edge of the slam's own reach outward (they are whole by there).</summary>
     private void RingsTick(float dt)
     {
         if (_rings.Count == 0) return;
         Vector3 mp = _mario.GlobalPosition;
-        float feet = mp.Y - _floorY, half = RingHalf, top = RingHitHeight;
+        float feet = mp.Y - _floorY, reach = RingHalf, top = RingHitHeight;
         bool onStone = Flat(mp, _centre) <= _stoneR + 0.5f;
         for (int i = _rings.Count - 1; i >= 0; i--)
         {
             var r = _rings[i];
             r.Age += dt; r.PrevR = r.R; r.R += RingSpeed * dt;
-            if (r.R >= r.End) { if (r.Root != null && IsInstanceValid(r.Root)) r.Root.QueueFree(); _rings.RemoveAt(i); continue; }
-            // (it comes up out from under him as it reaches the edge of his reach, and dies away past the far rim)
-            ShowRing(r, Ease(r.R, r.Arm * 0.8f, r.Arm) * (1f - Ease(r.R, r.End - 3f, r.End)));
+            bool any = DrawRing(r, dt);
+            if (!any || r.R >= r.End) { foreach (var b in r.Boos) if (!b.Out) Give(b); _rings.RemoveAt(i); continue; }
             if (r.Hit || r.R < r.Arm || !onStone || feet >= top) continue;
-            float d = Flat(mp, r.At);
-            if (d < r.PrevR - half || d > r.R + half) continue;
-            if (HurtMario(new Vector3(r.At.X, mp.Y, r.At.Z)))
+            Vector3 q = mp - r.At; q.Y = 0f;
+            float from = Mathf.Max(r.PrevR, r.Arm);
+            foreach (var b in r.Boos)
             {
-                r.Hit = true; RingHits++;
-                SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, 0.4f);
-                if (Debug) GD.Print($"[SMS ultimate] {Name}: ring {r.Id} BURNS Mario ({d:F1} m from its middle, its radius {r.R:F1}; his feet {feet:F2} m up, it burns under {top:F1})");
+                if (b.Out || b.Going) continue;
+                float along = q.Dot(b.Dir);
+                if (along < from - reach || along > r.R + reach) continue;
+                float on = Mathf.Clamp(along, from, r.R), miss = (q - b.Dir * on).Length();
+                if (miss > reach) continue;
+                Vector3 boo = r.At + b.Dir * on;
+                if (HurtMario(new Vector3(boo.X, mp.Y, boo.Z)))
+                {
+                    r.Hit = true; RingHits++; LastHitRing = r.Id; LastHitMiss = miss;
+                    SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, 0.4f);
+                    if (Debug) GD.Print($"[SMS ultimate] {Name}: a Boo of ring {r.Id} RUNS THROUGH Mario ({miss:F2} m from its middle, it reaches {reach:F2}; the ring's radius {r.R:F1}; his feet {feet:F2} m up, it hits under {top:F2})");
+                }
+                break;
             }
         }
     }
     private void FreeRings()
     {
-        foreach (var r in _rings) if (r.Root != null && IsInstanceValid(r.Root)) r.Root.QueueFree();
+        foreach (var r in _rings) foreach (var b in r.Boos) if (!b.Out) Give(b);
         _rings.Clear();
     }
 
@@ -456,7 +564,7 @@ public partial class SmsUltimateStomp : SmsUltimate
                 var b = _all[i]; if (!InIt(b)) continue;
                 b.UltSquash(1f, 1f); b.UltTongue(Boss.TongueStretch, 1f);
                 b.UltPlace(_back[i % _back.Count], b.UltYaw); b.UltFace(_mario.GlobalPosition);
-                b.UltHittable(false); b.UltGlow(Boss.StompRingColorDeep, 0f); b.UltFade(0f); b.UltClip(WaitClip);
+                b.UltHittable(false); b.UltGlow(Boss.StompGlowColorDeep, 0f); b.UltFade(0f); b.UltClip(WaitClip);
                 b.UltPoofIn();
             }
             Chorus();
@@ -470,6 +578,8 @@ public partial class SmsUltimateStomp : SmsUltimate
         foreach (var s in _slams) if (s.Mark != null && IsInstanceValid(s.Mark) && !s.Mark.Fading) s.Mark.FadeOut(0.2f);
         _slams.Clear();
         FreeRings();
+        if (_root != null && IsInstanceValid(_root)) _root.QueueFree();                                  // (the Boos with it: those out and those standing by)
+        _root = null; _free.Clear();
         if (!aborted) return;
         // called off (someone is gone): whoever is still in it is put back over the arena as he is, shown
         if (!_cameBack && _mario != null && IsInstanceValid(_mario))
@@ -477,6 +587,6 @@ public partial class SmsUltimateStomp : SmsUltimate
             var spots = ReturnSpots(Mathf.Clamp(Boss.StompReturnRadius, 6f, Mathf.Max(6f, _stoneR - 3f)));
             for (int i = 0; i < _all.Count; i++) if (InIt(_all[i])) _all[i].UltPlace(spots[i % spots.Count], _all[i].UltYaw);
         }
-        foreach (var b in _all) if (InIt(b)) { b.UltSquash(1f, 1f); b.UltFade(1f); b.UltGlow(Boss.StompRingColorDeep, 0f); b.UltClip(WaitClip); }
+        foreach (var b in _all) if (InIt(b)) { b.UltSquash(1f, 1f); b.UltFade(1f); b.UltGlow(Boss.StompGlowColorDeep, 0f); b.UltClip(WaitClip); }
     }
 }
