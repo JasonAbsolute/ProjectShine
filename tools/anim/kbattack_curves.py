@@ -699,18 +699,28 @@ def giant_tongue():
     # (the tongue out before him, on its way up into the rear and down out of it: hung, it points down, and reared, up -- drawn straight from
     # the one to the other its joints' lines pass through nothing at all halfway, and the tongue flips over in a frame)
     OUT = (0.20, 0.30, 1.0, 0.15, 0.20, 1.0, 0.10, 0.15, 1.0, 0.0, 0.25, 1.0)
-    t_rear, t_down, t_again, length = 0.60, 0.76, 1.20, 1.60
+    # 329 (Jaysonn: "he should have it normal and wind it up then it slams down"): the clip begins and ends with his tongue HANGING as in his wait
+    # ("ready" is that hang, and "again" is it again): the stretch "ready" .. "rear" is the WIND-UP, "rear" .. "down" the slam, "down" .. "again" the
+    # lift back to the hang. RL is the hang with the wait's own tongue lap running on (lap 1), so the clip's two ends are the same pose as his wait
+    # ("ready" and "again" are one WAIT_LEN apart on purpose: the wait's own tongue lap (lap 1) runs with the clip's time, so the two poses are the
+    # same ONLY that far apart -- the game goes from "again" back to "ready" for the next wind-up, and any other gap is a jump of the whole tongue)
+    RL = mix(R, R, 0.0, lap=1.0)
+    t_ready = 0.10
+    o = t_ready
+    t_rear, t_down, t_again, length = o + 0.45, o + 0.61, o + WAIT_LEN, o + WAIT_LEN + 0.40
     score = [
-        # (he hardly moves for the first quarter second: the game is still fading in from his wait, and a tongue far from its hang as that
-        # ends is caught up with and then let go -- a jolt in its speed)
-        (0.00, mix(R, R, 0.0, lap=1.0)), (0.10, mix(R, REAR, 0.04, lap=1.0)),
-        (0.26, mix(R, REAR, 0.22, lap=0.3, tongue_to=mix(R, pose(tongue_to=OUT), 0.22)["tongue_to"])),
-        (0.41, mix(R, REAR, 0.72, tongue_to=OUT)), (0.55, REAR), (t_rear, HELD),
-        (t_rear + 0.06, mix(HELD, DOWN, 0.28)), (t_down - 0.03, mix(HELD, DOWN, 0.90)), (t_down, DOWN),
-        (t_down + 0.14, mix(DOWN, HELD, 0.25)), (t_down + 0.32, mix(DOWN, HELD, 0.86)), (t_again, HELD),
-        (t_again + 0.17, mix(HELD, R, 0.45, tongue_to=OUT)), (t_again + 0.34, mix(HELD, R, 0.93)), (length, R),
+        # (he hardly moves for the first of the wind-up: the game is still fading in from his wait, and a tongue far from its hang as that ends is
+        # caught up with and then let go -- a jolt in its speed)
+        (0.00, RL), (o, RL), (o + 0.075, mix(R, REAR, 0.04, lap=1.0)),
+        (o + 0.195, mix(R, REAR, 0.22, lap=0.3, tongue_to=mix(R, pose(tongue_to=OUT), 0.22)["tongue_to"])),
+        (o + 0.3075, mix(R, REAR, 0.72, tongue_to=OUT)), (o + 0.4125, REAR), (t_rear, HELD),
+        (t_rear + 0.045, mix(HELD, DOWN, 0.28)), (t_down - 0.03, mix(HELD, DOWN, 0.90)), (t_down, DOWN),
+        # (the lift: the tongue lying out along the floor comes back down to hang -- forward to down, not up and over, so it never passes through nothing)
+        # (329: it sets off gently -- the game holds "down" while it reels the tongue in, and a stretch that starts at speed is a jolt)
+        (t_down + 0.06, mix(DOWN, R, 0.04)), (t_down + 0.15, mix(DOWN, R, 0.30)), (t_down + 0.27, mix(DOWN, R, 0.76)), (t_again, RL),
+        (length, RL),
     ]
-    return dict(name="btelesa_giant_tongue", length=length, score=score, markers={"rear": t_rear, "down": t_down, "again": t_again}, fps=60)
+    return dict(name="btelesa_giant_tongue", length=length, score=score, markers={"ready": t_ready, "rear": t_rear, "down": t_down, "again": t_again}, fps=60)
 
 
 CLIPS = [walls_clap, walls_chomp, walls_jolt, smash_call, wind_whirl, fire_pop, boo_spit, ring_stir, breath_blow, giant_tongue]

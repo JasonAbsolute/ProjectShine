@@ -187,6 +187,23 @@ public abstract partial class SmsUltimate : Node
             if (b == Boss ? !bossClip : !fakeClips) b.UltSound(Boss.LaughSe, Boss.LaughDb, pitch); else b.UltLaugh(pitch);
         }
     }
+    /// <summary>329 (Jaysonn: "the tounge attack needs sounds same with the painting"): a sound heard ALL OVER the arena at its own level -- the plain
+    /// player of a set piece. The giant and the painting stand beyond the far rim, 75 to 80 m from the camera, and the game's own distance rule (every
+    /// sound of an actor fades to nothing by 80 m, SmsActorSound.DistanceDbFor) left theirs at about -40 dB: all there, none heard. This one has no
+    /// distance in it; its level is the sound's own (SmsActorSound.LevelDb) and `db` over it. The demo mode still silences it.</summary>
+    protected void SoundWide(string se, float db = 0f, float pitch = 1f)
+    {
+        if (string.IsNullOrEmpty(se) || SmsActorSound.Muted(se)) return;
+        var stream = SmsActorSound.Stream(se); if (stream == null) return;
+        float level = SmsActorSound.MasterDb + SmsActorSound.LevelDb(se) + db;
+        var p = new AudioStreamPlayer { Name = "Wide_" + se, Stream = stream, Bus = SmsActorSound.SfxBus, VolumeDb = level, PitchScale = pitch };
+        AddChild(p); p.Finished += p.QueueFree; p.Play();
+        WidePlays++; WideLast = $"{se} at {level:F1} dB";
+        if (Debug) GD.Print($"[SMS ultimate] {Name}: heard all over the arena: {WideLast}, pitch {pitch:F2}");
+    }
+    /// <summary>For the drives: how many wide sounds this ultimate has played, and the last (its name and its level).</summary>
+    public int WidePlays { get; private set; }
+    public string WideLast { get; private set; } = "";
     /// <summary>The way the game's camera looks, flat (the ultimate is staged where the player is looking).</summary>
     protected Vector3 CameraForwardFlat()
     {

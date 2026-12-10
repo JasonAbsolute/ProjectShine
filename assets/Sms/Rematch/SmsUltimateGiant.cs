@@ -41,7 +41,34 @@ public partial class SmsUltimateGiant : SmsUltimate
     // its underside over the floor (the kerb stands 0.3); its start outside the near rim at the least; its end past the far one; his body's front off
     // the rock's side (his hands, flung out, come 1.5 m from it as he turns to the sweep's edge); and where he hangs at his own size, before he
     // swells: his node over the floor, and beyond the stone's edge
-    private const float KerbClear = 0.35f, RimStart = 1.7f, RimPast = 2.5f, RockClear = 1.6f, StartHeight = 4f, StartBeyond = 8f;
+    private const float KerbClear = 0.35f, RimStart = 1.7f, RockClear = 1.6f, StartHeight = 4f, StartBeyond = 8f;
+    /// <summary>329: how far past the far rim the lying tongue ends (the knob; 2.5 m before it), and how much longer its outer part is while it hangs
+    /// and winds up.</summary>
+    private float RimPast => Mathf.Clamp(Boss.GiantReach, 0f, 14f);
+    private float HangOuter => Mathf.Clamp(Boss.GiantTongueLong, 1f, 2f);
+    /// <summary>329: the whole tongue's stretch drawn in while it turns between lying, hanging and reared: he hangs beside the rock with his mouth
+    /// near the floor's level, and a tongue turned past level at any longer would go through the stone.</summary>
+    private const float ReelStretch = 0.4f;
+    private float Wind(float tell) => Mathf.Min(Mathf.Clamp(Boss.GiantWindSeconds, 0.2f, 1.2f), tell);
+    private bool _wound;
+    /// <summary>329: a sound of the giant, heard all over the arena (GiantSoundWide) or through his own sound as before.</summary>
+    private void Snd(string se, float db, float pitch) { if (Boss.GiantSoundWide) SoundWide(se, db, pitch); else Boss.UltSound(se, db, pitch); }
+    /// <summary>329: the wind-up: the tongue brought up from its hang for the throw, `seconds` long, ending as the tell does.</summary>
+    /// <summary>329: through the wind-up the long hang is drawn in to his own length (its first 40%): swung up long, it would sweep through the floor.</summary>
+    private void WindTick(float since, float seconds)
+    {
+        float w = Mathf.Max(0.2f, seconds);                                                     // (drawn in short as it swings forward out of the hang, back to his own length as it rears)
+        float k = since < 0.3f * w ? 1f - Ease(since, 0f, 0.3f * w) : Ease(since, 0.6f * w, w);  // (1 = full, 0 = drawn in)
+        _outer = since < 0.3f * w ? Mathf.Lerp(0.6f, HangOuter, k) : Mathf.Lerp(0.6f, 1f, k);
+        Boss.UltTongue(Mathf.Lerp(ReelStretch, BaseStretch, k), _outer);
+    }
+    private void BeginWind(float seconds)
+    {
+        _wound = true;
+        if (!Boss.UltStretch(Boss.GiantOwnClip, "ready", "rear", Mathf.Max(0.2f, seconds))) GD.PushWarning($"[SMS ultimate] {Name}: no clip {Boss.GiantOwnClip} -- the giant has no tongue to wind up");
+        Snd(Boss.GiantWindSe, Boss.GiantWindDb, 0.7f);
+        if (Debug) GD.Print($"[SMS ultimate] {Name}: the tongue is WOUND UP at {Time:F2} s ({seconds:F2} s, to the throw)");
+    }
     /// <summary>317: a Bomb Boo whose underside is this near over the lying tongue's top bursts as one touching it does (metres); and the frame the
     /// tongue has just landed (it came down through whatever floats over the strip).</summary>
     private const float BooNear = 0.4f;
@@ -98,7 +125,7 @@ public partial class SmsUltimateGiant : SmsUltimate
         return Mathf.Lerp(StartHeight, FlatUnder * full + KerbClear + 0.5f * FlatThick * full, k);
     }
     /// <summary>The outer part's stretch that takes the lying tongue's drawn tip from where the lying part begins to RimPast beyond the far rim.</summary>
-    private float OuterAt(float size) => Mathf.Max(1f, ((DistAt(size) - FlatAhead * size + _stoneR + RimPast) / size - FlatTip) / FlatJoints);
+    private float OuterAt(float size) => Mathf.Max(HangOuter, ((DistAt(size) - FlatAhead * size + _stoneR + RimPast) / size - FlatTip) / FlatJoints);
     /// <summary>The sweep's edge, off the line to the arena's middle: the knob's, or (0) where the whole lying tongue is just off the stone.</summary>
     private float SweepEdge => Boss.GiantSweepHalfAngle > 0.5f ? Mathf.DegToRad(Mathf.Clamp(Boss.GiantSweepHalfAngle, 5f, 80f))
         : MathF.Asin(Mathf.Clamp((_stoneR + FlatHalfWide * Full + 0.3f) / DistAt(Full), 0f, 0.98f));
@@ -137,8 +164,7 @@ public partial class SmsUltimateGiant : SmsUltimate
         _start = Boss.GlobalPosition; _yawFrom = Boss.UltYaw;
         Chorus(bossClip: false);
         foreach (var b in _all) b.UltGlow(Boss.UltimateCrownColor, 1.6f);
-        Boss.UltTongue(BaseStretch, 1f);
-        if (!Boss.UltStretch(Boss.GiantOwnClip, "", "rear", Mathf.Max(0.8f, Boss.GiantGatherSeconds * Pace))) GD.PushWarning($"[SMS ultimate] {Name}: no clip {Boss.GiantOwnClip} -- the giant has no tongue to slam");
+        _outer = 1f; Boss.UltTongue(BaseStretch, _outer);                                       // (329: his tongue HANGS through the merge, in his wait's own clip; it is wound up only for a throw; his own length while over the stone)
         if (Debug) GD.Print($"[SMS ultimate] {Name}: the GIANT -- x{Full:F1}; he hangs {Flat(NodeAt(Full), _centre):F1} m from the middle, {NodeAt(Full).Y - _floorY:F1} m up; the tongue's outer part x{OuterAt(Full):F2}: it lies {LenAt(Full, OuterAt(Full)):F1} m long, {2f * FlatHalfWide * Full:F1} m wide, its top {KerbClear + FlatThick * Full:F1} m over the floor");
     }
 
@@ -166,8 +192,9 @@ public partial class SmsUltimateGiant : SmsUltimate
             // glide: hung, it reaches 7 m under him); the crowns' flare dies down
             float k = Ease(t, 0f, g);
             Vector3 to = NodeAt(1f), at = _start.Lerp(to, k);
-            at.Y = Mathf.Lerp(_start.Y, to.Y, Ease(t, 0.45f * g, g));
+            at.Y = Mathf.Lerp(_start.Y, to.Y, Ease(t, 0.65f * g, g));                           // (329: he sinks later -- his tongue now hangs, and sunk over the stone it would go into the floor)
             Boss.UltPlace(at, Mathf.LerpAngle(_yawFrom, _yawIn, Ease(t, 0f, g * 0.8f)));
+            _outer = Mathf.Lerp(1f, HangOuter, Mathf.Clamp((Flat(at, _centre) - _rockR - 2f) / 6f, 0f, 1f)); Boss.UltTongue(BaseStretch, _outer);   // (329: the long hang grows only once he is out past the rock's side)
             float flare = 1.6f * (1f - k);
             foreach (var b in _all) if (InIt(b)) b.UltGlow(Boss.UltimateCrownColor, flare);
             if (t < g) return;
@@ -180,7 +207,7 @@ public partial class SmsUltimateGiant : SmsUltimate
             // all in: the last swell runs out, a deep laugh, and on to the slams
             if (_swellT >= 0f) return;
             if (_size < Full - 0.01f) { Swell(Full); return; }                                  // (a fake dropped out on its way: he swells the rest by himself -- short of his size his tongue would hang over the floor)
-            Boss.UltSound(Boss.LaughSe, Boss.LaughDb, Mathf.Clamp(Boss.GiantLaughPitch, 0.4f, 1.5f));
+            Snd(Boss.LaughSe, Boss.LaughDb, Mathf.Clamp(Boss.GiantLaughPitch, 0.4f, 1.5f));
             SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, 0.4f);
             if (Slams > 0) { NextStage(1); BeginSlam(0); }
             else if (Boss.GiantSweep) { NextStage(2); BeginSweep(); }                           // (GiantSlams 0: straight to the sweep)
@@ -204,7 +231,7 @@ public partial class SmsUltimateGiant : SmsUltimate
         // he swells a step
         float step = Mathf.Pow(Merged / (float)Mathf.Max(1, _fakes.Count), 1.32f);
         Swell(1f + (Full - 1f) * step);
-        Boss.UltFlash(0.18f); Boss.UltSound(Boss.ArriveSe, 2f, 0.9f - 0.15f * Merged);
+        Boss.UltFlash(0.18f); Snd(Boss.ArriveSe, 2f, 0.9f - 0.15f * Merged);
         SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, 0.25f + 0.1f * Merged);
         NextFake();
     }
@@ -229,7 +256,7 @@ public partial class SmsUltimateGiant : SmsUltimate
     // ---- 1: the slams ----
     private void BeginSlam(int slam)
     {
-        _slam = slam; _part = 0; _partT = 0f; _lies = false;
+        _slam = slam; _part = 0; _partT = 0f; _lies = false; _wound = false;
         // the strip: from under his mouth through the spot Mario stands on now, to where the tongue will end
         Vector3 n = Boss.GlobalPosition, mp = _mario.GlobalPosition;
         float want = MathF.Atan2(mp.X - n.X, mp.Z - n.Z);
@@ -259,6 +286,8 @@ public partial class SmsUltimateGiant : SmsUltimate
                 float tell = Tell(_slam);
                 _yawOff = Mathf.Lerp(_yawFrom, _yawTo, Ease(_partT, 0f, tell * 0.75f)); Put();
                 if (_mark != null && IsInstanceValid(_mark)) { _mark.Alpha(Ease(_partT, 0f, 0.18f)); _mark.Pulse(0.6f * Ease(_partT, 0f, tell)); _mark.Run(_partT * 18f); }
+                if (!_wound && _partT >= tell - Wind(tell)) BeginWind(Wind(tell));                    // (329: the tongue comes up out of its hang for the last of the tell)
+                if (_wound) WindTick(_partT - (tell - Wind(tell)), Wind(tell));
                 if (_partT >= tell) BeginThrow();
                 break;
             }
@@ -280,18 +309,18 @@ public partial class SmsUltimateGiant : SmsUltimate
     {
         _part = 1; _partT = 0f; _yawOff = _yawTo; Put();
         Boss.UltStretch(Boss.GiantOwnClip, "rear", "down", Mathf.Max(0.08f, Boss.GiantSlamSeconds));
-        Boss.UltSound(Boss.LickSe, 2f, 0.6f);
+        Snd(Boss.LickSe, 2f, 0.6f);
     }
     private bool ThrowTick()
     {
         float s = Mathf.Max(0.08f, Boss.GiantSlamSeconds);
-        _outer = Mathf.Lerp(1f, OuterAt(_size), Ease(_partT, 0.15f * s, s));
+        _outer = Mathf.Lerp(1f, OuterAt(_size), Ease(_partT, 0.15f * s, s));                    // (329: from his own length -- the wind-up drew the long hang in)
         Boss.UltTongue(BaseStretch, _outer); Put();
         if (_partT < s) return false;
         // it lands
         _outer = OuterAt(_size); Boss.UltTongue(BaseStretch, _outer);
         _lies = true; _landed = true;
-        Boss.UltSound(Boss.GiantSlamSe, Boss.GiantSlamDb, 0.8f);
+        Snd(Boss.GiantSlamSe, Boss.GiantSlamDb, 0.8f); Snd(Boss.GiantSlapSe, Boss.GiantSlapDb, 0.75f);
         SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, 0.9f);
         if (_mark != null && IsInstanceValid(_mark)) { _mark.Alpha(1.6f); _mark.Pulse(1f); }
         Dust(5);
@@ -300,15 +329,23 @@ public partial class SmsUltimateGiant : SmsUltimate
     }
     private void BeginLift()
     {
-        _part = 3; _partT = 0f; _lies = false;
-        Boss.UltStretch(Boss.GiantOwnClip, "down", "again", Mathf.Max(0.15f, Boss.GiantLiftSeconds));
+        _part = 3; _partT = 0f; _lies = false; _liftDrop = false;
         if (_mark != null && IsInstanceValid(_mark)) { _mark.FadeOut(0.3f); _mark = null; }
     }
+    private bool _liftDrop;
+    /// <summary>329: the lift in two moves: the lying tongue is REELED IN along the floor (its first 40%, still in the clip's "down" pose), and only
+    /// then drops down the rock's side to hang ("down" .. "again"). Turned down while still long it would swing down through the stone.</summary>
     private bool LiftTick()
     {
-        float s = Mathf.Max(0.15f, Boss.GiantLiftSeconds);
-        _outer = Mathf.Lerp(OuterAt(_size), 1f, Ease(_partT, 0f, 0.7f * s));
-        Boss.UltTongue(BaseStretch, _outer); Put();
+        float s = Mathf.Max(0.15f, Boss.GiantLiftSeconds), reel = 0.4f * s;
+        float k;
+        if (_partT < reel) { k = 1f - Ease(_partT, 0f, reel); _outer = Mathf.Lerp(0.6f, OuterAt(_size), k); }
+        else
+        {
+            if (!_liftDrop) { _liftDrop = true; Boss.UltStretch(Boss.GiantOwnClip, "down", "again", s - reel); }
+            k = Ease(_partT, reel + 0.45f * (s - reel), s); _outer = Mathf.Lerp(0.6f, HangOuter, k);   // (let out again once it is turned down)
+        }
+        Boss.UltTongue(Mathf.Lerp(ReelStretch, BaseStretch, k), _outer); Put();
         return _partT >= s;
     }
     /// <summary>Puffs of dust off the floor along the lying tongue's EDGES (where it lies over the stone): both of them (side 0), or the one to
@@ -369,7 +406,7 @@ public partial class SmsUltimateGiant : SmsUltimate
     // ---- 2: the sweep ----
     private void BeginSweep()
     {
-        _part = 0; _partT = 0f; _lies = false; _sweepT = 0f;
+        _part = 0; _partT = 0f; _lies = false; _sweepT = 0f; _wound = false;
         // from the edge further from Mario, so it comes at him across the floor
         Vector3 n = Boss.GlobalPosition, mp = _mario.GlobalPosition;
         float m = Mathf.Wrap(MathF.Atan2(mp.X - n.X, mp.Z - n.Z) - _yawIn, -MathF.PI, MathF.PI);
@@ -410,11 +447,13 @@ public partial class SmsUltimateGiant : SmsUltimate
                     float u = (_partT - p0) / SweepSeconds;
                     _preview?.Alpha(Mathf.Min(Ease(u, 0f, 0.12f), 1f - Ease(u, 0.9f, 1f)));
                 }
+                if (!_wound && _partT >= tell - Wind(tell)) BeginWind(Wind(tell));                    // (329: wound up for the last of the tell, as before a slam)
+                if (_wound) WindTick(_partT - (tell - Wind(tell)), Wind(tell));
                 if (_partT < tell) break;
                 if (_preview != null && IsInstanceValid(_preview)) { _preview.FadeOut(0.15f); _preview = null; }
                 _part = 1; _partT = 0f; _yawOff = _sweepFrom; Put();
                 Boss.UltStretch(Boss.GiantOwnClip, "rear", "down", Mathf.Max(0.08f, Boss.GiantSlamSeconds));
-                Boss.UltSound(Boss.LickSe, 2f, 0.6f);
+                Snd(Boss.LickSe, 2f, 0.6f);
                 break;
             }
             case 1:
@@ -463,7 +502,7 @@ public partial class SmsUltimateGiant : SmsUltimate
             _burstSet = true; _lies = false;
             _back.AddRange(ReturnSpots(Mathf.Clamp(Boss.GiantReturnRadius, 6f, Mathf.Max(6f, _stoneR - 3f))));
             _sizeFrom = _size; _yawFrom = _yawOff;
-            Boss.UltFlash(0.25f); Boss.UltSound(Boss.VanishSe, 2f, 0.8f);
+            Boss.UltFlash(0.25f); Snd(Boss.VanishSe, 2f, 0.8f);
             SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, 0.5f);
             // (his tongue has burst what Bomb Boos were out: the supply is asked for the next one soon. 328: with the supply held through a special
             // -- HoldInSpecials, on -- it does not answer, and the next Boo comes AfterSpecialDelay after the giant is over; this asks only with the hold off)
@@ -478,7 +517,7 @@ public partial class SmsUltimateGiant : SmsUltimate
             _yawOff = Mathf.Lerp(_yawFrom, 0f, Ease(t, 0f, tShrunk)); Put();
             if (t < tShrunk) return;
             _size = 1f; Boss.UltSize(1f); _outer = 1f; Boss.UltTongue(Boss.TongueStretch, 1f);
-            // (only now does his tongue come down out of the rear into its hang: hung from a giant beside the rock it would be in the rock)
+            // (329: his tongue hangs through all of it now: the clip's "again" is its hang, and this carries him on into his wait)
             Boss.UltStretch(Boss.GiantOwnClip, "again", "", 0.6f);
             _bossBurstFrom = Boss.GlobalPosition;
             // the fakes come out of him
@@ -489,8 +528,8 @@ public partial class SmsUltimateGiant : SmsUltimate
         // (he hung low beside the rock: everyone comes UP before he comes IN over the stone -- a tongue hangs 7 m under its owner. He rises to his
         // hover in the first half of his glide, as his tongue comes down out of the rear; the fakes are thrown out of him in an arc)
         float k = Ease(t, tShrunk, burst), ko = 1f - (1f - k) * (1f - k), glide = burst - tShrunk;
-        Vector3 bossAt = _bossBurstFrom.Lerp(_back[0], k);
-        bossAt.Y = Mathf.Lerp(_bossBurstFrom.Y, _back[0].Y, Ease(t, tShrunk, tShrunk + 0.5f * glide));
+        Vector3 bossAt = _bossBurstFrom.Lerp(_back[0], Ease(t, tShrunk + 0.15f * glide, burst));      // (329: he sets off in a beat later and rises sooner -- his tongue hangs now, and low over the rim it would be in it)
+        bossAt.Y = Mathf.Lerp(_bossBurstFrom.Y, _back[0].Y, Ease(t, tShrunk, tShrunk + 0.4f * glide));
         Boss.UltPlace(bossAt, Mathf.LerpAngle(_yawIn, YawToMario(_back[0]), k));
         for (int i = 0; i < _fakes.Count; i++)
         {

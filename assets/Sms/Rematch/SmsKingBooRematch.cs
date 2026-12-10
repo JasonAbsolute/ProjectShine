@@ -1103,7 +1103,7 @@ public partial class SmsKingBooRematch : Node3D
     /// and 1.5 m high at his size 3; the strip of light is 0.6 m wider to each side.</summary>
     [Export(PropertyHint.Range, "0,5,1")] public int GiantSlams = 3;
     [Export] public float[] GiantTells = { 0.9f, 0.8f, 0.7f };
-    [Export] public float GiantSlamSeconds = 0.16f, GiantLieSeconds = 0.45f, GiantLiftSeconds = 0.44f;
+    [Export] public float GiantSlamSeconds = 0.16f, GiantLieSeconds = 0.45f, GiantLiftSeconds = 0.8f;
     /// <summary>The SWEEP after the slams (off = none): a band of light wipes the floor once the way the tongue will come, at the tongue's own speed
     /// (the tell lasts at least GiantSweepTell); then the tongue comes down at that edge and sweeps the whole floor at GiantSweepDegPerSec, from
     /// GiantSweepHalfAngle degrees to one side of the arena's middle to as far the other (0 = worked out: where the whole tongue is just off the
@@ -1119,6 +1119,23 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public string GiantSlamSe = "MSD_SE_BS_BSPAKU_FALL_END";
     [Export(PropertyHint.Range, "-12,12,0.5")] public float GiantSlamDb = 6f;
     [Export] public float GiantBurstSeconds = 1.4f, GiantReturnRadius = 16f, GiantAfterSeconds = 1f;
+    /// <summary>329 (Jaysonn: "the tounge looks off sitting up and going over him he should have it normal and wind it up then it slams down for the
+    /// slam ones"): his tongue HANGS out of his mouth as it does in his wait, through the merge and each tell; GiantWindSeconds before the throw he
+    /// WINDS IT UP (brings it up over him), and the throw comes at the same moment as it always did -- the wind-up fills the end of the tell. After a
+    /// slam the lift reels it in along the floor and then lets it drop down the rock's side to hang (GiantLiftSeconds, now 0.8; it was 0.44).
+    /// (It was held up over him from the merge on.)
+    /// 329 (Jaysonn: "the tounge on the tounge attack should be alittle longer. feels too short for how big he gets"): GiantReach -- how far past the
+    /// far rim the lying tongue ends (it was 2.5 m); the strip lit for it and the hit follow. GiantTongueLong -- how much longer the outer part of his
+    /// tongue is while it hangs and winds up (x; 1 = as it was).</summary>
+    [Export(PropertyHint.Range, "0.2,1.2,0.05")] public float GiantWindSeconds = 0.8f;
+    [Export(PropertyHint.Range, "0,14,0.5")] public float GiantReach = 5f;
+    [Export(PropertyHint.Range, "1,2,0.05")] public float GiantTongueLong = 1.35f;
+    /// <summary>329 (Jaysonn: "the tounge attack needs sounds"): the sounds were all played, and all but silent -- he hangs beyond the far rim, 80 m from
+    /// the camera, and the game's distance rule fades a sound to nothing by then. GiantSoundWide plays them heard all over the arena at their own level
+    /// (false = through his own sound, as before). GiantWindSe: the tongue brought up; GiantSlapSe: it lands (with GiantSlamSe's thud).</summary>
+    [Export] public bool GiantSoundWide = true;
+    [Export] public string GiantWindSe = "MSD_SE_BS_BSPAKU_SWING", GiantSlapSe = "MSD_SE_BS_BSPAKU_SLAP";
+    [Export(PropertyHint.Range, "-12,12,0.5")] public float GiantWindDb = 0f, GiantSlapDb = 0f;
     [ExportGroup("The music and the mix (195)")]
     /// <summary>195 (Jaysonn: "lower the volume a bit and throw in the boss music now"): the BOSS MUSIC -- the casino King Boo's theme (MSD_BGM_BOSS, t_boss.com:
     /// 4.2 s in and a 95 s loop, rendered from the game's sequence) on the Music bus, filled into BossMusic by his sound node (set a stream by hand to use another),
