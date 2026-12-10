@@ -8,8 +8,8 @@ using System;
 /// falling; BooSpawnDelay after he lands (BooSpawnTimeout after the reveal at the latest) King Boo spawns at BooHeight over the floor at the
 /// BooSpawn marker and laughs; the fight may start (FightReady). A (the jump button) skips the card when SkipAllowed (off since 252). No FLUDD here: the Level's HasFludd is
 /// off. After a miss (GameData.CameFromMiss) the card is skipped: he falls straight in and King Boo comes.
-/// Knobs: the lines and their timing, the heights, the fade, SkipAllowed, the card's font (LabelSettings). PlayWithoutGameData: the intro
-/// runs when the scene is opened on its own too (F6), as it does when the casino sends him here.
+/// Knobs: the lines and their timing, the heights, the fade, SkipAllowed, the card's font (LabelSettings). The intro runs when the scene is
+/// opened on its own too (F6), as it does when the casino sends him here.
 /// Pass 174 (Jaysonn: "mario lands then a cutscene starts where mario looks around looking from where the laughing is coming from and the king boo
 /// appears just like the casino fight laughs and then goes underground and the fight starts"): with Cutscene on, CutsceneDelay after Mario lands
 /// his controls lock (CameraLocked) and a cutscene camera takes over -- a LAUGH from nowhere (King Boo's long laugh), Mario LOOKS ABOUT for it
@@ -73,7 +73,6 @@ public partial class SmsRematchIntro : Node
     [Export] public float FadeInSeconds = 0.7f;
     /// <summary>King Boo comes this long after Mario lands -- or this long after the reveal if he never lands (a fall off the edge).</summary>
     [Export] public float BooSpawnDelay = 0.5f, BooSpawnTimeout = 5f;
-    [Export] public bool PlayWithoutGameData = true;
     [ExportGroup("The cutscene (174)")]
     /// <summary>The cutscene runs at all; the beat after Mario lands before it starts; how long he looks about before King Boo surfaces (the laugh
     /// comes at its start); where King Boo surfaces (metres in front of Mario toward the BooSpawn marker; 0 = at the marker); the beat on the

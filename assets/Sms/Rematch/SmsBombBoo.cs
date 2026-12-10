@@ -231,9 +231,6 @@ public partial class SmsBombBoo : Node3D
     [Export] public string AppearSe = "MSD_SE_EN_TELESA_APPEAR", GrabSe = "MSD_SE_EN_TELESA_FIX", BurstSe = "MSD_SE_EN_TELESA_CRUSH", GoneSe = "MSD_SE_EN_TELESA_DISAPPEAR";
     [ExportGroup("")]
     [Export] public PackedScene BurstFxScene;
-    /// <summary>The burst puff's colour: 179 a dark smoke grey (Jaysonn: "keep it black not purple"; 158-178's was violet, (0.55, 0.2, 0.85)). 202: the glow's tint only
-    /// (PuffFlashColor); the smoke is the Boo's own black (The puff group).</summary>
-    [Export] public Color BurstColor = new Color(0.25f, 0.25f, 0.28f);
     [ExportGroup("The puff (202: black smoke)")]
     /// <summary>202 (Jaysonn: "the bomb boos puffs are white when going away from getting hit, like when mario gets hit while swinging him around"): a burst or a vanish
     /// puffs BLACK -- the Boo's own smoke (PuffSmokePuffs puffs, PuffSmokeScale x the rise's size, blown out every way; both x the burst's scale) under a brief
@@ -1371,7 +1368,7 @@ public partial class SmsBombBoo : Node3D
     public static int Blasts;
     /// <summary>The puff of a burst or a vanish. 202 (Jaysonn: "the bomb boos puffs are white when going away from getting hit"): BLACK -- the Boo's own smoke (the rise's,
     /// PuffSmokePuffs x scale puffs, PuffSmokeScale x scale across, blown out every way) under a brief dark-violet flash (the port's burst with its white smoke turned
-    /// off: its tint only ever reached the glow -- the smoke is a plain material, so 158-201's puffs stayed white whatever BurstColor said).</summary>
+    /// off: its tint only ever reached the glow -- the smoke is a plain material, so 158-201's puffs stayed white whatever colour was asked for).</summary>
     private void Puff(float scale)
     {
         if (!IsInsideTree()) return;

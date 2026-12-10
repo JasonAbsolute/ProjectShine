@@ -92,7 +92,7 @@ using System.Linq;
 /// happens rarely but is triggered before the final hit if it hasent happened yet"): THE ULTIMATE -- in the final phase (UltimateFromHp hit points left, three of
 /// him) the real one and both fakes do one big attack together, once a fight: by UltimateChance each move of his, and for certain straight out of the tumble of
 /// the hit that leaves him UltimateForceAtHp. He begins it (BeginUltimate) and a node of its own runs it (<see cref="SmsUltimate"/>; the kinds:
-/// <see cref="SmsUltimateBigOne"/>, 314's <see cref="SmsUltimateStar"/>, 315's <see cref="SmsUltimateGiant"/>) through the Ult hooks here, as the split's cutscene runs through its own; his phase through it is Ultimate. UltimateTest
+/// <see cref="SmsUltimateBigOne"/>, 315's <see cref="SmsUltimateGiant"/>, 322's <see cref="SmsUltimatePainting"/>) through the Ult hooks here, as the split's cutscene runs through its own; his phase through it is Ultimate. UltimateTest
 /// starts a fight in the final phase with the ultimate his first move. Signals UltimateStarted(kind), UltimateEnded(aborted).
 /// </summary>
 public partial class SmsKingBooRematch : Node3D
@@ -768,7 +768,7 @@ public partial class SmsKingBooRematch : Node3D
     /// Wind (the tornados), Volley (the Bomb Boo ring), Ambush (from below), Circle (the Boo circle) -- and SlotThrow, to see the slot machine
     /// again after his opener. Leave a name out and the showcase never does that one; one that is switched off is passed over. Then the order of
     /// the specials' kinds: Stomp, Wall, Bolts, BigOne, Painting, Giant -- each phase does those of them that are its own (the duo: Stomp, Wall,
-    /// Bolts; the ultimate: BigOne, Painting, Giant). Star, the dash, is still a name it knows, but no phase does it any more (321, 322).</summary>
+    /// Bolts; the ultimate: BigOne, Painting, Giant).</summary>
     [Export] public string ShowcaseOrder = "Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle";
     [Export] public string ShowcaseSpecials = "Stomp, Wall, Bolts, BigOne, Painting, Giant";
     [ExportGroup("The ULTIMATE (313): the final phase's all-three attack")]
@@ -783,7 +783,7 @@ public partial class SmsKingBooRematch : Node3D
     /// Boo, each spitting a Boo into it, till it is a giant -- hit the real King Boo before it is full and it fizzles; else it blasts the whole floor but the rim.
     /// Painting (322): from beyond the arena's far edge each of them slams a huge gold picture frame down flat where Mario is, one after another in a
     /// quick chain -- run out of the lit rectangle before it lands (its knobs are in their own group below). It has the place of the dash (314's
-    /// star: Jaysonn, "i feel the dash attack is not vey good"), which the ultimate no longer does. Giant (315): the fakes
+    /// star: Jaysonn, "i feel the dash attack is not vey good"), which is out of the game (327). Giant (315): the fakes
     /// fly into him and he swells to three times his size beyond the rim; he slams his tongue down on lit strips, then sweeps it across the whole
     /// floor -- jump it.</summary>
     public enum UltimateKinds { Random, BigOne, Painting, Giant }
@@ -808,8 +808,8 @@ public partial class SmsKingBooRematch : Node3D
     [ExportGroup("The DUO (317): phase 2's attack for the two of him")]
     /// <summary>317 (Jaysonn: "we should also make attacks like this for phase 2 that invloce just the 2. the real and the fake. the tounge attack
     /// works and sliding attack but the bomb one should be different. mind you i still want these to be hard to dodge"): in PHASE 2 -- the real King Boo
-    /// and his first fake, from DuoFromHp hit points down to the final phase's -- the TWO of them do one of the ultimates together, in its form for two
-    /// (the big one, the star), or the duo's own (320: the bolts), once a fight. Each move of his there it begins by DuoChance (rare); and if he gets down to DuoForceAtHp hit points without having done it, it
+    /// and his first fake, from DuoFromHp hit points down to the final phase's -- the TWO of them do one big attack of their own together (DuoKind:
+    /// the double stomp, the wall of Boos or the bolts), once a fight. Each move of his there it begins by DuoChance (rare); and if he gets down to DuoForceAtHp hit points without having done it, it
     /// begins straight out of that hit's tumble -- so it is always seen before the hit that ends the phase. Off = never. It is run by the same node
     /// as the ultimate (SmsUltimate, told it is a duo) and uses each kind's own knobs, but for the few below.</summary>
     [Export] public bool DuoOn = true;
@@ -817,8 +817,8 @@ public partial class SmsKingBooRematch : Node3D
     /// Mario's spot, each slam sending a ring of Boos out across the floor to jump (its knobs are in their own group below). It has the
     /// place of the big one (Jaysonn: "the bomb one is kinda lame in the 2 boo phase"), which the duo no longer does -- the big one is the
     /// final phase's alone. Wall (321): the two hold the ends of a WALL OF BOOS and drive it across the whole floor -- one gap in it to run to (its knobs are
-    /// in their own group below). It has the place of the dash (317's star for two: Jaysonn, "i feel the dash attack is not vey good"), which the
-    /// duo no longer does. 317b (Jaysonn: "lets remove the tounge attack from the 2nd phase. since adding one boo to king wouldnt make much
+    /// in their own group below). It has the place of the dash (317's star for two: Jaysonn, "i feel the dash attack is not vey good"), which is
+    /// out of the game (327). 317b (Jaysonn: "lets remove the tounge attack from the 2nd phase. since adding one boo to king wouldnt make much
     /// sense"): the GIANT is not one of the duo's either -- his tongue is the final phase's alone. Bolts (320): the duo's OWN -- they charge
     /// lightning between them and call bolts down on rings that light about the floor (its knobs are in their own group below).</summary>
     public enum DuoKinds { Random, Stomp, Wall, Bolts }
@@ -830,13 +830,6 @@ public partial class SmsKingBooRematch : Node3D
     [Export(PropertyHint.Range, "0,1,0.01")] public float DuoChance = 0.1f;
     [Export(PropertyHint.Range, "0,12,1")] public int DuoForceAtHp = 4;
     [Export(PropertyHint.Range, "1,3,1")] public int DuosPerFight = 1;
-    /// <summary>RETIRED with the duo's big one (324: the double stomp has its place, and nothing reads this while the duo does not feed a Bomb
-    /// Boo): the duo's own number for the big one -- how many Boos it was fed.</summary>
-    [Export(PropertyHint.Range, "1,6,1")] public int DuoBigOneFeeds = 4;
-    /// <summary>RETIRED with the dash (321: the duo does not ram any more, and nothing reads these two while the dash stays out of the fight):
-    /// the star's single runs for two, and how long after the first the second came through the cross on Mario's spot.</summary>
-    [Export(PropertyHint.Range, "0,4,1")] public int DuoStarRuns = 2;
-    [Export(PropertyHint.Range, "0.3,1.5,0.05")] public float DuoStarGap = 0.5f;
     /// <summary>How brisk the duo is about its beginning and its end: the gathering before the attack and the coming back after it take this much of
     /// the ultimate's own time (1 = as long as the ultimate's; 0.6 = four tenths off). The attack itself -- every tell, speed and hit -- is as the
     /// ultimate's.</summary>
@@ -1093,51 +1086,6 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public string PaintingAppearSe = "MSD_SE_EN_TELESA_APPEAR", PaintingThrowSe = "MSD_SE_BS_BSPAKU_FLY_NVOICE", PaintingSlamSe = "MSD_SE_BS_BSPAKU_FALL_END";
     [Export] public string PaintingCaughtSe = "MSD_SE_EN_TELESA_FIX", PaintingGoneSe = "MSD_SE_EN_TELESA_DISAPPEAR";
     [Export(PropertyHint.Range, "-12,12,0.5")] public float PaintingDb = 0f;
-    [ExportGroup("The ULTIMATE (314): the STAR -- RETIRED, the dash is out of the fight")]
-    /// <summary>RETIRED (321, 322: Jaysonn, "i feel the dash attack is not vey good" -- phase 2 does the wall of Boos in its place and the final
-    /// phase the painting trap; nothing in the fight begins the star any more, and its knobs below are read by nothing while it stays out. Its
-    /// code, SmsUltimateStar, is kept).
-    /// The star's beats. The gather (StarGatherSeconds): they laugh together and vanish. Then StarRuns single runs, the real one first and the
-    /// fakes in turn: a lane lights on the floor through the spot Mario stands on, the rammer sinks to the floor beyond the rim coiling for the run's
-    /// tell (StarTells: seconds, a number a run; the last is used for any run past the list) and rams down it at the run's speed (StarSpeeds, m/s).
-    /// The first comes from straight ahead as the camera looks, the others from StarSideAngle degrees to either side of that. StarGapSeconds: the
-    /// pause between two runs. (314b: the tells are 0.6, 0.5, 0.4 s -- more sudden; they were 0.8, 0.65, 0.5.)</summary>
-    [Export] public float StarGatherSeconds = 1.3f;
-    [Export(PropertyHint.Range, "0,6,1")] public int StarRuns = 3;
-    [Export] public float[] StarTells = { 0.6f, 0.5f, 0.4f };
-    [Export] public float[] StarSpeeds = { 32f, 38f, 44f };
-    [Export(PropertyHint.Range, "0,80,1")] public float StarSideAngle = 40f;
-    [Export] public float StarGapSeconds = 0.25f;
-    /// <summary>(314c, Jaysonn: "lets make the slide attack not flash but just show his slide path for a breif half second at most to make it more
-    /// reactionarry") The warning before a ram: his PATH lights ONCE on the floor, steady, for the tell's last StarPathSeconds -- half a second;
-    /// never longer than the tell itself -- and is dark again as he sets off. Set it past the tells (1.5) and the path is lit all through the tell.
-    /// StarTellBursts over 0 gives 314b's warning instead: that many short FLASHES at an even beat through the tell, each StarTellBurstSeconds
-    /// long and brighter than the one before, the floor dark between them (3 or fewer: more flashes than that in a second are hard on the eyes).
-    /// StarLaneInRam: how bright his lane is while he rams down it (0 = dark: the warning was all there is; 1 = lit and running, as in 314).</summary>
-    [Export(PropertyHint.Range, "0.1,1.5,0.05")] public float StarPathSeconds = 0.5f;
-    [Export(PropertyHint.Range, "0,5,1")] public int StarTellBursts = 0;
-    [Export(PropertyHint.Range, "0.03,0.4,0.01")] public float StarTellBurstSeconds = 0.09f;
-    [Export(PropertyHint.Range, "0,1,0.05")] public float StarLaneInRam = 0f;
-    /// <summary>The last run, the STAR: all of them at once, their lanes crossing at the arena's middle a sixth of a turn apart, one of them through
-    /// Mario. StarFinalTell: how long they coil at the rim before the first sets off (314b: 0.9 s; it was 1.2 -- 314c: their paths show for the
-    /// last StarPathSeconds of it, all of them together); StarFinalSpeed: m/s;
-    /// StarFinalStagger: seconds between one setting off and the next (so no two are in the middle together).</summary>
-    [Export] public float StarFinalTell = 0.9f, StarFinalSpeed = 40f, StarFinalStagger = 0.25f;
-    /// <summary>The lane: StarLaneWidth metres of lit floor (7 = his body's whole width), and how far from its middle line a Mario is HIT as he passes
-    /// (StarHitRadius: 2.8 = what his body reaches at Mario's height, a little inside the light -- out of the light is always safe). StarRamHeight: his
-    /// node over the floor as he rams (4.6 = his underside 0.85 m off the stone: there is no jumping him). StarBeyond: how far outside the stone's edge
-    /// he comes in and goes out (he is 4 m to his side: under 4.5 his body would stand in the rim).</summary>
-    [Export] public float StarLaneWidth = 7f, StarHitRadius = 2.8f, StarRamHeight = 4.6f, StarBeyond = 6f;
-    [Export] public Color StarLaneColor = new Color(1f, 0.3f, 0.14f, 0.8f);
-    /// <summary>The wisps he sheds along the floor as he rams; his own clip for it (empty, or not there: he rams in his wait's pose); the sound as he
-    /// sets off (the lick's roll) and its level.</summary>
-    [Export] public Color StarDustColor = new Color(0.8f, 0.78f, 1f, 0.45f);
-    [Export] public string StarOwnClip = "btelesa_ram";
-    [Export] public string StarRamSe = "MSD_SE_BS_TELESA_V_ROLL";
-    [Export(PropertyHint.Range, "-12,12,0.5")] public float StarRamDb = 0f;
-    /// <summary>After the last run they come back in over the arena, StarReturnRadius metres from its middle, laugh StarAfterSeconds and go back to
-    /// their waits. The REAL one can be hit by a swung Bomb Boo while he rams -- he flies into it: he takes the hit and the ultimate is over.</summary>
-    [Export] public float StarReturnRadius = 16f, StarAfterSeconds = 1.2f;
     [ExportGroup("The ULTIMATE (315): the GIANT")]
     /// <summary>The giant's size (x his own: 3 = he is 24 m across), and the merge: the real one glides out beyond the rim on the side the camera
     /// looks at (GiantGatherSeconds), each fake flies into him (GiantMergeSeconds a fake) and he swells a step with each (GiantSwellSeconds). How
@@ -1395,11 +1343,6 @@ public partial class SmsKingBooRematch : Node3D
     public bool InHitCylinder(Vector3 p, float extra = 0f)
     {
         Vector3 b = BodyPoint;
-        if (_ultHitAhead > 0f || _ultHitBehind > 0f)                                    // 314: stretched long in a ram, his body reaches further ahead of and behind its joint
-        {
-            Vector3 f = new Vector3(MathF.Sin(_yaw), 0f, MathF.Cos(_yaw));
-            b += f * Mathf.Clamp((p.X - b.X) * f.X + (p.Z - b.Z) * f.Z, -_ultHitBehind, _ultHitAhead);
-        }
         if (p.Y < b.Y - HitBelow - extra || p.Y > b.Y + HitAbove + extra) return false;
         return new Vector2(p.X - b.X, p.Z - b.Z).Length() <= HitRadius + extra;
     }
@@ -2866,7 +2809,7 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>320: every kind of special there is, the ultimate's and the duo's together (the knobs UltimateKind and DuoKind each offer their
     /// own). 317b: the kinds the ultimate has, and the duo's -- no giant (one fake flown into him would make little of him); 320: the bolts,
     /// which are the duo's alone.</summary>
-    public enum SpecialKinds { None, BigOne, Star, Giant, Bolts, Wall, Painting, Stomp }
+    public enum SpecialKinds { None, BigOne, Giant, Bolts, Wall, Painting, Stomp }
     private static readonly SpecialKinds[] UltimateKindsAll = { SpecialKinds.BigOne, SpecialKinds.Painting, SpecialKinds.Giant };   // (322: the painting trap has the dash's place)
     private static readonly SpecialKinds[] DuoKindsAll = { SpecialKinds.Stomp, SpecialKinds.Wall, SpecialKinds.Bolts };   // (321: the wall of Boos has the dash's place; 324: the double stomp has the big one's)
     /// <summary>The ultimate begins -- or (317, `duo`) phase 2's duo: its node made (the kind picked: Random = one of those there are) and begun -- it
@@ -2881,7 +2824,7 @@ public partial class SmsKingBooRematch : Node3D
             : UltimateKind switch { UltimateKinds.BigOne => SpecialKinds.BigOne, UltimateKinds.Painting => SpecialKinds.Painting, UltimateKinds.Giant => SpecialKinds.Giant, _ => SpecialKinds.None };
         if (ShowcaseFight) kind = ShowcaseKind(duo ? DuosMade : UltimatesMade, duo);                                    // 319: the showcase goes through the kinds in its own order, one a hit
         else if (Array.IndexOf(mine, kind) < 0) kind = mine[_rng.Next(mine.Length)];
-        SmsUltimate u = kind switch { SpecialKinds.Star => new SmsUltimateStar(), SpecialKinds.Giant => new SmsUltimateGiant(), SpecialKinds.Bolts => new SmsUltimateBolts(), SpecialKinds.Wall => new SmsUltimateWall(), SpecialKinds.Painting => new SmsUltimatePainting(), SpecialKinds.Stomp => new SmsUltimateStomp(), _ => new SmsUltimateBigOne() };
+        SmsUltimate u = kind switch { SpecialKinds.Giant => new SmsUltimateGiant(), SpecialKinds.Bolts => new SmsUltimateBolts(), SpecialKinds.Wall => new SmsUltimateWall(), SpecialKinds.Painting => new SmsUltimatePainting(), SpecialKinds.Stomp => new SmsUltimateStomp(), _ => new SmsUltimateBigOne() };
         u.Name = duo ? $"Duo{DuosMade + 1}{kind}" : $"Ultimate{UltimatesMade + 1}{kind}";
         u.IsDuo = duo;
         (GetTree().CurrentScene ?? GetParent()).AddChild(u);
@@ -2952,7 +2895,7 @@ public partial class SmsKingBooRematch : Node3D
     /// whatever he is doing now (a hit may have taken him out of it).</summary>
     public void UltRelease()
     {
-        UltSize(1f); _ultHittable = false; _ultHitAhead = 0f; _ultHitBehind = 0f;
+        UltSize(1f); _ultHittable = false;
         if (_tongue != null) { _tongue.Stretch = TongueStretch; _tongue.OuterStretch = 1f; _tongue.On = TongueStretch > 1.001f; }
         if (State == Phase.Ultimate) { SetOpacity(_opacitySolid); if (_model != null) _model.Visible = true; SetCrownGlow(_crownGlowColor, 0f); }
         if (IsCopy) _ult = null;
@@ -2980,33 +2923,8 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>One of his own clips by its markers (as his attacks play theirs; through: the stretch's end is passed through mid-motion, never held on --
     /// a marker in the middle of a lunge); any clip of his by name.</summary>
     public bool UltStretch(string clip, string from, string to, float seconds, bool through = false) => OwnStretch(clip, from, to, seconds, through);
-    /// <summary>314: one of his own clips' LOOP -- the stretch between two markers on the same pose, round and round, one turn of it in `seconds`. Called
-    /// every frame while it runs: once he has run past the second marker he is carried back by the loop's own length (to the first marker plus what he
-    /// had run over), so the loop joins itself with nothing dropped and nothing held -- the clip must run on as the loop does for a frame or two past
-    /// its second marker. Coming out of the stretch before it, he runs on into it. False (and nothing done) when he has no such clip.</summary>
-    public bool UltLoop(string clip, string from, string to, float seconds)
-    {
-        if (string.IsNullOrEmpty(clip) || _anim == null) return false;
-        string name = OwnClipName(clip);
-        if (!_anim.HasAnimation(name)) return false;
-        var a = _anim.GetAnimation(name);
-        float t0 = ClipMarker(a, from, 0f), t1 = ClipMarker(a, to, (float)a.Length), len = t1 - t0;
-        if (len < 0.02f) return false;
-        if (_anim.AssignedAnimation != name) { PlayClip(name); _anim.Seek(t0, true); }
-        else if (!_anim.IsPlaying()) _anim.Play();
-        float pos = (float)_anim.CurrentAnimationPosition;
-        if (pos >= t1) _anim.Seek(t0 + (pos - t1) % len, true);
-        _anim.SpeedScale = seconds > 0.01f ? Mathf.Clamp(len / seconds, 0.05f, 8f) : 1f;
-        _ownName = name; _ownTarget = t1; _ownThrough = true; _ownEnd = -1f;
-        return true;
-    }
     public void UltClip(string name) => PlayClip(name);
     public void UltHittable(bool on) => _ultHittable = on;
-    /// <summary>314: his body's hit cylinder drawn out along the way he faces -- its middle line runs from `behind` metres behind his body joint to `ahead`
-    /// metres ahead of it (stretched long in the star's ram he is 11.6 m from nose to back: a swung Bomb Boo that touches his nose has hit him).
-    /// 0, 0 = the cylinder about the joint, as ever.</summary>
-    public void UltHitLong(float ahead, float behind) { _ultHitAhead = Mathf.Max(0f, ahead); _ultHitBehind = Mathf.Max(0f, behind); }
-    private float _ultHitAhead, _ultHitBehind;
     /// <summary>315: his tongue's length -- all of it (x the clips': his own TongueStretch as a rule) and its outer part again (SmsTongueStretch's
     /// OuterStretch: the giant's tongue thrown across the arena). UltRelease puts both back.</summary>
     public void UltTongue(float stretch, float outer) { if (_tongue == null) return; _tongue.Stretch = Mathf.Max(0.1f, stretch); _tongue.OuterStretch = Mathf.Max(0.1f, outer); _tongue.On = true; }
@@ -3019,21 +2937,6 @@ public partial class SmsKingBooRematch : Node3D
     public void UltPoofOut() { TeleportOutFx(); if (_sound != null && !string.IsNullOrEmpty(VanishSe)) _sound.Play(VanishSe); }
     public void UltPoofIn() { TeleportInFx(); if (_sound != null && !string.IsNullOrEmpty(ArriveSe)) _sound.Play(ArriveSe); }
     public void UltSound(string se, float db = 0f, float pitch = 1f) { if (_sound != null && !string.IsNullOrEmpty(se)) _sound.Play(se, db, pitch); }
-    public void UltSoundStop(string se) { if (_sound != null && !string.IsNullOrEmpty(se)) _sound.Stop(se); }
-    /// <summary>314: hit out of an ultimate that had him down at the floor (the star's ram), he is LIFTED to a height (the world's) over `seconds` as
-    /// his hurt runs -- his tumble swings his tongue and tail right round him, and at the floor they would go through it.</summary>
-    public void UltRiseTo(float y, float seconds) { _ultRiseTo = y; _ultRiseLen = Mathf.Max(0.05f, seconds); _ultRiseT = 0f; _ultRiseFrom = float.NaN; }
-    private float _ultRiseFrom = float.NaN, _ultRiseTo, _ultRiseT = -1f, _ultRiseLen;
-    private void UltRiseTick(float dt)
-    {
-        if (_ultRiseT < 0f) return;
-        if (State != Phase.Hurt && State != Phase.Down) { _ultRiseT = -1f; return; }
-        if (float.IsNaN(_ultRiseFrom)) _ultRiseFrom = GlobalPosition.Y;
-        _ultRiseT += dt;
-        float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp(_ultRiseT / _ultRiseLen, 0f, 1f));
-        Vector3 p = GlobalPosition; p.Y = Mathf.Lerp(_ultRiseFrom, _ultRiseTo, k); GlobalPosition = p; _home = Position; _dest = _home;
-        if (k >= 1f) _ultRiseT = -1f;
-    }
     /// <summary>A copy made for the cutscene: as SpawnCopy, but held unseen in the Split phase for the cutscene to place and show.</summary>
     public SmsKingBooRematch SpawnCopyHeld()
     {
@@ -3388,8 +3291,8 @@ public partial class SmsKingBooRematch : Node3D
         _showNow = Move.None;
     }
     /// <summary>The kind of the showcase's next special: ShowcaseSpecials' names in turn, round again after the last -- those of them that are this
-    /// one's (each phase has kinds of its own, so phase 2 goes Stomp, Wall, Bolts and the final phase BigOne, Painting, Giant; 321, 322, 324: the
-    /// star is no phase's any more); every kind it has when the list names none of them.</summary>
+    /// one's (each phase has kinds of its own, so phase 2 goes Stomp, Wall, Bolts and the final phase BigOne, Painting, Giant); every kind it
+    /// has when the list names none of them.</summary>
     private SpecialKinds ShowcaseKind(int made, bool duo)
     {
         var mine = duo ? DuoKindsAll : UltimateKindsAll;
@@ -4624,7 +4527,6 @@ public partial class SmsKingBooRematch : Node3D
             else if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: no sound node for the laugh");
         }
         if (_splitFlashT > 0f) { _splitFlashT -= dt; if (_splitFlashT <= 0f && State != Phase.Hurt) SetFlash(false); }   // 177: the split's / the reveal's flash
-        if (_ultRiseT >= 0f) UltRiseTick(dt);                                                                           // 314: hit out of a ram at the floor: up to his hover as he tumbles
         if (State == Phase.Hurt)
         {
             _hurtT += dt;

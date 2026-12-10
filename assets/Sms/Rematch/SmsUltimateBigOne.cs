@@ -117,7 +117,7 @@ public partial class SmsUltimateBigOne : SmsUltimate
         // (his rearing back and thrust take BigOneSpitSeconds -- 0.8 s, a touch slower than the clip's own 0.7: each begins that long before his
         // spit, the first one's while they are still coming in at their spots, so the first Boo leaves a mouth BigOneFeedTell after the gather)
         float spit = Mathf.Max(0.2f, Boss.BigOneSpitSeconds);
-        int feeds = Mathf.Max(1, IsDuo ? Boss.DuoBigOneFeeds : Boss.BigOneFeeds);            // (317: phase 2's duo has its own count)
+        int feeds = Mathf.Max(1, Boss.BigOneFeeds);
         var lastOf = new int[n]; for (int i = 0; i < n; i++) lastOf[i] = -1;
         for (int k = 0; k < feeds; k++)
         {
