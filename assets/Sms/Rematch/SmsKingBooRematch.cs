@@ -818,9 +818,12 @@ public partial class SmsKingBooRematch : Node3D
     [Export(PropertyHint.Range, "1,9,1")] public int SnakeFenceBoos = 5;
     [Export] public float SnakeFenceFirst = 3f, SnakeFenceEvery = 2.6f, SnakeFenceTell = 0.9f, SnakeFenceAhead = 0.35f, SnakeFenceSit = 2.5f;
     /// <summary>The look: SnakeTrail -- glowing dots on the floor along the road Mario ran, between him and the line's head: where the Boos
-    /// are about to go (off = none). SnakeColor: the dots', the circles' and his crown's colour through it. Where he hangs through it (see
-    /// above), and how high the line arcs over the arena on its way down from his mouth.</summary>
-    [Export] public bool SnakeTrail = true;
+    /// are about to go. OFF as it comes (331b, Jaysonn: "lets not have the dotted trail line. since i feel like its taking awway from
+    /// figuring out the attack"): nothing on the floor shows the road, the player works out for himself that the line runs where he ran.
+    /// On = the dots are back. (The circle where the line first comes down and the fences' strips are not part of it: they stay.)
+    /// SnakeColor: the dots', the circles' and his crown's colour through it. Where he hangs through it (see above), and how high the
+    /// line arcs over the arena on its way down from his mouth.</summary>
+    [Export] public bool SnakeTrail = false;
     [Export] public Color SnakeColor = new Color(0.62f, 0.82f, 1f);
     [Export(PropertyHint.Range, "11.5,18,0.5")] public float SnakeBeyondEdge = 12f;
     [Export(PropertyHint.Range, "0,12,0.5")] public float SnakeHangHeight = 1.5f;

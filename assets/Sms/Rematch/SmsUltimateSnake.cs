@@ -11,9 +11,10 @@ using System.Collections.Generic;
 ///   1  the SNAKE (SnakeSeconds): a line of Boos pours out of his mouth, arcs over the arena and comes down on the spot Mario stood on
 ///      as it began (a circle lit there) -- and from there FOLLOWS THE EXACT PATH MARIO RAN: its head is where he was SnakeDelay seconds
 ///      ago (SnakeDelayEnd by the end), the rest SnakeSpacing metres apart behind it along that path. It does what he did: where he ran
-///      it runs, where he stood it waits. The line grows till SnakeBoos are out. Glowing dots on the floor between Mario and the head
-///      show the road it is about to take (SnakeTrail). A Boo hits as it is drawn -- Mario within its body's reach, his feet under its
-///      top: his own trail is a wall, to keep off or to JUMP. Meanwhile (SnakeFences) a ROW of Boos breaks off now and then and drops
+///      it runs, where he stood it waits. The line grows till SnakeBoos are out. Nothing on the floor shows the road it is about to
+///      take: that is for the player to work out (331b; SnakeTrail on = glowing dots between Mario and the head show it, as 331 had
+///      them). A Boo hits as it is drawn -- Mario within its body's reach, his feet under its top: his own trail is a wall, to keep
+///      off or to JUMP. Meanwhile (SnakeFences) a ROW of Boos breaks off now and then and drops
 ///      across his way, on a strip lit ahead of him: jump it or go round -- without them one big lap of the arena beats the snake.
 ///      A hit ends the snake (SnakeEndsOnHit): it costs one hit at the most.
 ///   2  the end: the line pops away from its head back, he comes in over the arena, laughs, and goes back to his wait.
@@ -458,7 +459,8 @@ public partial class SmsUltimateSnake : SmsUltimate
         else _noHitUntil = _clock + Mathf.Max(0.5f, Boss.SnakeHitGrace);
     }
 
-    // ---- the trail: glowing dots along the road he ran, between the head and him ----
+    // ---- the trail: glowing dots along the road he ran, between the head and him (SnakeTrail; 331b: off as it comes -- Jaysonn: the dots
+    //      took away from figuring the attack out -- so none of this is made unless the knob is ticked) ----
     private void MakeDots()
     {
         var parent = FxParent;
