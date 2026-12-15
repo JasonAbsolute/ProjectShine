@@ -2756,3 +2756,12 @@ all three of these?" then "yes do it, Go, build it at about 18 seconds i think t
   Hop*; BigOneOneHitAStage; BigOneKingsLeave; BigOneSeeThrough (1 = always solid).
   Commits: `SMS 334` (SmsUltimateBigOne.cs, SmsKingBooRematch.cs, SmsBombBoo.cs, the two Bomb Boo shaders) and its log commit with this file.
   To try: PRESS BUILD. On King Boo tick UltimateTest and set UltimateKind to BigOne: the fight opens in the final phase with it first.
+
+SMS 335 (same branch; 2026-12-14, pushed by Kiro): the Giant is harder. Jaysonn: "make the giant tounge attack harder"
+  Changed: FOUR slams (three), their tells 0.8, 0.7, 0.6, 0.5 s (0.9, 0.8, 0.7). The sweep COMES BACK: at the far edge the tongue rests off the
+  stone while a band of light wipes back, then it sweeps back at 90 degrees a second (it goes over at 75): a second jump. The whole of it is
+  19.6 s (about 15.6). The wind-up is never played quicker than 0.6 s: on the fourth slam the tongue starts up 0.1 s before its strip lights.
+  Knobs (King Boo, "The ULTIMATE (315): the GIANT"): GiantSlams, GiantTells; GiantSweepBack (off = once over, as before),
+  GiantSweepBackDegPerSec, GiantSweepBackTell.
+  Commits: `SMS 335` (SmsUltimateGiant.cs, SmsKingBooRematch.cs) and its log commit with this file.
+  To try: PRESS BUILD. On King Boo tick UltimateTest and set UltimateKind to Giant.
