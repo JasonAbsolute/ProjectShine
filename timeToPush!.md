@@ -2775,7 +2775,7 @@ fire more and alittle bit more qucikly"
   Commits: `SMS 336` (SmsKingBooRematch.cs) and its log commit with this file.
   To try: PRESS BUILD. On King Boo tick DuoTest and set DuoKind to Bolts.
 
-SMS 337 (same branch; 2026-12-14, pushed by Kiro): the Wall of Boos' gap is a tad smaller. Jaysonn: "lets make the wall attack a bit harder to
+SMS 337 (same branch; 2026-12-15, pushed by Kiro): the Wall of Boos' gap is a tad smaller. Jaysonn: "lets make the wall attack a bit harder to
 dodge while were at it. smaller window to get thru just a tad smaller"
   Changed (one knob): WallGapWidth 5.2 m (6). Mario is safe within 2.2 m of the gap's middle (2.6 before). How far off the gap is, the time he
   has to reach it and the passes' speeds are as they were.
