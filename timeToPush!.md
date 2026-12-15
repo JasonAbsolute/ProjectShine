@@ -2782,3 +2782,12 @@ dodge while were at it. smaller window to get thru just a tad smaller"
   Knob (King Boo, "The DUO (321): the WALL OF BOOS"): WallGapWidth.
   Commits: `SMS 337` (SmsKingBooRematch.cs) and its log commit with this file.
   To try: PRESS BUILD. On King Boo tick DuoTest and set DuoKind to Wall.
+
+SMS 338 (same branch; 2026-12-15, pushed by Kiro): the ending. Jaysonn: "alright what is your opionon on the ending?" then "yes do all of that"
+  Changed: (1) the LAST HIT has weight: the picture holds a moment (the game's clock x0.05 for 0.28 s, back by 0.7 s), a white flash, a kick, a thud.
+  (2) The two fakes no longer laugh as he dies: they panic (the casino boss's pepper clip, a yelp), tremble, swell and POP one after the other.
+  (3) His CROWN is left behind: it is cut from his model, tossed up at his burst, falls on the stone ringing (the game's own bell, pitched down),
+  bounces twice, rocks and stands; the Shine comes OUT OF IT. It stays on the stone, solid. The ending is 9.9 s to the Shine (6.3).
+  Knobs (King Boo, "The end (338)"): FinalBlow*, CopiesPanic / CopyPanic* / CopyPop*, CrownLeft / Crown*; all off = the old ending.
+  Commits: `SMS 338` (SmsCrownDrop.cs, SmsKingBooRematch.cs, SmsActorSound.cs, CROWN_RING.wav + .import) and its log commit with this file.
+  To try: PRESS BUILD. Beat him (or tick UltimateTest and hit him three times): the first time the editor opens CROWN_RING.wav it imports it.
