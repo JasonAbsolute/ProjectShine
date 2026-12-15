@@ -21,8 +21,10 @@ uniform float glow : hint_range(0.0, 3.0) = 0.25;
 uniform float flash : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 flash_color : source_color = vec3(1.0, 0.05, 0.02);
 uniform float flash_emit : hint_range(0.0, 4.0) = 0.8;
+uniform float see : hint_range(0.0, 1.0) = 1.0;                  // 334: under 1 a screen-door, that share of its pixels drawn (BombBooSunshine.gdshader's own)
 
 void fragment() {
+	if (see < 0.999 && fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) >= see) discard;
 	vec4 t = texture(base_tex, UV);
 	vec3 lit = t.rgb * (COLOR.rgb + vec3(ambient)) * tint * lift;
 	float lum = dot(t.rgb, vec3(0.299, 0.587, 0.114));

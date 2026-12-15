@@ -20,6 +20,10 @@ uniform vec3 flash_color : source_color = vec3(1.0, 0.05, 0.02);
 uniform float flash_emit : hint_range(0.0, 4.0) = 0.8;
 uniform bool flat_tex = false;                                       // 206: the lasso tongue -- no texture, this colour
 uniform vec3 flat_rgb : source_color = vec3(0.91, 0.235, 0.125);     // the texture's tongue red (232, 60, 32)
+// 334: how much of it is DRAWN -- 1 all of it; under 1 a SCREEN-DOOR, that share of its pixels in an even scatter, so what is behind it is seen
+// through it (SmsBombBoo.BigSee: the ultimate's big one, thirteen metres across, between the fight's camera and Mario). Not its alpha: the body
+// writes depth, and the floor's marks behind it -- drawn after it -- would be cut out of the picture; a pixel thrown away writes nothing.
+uniform float see : hint_range(0.0, 1.0) = 1.0;
 
 void vertex() {
 	vec3 lit0; float lita; vec3 spec;
@@ -28,6 +32,8 @@ void vertex() {
 }
 
 void fragment() {
+	// (interleaved gradient noise: an even scatter with no pattern to the eye, the same pixel always the same)
+	if (see < 0.999 && fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) >= see) discard;
 	vec4 t = texture(base_tex, UV);
 	if (flat_tex) t = vec4(flat_rgb, 1.0);
 	vec3 toon = texture(toon_tex, v_lit0.rg).rgb;

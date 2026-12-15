@@ -1099,6 +1099,71 @@ public partial class SmsKingBooRematch : Node3D
     /// On = the one exception to the supply's hold (SmsBombBooSpawner.HoldInSpecials). After the blast they laugh BigOneAfterSeconds and go back to their waits.</summary>
     [Export] public bool BigOneAskForBoo = false;
     [Export] public float BigOneAfterSeconds = 1.2f;
+    [ExportGroup("The ULTIMATE (334): the Bomb Boo ultimate's THREE STAGES")]
+    /// <summary>334 (Jaysonn, of the big one: "i want to either replace the bomb boo attack or make it harder"; of the three forms put to him -- all
+    /// three spinning over the middle spitting Bomb Boos in spiral arms, a pack of lit Bomb Boos that chases Mario, the big one hopping after him --
+    /// "can we make it a 3 stage attack that does all three of these?"; "Go, build it at about 18 seconds"): the big one is the LAST of three
+    /// stages, the bombs bigger each time. Each stage has a switch of its own -- BigOneSpiral, BigOnePack, BigOneHops; all three off is 316's
+    /// big one as it was (fed, dropped on the middle, the rim safe). BigOneOneHitAStage: a stage that has hurt Mario cannot hurt him again (what
+    /// is left of it comes down, blows or fizzles for show), so the whole of it costs him three at the worst.
+    /// STAGE 1, THE SPIRAL: they come in BACK TO BACK over the arena's middle (SpiralHangRadius from it, each facing out; SpiralGatherSeconds)
+    /// and turn together through ONE whole turn (SpiralTurnSeconds; either way round, drawn afresh), each spitting SpiralPerKing lit Bomb Boos
+    /// as he turns -- evenly through the turn, each of them a share of a beat after the one before him, so no two leave at once and the landing
+    /// spots are spread evenly all the way round. Each Boo comes down the way he faces as it leaves him, further out with every one of his
+    /// (SpiralFromRadius .. SpiralToRadius metres from the middle): three arms winding outward. Each lights its ring on the floor as it leaves
+    /// the mouth and blasts as it lands (SpiralLobHeight over the mouth: 2 is about 1.4 s in the air; SpiralBlastRadius its reach; SpiralBlastHeight
+    /// how high it reaches -- 4 = no jumping it). SpiralOnMario: the real one's first comes down ON Mario -- and so does every Boo spat while he
+    /// stands nearer the middle than the arms begin (under them is no shelter). SpiralAfterSeconds after the last spit the next stage begins.</summary>
+    [Export] public bool BigOneSpiral = true;
+    [Export] public bool BigOneOneHitAStage = true;
+    [Export(PropertyHint.Range, "1,12,1")] public int SpiralPerKing = 6;
+    // (SpiralHangRadius 7.5: at 5 the three bodies, 8.6 m wide each, ran into one white mass from the fight's camera -- at 7.5 there is air between them)
+    [Export] public float SpiralGatherSeconds = 1.1f, SpiralHangRadius = 7.5f, SpiralTurnSeconds = 3f, SpiralFromRadius = 12f, SpiralToRadius = 22f;
+    [Export] public float SpiralLobHeight = 2f, SpiralBlastRadius = 4f, SpiralBlastHeight = 4f, SpiralAfterSeconds = 0.35f;
+    [Export] public bool SpiralOnMario = true;
+    /// <summary>STAGE 2, THE PACK: they vanish and come in at three sides of the arena (PackRingRadius from its middle, one across it from Mario;
+    /// PackApartSeconds), each facing him, and each spits PackPerKing LIT Bomb Boos (the first PackTellSeconds after they are in, PackSpitGap from
+    /// one of his to his next; each PackOutSeconds on its way down to the floor, PackOutMetres out toward Mario). They CHASE him -- PackSpeed m/s
+    /// (his run is 12.9, measured), turning no faster than PackTurnDegPerSec, PackFloat over the floor, keeping PackApart from each other -- each with a
+    /// disc on the floor under it: its blast's reach (PackBlastRadius; PackBlastHeight -- 4 = no jumping it; PackMarkColor). They go off ONE AFTER
+    /// ANOTHER in the order they were spat: the first PackFirstFuse after it began to chase, then one every PackFuseGap -- its fuse blinks quicker
+    /// as its turn nears; one that comes within PackTouch of Mario goes off at once. One going off stops, drops and blasts where it is.</summary>
+    [Export] public bool BigOnePack = true;
+    [Export(PropertyHint.Range, "1,6,1")] public int PackPerKing = 3;
+    [Export] public float PackApartSeconds = 0.7f, PackRingRadius = 17f, PackTellSeconds = 0.4f, PackSpitGap = 0.18f, PackOutSeconds = 0.45f, PackOutMetres = 6f;   // (0.18: all nine are out within a second -- at 0.3 a Mario already running was spat at from the side)
+    [Export] public float PackSpeed = 9f, PackTurnDegPerSec = 150f, PackFloat = 1.7f, PackApart = 3.2f, PackTouch = 1.3f;
+    /// <summary>How big each of the pack is, x a Bomb Boo's own (1.6: at its own size one was a dot on its seven metre disc from the fight's camera).</summary>
+    [Export(PropertyHint.Range, "0.5,3,0.1")] public float PackSize = 1.6f;
+    /// <summary>Each of the pack GATHERS SPEED: it begins its chase at PackSpeedFrom m/s and is at PackSpeed PackRampSeconds on -- the three
+    /// groups close slowly at first (the time to pick a way out between two of them), then run. (At its full speed from the first step a Mario
+    /// who was near the rim as they came in was shut in between two groups before he could move: the drive's best runner was caught every time.)</summary>
+    [Export] public float PackSpeedFrom = 4f, PackRampSeconds = 1.6f;
+    [Export] public float PackFirstFuse = 1.8f, PackFuseGap = 0.35f, PackBlastRadius = 3.5f, PackBlastHeight = 4f;   // (3.5: the volley's own reach -- at 4.5 nine discs nine metres across left the drive's best runner no floor: hit three runs in five)
+    [Export] public Color PackMarkColor = new Color(1f, 0.3f, 0.14f, 0.7f);
+    /// <summary>STAGE 3, THE BIG ONE HOPS: fed and full (316's beats, as they were), it is not dropped on the middle -- it HOPS AFTER MARIO,
+    /// BigOneHops times (0 = 316's drop: the whole floor but the rim). Each hop: a disc lights on the floor where it will land -- on Mario, led by
+    /// HopLead seconds of his run, never off the stone -- HopRadius across the middle to its edge; it leaps (HopSeconds: how long each hop is in
+    /// the air, a number a hop -- the last serves for any after it; HopHeight: how high its path bows, HopFirstHeight for the first, which comes
+    /// down from where it hung) and lands with a thud (HopThudSe, HopThudDb): Mario within the disc (HopHitK of its radius) is hit -- there is no
+    /// jumping a Boo thirteen metres across. It sits HopBeat between hops. After the last it SITS where it landed, solid red and shaking, a disc
+    /// HopBlastRadius about it lit for HopSitSeconds -- and blasts: run from where it stopped. (The rim is no shelter any more.)</summary>
+    [Export(PropertyHint.Range, "0,4,1")] public int BigOneHops = 2;
+    [Export] public float[] HopSeconds = { 1.2f, 1.0f };
+    [Export] public float HopHeight = 6f, HopFirstHeight = 1.5f, HopLead = 0.35f, HopRadius = 7.5f, HopHitK = 0.92f, HopBeat = 0.25f, HopSitSeconds = 0.9f, HopBlastRadius = 14f;
+    [Export] public string HopThudSe = "MSD_SE_BS_BSPAKU_FALL_END";
+    [Export] public float HopThudDb = 4f;
+    /// <summary>334, WHAT THE FIGHT'S CAMERA SEES of it. (The first build's pictures: a King Boo hanging by the ring is 8.6 m of white, the big
+    /// one 13 m of black, and each came between the camera and a Mario running from the pack or from the hops -- he and the discs he must read
+    /// were hidden for a second and more.) BigOneKingsLeave: while something HUNTS Mario over the floor the King Boos are OUT OF THE PICTURE --
+    /// each fades and is gone in his teleport's poof PackLeaveAfter after his last spit of the pack, and the big one's gather brings them back
+    /// in; all of them go again as the big one's first hop begins, and are back at its blast, laughing. BigOneSeeThrough: the big one ON ITS
+    /// HOPS, while it lies BETWEEN THE CAMERA AND MARIO, is drawn as a screen-door -- that share of its pixels (1 = always solid; thinner again
+    /// right at the lens) -- so he and the floor are seen through it; it fills again as it clears the line, and it is solid through its gather
+    /// and its feeds whatever it hides (its swelling is the show, and nothing of it hurts him then). BigOneSeeSeconds: how quickly it thins and fills.</summary>
+    [Export] public bool BigOneKingsLeave = true;
+    [Export] public float PackLeaveAfter = 0.5f;
+    [Export(PropertyHint.Range, "0.05,1,0.01")] public float BigOneSeeThrough = 0.35f;
+    [Export] public float BigOneSeeSeconds = 0.15f;
     [ExportGroup("The ULTIMATE (322): the PAINTING TRAP")]
     /// <summary>322 (Jaysonn: "i feel the dash attack is not vey good do we have any other ideas?"; then, of the ideas put to him, "lets do
     /// painting trap for the 3rd phase"): Luigi's Mansion's portraits. The gather (PaintingGatherSeconds): the three laugh, vanish and come

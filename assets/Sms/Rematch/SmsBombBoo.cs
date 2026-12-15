@@ -1097,6 +1097,9 @@ public partial class SmsBombBoo : Node3D
         Lobs++; if (dud) Duds++;
         if (DebugPrint) GD.Print($"[SMS bomb boo] {Name}: SPAT from {from} toward {target} ({Flat2(from, target):F1} m), the apex {apexY - from.Y:F1} m up, {LobFlightSeconds:F2} s in the air{(dud ? $", a DUD (fuse {_dudFuse:F1} s)" : $", the blast {_lobBlastR:F1} m")}");
     }
+    /// <summary>334: its blast on the floor hurts no one -- the puff, the explosion and the ring all the same (the Bomb Boo ultimate: a stage of it
+    /// that has hurt Mario once leaves what is still in the air to come down for show).</summary>
+    public bool Harmless { get; set; }
     /// <summary>200: the blast on the floor -- the puff and the Bob-omb explosion where it is, a ring of light out to the blast radius, Mario within that radius whose
     /// feet are under the blast height hit (the common enemy damage); then gone. A dud's fuse ends here too.</summary>
     public void Detonate()
@@ -1110,7 +1113,7 @@ public partial class SmsBombBoo : Node3D
         Blast();
         if (GetParent() != null) SmsSmashFx.Ring(GetParent(), new Vector3(at.X, fy, at.Z), 0.4f, _lobBlastR, 0.35f, LobBlastColor);
         var mario = MarioNow();
-        if (mario != null && IsInstanceValid(mario))
+        if (!Harmless && mario != null && IsInstanceValid(mario))
         {
             Vector3 feet = mario.GlobalPosition; float mr = SmsParams.Mario.DamageRadius / U;
             if (feet.Y - fy < _lobBlastH && Flat2(feet, at) <= _lobBlastR + mr && mario.stateOfMario != Mario.MarioState.hurt && mario.stateOfMario != Mario.MarioState.dead)
@@ -1132,6 +1135,23 @@ public partial class SmsBombBoo : Node3D
     public float BigSize => _bigK;
     public bool BigDropping => State == Phase.Big && _bigDrop;
     public bool BigFizzling => _bigFizzleT >= 0f;
+    /// <summary>334: how much of it is DRAWN -- 1 all of it; under 1 a screen-door of that share of its pixels (the shader's `see`), so what is
+    /// behind it is seen THROUGH it. The ultimate's big one, thirteen metres across, hops after Mario and comes down between the fight's camera
+    /// and him: the ultimate thins it while it is in the way (SmsUltimateBigOne.SeeTick). Its opacity would not do -- the body writes depth, and
+    /// the floor's marks behind it, drawn after it, would be cut out of the picture.</summary>
+    public float BigSee
+    {
+        get => _bigSee;
+        set
+        {
+            float v = Mathf.Clamp(value, 0.02f, 1f);
+            if (Mathf.Abs(v - _bigSee) < 0.002f) return;
+            _bigSee = v;
+            foreach (var m in _mats) m.SetShaderParameter("see", v);
+            foreach (var m in _faceMats) m.SetShaderParameter("see", v);
+        }
+    }
+    private float _bigSee = 1f;
     /// <summary>313: the ultimate takes it (as it is made): from here it does nothing of its own -- no rise, no drift, no grab, no touch -- and is not one of the
     /// supply's (not counted among them, not cleared with them). The ultimate places and sizes it each frame (BigPlace). False = it is not free.</summary>
     public bool BigBegin(Vector3 at)
