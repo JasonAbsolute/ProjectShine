@@ -2743,3 +2743,16 @@ attack. can you do me a favor and make sure the flow is correct char -> level ->
   the Rematch poster on the full list loads the lit rematch. Before, both posters loaded the unlit scenes. Data only, no C#.
   Commits: `SMS 332` (the two .tres files) and its log commit with this file.
   To try: no Build needed. Player Select, pick, Level Select, King Boo, beat him, fall through the table: lit rematch.
+
+SMS 334 (same branch; 2026-12-14, pushed by Kiro): the Bomb Boo ultimate in THREE STAGES. Jaysonn: "can we make it a 3 stage attack that does
+all three of these?" then "yes do it, Go, build it at about 18 seconds i think thats good we can chnage thigns when done. go go go"
+  Changed: the big one is the last of three stages, about 18.9 s in all, each lighting its own dodge on the floor.
+  1 THE SPIRAL: the three turn once over the middle, 18 lit Bomb Boos in three arms winding outward, each on its own lit ring.
+  2 THE PACK: they come in at three sides; nine lit Bomb Boos chase Mario, a red disc under each, and go off one after another.
+  3 THE BIG ONE: fed as before, then it hops after Mario twice (each landing on a lit disc) and blasts 14 m about where it stops.
+  One hit a stage at the most (three in all). The King Boos are out of the picture while the pack chases and while the big one hops; the
+  big one on its hops is see-through while it is between the camera and Mario, solid otherwise.
+  Knobs (King Boo, "The ULTIMATE (334)"): BigOneSpiral, BigOnePack, BigOneHops switch the stages (all off = 316's big one); Spiral*, Pack*,
+  Hop*; BigOneOneHitAStage; BigOneKingsLeave; BigOneSeeThrough (1 = always solid).
+  Commits: `SMS 334` (SmsUltimateBigOne.cs, SmsKingBooRematch.cs, SmsBombBoo.cs, the two Bomb Boo shaders) and its log commit with this file.
+  To try: PRESS BUILD. On King Boo tick UltimateTest and set UltimateKind to BigOne: the fight opens in the final phase with it first.
