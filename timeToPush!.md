@@ -2736,3 +2736,10 @@ dotted trail line. since i feel like its taking awway from figuring out the atta
   runs where he ran. The circle where the line first lands and the fences' lit strips are unchanged.
   Commits: `93daff3` SMS 331b (code) and its log commit with this file.
   To try: PRESS BUILD first (C# changed). Tick `SnakeTrail` on King Boo to get the dots back.
+
+SMS 332 (same branch; 2026-12-14, pushed by Kiro): the menus lead into the lit King Boo fights. Jaysonn: "ok i will test the new level with the
+attack. can you do me a favor and make sure the flow is correct char -> level -> kingboo noraml with imporved lights -> new king boo fight with lights"
+  Changed: the Level Select's King Boo poster now loads the lit casino (KingBooFightLights) and its way out the lit rematch (RematchArenaLights);
+  the Rematch poster on the full list loads the lit rematch. Before, both posters loaded the unlit scenes. Data only, no C#.
+  Commits: `SMS 332` (the two .tres files) and its log commit with this file.
+  To try: no Build needed. Player Select, pick, Level Select, King Boo, beat him, fall through the table: lit rematch.
