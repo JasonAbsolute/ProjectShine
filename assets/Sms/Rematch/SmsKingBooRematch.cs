@@ -256,6 +256,46 @@ public partial class SmsKingBooRematch : Node3D
     [Export(PropertyHint.Range, "-5,10,0.1")] public float DeathCamLookUp = 3f;
     [Export(PropertyHint.Range, "20,90,1")] public float DeathCamFov = 50f;
     [Export(PropertyHint.Range, "0,5,0.05")] public float DeathCamPanSeconds = 0f, DeathCamBackSeconds = 0f;   // 222: cuts (221 had 1.2 / 0.8)
+    [ExportGroup("The end (338): the last hit's weight, the fakes' panic, his crown left behind")]
+    /// <summary>338 (Jaysonn: "alright what is your opionon on the ending?" -- told it was the casino boss's stock death after a fight that is all
+    /// his own: the last hit landing like the eight before it, the two fakes LAUGHING as he dies, nothing of his left -- "yes do all of that").
+    /// THE LAST HIT'S WEIGHT (FinalBlow; off = it lands as every hit does): the picture HOLDS for FinalBlowFreeze seconds of the wall clock (the
+    /// game's clock at FinalBlowTimeScale of what it was -- every clock in the game runs off it, so everything holds together) and comes back
+    /// up to speed over FinalBlowSlowSeconds; a white flash FinalBlowFlashSize m across on him, the camera kicked FinalBlowShake, and a thud
+    /// under the blast (FinalBlowSe at FinalBlowPitch, FinalBlowDb). The clock is put back to exactly what it was found at.</summary>
+    [Export] public bool FinalBlow = true;
+    [Export(PropertyHint.Range, "0,1,0.01")] public float FinalBlowFreeze = 0.28f, FinalBlowSlowSeconds = 0.45f;
+    [Export(PropertyHint.Range, "0.01,1,0.01")] public float FinalBlowTimeScale = 0.05f;
+    [Export] public float FinalBlowFlashSize = 26f, FinalBlowShake = 1.5f;
+    [Export] public string FinalBlowSe = "MSD_SE_BS_BSPAKU_FALL_END";
+    [Export] public float FinalBlowDb = -2f, FinalBlowPitch = 0.7f;
+    /// <summary>THE FAKES PANIC (CopiesPanic; off = 177's: each laughs and fades as his down begins). On the last hit each fake drops what it is
+    /// doing, turns to the real one and PANICS -- CopyPanicClip (the casino boss's own, the pepper in his mouth) looped, trembling
+    /// CopyPanicShake m about its spot, its yelp (CopyPanicSe, CopyPanicDb; each a shade off the other's pitch). As his down begins they POP one
+    /// after the other: the first CopyPopFirst seconds into it, the next CopyPopGap after -- each swells white to CopyPopSize over CopyPopSwell
+    /// seconds and bursts: a flash CopyPopFlash m across, its puffs and stars, CopyPopSe (CopyPopDb, CopyPopPitch), the camera kicked
+    /// CopyPopShake.</summary>
+    [Export] public bool CopiesPanic = true;
+    [Export] public string CopyPanicClip = "btelesa_spicy";
+    [Export] public string CopyPanicSe = "MSD_SE_BS_TELESA_SPICY_HIT";
+    [Export] public float CopyPanicDb = -3f, CopyPanicShake = 0.12f;
+    [Export] public float CopyPopFirst = 0.7f, CopyPopGap = 0.8f, CopyPopSwell = 0.25f, CopyPopSize = 1.25f, CopyPopFlash = 14f, CopyPopShake = 0.45f;
+    [Export] public string CopyPopSe = "BOOLOSSUS_PON";
+    [Export] public float CopyPopDb = 3f, CopyPopPitch = 0.8f;
+    /// <summary>HIS CROWN IS LEFT BEHIND (CrownLeft; off = it goes with him, and the Shine comes out of where he burst). As he bursts the
+    /// crown stays: tossed up CrownToss m/s out of the flash, it tumbles down under CrownGravity righting itself, comes down on the stone (never
+    /// off it, never where the Shine will hang: CrownFromShine m from that at the least; never on Mario) tipped CrownTiltDeg on its rim, and
+    /// RINGS (CrownRingSe, CrownRingDb, pitched CrownRingPitch: a bell struck once, low); it bounces CrownBounces times (each CrownBounce of the
+    /// speed it came down at; each ring quieter and higher), rocks on its rim for CrownRockSeconds and stands. The Shine waits for it -- and
+    /// comes OUT OF IT (the star's middle from the crown's): the wide shot is fitted to that. It shines by its own shader's sheen, softly while
+    /// it waits, a flare as the Shine leaves it, then a glint. It STAYS on the stone, and is solid once Mario is clear of it (CrownSolid: off =
+    /// he walks through it). SmsCrownDrop.cs.</summary>
+    [Export] public bool CrownLeft = true;
+    [Export] public float CrownToss = 5f, CrownGravity = 16f, CrownTiltDeg = 16f, CrownBounce = 0.42f, CrownRockSeconds = 0.9f, CrownFromShine = 5f;
+    [Export(PropertyHint.Range, "0,4,1")] public int CrownBounces = 2;
+    [Export] public string CrownRingSe = "CROWN_RING";
+    [Export] public float CrownRingDb = 0f, CrownRingPitch = 0.62f, CrownLandShake = 0.35f;
+    [Export] public bool CrownSolid = true;
     [ExportGroup("")]
     /// <summary>He turns to face Mario while he waits, at this many radians a second.</summary>
     [Export] public bool FaceMario = true;
@@ -1411,7 +1451,7 @@ public partial class SmsKingBooRematch : Node3D
     [Signal] public delegate void UltimateStartedEventHandler(int kind);
     [Signal] public delegate void UltimateEndedEventHandler(bool aborted);
 
-    public enum Phase { Hidden, Appear, Laugh, Wait, Hurt, Down, Gone, Vanish, Arrive, Lick, Smash, Lightning, Breath, Fireballs, Wind, IntroRise, IntroLaugh, IntroSink, Split, Mock, Volley, Ambush, Circle, SlotThrow, Ultimate }   // 313: Ultimate -- he (or a copy) is in the ultimate: its node places, shows and poses him
+    public enum Phase { Hidden, Appear, Laugh, Wait, Hurt, Down, Gone, Vanish, Arrive, Lick, Smash, Lightning, Breath, Fireballs, Wind, IntroRise, IntroLaugh, IntroSink, Split, Mock, Volley, Ambush, Circle, SlotThrow, Ultimate, Panic }   // 313: Ultimate -- he (or a copy) is in the ultimate: its node places, shows and poses him; 338: Panic -- a fake, from the real one's last hit till it pops (last in the list: the numbers the drives know stand)
     public enum Move { None, Hop, Lick, Smash, Lightning, Breath, Fireballs, Wind, Volley, Ambush, Circle, SlotThrow, Ultimate }
     public Phase State { get; private set; } = Phase.Hidden;
     /// <summary>The clip he is on (the assigned one while it is held paused: 167).</summary>
@@ -1547,6 +1587,7 @@ public partial class SmsKingBooRematch : Node3D
     {
         [BckAppear] = (59, false), [BckLaugh] = (89, false), [BckWait] = (60, true), [BckHit] = (42, false), [BckDown] = (199, false),
         ["btelesa_hide"] = (44, false), ["btelesa_roll"] = (139, false), ["btelesa_lick"] = (140, false), ["btelesa_spit"] = (99, false), ["btelesa_bero_hit"] = (59, false), ["btelesa_damage"] = (219, false),
+        ["btelesa_spicy"] = (29, true),                                                     // 338: the pepper in his mouth -- a fake's panic, looped
     };
     private static readonly int[] BlinkEnds = { 19, 21, 24, 26, 28, 30, 33, 35, 85, 87, 90, 92, 150 };   // the twait runs' ends (frames)
     private static readonly int[] BlinkEyes = { 0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0 };                   // open / half / close
@@ -1587,6 +1628,7 @@ public partial class SmsKingBooRematch : Node3D
         _model = GetNodeOrNull<Node3D>("Model");
         if (!IsCopy && !Engine.IsEditorHint()) CallDeferred(nameof(ResetFinalSky));                                // 208b: a fresh fight starts under the boss-arena sky (the sky material is a shared resource)
         if (!IsCopy && !Engine.IsEditorHint() && ShineMadeAhead) CallDeferred(nameof(MakeShineAhead));          // 224: the Shine instanced now (the load's frame), parked hidden till his death
+        if (!IsCopy && !Engine.IsEditorHint() && CrownLeft) CallDeferred(nameof(MakeCrownAhead));                // 338: and the crown he will leave behind, cut from his model now
         if (IsCopy)                                                                       // 177: a duplicate carries the real one's RUN-TIME children too -- made again below, so out they go
         {
             foreach (string n in new[] { "CrownGlowFx", "CrownSparkFx" }) { var old = GetNodeOrNull(n); if (old != null) { RemoveChild(old); old.QueueFree(); } }
@@ -1617,7 +1659,7 @@ public partial class SmsKingBooRematch : Node3D
                     mi.SetSurfaceOverrideMaterial(i, copy);
                     _mats.Add(copy);
                     if ((sm.ResourceName ?? "").StartsWith("_mat_body") || _bodyMat == null) _bodyMat = copy;
-                    if ((sm.ResourceName ?? "").StartsWith("_mat_crown")) { _crownMat = copy; var c0 = copy.GetShaderParameter("crown_c0"); if (c0.VariantType == Variant.Type.Vector3) _crownRest = _crownNow = c0.AsVector3(); }
+                    if ((sm.ResourceName ?? "").StartsWith("_mat_crown")) { _crownMat = copy; _crownMeshNode = mi; _crownSurface = i; var c0 = copy.GetShaderParameter("crown_c0"); if (c0.VariantType == Variant.Type.Vector3) _crownRest = _crownNow = c0.AsVector3(); }   // (338: and where the crown is in his mesh, for the one left behind)
                     if ((sm.ResourceName ?? "").StartsWith("_mat_ha")) _teethMat = copy;                                                               // 178: the fangs (the copy's tell)
                 }
             }
@@ -2196,6 +2238,8 @@ public partial class SmsKingBooRematch : Node3D
         if (!IsCopy && PeaceSkyBlend > 0f) SetPeaceSky(0f);                                                                                   // 217: and off the night
         if (_deathCamPhase != 0) DeathCamEnd();                                                                                               // 221: the picture back to the gameplay camera
         if (_shineReady != null && IsInstanceValid(_shineReady) && !_shineReady.IsQueuedForDeletion()) { _shineReady.QueueFree(); _shineReady = null; }   // 224: a Shine made ahead and never brought out goes with him
+        if (_crownDrop != null && IsInstanceValid(_crownDrop) && !_crownDrop.IsQueuedForDeletion() && !_crownDrop.Out) { _crownDrop.QueueFree(); _crownDrop = null; }   // 338: and so does a crown made ahead and never left
+        FinalBlowEnd();                                                                                                                       // 338: the game's clock put back, should he leave the tree inside the last hit's hold
         bool held = _gcQuiet;
         GcQuietEnd("he leaves the tree");                                                                                                     // 226
         // 313: ...and what the collector held back through the region is collected HERE, at once, while the engine is whole. Left to the collector's own
@@ -2254,6 +2298,7 @@ public partial class SmsKingBooRematch : Node3D
     {
         Vector3 at = BodyPoint + Vector3.Up * 1.5f; _burstAt = at; Burst = true;
         _deathOn = false; _glowBoost = 1f; SetFlash(false); SetCrownGlow(_crownGlowColor, 0f);
+        LeaveCrown();                                                                                                                      // 338: his crown is not gone with him -- let go where it sits, as his body goes
         if (_deathMist != null && IsInstanceValid(_deathMist)) { var m = _deathMist; m.Emitting = false; _deathFxNodes.Add(m); GetTree().CreateTimer(1.1).Timeout += () => { if (IsInstanceValid(m)) m.QueueFree(); }; _deathMist = null; }   // 223: freed once its 1.0-s wisps are out (183 waited 2.5)
         if (_deathStars != null && IsInstanceValid(_deathStars)) { var s = _deathStars; s.Emitting = false; _deathFxNodes.Add(s); GetTree().CreateTimer(1.0).Timeout += () => { if (IsInstanceValid(s)) s.QueueFree(); }; _deathStars = null; }   // (its 0.9-s stars)
         if (DeathFx)
@@ -2288,6 +2333,7 @@ public partial class SmsKingBooRematch : Node3D
         if (_shinePending)
         {
             if (ShineAfterDeathFx && DeathFxAlive) { _deathFxWaitT += dt; return; }                                                       // 223: his death plays out first
+            if (CrownBusy) { _crownWaitT += dt; if (_crownWaitT < 12f) return; }                                                          // 338: and his crown comes to rest first -- the Shine comes out of it (never held for ever)
             if (_deathFxOutAt < 0f) _deathFxOutAt = _deathFxWaitT;
             _shineT += dt;
             if (_shineT >= ShineDelaySeconds) SpawnShine();
@@ -2340,7 +2386,7 @@ public partial class SmsKingBooRematch : Node3D
         DeathCamPose(DeathCamPanSeconds > 0f ? 0f : 1f);
         _deathCam.MakeCurrent();
         SmsStandardHud.CameraDemoBegin(this);                                                                                                // 222: a camera demo for the console: the counters, the lives and the life meter go
-        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the DEATH CAMERA {(DeathCamPanSeconds > 0f ? $"pans out over {DeathCamPanSeconds:F2} s" : "CUTS")} -- from {from.Name} at {_dcFromPos} (fov {_dcFromFov:F0}) to {_dcWidePos} looking at {_dcWideLook} (fov {DeathCamFov:F0}; {(_dcPushedBack > 0f ? $"pulled back {_dcPushedBack:F0} m to keep the Shine's flight from {_burstAt} in frame" : "the Shine's flight in frame")})");
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the DEATH CAMERA {(DeathCamPanSeconds > 0f ? $"pans out over {DeathCamPanSeconds:F2} s" : "CUTS")} -- from {from.Name} at {_dcFromPos} (fov {_dcFromFov:F0}) to {_dcWidePos} looking at {_dcWideLook} (fov {DeathCamFov:F0}; {(_dcPushedBack > 0f ? $"pulled back {_dcPushedBack:F0} m to keep the Shine's flight from {(ShineFromBurst ? ShineFrom : _burstAt)} in frame" : "the Shine's flight in frame")})");
     }
     /// <summary>221: the wide shot pulled back along its line of sight (2 m at a time, at most DeathCamDistance more) until the Shine's whole flight is in frame
     /// with a margin -- its star's centre through ShineSprite.SmsAppear's rise (SmsUpSpeed x SmsMoveUpTicks) and loop (TShine::movingCircle: the straight line to
@@ -2352,12 +2398,13 @@ public partial class SmsKingBooRematch : Node3D
         if (DeathCamNode == null) return;
         float k = Mathf.Max(0.05f, ShineScale), upm = SmsUnits.UnitsPerMetre;
         Vector3 placedRoot = ShinePlaced(fy, k), lift = Vector3.Up * (ShineCentreOverRoot * k);
-        Vector3 topRoot = (ShineFromBurst ? _burstAt : placedRoot) + Vector3.Up * (ShineSprite.SmsUpSpeed * ShineSprite.SmsMoveUpTicks / upm);
+        Vector3 fromRoot = ShineFromBurst ? ShineFrom : placedRoot;                                                             // (338: out of his crown, where one is left)
+        Vector3 topRoot = fromRoot + Vector3.Up * (ShineSprite.SmsUpSpeed * ShineSprite.SmsMoveUpTicks / upm);
         float flat = new Vector2(placedRoot.X - topRoot.X, placedRoot.Z - topRoot.Z).Length() * upm;                          // in units, as movingCircle has it
         if (flat == 0f) flat = 1000f;
         float yDelta = (placedRoot.Y - topRoot.Y) * upm; if (yDelta > 0f) flat += yDelta;
         float hump = flat * ShineSprite.SmsCircleRateY / upm, half = 0.75f * k * 1.2f;
-        var pts = new List<Vector3> { (ShineFromBurst ? _burstAt : placedRoot) + lift, topRoot + lift };
+        var pts = new List<Vector3> { fromRoot + lift, topRoot + lift };
         for (int i = 1; i <= 12; i++) { float t = i / 12f; Vector3 r = topRoot.Lerp(placedRoot, t); r.Y += hump * MathF.Sin(MathF.PI * t); pts.Add(r + lift); }
         Vector3 view = _dcWideLook - _dcWidePos; Vector3 back = -view.Normalized(), right = view.Cross(Vector3.Up).Normalized();
         var (yaw, pitch) = DeathCamYawPitch(view); var basis = Basis.FromEuler(new Vector3(pitch, yaw, 0f));
@@ -2494,6 +2541,80 @@ public partial class SmsKingBooRematch : Node3D
         foreach (string se in new[] { ShineSprite.AppearChimeSe, ShineSprite.HumSe, ShineSprite.GetChimeSe }) SmsActorSound.Stream(se);     // its sounds' streams loaded now too (the first Play loaded them)
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the SHINE made ahead ({node.Name}, parked hidden, no pickup; its three sounds loaded) in {sw.Elapsed.TotalMilliseconds:F1} ms");
     }
+    // ---- 338: HIS CROWN, LEFT BEHIND (SmsCrownDrop) ---------------------------------------------------------------------------------------------
+    private MeshInstance3D _crownMeshNode; private int _crownSurface = -1; private SmsCrownDrop _crownDrop; private float _crownWaitT;
+    /// <summary>338, for the drives: how long the Shine waited for the crown to come to rest after his own effects were out.</summary>
+    public float CrownWaitSeconds => _crownWaitT;
+    /// <summary>338, for the drives: the crown he leaves (made ahead at the fight's start, out from his burst); whether it is out, and still
+    /// on its way to rest; and where the Shine's ROOT begins -- so that its star's middle comes out of the crown's middle (no crown: where he
+    /// burst, as before).</summary>
+    public SmsCrownDrop CrownDrop => _crownDrop != null && IsInstanceValid(_crownDrop) && !_crownDrop.IsQueuedForDeletion() ? _crownDrop : null;
+    public bool CrownOut => CrownDrop != null && _crownDrop.Out;
+    public bool CrownBusy => CrownOut && !_crownDrop.Settled;
+    public Vector3 ShineFrom => CrownOut ? _crownDrop.Middle - Vector3.Up * (ShineCentreOverRoot * Mathf.Max(0.05f, ShineScale)) : _burstAt;
+    /// <summary>The crown cut from his model and parked under the arena, at the fight's start (its mesh, its material and its pipeline are
+    /// made on the load's frame, not on the frame he bursts).</summary>
+    private void MakeCrownAhead()
+    {
+        if (_crownDrop != null || IsCopy || !CrownLeft || Burst) return;
+        if (_crownMat == null || _crownMeshNode == null || _crownSurface < 0 || _skel == null || _bCrown < 0) { GD.PushWarning($"[SMS kingboo] {GetPath()}: no crown surface on jnt_crown in his model -- no crown is left at his death"); return; }
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var mat = (ShaderMaterial)_crownMat.Duplicate();
+        mat.SetShaderParameter("opacity", 1f); mat.SetShaderParameter("crown_c0", _crownRest); mat.SetShaderParameter("crown_glow_k", 0f);
+        // (the model's units to metres as he is drawn at his own size: the skeleton's scale in the world, his node's own taken out)
+        float scale = _skel.GlobalTransform.Basis.Scale.X / Mathf.Max(1e-6f, GlobalTransform.Basis.Scale.X);
+        var floor = SmsArenaFloor.Current;
+        uint layer = floor != null && IsInstanceValid(floor) ? floor.CollisionLayer : 1u;
+        _crownDrop = SmsCrownDrop.Make(GetParent() ?? GetTree().CurrentScene, _crownMeshNode, _crownSurface, "jnt_crown", scale, mat, layer);
+        if (_crownDrop == null) { GD.PushWarning($"[SMS kingboo] {GetPath()}: the crown could not be cut from his model -- no crown is left at his death"); return; }
+        if (!_arenaRead) ReadArena();
+        _crownDrop.Park(_arenaCentre + Vector3.Down * 150f);
+        SmsActorSound.Stream(CrownRingSe);                                                                                                // (its ring's stream loaded now too)
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the CROWN made ahead (cut from {_crownMeshNode.Name}'s surface {_crownSurface}: {_crownDrop.Height:F2} m tall, its base {_crownDrop.BaseRadius:F2} m and its tips {_crownDrop.Widest:F2} m from its axis; x{scale:F5}; solid on layer {layer}) in {sw.Elapsed.TotalMilliseconds:F1} ms");
+    }
+    /// <summary>His burst: the crown is let go where it sits on his head, to come down on the stone under it -- kept on the stone, CrownFromShine
+    /// off the spot the Shine will hang over, and off Mario.</summary>
+    private void LeaveCrown()
+    {
+        if (!CrownLeft || IsCopy || _skel == null || _bCrown < 0) return;
+        if (CrownDrop == null) MakeCrownAhead();
+        var crown = CrownDrop; if (crown == null || crown.Out) return;
+        Transform3D joint = _skel.GlobalTransform * _skel.GetBoneGlobalPose(_bCrown);
+        Vector3 start = crown.PlaceFor(joint).Origin, c = _arenaCentre;
+        var spot = new Vector2(start.X - c.X, start.Z - c.Z);
+        // off the Shine's own spot (the arena's middle, or the placed point) ...
+        float fyMid = FloorUnder(c); if (float.IsNaN(fyMid)) fyMid = float.IsNaN(_introFloorY) ? c.Y : _introFloorY;
+        Vector3 shineAt = ShinePlaced(fyMid, Mathf.Max(0.05f, ShineScale));
+        var fromShine = new Vector2(start.X - shineAt.X, start.Z - shineAt.Z);
+        float keep = Mathf.Max(0f, CrownFromShine);
+        if (fromShine.Length() < keep)
+        {
+            var m0 = M(); Vector2 way = fromShine.Length() > 0.05f ? fromShine.Normalized() : m0 != null ? -new Vector2(m0.GlobalPosition.X - shineAt.X, m0.GlobalPosition.Z - shineAt.Z).Normalized() : Vector2.Right;
+            if (!way.IsFinite() || way.LengthSquared() < 0.5f) way = Vector2.Right;
+            spot = new Vector2(shineAt.X - c.X, shineAt.Z - c.Z) + way * keep;
+        }
+        // ... on the stone ...
+        float lim = Mathf.Max(2f, _stoneRadius - crown.Widest - 1f);
+        if (spot.Length() > lim) spot = spot.Normalized() * lim;
+        // ... and not on Mario
+        var m = M();
+        if (m != null)
+        {
+            var mm = new Vector2(m.GlobalPosition.X - c.X, m.GlobalPosition.Z - c.Z); float clear = crown.Widest + 1.2f;
+            if ((spot - mm).Length() < clear)
+            {
+                Vector2 off = (spot - mm).Length() > 0.05f ? (spot - mm).Normalized() : (spot.Length() > 0.05f ? -spot.Normalized() : Vector2.Right);
+                spot = mm + off * clear;
+                if (spot.Length() > lim) spot = mm - off * clear;                                                                         // (he stands by the edge: the other side of him)
+            }
+        }
+        var landAt = new Vector3(c.X + spot.X, 0f, c.Z + spot.Y);
+        float fy = FloorUnder(landAt); if (float.IsNaN(fy)) fy = fyMid;
+        crown.Gravity = CrownGravity; crown.Toss = CrownToss; crown.Bounce = CrownBounce; crown.Bounces = CrownBounces; crown.FirstTiltDeg = CrownTiltDeg; crown.RockSeconds = CrownRockSeconds;
+        crown.RingSe = CrownRingSe; crown.RingDb = CrownRingDb; crown.RingPitch = CrownRingPitch; crown.LandShake = CrownLandShake; crown.Solid = CrownSolid; crown.Mario = m;
+        crown.Leave(joint, landAt, fy);
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: his CROWN is left -- let go at {start} ({start.Y - fy:F1} m over the floor), to come down at ({landAt.X:F1}, {landAt.Z:F1}): {new Vector2(landAt.X - start.X, landAt.Z - start.Z).Length():F1} m aside, {spot.Length():F1} m from the arena's middle (the stone {_stoneRadius:F1}), {new Vector2(landAt.X - shineAt.X, landAt.Z - shineAt.Z).Length():F1} m from the Shine's spot");
+    }
     private void SpawnShine()
     {
         _shinePending = false;
@@ -2521,14 +2642,16 @@ public partial class SmsKingBooRematch : Node3D
             if (ShineCamOffset != Vector3.Zero) s.SmsAppearCamOffset = ShineCamOffset;
             s.SmsAppearLookUp *= k;                                                                                                       // 217: the demo camera on the bigger star's middle
             if (_deathCamPhase != 0) { s.SmsAppearCamera = false; s.SpawnEntranceFinished += DeathCamRelease; }                          // 221: the wide shot watches it; its demo's end sends the camera back
-            if (ShineFromBurst) s.SmsAppearFrom(_burstAt, ticks, ShineDemo); else s.SmsAppear(ticks, ShineDemo);
+            if (ShineFromBurst) s.SmsAppearFrom(ShineFrom, ticks, ShineDemo); else s.SmsAppear(ticks, ShineDemo);                        // (338: out of his crown, where one is left)
             if (ShineCamFov > 0f && s.SmsAppearCam != null) s.SmsAppearCam.Fov = ShineCamFov;
         }
         tAppear = sw.Elapsed.TotalMilliseconds;
-        Vector3 start = ShineFromBurst ? _burstAt : placed;                                                                                // the golden flash and stars where it materialises
+        bool fromCrown = ShineFromBurst && CrownOut;
+        Vector3 start = !ShineFromBurst ? placed : fromCrown ? _crownDrop.Middle : _burstAt;                                               // the golden flash and stars where it materialises (338: in the crown)
+        if (fromCrown) _crownDrop.GiveShine();                                                                                             // 338: the crown flares as the Shine leaves it, and dies down to a glint
         if (ShineFlashSize > 0f) FlashAt("ShineFlash", start, ShineFlashSize, 0.5f, flat: false, 0.4f, 1.3f, ShineFlashColor);
         StarBurst("ShineStars", start, ShineStars, 0.7f, ShineFlashColor);
-        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the SHINE -- {node.Name} placed at {placed} (the floor {fy:F2}, Mario {(m != null ? Flat(placed, m.GlobalPosition).ToString("F1") : "?")} m off), appearing from {(ShineFromBurst ? _burstAt.ToString() : "its spot")}, the demo {ShineDemo}");
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the SHINE -- {node.Name} placed at {placed} (the floor {fy:F2}, Mario {(m != null ? Flat(placed, m.GlobalPosition).ToString("F1") : "?")} m off), appearing from {(!ShineFromBurst ? "its spot" : fromCrown ? $"his CROWN at {_crownDrop.Middle}" : _burstAt.ToString())}, the demo {ShineDemo}");
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the SHINE's spawn took {sw.Elapsed.TotalMilliseconds:F1} ms on the main thread ({(ahead ? "the Shine made ahead" : "the Shine made now")}) -- the death camera {tCam:F1}, {(ahead ? "taking the made one" : "its instantiate and add (its _Ready: the effects and their materials)")} {tInst - tCam:F1}, the placing {tPlace - tInst:F1}, the appear (its sounds, the stop-the-world, the HUD) {tAppear - tPlace:F1}, the flash and the stars {sw.Elapsed.TotalMilliseconds - tAppear:F1}");
         EmitSignal(SignalName.ShineAppearing, node);
     }
@@ -2702,7 +2825,15 @@ public partial class SmsKingBooRematch : Node3D
                 tClip = swDown.Elapsed.TotalMilliseconds;
                 if (_sound != null && !string.IsNullOrEmpty(DownSe)) _sound.Play(DownSe);
                 tSe = swDown.Elapsed.TotalMilliseconds;
-                foreach (var c in _copies.ToArray()) if (c != null && IsInstanceValid(c) && c.State != Phase.Gone) c.DismissCopy();   // 177: his copies go with him
+                int popNth = 0;
+                foreach (var c in _copies.ToArray())
+                {
+                    if (c == null || !IsInstanceValid(c) || c.State == Phase.Gone) continue;
+                    if (!CopiesPanic) { c.DismissCopy(); continue; }                                                                 // 177: his copies go with him -- a laugh, a fade
+                    // 338: in their panic since his last hit, they POP one after the other through his down
+                    if (c.State != Phase.Panic) c.BeginPanic(1f);
+                    c.PopIn(Mathf.Max(0.05f, CopyPopFirst) + popNth * Mathf.Max(0.1f, CopyPopGap)); popNth++;
+                }
                 tCopies = swDown.Elapsed.TotalMilliseconds;
                 DeathBegin();                                                                                                        // 183: the mist, the stars, the blink, the glow and the crown through the tumble
                 if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: DOWN ({_deathLen:F2} s of the down clip, then the burst)");
@@ -2718,6 +2849,7 @@ public partial class SmsKingBooRematch : Node3D
             if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: gone -- defeated; the Shine in {ShineDelaySeconds:F1} s");
             EmitSignal(SignalName.Defeated);
         }
+        else if (State == Phase.Panic) { if (n == PanicClipNow) PlayClip(PanicClipNow); }                                             // 338: a panic clip that does not loop by itself is begun again
         else if (_revealing && n == BckLaugh) { State = Phase.Vanish; _fadeT = 0f; if (_sound != null && !string.IsNullOrEmpty(VanishSe)) _sound.Play(VanishSe); }   // 177: the found-out copy's laugh is over: it fades (181: a poof at the end of the fade)
         else if (State == Phase.Lick && n == LickClip) _lickClipEnded = true;
         else if (State == Phase.Smash && n == SmashClip) { if (_smashLaunchedCount < SmashCount) PlayClip(SmashClip); else _smashClipEnded = true; }
@@ -3209,7 +3341,135 @@ public partial class SmsKingBooRematch : Node3D
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: HIT by {by?.Name ?? "?"}{(midLick ? " mid-lick" : midSmash ? " mid-smash (the tell called off)" : midLightning ? " mid-lightning (the walls gone)" : midBreath ? " mid-breath (the breath cut off)" : midFire ? " mid-volley (the fireballs fizzle)" : midWind ? " mid-wind (the tornados gone)" : "")} -> {(IsCopy ? $"a COPY: no damage (its hit {CopyHitsTaken})" : $"{Hp} left")} (the hit clip, {_hurtLen:F2} s)");
         if (IsCopy) Original?.EmitSignal(SignalName.CopyHit, this); else EmitSignal(SignalName.Hit, Hp);
         if (!IsCopy && Hp == 0) GcQuietBegin("the fatal hit");                                                       // 226: the collector's one pause now, under the blast and his flash, then none through his death, the Shine and the card
+        if (!IsCopy && Hp == 0) { FinalBlowBegin(); PanicCopies(); }                                                 // 338: the last hit's weight (after the collector's pause: the hold is counted from here), and the fakes' panic
         return true;
+    }
+    // ---- 338: THE LAST HIT'S WEIGHT -- the picture holds, the flash, the kick, the thud -----------------------------------------------------------
+    private bool _fbOn; private ulong _fbBeganUsec; private double _fbScaleWas = 1.0;
+    /// <summary>338, for the drives: how many last hits have had their weight (one a fight); whether the game's clock is held or coming back
+    /// now; the clock's scale as it was found, the least it was set to, and how long by the wall clock it was off what it was found at.</summary>
+    public int FinalBlows { get; private set; }
+    public bool FinalBlowHolding => _fbOn;
+    public double FinalBlowScaleWas => _fbScaleWas;
+    public double FinalBlowLeastScale { get; private set; } = 1.0;
+    public float FinalBlowHeldSeconds { get; private set; } = -1f;
+    private void FinalBlowBegin()
+    {
+        if (!FinalBlow || IsCopy) return;
+        FinalBlows++;
+        Vector3 at = BodyPoint + Vector3.Up * 1.5f;
+        // (the flash begins big: the frame the picture holds on is the white of the blow, him in the middle of it)
+        if (FinalBlowFlashSize > 0f) FlashAt("FinalBlowFlash", at, FinalBlowFlashSize, 0.5f, flat: false, 0.7f, 1.25f);
+        if (FinalBlowShake > 0f) SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, FinalBlowShake);
+        if (_sound != null && !string.IsNullOrEmpty(FinalBlowSe)) _sound.Play(FinalBlowSe, FinalBlowDb, Mathf.Clamp(FinalBlowPitch, 0.3f, 2f));
+        if ((FinalBlowFreeze <= 0.001f && FinalBlowSlowSeconds <= 0.001f) || _fbOn) return;
+        _fbOn = true; _fbBeganUsec = Time.GetTicksUsec(); _fbScaleWas = Engine.TimeScale;
+        Engine.TimeScale = _fbScaleWas * Math.Clamp(FinalBlowTimeScale, 0.01, 1.0); FinalBlowLeastScale = Engine.TimeScale;
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the LAST HIT -- the picture holds {FinalBlowFreeze:F2} s (the game's clock x{Engine.TimeScale:F3}; it was x{_fbScaleWas:F2}) and comes back over {FinalBlowSlowSeconds:F2} s; the flash {FinalBlowFlashSize:F0} m, the camera kicked {FinalBlowShake:F1}");
+    }
+    /// <summary>Every drawn frame, by the WALL clock (the game's own is the one being held): the hold, then the clock eased back -- slow off the
+    /// hold, quickening -- to exactly what it was found at.</summary>
+    private void FinalBlowTick()
+    {
+        if (!_fbOn) return;
+        double real = (Time.GetTicksUsec() - _fbBeganUsec) / 1e6, hold = Math.Clamp(FinalBlowTimeScale, 0.01, 1.0);
+        double freeze = Math.Max(0.0, FinalBlowFreeze), slow = Math.Max(0.0, FinalBlowSlowSeconds);
+        if (real < freeze) { Engine.TimeScale = _fbScaleWas * hold; return; }
+        double k = slow > 0.001 ? Math.Clamp((real - freeze) / slow, 0.0, 1.0) : 1.0;
+        if (k >= 1.0) { FinalBlowEnd(); return; }
+        Engine.TimeScale = _fbScaleWas * (hold + (1.0 - hold) * k * k);
+    }
+    private void FinalBlowEnd()
+    {
+        if (!_fbOn) return;
+        _fbOn = false; Engine.TimeScale = _fbScaleWas;
+        FinalBlowHeldSeconds = (float)((Time.GetTicksUsec() - _fbBeganUsec) / 1e6);
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the last hit's hold is over -- the game's clock back at x{Engine.TimeScale:F2}, {FinalBlowHeldSeconds:F2} s of the wall clock after the hit");
+    }
+    // ---- 338: THE FAKES PANIC -- from his last hit till each pops, through his down ----------------------------------------------------------------
+    private float _panicT, _popIn = -1f, _popT = -1f, _popFreeT = -1f; private bool _popped; private Vector3 _panicHome;
+    /// <summary>338, for the drives. On the real one: how many fakes went into their panic at his last hit, how many have popped. On a fake:
+    /// whether it has popped, the seconds till its pop begins (under 0: not told yet), its seconds of panic so far, whether it is swelling.</summary>
+    public int CopiesPanicked { get; private set; }
+    public int CopiesPopped { get; private set; }
+    public bool Popped => _popped;
+    public float PopsIn => _popIn;
+    public float PanicSeconds => _panicT;
+    public bool PopSwelling => _popT >= 0f && !_popped;
+    private void PanicCopies()
+    {
+        if (!CopiesPanic || IsCopy) return;
+        int k = 0;
+        foreach (var c in _copies.ToArray())
+        {
+            if (c == null || !IsInstanceValid(c) || c.State == Phase.Gone) continue;
+            // (each a shade off the other's pitch, as their laughs are in the split's chorus)
+            if (c.BeginPanic(1f + (k % 2 == 0 ? 1f : -1f) * SplitLaughSpread * (1 + k / 2))) { CopiesPanicked++; k++; }
+        }
+    }
+    /// <summary>A fake's panic begins (the real one has taken his last hit): whatever it was doing is called off; it is shown where it hangs,
+    /// turned to him, in the panic's clip, and yelps. It cannot be hit, and nothing of the fight takes it up again: it pops (PopIn).</summary>
+    public bool BeginPanic(float pitch)
+    {
+        if (!IsCopy || _popped || State == Phase.Gone || State == Phase.Panic) return false;
+        AbortLick(); AbortSmash(); AbortLightning(); AbortBreath(); AbortFireballs(); AbortWind(); AbortVolley(); AbortAmbush(); AbortCircle(); AbortSlotThrow();
+        _revealing = true;
+        State = Phase.Panic; _panicT = 0f; _popIn = -1f; _popT = -1f; _gapT = 0f; _afterHit = false; _moveIsLick = false; _moveIsRing = false; _splitFlashT = 0f;
+        Position = _home; _panicHome = _home; Scale = Vector3.One;
+        SetOpacity(_opacitySolid); if (_model != null) _model.Visible = true; SetFlash(false);
+        var real = Original;
+        if (real != null && IsInstanceValid(real)) { Vector3 d = real.GlobalPosition - GlobalPosition; d.Y = 0f; if (d.LengthSquared() > 1e-4f) _yaw = MathF.Atan2(d.X, d.Z); }
+        Rotation = new Vector3(0f, _yaw, 0f);
+        PlayClip(PanicClipNow);
+        if (_sound != null && !string.IsNullOrEmpty(CopyPanicSe)) _sound.Play(CopyPanicSe, CopyPanicDb, Mathf.Clamp(pitch, 0.5f, 2f));
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the fake PANICS (the real one's last hit) -- the clip {PanicClipNow}, its yelp at pitch {pitch:F2}");
+        return true;
+    }
+    /// <summary>The panic's clip: the knob's where his model has it, else the flinch.</summary>
+    private string PanicClipNow => !string.IsNullOrEmpty(CopyPanicClip) && _anim != null && _anim.HasAnimation(CopyPanicClip) ? CopyPanicClip : BckHit;
+    /// <summary>Told when to pop (the real one's down has begun): `seconds` from now its swell begins.</summary>
+    public void PopIn(float seconds) { if (State == Phase.Panic && _popT < 0f) _popIn = Mathf.Max(0.01f, seconds); }
+    private void PanicTick(float dt)
+    {
+        _panicT += dt;
+        // its eyes on the real one as he goes down; it trembles about its spot, harder as its own end nears
+        var real = Original;
+        if (real != null && IsInstanceValid(real))
+        {
+            Vector3 d = real.GlobalPosition - GlobalPosition; d.Y = 0f;
+            if (d.LengthSquared() > 1e-4f) { _yaw = Mathf.LerpAngle(_yaw, MathF.Atan2(d.X, d.Z), Mathf.Clamp(6f * dt, 0f, 1f)); Rotation = new Vector3(0f, _yaw, 0f); }
+        }
+        float near = _popT >= 0f ? 1f : _popIn >= 0f ? Mathf.Clamp(1f - _popIn, 0f, 1f) : 0f;
+        Position = _panicHome + new Vector3(MathF.Sin(_panicT * 61f), 0.6f * MathF.Sin(_panicT * 47f + 1.3f), MathF.Sin(_panicT * 53f + 2.1f)) * (Mathf.Max(0f, CopyPanicShake) * (1f + 1.5f * near));
+        if (_popT < 0f)
+        {
+            if (_popIn >= 0f) { _popIn -= dt; if (_popIn <= 0f) { _popT = 0f; SetFlash(true); } }
+            else if (_panicT > 14f) { _popT = 0f; SetFlash(true); }                                      // (never told -- the real one's down never came: it goes all the same)
+            return;
+        }
+        // the swell: white, blown up like a balloon -- and it bursts
+        _popT += dt;
+        float k = Mathf.Clamp(_popT / Mathf.Max(0.02f, CopyPopSwell), 0f, 1f);
+        Scale = Vector3.One * Mathf.Lerp(1f, Mathf.Max(1f, CopyPopSize), k * k);
+        if (k >= 1f) Pop();
+    }
+    /// <summary>It POPS: gone in a flash, its puffs and its stars, the pop, the camera kicked. Its effects are its own children: the node is
+    /// freed once they are out.</summary>
+    private void Pop()
+    {
+        Vector3 at = BodyPoint + Vector3.Up * 1.5f;
+        _popped = true; State = Phase.Gone; Scale = Vector3.One; Position = _panicHome; SetFlash(false);
+        if (_model != null) _model.Visible = false;
+        PlaceFx();
+        if (CopyPopFlash > 0f) FlashAt("CopyPopFlash", at, CopyPopFlash, 0.35f, flat: false, 0.3f, 1.3f);
+        DiveBurst("CopyPopPuffs", 16, at, Vector3.Up, 180f, 4f, 8f, 2.5f, 5f, MistColor, 0.85f, 1.0, 3.5f, 0.6f);
+        StarBurst("CopyPopStars", at, 14, 0.9f);
+        if (_sound != null && !string.IsNullOrEmpty(CopyPopSe)) _sound.Play(CopyPopSe, CopyPopDb, Mathf.Clamp(CopyPopPitch, 0.3f, 2f));
+        if (CopyPopShake > 0f) SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, CopyPopShake);
+        var real = Original;
+        if (real != null && IsInstanceValid(real)) { real._copies.Remove(this); real.CopiesPopped++; }
+        _popFreeT = 1.8f;
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the fake POPS at {at} ({_panicT:F2} s into its panic)");
     }
     // ---- 226: THE COLLECTOR HELD OFF -- .NET's no-GC region through his death, the Shine and the card save -------------------------------------------------
     /// <summary>226: the .NET garbage collector's pauses -- 41-45 ms each, whenever its budget (about 8 MB; the port makes about 1 MB of garbage a second
@@ -4713,7 +4973,9 @@ public partial class SmsKingBooRematch : Node3D
         _frameDt = (float)delta;                                                                                                             // 299: the frame's time, for the pose's callback (the swing's carry)
         OwnStretchTick();                                                                                                                    // 300: a stretch of one of his own clips held at its last frame
         if (!IsCopy) { HitBoxTick(); FinalSkyTick((float)delta); PeaceSkyTick((float)delta); GcQuietTick((float)delta); }                                      // 226: the collector held off through his death and the Shine                                                                                          // 192: Mario's cylinder drawn (ShowHitBoxes); 208b: the final sky's fade
+        if (!IsCopy) FinalBlowTick();                                                                                                                            // 338: the last hit's hold, by the wall clock
         if (AnyFxAlive) FxTick((float)delta);                                                                                                                   // 180 / 181: the flashes, the ring and the rise glow run on, hidden or not
+        if (_popFreeT > 0f) { _popFreeT -= (float)delta; if (_popFreeT <= 0f) { if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the popped fake's effects are out -- freed"); QueueFree(); return; } }   // 338: a popped fake, its effects out
         if (State == Phase.Gone) GoneTick((float)delta);                                                                                                       // 183: the Shine after the burst
         if (State == Phase.Hidden) return;
         float dt = (float)delta;
@@ -4802,6 +5064,7 @@ public partial class SmsKingBooRematch : Node3D
         else if (State == Phase.SlotThrow) SlotThrowTick(dt);                                                                         // 285
         else if (State == Phase.Down) DeathTick(dt);                                                                                  // 183
         else if (State == Phase.Mock) MockTick(dt);                                                                                   // 191
+        else if (State == Phase.Panic) PanicTick(dt);                                                                                 // 338
         SlotHoldTick();                                                                                                               // 285: the machine he holds follows him (his rise, his bob, his turn to Mario)
         if (Blink) BlinkTick(dt);
         PlaceFx();
