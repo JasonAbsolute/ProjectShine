@@ -2765,3 +2765,12 @@ SMS 335 (same branch; 2026-12-14, pushed by Kiro): the Giant is harder. Jaysonn:
   GiantSweepBackDegPerSec, GiantSweepBackTell.
   Commits: `SMS 335` (SmsUltimateGiant.cs, SmsKingBooRematch.cs) and its log commit with this file.
   To try: PRESS BUILD. On King Boo tick UltimateTest and set UltimateKind to Giant.
+
+SMS 336 (same branch; 2026-12-14, pushed by Kiro): the Bolts fire more, and a little quicker. Jaysonn: "for the lightnintg we can make it
+fire more and alittle bit more qucikly"
+  Changed (knobs only): FOUR volleys (three) of 24 bolts (20); their tells 1.0, 0.85, 0.75, 0.65 s (1.1, 0.95, 0.85); the pause between two
+  volleys 0.6 s (0.8); three rings about Mario's own (two). The whole of it is 11.5 s (9.6).
+  Measured: a Mario who stands and waits a quarter second each volley clears the fourth by 0.02 s; one already running clears it easily.
+  Knobs (King Boo, "The DUO (320): the BOLTS"): BoltsVolleys, BoltsCount, BoltsTells, BoltsGapSeconds, BoltsNear.
+  Commits: `SMS 336` (SmsKingBooRematch.cs) and its log commit with this file.
+  To try: PRESS BUILD. On King Boo tick DuoTest and set DuoKind to Bolts.
