@@ -1257,9 +1257,13 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>The SLAMS: how many; each one's tell (GiantTells: seconds, a number a slam -- the strip is lit, he turns to it), the throw
     /// (GiantSlamSeconds: the tongue comes over and down), how long it lies (GiantLieSeconds: a Mario on the strip is hit all the while) and the
     /// lift (GiantLiftSeconds). The strip goes through the spot Mario stands on as it lights and does not follow him. The tongue lies 6.9 m wide
-    /// and 1.5 m high at his size 3; the strip of light is 0.6 m wider to each side.</summary>
-    [Export(PropertyHint.Range, "0,5,1")] public int GiantSlams = 3;
-    [Export] public float[] GiantTells = { 0.9f, 0.8f, 0.7f };
+    /// and 1.5 m high at his size 3; the strip of light is 0.6 m wider to each side.
+    /// 335 (Jaysonn: "make the giant tounge attack harder"): FOUR slams, each tell a tenth shorter than it was and the last half a second
+    /// (three at 0.9, 0.8, 0.7 before). A tell shorter than GiantWindSeconds is all wind-up: the tongue comes up as the strip lights. The
+    /// wind-up is never played quicker than 0.6 s (the tip of his tongue snapped at half a second): under that, the tongue is on its way up
+    /// the difference BEFORE the strip lights -- the strip's own warning is still the tell's number.</summary>
+    [Export(PropertyHint.Range, "0,5,1")] public int GiantSlams = 4;
+    [Export] public float[] GiantTells = { 0.8f, 0.7f, 0.6f, 0.5f };
     [Export] public float GiantSlamSeconds = 0.16f, GiantLieSeconds = 0.45f, GiantLiftSeconds = 0.8f;
     /// <summary>The SWEEP after the slams (off = none): a band of light wipes the floor once the way the tongue will come, at the tongue's own speed
     /// (the tell lasts at least GiantSweepTell); then the tongue comes down at that edge and sweeps the whole floor at GiantSweepDegPerSec, from
@@ -1268,6 +1272,12 @@ public partial class SmsKingBooRematch : Node3D
     /// the giant it is too slow to jump over and too fast to outrun.</summary>
     [Export] public bool GiantSweep = true;
     [Export] public float GiantSweepTell = 1.2f, GiantSweepDegPerSec = 75f, GiantSweepHalfAngle = 0f;
+    /// <summary>335 (Jaysonn: "make the giant tounge attack harder"): the sweep COMES BACK (GiantSweepBack; off = it goes over once, as it did).
+    /// At the far edge the tongue lies off the stone while a band of light wipes back the way it will come, at the speed it will come (that tell
+    /// lasts GiantSweepBackTell at the least); then it sweeps back across the whole floor at GiantSweepBackDegPerSec -- quicker than it went
+    /// over: a SECOND JUMP.</summary>
+    [Export] public bool GiantSweepBack = true;
+    [Export] public float GiantSweepBackDegPerSec = 90f, GiantSweepBackTell = 0.9f;
     [Export] public Color GiantStripColor = new Color(1f, 0.3f, 0.14f, 0.8f);
     /// <summary>His own clip for it (the rear, the slam, the lift); the slam's thud and its level. Then the BURST: he shrinks, the fakes fly out of
     /// him and all three come back in over the arena, GiantReturnRadius metres from its middle (GiantBurstSeconds), and wait GiantAfterSeconds. None

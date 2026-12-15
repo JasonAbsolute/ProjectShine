@@ -15,7 +15,8 @@ using System.Collections.Generic;
 ///      lies GiantLieSeconds -- a Mario on the strip is hit -- and he lifts it (GiantLiftSeconds).
 ///   2  the SWEEP: a band of light wipes across the floor the way the tongue will come, once, at the tongue's own speed; then he slams it down at
 ///      that edge of the arena and sweeps it across the whole floor (GiantSweepDegPerSec). There is no running from it and no going round it: JUMP
-///      it -- it lies GiantTongueTop high.
+///      it -- it lies GiantTongueTop high. 335: and it COMES BACK (GiantSweepBack) -- at the far edge it lies off the stone while a band of
+///      light wipes back the way it will come, then it sweeps back quicker than it went (GiantSweepBackDegPerSec): a second jump.
 ///   3  the BURST (GiantBurstSeconds): he shrinks in a flash, the fakes fly out of him, and all three come back in over the arena laughing.
 /// None of them can be hit through it; a Bomb Boo his tongue lands on or sweeps through bursts where it is (no blast).
 /// 317b (Jaysonn: "lets remove the tounge attack from the 2nd phase. since adding one boo to king wouldnt make much sense"): the giant is the
@@ -49,8 +50,12 @@ public partial class SmsUltimateGiant : SmsUltimate
     /// <summary>329: the whole tongue's stretch drawn in while it turns between lying, hanging and reared: he hangs beside the rock with his mouth
     /// near the floor's level, and a tongue turned past level at any longer would go through the stone.</summary>
     private const float ReelStretch = 0.4f;
-    private float Wind(float tell) => Mathf.Min(Mathf.Clamp(Boss.GiantWindSeconds, 0.2f, 1.2f), tell);
-    private bool _wound;
+    /// <summary>335: the wind-up is never played quicker than this (seconds; GiantWindSeconds where that is less). Rearing in the half second of
+    /// the fourth slam's tell, the tongue's tip snapped at the top (1900 m/s2 on the drive's reading; 1500 is where a pop begins to show).
+    /// A slam whose tell is shorter than it has its tongue on the way up that much BEFORE its strip lights.</summary>
+    private const float WindFloor = 0.6f;
+    private float Wind(float tell) { float w = Mathf.Clamp(Boss.GiantWindSeconds, 0.2f, 1.2f); return Mathf.Max(Mathf.Min(w, tell), Mathf.Min(w, WindFloor)); }
+    private bool _wound, _lit;
     /// <summary>329: a sound of the giant, heard all over the arena (GiantSoundWide) or through his own sound as before.</summary>
     private void Snd(string se, float db, float pitch) { if (Boss.GiantSoundWide) SoundWide(se, db, pitch); else Boss.UltSound(se, db, pitch); }
     /// <summary>329: the wind-up: the tongue brought up from its hang for the throw, `seconds` long, ending as the tell does.</summary>
@@ -85,6 +90,13 @@ public partial class SmsUltimateGiant : SmsUltimate
     public int SlamPart => Stage == 1 ? _part : -1;
     public int SlamsMade { get; private set; }
     public int SweepPart => Stage == 2 ? _part : -1;
+    /// <summary>335, for the drives: the sweep's pass under way (0 over, 1 back again; -1 none) -- SweepPart 4 is the tell of its coming back, the
+    /// tongue lying off the stone at the far edge -- how many passes have been made, this pass's two edges and its speed (degrees a second).</summary>
+    public int SweepPass => Stage == 2 ? _pass : -1;
+    public int SweepPasses { get; private set; }
+    public float SweepPassFromDeg => Mathf.RadToDeg(PassFrom);
+    public float SweepPassToDeg => Mathf.RadToDeg(PassTo);
+    public float SweepRateDeg => Mathf.RadToDeg(SweepRate);
     public float SweepFromDeg => Mathf.RadToDeg(_sweepFrom);
     public float SweepToDeg => Mathf.RadToDeg(_sweepTo);
     public float SweepNowDeg => Mathf.RadToDeg(_yawOff);
@@ -96,6 +108,8 @@ public partial class SmsUltimateGiant : SmsUltimate
     public float TongueHalfWidth => FlatHalfWide * _size;
     public float TongueTop => KerbClear + FlatThick * _size;
     public SmsFloorMark Strip => _mark != null && IsInstanceValid(_mark) ? _mark : null;
+    /// <summary>335: the slam under way has lit its strip (a tell shorter than the wind-up's floor: the tongue starts up a moment before it does).</summary>
+    public bool StripLit => Stage == 1 && _lit;
     public Vector3 StripFrom { get; private set; }
     public Vector3 StripTo { get; private set; }
     public float StripHalfWidth => TongueHalfWidth + 0.6f;
@@ -178,7 +192,7 @@ public partial class SmsUltimateGiant : SmsUltimate
             case 2: SweepTick(dt); break;
             case 3: BurstTick(dt); break;
         }
-        if (_lies) { LieHit(); LieBoos(_landed); }
+        if (_lies && !_resting) { LieHit(); LieBoos(_landed); }                                 // (335: resting off the stone between the sweep's two passes it hits no one)
         _landed = false;
     }
 
@@ -256,13 +270,21 @@ public partial class SmsUltimateGiant : SmsUltimate
     // ---- 1: the slams ----
     private void BeginSlam(int slam)
     {
-        _slam = slam; _part = 0; _partT = 0f; _lies = false; _wound = false;
-        // the strip: from under his mouth through the spot Mario stands on now, to where the tongue will end
+        _slam = slam; _part = 0; _partT = 0f; _lies = false; _wound = false; _lit = false;
+        _yawFrom = _yawOff; _yawTo = _yawOff;
+        // (335: its strip lights at once, as it always did -- unless its tell is shorter than the wind-up may be played: then the tongue starts
+        // up first and the strip lights the difference on, SlamsTick)
+        if (Wind(Tell(slam)) <= Tell(slam)) LightSlam();
+    }
+    /// <summary>The slam's strip lights: from under his mouth through the spot Mario stands on NOW, to where the tongue will end.</summary>
+    private void LightSlam()
+    {
+        _lit = true;
         Vector3 n = Boss.GlobalPosition, mp = _mario.GlobalPosition;
         float want = MathF.Atan2(mp.X - n.X, mp.Z - n.Z);
         _yawFrom = _yawOff; _yawTo = Mathf.Wrap(want - _yawIn, -MathF.PI, MathF.PI);
         LightStrip(_yawTo);
-        if (Debug) GD.Print($"[SMS ultimate] {Name}: slam {slam + 1} of {Slams}: the strip {Mathf.RadToDeg(_yawTo):F1} degrees off the middle, through Mario at {mp}; the tell {Tell(slam):F2} s");
+        if (Debug) GD.Print($"[SMS ultimate] {Name}: slam {_slam + 1} of {Slams}: the strip {Mathf.RadToDeg(_yawTo):F1} degrees off the middle, through Mario at {mp}; the tell {Tell(_slam):F2} s{(_partT > 0.001f ? $" (the tongue already {_partT:F2} s on its way up)" : "")}");
     }
     private float Tell(int slam) { var t = Boss.GiantTells; return t == null || t.Length == 0 ? 0.9f : Mathf.Max(0.2f, t[Mathf.Min(slam, t.Length - 1)]); }
     /// <summary>The strip the tongue will lie on, lit along a heading (off the line to the arena's middle).</summary>
@@ -283,12 +305,16 @@ public partial class SmsUltimateGiant : SmsUltimate
         {
             case 0:
             {
-                float tell = Tell(_slam);
-                _yawOff = Mathf.Lerp(_yawFrom, _yawTo, Ease(_partT, 0f, tell * 0.75f)); Put();
-                if (_mark != null && IsInstanceValid(_mark)) { _mark.Alpha(Ease(_partT, 0f, 0.18f)); _mark.Pulse(0.6f * Ease(_partT, 0f, tell)); _mark.Run(_partT * 18f); }
-                if (!_wound && _partT >= tell - Wind(tell)) BeginWind(Wind(tell));                    // (329: the tongue comes up out of its hang for the last of the tell)
-                if (_wound) WindTick(_partT - (tell - Wind(tell)), Wind(tell));
-                if (_partT >= tell) BeginThrow();
+                // (335: `lead` -- how long the tongue is on its way up before the strip lights: 0 but where the tell is shorter than the wind-up
+                // may be played; `since` -- the seconds since the strip lit)
+                float tell = Tell(_slam), wind = Wind(tell), lead = Mathf.Max(0f, wind - tell), since = _partT - lead, windAt = lead + tell - wind;
+                if (!_lit && since >= 0f) LightSlam();
+                if (_lit) _yawOff = Mathf.Lerp(_yawFrom, _yawTo, Ease(since, 0f, tell * 0.75f));
+                Put();
+                if (_lit && _mark != null && IsInstanceValid(_mark)) { _mark.Alpha(Ease(since, 0f, 0.18f)); _mark.Pulse(0.6f * Ease(since, 0f, tell)); _mark.Run(since * 18f); }
+                if (!_wound && _partT >= windAt) BeginWind(wind);                                     // (329: the tongue comes up out of its hang for the last of the tell)
+                if (_wound) WindTick(_partT - windAt, wind);
+                if (_partT >= lead + tell) BeginThrow();
                 break;
             }
             case 1: if (ThrowTick()) { _part = 2; _partT = 0f; } break;
@@ -406,16 +432,21 @@ public partial class SmsUltimateGiant : SmsUltimate
     // ---- 2: the sweep ----
     private void BeginSweep()
     {
-        _part = 0; _partT = 0f; _lies = false; _sweepT = 0f; _wound = false;
+        _part = 0; _partT = 0f; _lies = false; _sweepT = 0f; _wound = false; _pass = 0; _resting = false;
         // from the edge further from Mario, so it comes at him across the floor
         Vector3 n = Boss.GlobalPosition, mp = _mario.GlobalPosition;
         float m = Mathf.Wrap(MathF.Atan2(mp.X - n.X, mp.Z - n.Z) - _yawIn, -MathF.PI, MathF.PI);
         float edge = SweepEdge;
         _sweepFrom = m >= 0f ? -edge : edge; _sweepTo = -_sweepFrom;
         _yawFrom = _yawOff;
-        if (Debug) GD.Print($"[SMS ultimate] {Name}: the SWEEP: from {Mathf.RadToDeg(_sweepFrom):F0} to {Mathf.RadToDeg(_sweepTo):F0} degrees at {Boss.GiantSweepDegPerSec:F0} a second ({SweepSeconds:F2} s); Mario is {Mathf.RadToDeg(m):F0} degrees off the middle");
+        if (Debug) GD.Print($"[SMS ultimate] {Name}: the SWEEP: from {Mathf.RadToDeg(_sweepFrom):F0} to {Mathf.RadToDeg(_sweepTo):F0} degrees at {Boss.GiantSweepDegPerSec:F0} a second ({SweepSeconds:F2} s){(Boss.GiantSweepBack ? $", and BACK at {Boss.GiantSweepBackDegPerSec:F0} a second" : "")}; Mario is {Mathf.RadToDeg(m):F0} degrees off the middle");
     }
-    private float SweepRate => Mathf.DegToRad(Mathf.Clamp(Boss.GiantSweepDegPerSec, 20f, 200f));
+    /// <summary>335: the pass under way (0 over, 1 back again), its two edges and its speed; and whether the tongue is RESTING off the stone at
+    /// the far edge between the two (it hits no one there).</summary>
+    private int _pass; private bool _resting;
+    private float PassFrom => _pass == 0 ? _sweepFrom : _sweepTo;
+    private float PassTo => _pass == 0 ? _sweepTo : _sweepFrom;
+    private float SweepRate => Mathf.DegToRad(Mathf.Clamp(_pass == 0 ? Boss.GiantSweepDegPerSec : Boss.GiantSweepBackDegPerSec, 20f, 200f));
     private const float SweepRamp = 0.15f;                                                 // seconds up to speed, and down from it
     private float SweepSeconds => Mathf.Abs(_sweepTo - _sweepFrom) / SweepRate + SweepRamp;
     /// <summary>How far through the sweep's turn he is, 0..1, at a second of it: up to speed over the ramp, flat out, down again.</summary>
@@ -464,17 +495,48 @@ public partial class SmsUltimateGiant : SmsUltimate
             {
                 _sweepT += dt;
                 float before = _yawOff;
-                _yawOff = Mathf.Lerp(_sweepFrom, _sweepTo, SweepAt(_sweepT)); Put();
+                _yawOff = Mathf.Lerp(PassFrom, PassTo, SweepAt(_sweepT)); Put();
                 SweepSpeedNow = dt > 1e-5f ? Mathf.RadToDeg(_yawOff - before) / dt : 0f;
-                _dustT -= dt; if (_dustT <= 0f) { _dustT = 0.1f; Dust(5, _sweepTo > _sweepFrom ? -1 : 1); }   // (off the edge it trails)
+                _dustT -= dt; if (_dustT <= 0f) { _dustT = 0.1f; Dust(5, PassTo > PassFrom ? -1 : 1); }   // (off the edge it trails)
                 if (_sweepT < SweepSeconds) break;
-                SweepSpeedNow = 0f; SweepDone = true;
+                SweepSpeedNow = 0f; SweepPasses++;
+                if (_pass == 0 && Boss.GiantSweepBack)
+                {
+                    // 335: over -- at the far edge it lies off the stone, and it will come BACK
+                    _pass = 1; _part = 4; _partT = 0f; _resting = true; _yawOff = _sweepTo; Put();
+                    Snd(Boss.GiantWindSe, Boss.GiantWindDb, 0.6f);
+                    if (Debug) GD.Print($"[SMS ultimate] {Name}: the sweep is OVER the floor at {Time:F2} s -- it lies off the stone at {Mathf.RadToDeg(_sweepTo):F0} degrees and comes BACK at {Boss.GiantSweepBackDegPerSec:F0} a second ({SweepSeconds:F2} s), after its tell");
+                    break;
+                }
+                SweepDone = true;
                 BeginLift(); _part = 3;
                 break;
             }
             case 3:
                 if (LiftTick()) NextStage(3);
                 break;
+            case 4:
+            {
+                // 335: the tell of its coming back -- it lies where the sweep left it while a band of light wipes back the way it will come, at
+                // the speed it will come, ending as the tell does
+                float tell = Mathf.Max(Boss.GiantSweepBackTell, SweepSeconds + 0.1f), p0 = tell - SweepSeconds - 0.05f;
+                Put();
+                if (_partT >= p0)
+                {
+                    float at = Mathf.Lerp(PassFrom, PassTo, SweepAt(_partT - p0));
+                    if (_preview == null || !IsInstanceValid(_preview)) MakePreview(at);
+                    PlacePreview(at);
+                    float u = (_partT - p0) / SweepSeconds;
+                    _preview?.Alpha(Mathf.Min(Ease(u, 0f, 0.12f), 1f - Ease(u, 0.9f, 1f)));
+                }
+                if (_partT < tell) break;
+                if (_preview != null && IsInstanceValid(_preview)) { _preview.FadeOut(0.15f); _preview = null; }
+                _part = 2; _partT = 0f; _sweepT = 0f; _dustT = 0f; _resting = false;
+                Snd(Boss.LickSe, 2f, 0.7f);
+                SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, 0.35f);
+                if (Debug) GD.Print($"[SMS ultimate] {Name}: the tongue comes BACK at {Time:F2} s");
+                break;
+            }
         }
     }
     private void MakePreview(float yawOff)
