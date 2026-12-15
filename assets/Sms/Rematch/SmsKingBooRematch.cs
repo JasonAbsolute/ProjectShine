@@ -993,8 +993,10 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>The GAP: how wide it is (WallGapWidth metres: Mario is safe a little inside its edges, where the floor is dark). It is picked
     /// afresh each pass, to one side of Mario or the other -- never where he stands, and on the stone at his depth -- as far off as a Mario who
     /// runs straight for it can make before the wall reaches him with WallSpareSeconds to spare (smaller = harder), and never further than
-    /// WallGapReach metres from him.</summary>
-    [Export] public float WallGapWidth = 6f, WallGapReach = 16f;
+    /// WallGapReach metres from him.
+    /// 337 (Jaysonn: "lets make the wall attack a bit harder to dodge ... smaller window to get thru just a tad smaller"): 5.2 m (it was 6) --
+    /// Mario is safe within 2.2 m of its middle (2.6 before). How far off it is picked, and the time he has to reach it, are as they were.</summary>
+    [Export] public float WallGapWidth = 5.2f, WallGapReach = 16f;
     [Export(PropertyHint.Range, "0.1,1.5,0.05")] public float WallSpareSeconds = 0.5f;
     /// <summary>The wall itself, its Boos packed as bricks are. WallBooScale: their size (x the hotel Boo's own 1.4 m: 1.6 = 2.2 m across).
     /// WallBooSpacing: how close they stand (1 = shoulder to shoulder; a little under = overlapping, no daylight between them; over = apart).
