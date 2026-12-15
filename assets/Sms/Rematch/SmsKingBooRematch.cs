@@ -1029,21 +1029,24 @@ public partial class SmsKingBooRematch : Node3D
     /// volleys. After the last they laugh (BoltsAfterSeconds) and go back to their waits. From the charge on either of them can be hit by a
     /// swung Bomb Boo: the REAL one hit, it is called off. One volley and no more: BoltsVolleys 1.</summary>
     [Export] public float BoltsGatherSeconds = 1.2f, BoltsChargeSeconds = 1.3f;
-    [Export(PropertyHint.Range, "1,5,1")] public int BoltsVolleys = 3;
+    /// <summary>336 (Jaysonn: "for the lightnintg we can make it fire more and alittle bit more qucikly"): FOUR volleys (three) of 24 bolts (20),
+    /// each tell a tenth to two tenths shorter (BoltsTells 1.0, 0.85, 0.75, 0.65; they were 1.1, 0.95, 0.85), the pause between two volleys
+    /// 0.6 s (0.8), and three rings about Mario's own (two).</summary>
+    [Export(PropertyHint.Range, "1,5,1")] public int BoltsVolleys = 4;
     /// <summary>320b (Jaysonn: "instead of 8 lets do like 20 since 8 doesnt cover much ground"): rings a volley, 20 now (it was 8). With so many the
     /// rings are let sit closer (BoltsApart 0.6 of a ring's width) and light a little quicker (BoltsMarkStagger 0.04), so a volley still comes down in about
     /// the same time.</summary>
-    [Export(PropertyHint.Range, "1,32,1")] public int BoltsCount = 20;
-    [Export] public float[] BoltsTells = { 1.1f, 0.95f, 0.85f };
+    [Export(PropertyHint.Range, "1,32,1")] public int BoltsCount = 24;
+    [Export] public float[] BoltsTells = { 1.0f, 0.85f, 0.75f, 0.65f };
     [Export(PropertyHint.Range, "0,0.3,0.01")] public float BoltsMarkStagger = 0.04f;
-    [Export] public float BoltsGapSeconds = 0.8f, BoltsAfterSeconds = 0.9f;   // (0.8: they spring open and sink back into the crouch at their clip's own pace)
+    [Export] public float BoltsGapSeconds = 0.6f, BoltsAfterSeconds = 0.9f;   // (at 0.8 they spring open and sink back into the crouch at their clip's own pace; at 0.6, 336, a third quicker)
     /// <summary>WHERE they strike. The spots are picked at random over the stone, afresh each volley -- but BoltsOnMario of them (1) is the spot
     /// Mario stands on as the volley begins (the first to light: standing still is no way out; 0 = every one of them at random) and BoltsNear of
-    /// them (2) fall within BoltsNearRadius metres of him, so there are bolts about him to run between. No two rings' middles are nearer than
+    /// them (3; 2 before 336) fall within BoltsNearRadius metres of him, so there are bolts about him to run between. No two rings' middles are nearer than
     /// BoltsApart of a ring's width. BoltsRadius: a ring's radius, metres; BoltsHitK: how much of it the bolt reaches (0.9: a little inside the
     /// light -- out of the light is always safe). A bolt reaches from the floor to the sky: there is no jumping it.</summary>
     [Export(PropertyHint.Range, "0,3,1")] public int BoltsOnMario = 1;
-    [Export(PropertyHint.Range, "0,8,1")] public int BoltsNear = 2;
+    [Export(PropertyHint.Range, "0,8,1")] public int BoltsNear = 3;
     [Export] public float BoltsNearRadius = 8f, BoltsRadius = 3.2f, BoltsHitK = 0.9f, BoltsApart = 0.6f;
     /// <summary>Where the two hang (metres from the arena's middle, degrees apart), and the look: the lightning's two colours (its bright and its
     /// deep: the ghost lightning's own yellow), the rings' colour, a bolt's width and height in metres and how long it stands (seconds); the BALL
