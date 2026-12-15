@@ -2729,3 +2729,10 @@ it and see how it feels"
   `SoloAtHp`, `SnakeSeconds`, `SnakeDelay`, `SnakeDelayEnd`, `SnakeBoos`, `SnakeSpacing`, `SnakeEndsOnHit`, `SnakeFences`,
   `SnakeFenceBoos`, `SnakeFenceEvery`, `SnakeFenceTell`, `SnakeFenceAhead`, `SnakeFenceSit`, `SnakeTrail`, `SnakeFarSide`,
   `SnakeFarSideRate`, `SnakeAirOpacity`, `SnakeArcHeight`, `SnakeBeyondEdge`, `SnakeHangHeight`, `SnakeSoundWide`.
+
+SMS 331b (same branch; 2026-12-14, pushed by Kiro): the Boo Snake's dotted trail is off. Jaysonn: "for the snake attack lets not have the
+dotted trail line. since i feel like its taking awway from figuring out the attack"
+  Changed: no glowing dots on the floor between Mario and the line's head any more, so the player works out for himself that the line
+  runs where he ran. The circle where the line first lands and the fences' lit strips are unchanged.
+  Commits: `93daff3` SMS 331b (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). Tick `SnakeTrail` on King Boo to get the dots back.
