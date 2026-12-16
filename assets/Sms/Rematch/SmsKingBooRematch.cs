@@ -259,13 +259,11 @@ public partial class SmsKingBooRematch : Node3D
     [ExportGroup("The end (338): the last hit's weight, the fakes' panic, his crown left behind")]
     /// <summary>338 (Jaysonn: "alright what is your opionon on the ending?" -- told it was the casino boss's stock death after a fight that is all
     /// his own: the last hit landing like the eight before it, the two fakes LAUGHING as he dies, nothing of his left -- "yes do all of that").
-    /// THE LAST HIT'S WEIGHT (FinalBlow; off = it lands as every hit does): the picture HOLDS for FinalBlowFreeze seconds of the wall clock (the
-    /// game's clock at FinalBlowTimeScale of what it was -- every clock in the game runs off it, so everything holds together) and comes back
-    /// up to speed over FinalBlowSlowSeconds; a white flash FinalBlowFlashSize m across on him, the camera kicked FinalBlowShake, and a thud
-    /// under the blast (FinalBlowSe at FinalBlowPitch, FinalBlowDb). The clock is put back to exactly what it was found at.</summary>
+    /// THE LAST HIT'S WEIGHT (FinalBlow; off = it lands as every hit does): a white flash FinalBlowFlashSize m across on him, the camera kicked
+    /// FinalBlowShake, and a thud under the blast (FinalBlowSe at FinalBlowPitch, FinalBlowDb). 338 also HELD the whole picture (the game's
+    /// clock at x0.05 for 0.28 s, eased back over 0.45 s) -- Jaysonn: "the impact frame feels more like lag": the flash, the kick and the
+    /// blast ran on that clock and froze with it, so the wide picture only sat still. 339 took that hold out; its freeze-frame is below.</summary>
     [Export] public bool FinalBlow = true;
-    [Export(PropertyHint.Range, "0,1,0.01")] public float FinalBlowFreeze = 0.28f, FinalBlowSlowSeconds = 0.45f;
-    [Export(PropertyHint.Range, "0.01,1,0.01")] public float FinalBlowTimeScale = 0.05f;
     [Export] public float FinalBlowFlashSize = 26f, FinalBlowShake = 1.5f;
     [Export] public string FinalBlowSe = "MSD_SE_BS_BSPAKU_FALL_END";
     [Export] public float FinalBlowDb = -2f, FinalBlowPitch = 0.7f;
@@ -296,6 +294,52 @@ public partial class SmsKingBooRematch : Node3D
     [Export] public string CrownRingSe = "CROWN_RING";
     [Export] public float CrownRingDb = 0f, CrownRingPitch = 0.62f, CrownLandShake = 0.35f;
     [Export] public bool CrownSolid = true;
+    [ExportGroup("The end, second go (339): the freeze-frame, the music cut, the quicker fall, his swell")]
+    /// <summary>339 (Jaysonn: "the ending could still be better lets workshop it a bit. i do like the crown falling but the impact frame feels
+    /// more like lag" -- offered a freeze-frame close-up or no freeze, the music cut on the hit, a tighter first half, a bigger burst: "yeah
+    /// lets try all of that"). THE FREEZE-FRAME (FinalBlowCloseUp; it needs FinalBlow): on the last hit the game stops dead for FinalBlowHold
+    /// seconds of the wall clock (its clock at a hundredth; put back to exactly what it was) and the picture CUTS to a close shot of him
+    /// caught in the hit -- his FACE: FinalBlowCamDistance m from his middle, FinalBlowCamAngle degrees round from straight ahead of him
+    /// toward the gameplay camera's side (other bearings about him where a fake is in the way), FinalBlowCamRise m over his middle,
+    /// FinalBlowCamFov degrees, pushing in FinalBlowCamPush of the way; the world behind him DIMMED (FinalBlowDim: 1 = black; the three of
+    /// him and the effects keep their light); a white burst FinalBlowBurstSize m across on him, out in FinalBlowBurstSeconds, and a ring
+    /// that runs out to FinalBlowRingSize m in FinalBlowRingSeconds; he SHUDDERS FinalBlowShudder m about his spot. All of it runs on
+    /// the wall clock: the frame is never still. Then it CUTS back, and the hit's own flash and kick land in the game's picture as he
+    /// is flung. Off = NO freeze: he alone sticks in the hit for FinalBlowStick seconds (his clip held, shuddering) while Mario, the
+    /// camera and the blast run on.</summary>
+    [Export] public bool FinalBlowCloseUp = true;
+    [Export(PropertyHint.Range, "0,1.5,0.01")] public float FinalBlowHold = 0.45f;
+    [Export(PropertyHint.Range, "6,40,0.5")] public float FinalBlowCamDistance = 16f;
+    [Export(PropertyHint.Range, "0,90,1")] public float FinalBlowCamAngle = 30f;
+    [Export(PropertyHint.Range, "-6,6,0.1")] public float FinalBlowCamRise = 1f;
+    [Export(PropertyHint.Range, "20,80,1")] public float FinalBlowCamFov = 45f;
+    [Export(PropertyHint.Range, "0,0.5,0.01")] public float FinalBlowCamPush = 0.12f;
+    [Export(PropertyHint.Range, "0,1,0.05")] public float FinalBlowDim = 0.75f;
+    [Export] public float FinalBlowBurstSize = 30f, FinalBlowBurstSeconds = 0.22f, FinalBlowRingSize = 44f, FinalBlowRingSeconds = 0.4f;
+    [Export(PropertyHint.Range, "0,1,0.01")] public float FinalBlowShudder = 0.3f, FinalBlowStick = 0.2f;
+    /// <summary>THE MUSIC CUT (MusicCutOnLastHit; off = it fades as his down begins, as it did): the boss music stops dead on the last hit.</summary>
+    [Export] public bool MusicCutOnLastHit = true;
+    /// <summary>THE QUICKER FALL. The last hit's tumble is CUT to his down LastHurtSeconds after the hit (the clip's own 2.9 s ends with him
+    /// back up and bobbing, as after every other hit; 0 = the whole of it, as it was). The fakes pop INSIDE it: the first begins to swell
+    /// LastPopFirst seconds after the hit, the next LastPopGap after (LastPopFirst under 0 = counted from his down by CopyPopFirst and
+    /// CopyPopGap, as they were). His down's spiral plays LastDownSpeed x as fast (1 = as it was).</summary>
+    [Export(PropertyHint.Range, "0,3,0.05")] public float LastHurtSeconds = 1.2f;
+    [Export(PropertyHint.Range, "-1,3,0.05")] public float LastPopFirst = 0.5f;
+    [Export(PropertyHint.Range, "0.1,3,0.05")] public float LastPopGap = 0.6f;
+    [Export(PropertyHint.Range, "0.5,2.5,0.05")] public float LastDownSpeed = 1.35f;
+    /// <summary>HIS SWELL (LastSwell; off = the down clip to its end: he shrinks to a third and bursts small, as he did). The down clip
+    /// shrinks him to under half through its spiral, blows him back up in its last frames and drops him to a third. With this the clip's
+    /// own blow-up (its 2.85 to 3.15 s) is stretched over LastSwellSeconds and carried on to LastSwellSize x his own size, about his body
+    /// (he rises to keep his underside clear of the stone), flashing, trembling LastSwellShake m -- and he BURSTS at the top of it: his
+    /// burst's flash (drawn AT its size: the old one is a 1 m dot, see FlashAt), ring, puffs and kick LastBurstScale x, under a pop of his
+    /// own (LastBurstSe at LastBurstPitch, LastBurstDb: the fakes' pop, deeper). The crown is let go from the top of the swollen head.</summary>
+    [Export] public bool LastSwell = true;
+    [Export(PropertyHint.Range, "0.2,2,0.05")] public float LastSwellSeconds = 0.6f;
+    [Export(PropertyHint.Range, "1,2.5,0.05")] public float LastSwellSize = 1.5f;
+    [Export(PropertyHint.Range, "0,1,0.01")] public float LastSwellShake = 0.3f;
+    [Export(PropertyHint.Range, "1,2.5,0.05")] public float LastBurstScale = 1.35f;
+    [Export] public string LastBurstSe = "BOOLOSSUS_PON";
+    [Export] public float LastBurstDb = 6f, LastBurstPitch = 0.55f;
     [ExportGroup("")]
     /// <summary>He turns to face Mario while he waits, at this many radians a second.</summary>
     [Export] public bool FaceMario = true;
@@ -1629,6 +1673,7 @@ public partial class SmsKingBooRematch : Node3D
         if (!IsCopy && !Engine.IsEditorHint()) CallDeferred(nameof(ResetFinalSky));                                // 208b: a fresh fight starts under the boss-arena sky (the sky material is a shared resource)
         if (!IsCopy && !Engine.IsEditorHint() && ShineMadeAhead) CallDeferred(nameof(MakeShineAhead));          // 224: the Shine instanced now (the load's frame), parked hidden till his death
         if (!IsCopy && !Engine.IsEditorHint() && CrownLeft) CallDeferred(nameof(MakeCrownAhead));                // 338: and the crown he will leave behind, cut from his model now
+        if (!IsCopy && !Engine.IsEditorHint() && FinalBlow) CallDeferred(nameof(FinalBlowWarm));                 // 339: and the freeze-frame's materials drawn once, unseen (their pipelines made now)
         if (IsCopy)                                                                       // 177: a duplicate carries the real one's RUN-TIME children too -- made again below, so out they go
         {
             foreach (string n in new[] { "CrownGlowFx", "CrownSparkFx" }) { var old = GetNodeOrNull(n); if (old != null) { RemoveChild(old); old.QueueFree(); } }
@@ -1850,7 +1895,7 @@ public partial class SmsKingBooRematch : Node3D
         }
     }
     private bool _diveOn, _diveSparkled, _diveSplashed; private float _diveLen, _diveBodyTop = float.NegativeInfinity, _diveLastBodyY, _glowBoost = 1f;
-    private sealed class Flash { public MeshInstance3D Mi; public StandardMaterial3D Mat; public float T, Size, Seconds, From, To; public Color? Col; }   // 183: Col = its own colour (the Shine's gold), else DiveColor
+    private sealed class Flash { public MeshInstance3D Mi; public StandardMaterial3D Mat; public float T, Size, Seconds, From, To; public Color? Col; public bool Wall; }   // 183: Col = its own colour (the Shine's gold), else DiveColor; 339: Wall = it runs on the wall clock (the freeze-frame's burst)
     private readonly List<Flash> _flashes = new();                                                            // 181: the flashes alive (the dive's, a rise's, the teleports')
     private MeshInstance3D _diveRing; private StandardMaterial3D _diveRingMat; private float _diveFxT;
     private bool _riseFxOn, _riseBroke; private float _riseT, _riseFloorY, _riseBreakT = -1f, _riseGlowT, _riseGlowBreakT = -1f; private Vector3 _riseSpot; private MeshInstance3D _riseGlow; private StandardMaterial3D _riseGlowMat; private GpuParticles3D _riseWisps, _riseStars;
@@ -1901,13 +1946,16 @@ public partial class SmsKingBooRematch : Node3D
     }
     /// <summary>A flash of light: a flat additive radial on the stone (flat) or a camera-facing one at a point, size m, growing from -> to of it and fading over
     /// seconds (FxTick). Drawn over the depth: the arena's floor is a shallow dome -- a flat quad this wide dipped under it and was cut in chunks.</summary>
-    private void FlashAt(string name, Vector3 at, float size, float seconds, bool flat, float from = 0.5f, float to = 1.1f, Color? col = null)
+    private void FlashAt(string name, Vector3 at, float size, float seconds, bool flat, float from = 0.5f, float to = 1.1f, Color? col = null, bool wall = false, string look = "radgrad_raw", bool sized = false)
     {
-        var tex = FxTex("radgrad_raw"); if (size <= 0f || tex == null) return;
-        var mat = new StandardMaterial3D { Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BlendMode = BaseMaterial3D.BlendModeEnum.Add, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled, DisableReceiveShadows = true, NoDepthTest = true, AlbedoTexture = tex, AlbedoColor = col.HasValue ? Bright(col.Value, 0.95f) : Bright(0.95f), RenderPriority = 4, BillboardMode = flat ? BaseMaterial3D.BillboardModeEnum.Disabled : BaseMaterial3D.BillboardModeEnum.Enabled };
+        // 339: `sized` = a camera-facing flash drawn AT its size. Without it one is drawn 1 m across whatever `size` says: a billboard drops its
+        // node's scale unless its material is told to keep it, and none was -- so the camera-facing flashes of the fight (a teleport's, a split's,
+        // a fake's pop's, his burst's, the Shine's, 338's last hit's) have always been 1 m dots. They are left as they have been seen and judged.
+        var tex = look == RingLook ? RingTex() : (FxTex(look) ?? FxTex("radgrad_raw")); if (size <= 0f || tex == null) return;   // (339: `look` = another texture: the freeze-frame's ring)
+        var mat = new StandardMaterial3D { Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BlendMode = BaseMaterial3D.BlendModeEnum.Add, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled, DisableReceiveShadows = true, NoDepthTest = true, AlbedoTexture = tex, AlbedoColor = col.HasValue ? Bright(col.Value, 0.95f) : Bright(0.95f), RenderPriority = 4, BillboardMode = flat ? BaseMaterial3D.BillboardModeEnum.Disabled : BaseMaterial3D.BillboardModeEnum.Enabled, BillboardKeepScale = sized && !flat };
         var mi = new MeshInstance3D { Name = name, TopLevel = true, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Mesh = new QuadMesh { Size = Vector2.One, Orientation = flat ? PlaneMesh.OrientationEnum.Y : PlaneMesh.OrientationEnum.Z, Material = mat }, Scale = Vector3.One * size * from };
         AddChild(mi); mi.GlobalPosition = at + (flat ? Vector3.Up * 0.06f : Vector3.Zero);
-        _flashes.Add(new Flash { Mi = mi, Mat = mat, T = 0f, Size = size, Seconds = Mathf.Max(0.01f, seconds), From = from, To = to, Col = col });
+        _flashes.Add(new Flash { Mi = mi, Mat = mat, T = 0f, Size = size, Seconds = Mathf.Max(0.01f, seconds), From = from, To = to, Col = col, Wall = wall });
     }
     /// <summary>The shock ring racing out along the floor from a point to `size` x 2.2 over seconds x 1.8, fading (FxTick); one at a time.</summary>
     private void ShockRingAt(Vector3 at, float size, float seconds)
@@ -1947,7 +1995,7 @@ public partial class SmsKingBooRematch : Node3D
         {
             var fl = _flashes[i];
             if (fl.Mi == null || !IsInstanceValid(fl.Mi)) { _flashes.RemoveAt(i); continue; }
-            fl.T += dt; float f = Mathf.Clamp(fl.T / fl.Seconds, 0f, 1f);
+            fl.T += fl.Wall ? _wallDt : dt; float f = Mathf.Clamp(fl.T / fl.Seconds, 0f, 1f);                                                   // (339: a flash of the freeze-frame's runs on the wall clock -- the game's own is stopped)
             fl.Mi.Scale = Vector3.One * fl.Size * Mathf.Lerp(fl.From, fl.To, f);
             fl.Mat.AlbedoColor = fl.Col.HasValue ? Bright(fl.Col.Value, (1f - f) * (1f - f) * 0.95f) : Bright((1f - f) * (1f - f) * 0.95f);
             if (f >= 1f) { fl.Mi.QueueFree(); _flashes.RemoveAt(i); }
@@ -2044,6 +2092,7 @@ public partial class SmsKingBooRematch : Node3D
     {
         if (_risePathOn && RisingNow) { RisePathPlace(); PlaceFx(); }   // his glow and stars after the node (they were placed in _Process, before it moved)
         if (_swingOn) SwingCarryTick();                                 // 299: the machine onto the hand the pose has just put somewhere
+        if (_swellOn && State == Phase.Down) SwellPlace();              // 339: his swell, about his body as the pose has just put it
     }
     private void RisePathPlace()
     {
@@ -2239,7 +2288,7 @@ public partial class SmsKingBooRematch : Node3D
         if (_deathCamPhase != 0) DeathCamEnd();                                                                                               // 221: the picture back to the gameplay camera
         if (_shineReady != null && IsInstanceValid(_shineReady) && !_shineReady.IsQueuedForDeletion()) { _shineReady.QueueFree(); _shineReady = null; }   // 224: a Shine made ahead and never brought out goes with him
         if (_crownDrop != null && IsInstanceValid(_crownDrop) && !_crownDrop.IsQueuedForDeletion() && !_crownDrop.Out) { _crownDrop.QueueFree(); _crownDrop = null; }   // 338: and so does a crown made ahead and never left
-        FinalBlowEnd();                                                                                                                       // 338: the game's clock put back, should he leave the tree inside the last hit's hold
+        FinalBlowEnd(leaving: true);                                                                                                          // 338 / 339: the game's clock put back and the close camera freed, should he leave the tree inside the freeze-frame
         bool held = _gcQuiet;
         GcQuietEnd("he leaves the tree");                                                                                                     // 226
         // 313: ...and what the collector held back through the region is collected HERE, at once, while the engine is whole. Left to the collector's own
@@ -2255,6 +2304,8 @@ public partial class SmsKingBooRematch : Node3D
         FadeBossMusic("the down");                                                                                                                 // 195
         _deathT = 0f; _deathRumbleT = 0f; _deathHome = Position;
         _deathLen = _anim != null && _anim.HasAnimation(BckDown) ? (float)(_anim.GetAnimation(BckDown).Length / Mathf.Max(0.01f, _anim.SpeedScale)) : 3.3f;
+        _swellOn = false; _swellK = 0f; _swellT = 0f; _swellP0 = GlobalPosition; SwellNow = 1f; SwellPeak = 0f; SwellLowestClear = 999f; SwellSeconds = -1f;
+        if (SwellSet && _anim != null && _anim.HasAnimation(BckDown)) _deathLen = (float)(SwellFromClip / Mathf.Max(0.01f, _anim.SpeedScale)) + Mathf.Max(0.05f, LastSwellSeconds);   // 339: the spiral to where his swell begins, then the swell
         if (!DeathFx) return;
         _deathOn = true;
         Vector3 at = BodyPoint + Vector3.Up * 1.5f;                                                                                       // the body's middle (the joint sits low in the sphere)
@@ -2276,6 +2327,8 @@ public partial class SmsKingBooRematch : Node3D
     private void DeathTick(float dt)
     {
         _deathT += dt;
+        if (SwellTick(dt)) return;                                                                                                        // 339: his swell's clock (before he is moved: he bursts as he was last drawn)
+        if (_swellOn) Scale = Vector3.One;                                                                                                // (the swell is laid on again in the pose's callback, about the place worked out here)
         float k = _deathLen > 0f ? Mathf.Clamp(_deathT / _deathLen, 0f, 1f) : 1f;
         if (DeathSink > 0f)                                                                                                               // the sink: the tumble ends low
         {
@@ -2283,8 +2336,10 @@ public partial class SmsKingBooRematch : Node3D
             float fy = float.IsNaN(_floorAtSpot) ? _introFloorY : _floorAtSpot;
             if (BodyPoint.Y < fy + 2f) Position += Vector3.Up * (fy + 2f - BodyPoint.Y);
         }
+        else if (_swellOn) Position = _deathHome;
+        _swellP0 = GlobalPosition;
         if (!_deathOn) return;
-        if (DeathBlinkHz > 0f) { bool flash = ((int)(_deathT * DeathBlinkHz * 2f) & 1) == 0; if (flash != _flashOn) SetFlash(flash); }
+        if (DeathBlinkHz > 0f && !_swellOn) { bool flash = ((int)(_deathT * DeathBlinkHz * 2f) & 1) == 0; if (flash != _flashOn) SetFlash(flash); }   // (339: through his swell the flash is held on)
         _glowBoost = 1f + (DeathGlowBoost - 1f) * k;
         if (DeathCrownFlare) { float hz = Mathf.Lerp(2f, 9f, k); SetCrownGlow(new Color(1f, 1f, 1f), 0.5f + 0.5f * (0.5f + 0.5f * MathF.Sin(_deathT * hz * MathF.Tau)) + k); }
         Vector3 at = BodyPoint + Vector3.Up * 1.5f;
@@ -2296,27 +2351,89 @@ public partial class SmsKingBooRematch : Node3D
     /// afterglow -- the emitters close; the Shine's clock starts. His effects run on through the Shine's stop-the-world (ProcessMode Always till they are done).</summary>
     private void DeathBurst()
     {
-        Vector3 at = BodyPoint + Vector3.Up * 1.5f; _burstAt = at; Burst = true;
+        bool swollen = _swellOn;                                                                                                           // 339: he bursts at the top of his swell -- as he is drawn: bigger, and so are his burst's effects
+        float big = swollen ? Mathf.Max(1f, LastBurstScale) : 1f;
+        Vector3 at = BodyPoint + Vector3.Up * (1.5f * (swollen ? Mathf.Max(1f, SwellNow) : 1f)); _burstAt = at; Burst = true;
         _deathOn = false; _glowBoost = 1f; SetFlash(false); SetCrownGlow(_crownGlowColor, 0f);
         LeaveCrown();                                                                                                                      // 338: his crown is not gone with him -- let go where it sits, as his body goes
+        if (swollen)
+        {
+            SwellSeconds = _swellT; _swellOn = false; Scale = Vector3.One; GlobalPosition = _swellP0;                                      // (his node as it was: what is added to it from here on is at its own size)
+            if (_sound != null && !string.IsNullOrEmpty(LastBurstSe)) _sound.Play(LastBurstSe, LastBurstDb, Mathf.Clamp(LastBurstPitch, 0.3f, 2f));
+        }
         if (_deathMist != null && IsInstanceValid(_deathMist)) { var m = _deathMist; m.Emitting = false; _deathFxNodes.Add(m); GetTree().CreateTimer(1.1).Timeout += () => { if (IsInstanceValid(m)) m.QueueFree(); }; _deathMist = null; }   // 223: freed once its 1.0-s wisps are out (183 waited 2.5)
         if (_deathStars != null && IsInstanceValid(_deathStars)) { var s = _deathStars; s.Emitting = false; _deathFxNodes.Add(s); GetTree().CreateTimer(1.0).Timeout += () => { if (IsInstanceValid(s)) s.QueueFree(); }; _deathStars = null; }   // (its 0.9-s stars)
         if (DeathFx)
         {
-            float s = DeathFxScale;
-            if (DeathFlashSize > 0f) FlashAt("DeathFlash", at, DeathFlashSize, DeathFlashSeconds, flat: false, 0.3f, 1.4f);
-            if (DeathFlashSize > 0f && DeathAfterglowSeconds > 0f) FlashAt("DeathAfterglow", at, DeathFlashSize * 0.6f, DeathAfterglowSeconds, flat: false, 1f, 0.5f);   // lingers, shrinking as it fades
+            float s = DeathFxScale * big;
+            if (DeathFlashSize > 0f) FlashAt("DeathFlash", at, DeathFlashSize * big, DeathFlashSeconds, flat: false, 0.3f, 1.4f, sized: swollen);   // (339: his swell's burst flashes AT its size -- the old one is a 1 m dot: see FlashAt)
+            if (DeathFlashSize > 0f && DeathAfterglowSeconds > 0f) FlashAt("DeathAfterglow", at, DeathFlashSize * 0.6f * big, DeathAfterglowSeconds, flat: false, 1f, 0.5f);   // lingers, shrinking as it fades
             float fy = FloorUnder(at); if (float.IsNaN(fy)) fy = float.IsNaN(_floorAtSpot) ? _introFloorY : _floorAtSpot;
             if (DiveShockRing) ShockRingAt(new Vector3(at.X, fy, at.Z), DiveFlashSize * s, DiveFlashSeconds * 1.6f);
             if (DeathPuffs > 0) _deathFxNodes.Add(DiveBurst("DeathPuffs", DeathPuffs, at, Vector3.Up, 180f, 4f * s, 8f * s, 3f * s, 6f * s, MistColor, 0.85f, 1.3, 3.5f, 0.8f));
-            _deathFxNodes.Add(StarBurst("DeathStars", at, DeathStars, s));
-            if (DeathShake > 0f) SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, DeathShake);
+            _deathFxNodes.Add(StarBurst("DeathStars", at, DeathStars, DeathFxScale));                                                     // (339: the stars as they were -- the bigger burst is its flash, its ring, its puffs and its kick)
+            if (DeathShake > 0f) SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, DeathShake * big);
         }
+        if (DebugPrint && swollen) GD.Print($"[SMS kingboo] {Name}: he bursts at the TOP OF HIS SWELL -- x{SwellPeak:F2} his own size after {SwellSeconds:F2} s of it, his underside {SwellLowestClear:F2} m over the stone at the least; his burst's effects x{big:F2}");
         ProcessMode = ProcessModeEnum.Always;
         _shinePending = true; _shineT = 0f; _deathFxWaitT = 0f; _deathFxOutAt = -1f;
         BeginPeaceSky();                                                                                                                   // 217: the night comes
         if (!ShineAfterDeathFx) DeathCamBegin();                                                                                           // 221: the camera to the wide shot (223: at the Shine instead, once his effects are out)
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: BURSTS at {at} -- the flash {DeathFlashSize} m, {DeathPuffs} puffs, {DeathStars} stars, the floor at {FloorUnder(at):F2}; the Shine {(ShineAfterDeathFx ? $"{ShineDelaySeconds:F1} s after his effects are out" : $"in {ShineDelaySeconds:F1} s")}");
+    }
+    // ---- 339: HIS SWELL -- the down clip's own blow-up stretched and carried on; he bursts at the top of it --------------------------------------
+    // (clip339.gd: the down clip's body joint shrinks from 1 to 0.47 over its spiral, to 2.85 s; blows up to about 1.2 by 3.15 s; drops to 0.3 by its end, 3.3 s)
+    private const double SwellFromClip = 2.85, SwellToClip = 3.15;
+    private const float SwellClipPeak = 1.2f, BodyUnder = 4.4f;                        // the clip's own size of him at SwellToClip; his body's underside under its joint at his own size (m: kbbody314.gd)
+    private bool _swellOn; private float _swellK, _swellT, _downBaseSpeed = 1f; private Vector3 _swellP0;
+    private bool SwellSet => LastSwell && !IsCopy;
+    /// <summary>339, for the drives: whether he is swelling now; how big he is drawn (x his own size) now and at the most; the least his
+    /// underside came over the stone through it; how long it lasted (set at his burst); how far into the last hit's tumble it was cut to his
+    /// down (under 0: it was not); the down clip's speed now over its own.</summary>
+    public bool SwellOn => _swellOn;
+    public float SwellNow { get; private set; } = 1f;
+    public float SwellPeak { get; private set; }
+    public float SwellLowestClear { get; private set; } = 999f;
+    public float SwellSeconds { get; private set; } = -1f;
+    public float LastTumbleCutAt { get; private set; } = -1f;
+    public float DownClipSpeed => _anim != null ? _anim.SpeedScale / Mathf.Max(0.01f, _downBaseSpeed) : 1f;
+    /// <summary>The swell's clock, read off the down clip's own place: it begins at SwellFromClip (the clip slowed there, so that its own
+    /// blow-up lasts LastSwellSeconds) and is over at SwellToClip -- his burst. True once he has burst.</summary>
+    private bool SwellTick(float dt)
+    {
+        if (!SwellSet || _anim == null || State != Phase.Down || !_anim.IsPlaying() || _anim.CurrentAnimation != BckDown) return false;
+        double pos = _anim.CurrentAnimationPosition;
+        if (!_swellOn)
+        {
+            if (pos < SwellFromClip) return false;
+            _swellOn = true; _swellT = 0f; _swellK = 0f;
+            _anim.SpeedScale = _downBaseSpeed * (float)(SwellToClip - SwellFromClip) / Mathf.Max(0.05f, LastSwellSeconds);
+            SetFlash(true);
+            if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: his SWELL begins {_deathT:F2} s into his down (the clip at {pos:F2} s, now x{DownClipSpeed:F2}): {LastSwellSeconds:F2} s to x{LastSwellSize:F2} his own size");
+            return false;
+        }
+        _swellT += dt;
+        _swellK = Mathf.Clamp((float)((pos - SwellFromClip) / (SwellToClip - SwellFromClip)), 0f, 1f);
+        if (pos < SwellToClip && _swellT < Mathf.Max(0.05f, LastSwellSeconds) + 0.3f) return false;
+        DownOver();
+        return true;
+    }
+    /// <summary>The swell laid on the pose just applied (the pose's callback): his node scaled about his BODY -- the body stays where the clip
+    /// and the sink have it, lifted so that its underside keeps clear of the stone -- and trembling, harder as it fills.</summary>
+    private void SwellPlace()
+    {
+        float e = _swellK * _swellK * (3f - 2f * _swellK);
+        float k = Mathf.Lerp(1f, Mathf.Max(1f, LastSwellSize) / SwellClipPeak, e);
+        Scale = Vector3.One; GlobalPosition = _swellP0;
+        Vector3 body = BodyPoint, arm = body - _swellP0;
+        Vector3 cs = _skel != null && _bBody >= 0 ? _skel.GetBoneGlobalPose(_bBody).Basis.Scale : Vector3.One;
+        float seen = k * (cs.X + cs.Y + cs.Z) / 3f, under = BodyUnder * k * Mathf.Max(cs.X, Mathf.Max(cs.Y, cs.Z));
+        float fy = FloorUnder(body); if (float.IsNaN(fy)) fy = float.IsNaN(_floorAtSpot) ? _introFloorY : _floorAtSpot;
+        float lift = float.IsNaN(fy) ? 0f : Mathf.Max(0f, fy + 0.4f + under - body.Y);
+        Vector3 jit = new Vector3(MathF.Sin(_swellT * 61f), 0.6f * MathF.Sin(_swellT * 47f + 1.3f), MathF.Sin(_swellT * 53f + 2.1f)) * (Mathf.Max(0f, LastSwellShake) * (0.35f + 0.65f * _swellK));
+        Scale = Vector3.One * k; GlobalPosition = _swellP0 + (1f - k) * arm + Vector3.Up * lift + jit;
+        SwellNow = seen; if (seen > SwellPeak) SwellPeak = seen;
+        if (!float.IsNaN(fy)) { float clear = body.Y + lift - under - fy; if (clear < SwellLowestClear) SwellLowestClear = clear; }
     }
     /// <summary>223: his death still showing -- a flash (the burst's, its afterglow), the shock ring, the burst's puff and star emitters, the down's mist and
     /// twinkle emitters (each freed once its particles are out).</summary>
@@ -2763,6 +2880,42 @@ public partial class SmsKingBooRematch : Node3D
         return clip.Length > 0f ? (float)(_anim.CurrentAnimationPosition / clip.Length) * frames : 9999f;
     }
 
+    /// <summary>The last hit's tumble is over (339: or cut short, LastHurtSeconds): his DOWN -- the down clip (339: its spiral LastDownSpeed x
+    /// as fast), its sound, the fakes told when to pop (or dismissed with a laugh), his death's effects.</summary>
+    private void BeginDown()
+    {
+        var swDown = System.Diagnostics.Stopwatch.StartNew(); double tClip, tSe, tCopies;                                   // 226: where the down's frame goes (it ran 58-68 ms)
+        State = Phase.Down; PlayClip(BckDown);
+        _downBaseSpeed = _anim != null ? (float)_anim.SpeedScale : 1f;
+        if (_anim != null && !IsCopy && LastDownSpeed > 0.01f) _anim.SpeedScale = _downBaseSpeed * LastDownSpeed;            // 339: the spiral quicker
+        tClip = swDown.Elapsed.TotalMilliseconds;
+        if (_sound != null && !string.IsNullOrEmpty(DownSe)) _sound.Play(DownSe);
+        tSe = swDown.Elapsed.TotalMilliseconds;
+        int popNth = 0;
+        foreach (var c in _copies.ToArray())
+        {
+            if (c == null || !IsInstanceValid(c) || c.State == Phase.Gone) continue;
+            if (!CopiesPanic) { c.DismissCopy(); continue; }                                                                 // 177: his copies go with him -- a laugh, a fade
+            // 338: in their panic since his last hit, they POP one after the other through his down (339: one told at the hit keeps its time)
+            if (c.State != Phase.Panic) c.BeginPanic(1f);
+            if (LastPopFirst < 0f || (c.PopsIn < 0f && !c.PopSwelling)) c.PopIn(Mathf.Max(0.05f, CopyPopFirst) + popNth * Mathf.Max(0.1f, CopyPopGap));
+            popNth++;
+        }
+        tCopies = swDown.Elapsed.TotalMilliseconds;
+        DeathBegin();                                                                                                        // 183: the mist, the stars, the blink, the glow and the crown through the tumble
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: DOWN ({_deathLen:F2} s of the down clip{(SwellSet ? " and his swell" : "")}, then the burst; the clip x{(_anim != null ? _anim.SpeedScale / Mathf.Max(0.01f, _downBaseSpeed) : 1f):F2}{(LastTumbleCutAt >= 0f ? $"; his tumble cut {LastTumbleCutAt:F2} s in" : "")})");
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the DOWN's entry took {swDown.Elapsed.TotalMilliseconds:F1} ms on the main thread -- the down clip {tClip:F1}, its sound {tSe - tClip:F1}, the copies dismissed {tCopies - tSe:F1}, DeathBegin (the music fade, the mist, the stars) {swDown.Elapsed.TotalMilliseconds - tCopies:F1}");
+    }
+    /// <summary>His down is over (the clip's end; 339: the top of his swell): he BURSTS and is gone; the Shine follows.</summary>
+    private void DownOver()
+    {
+        DeathBurst();
+        State = Phase.Gone;
+        if (_model != null) _model.Visible = false;
+        PlaceFx();
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: gone -- defeated; the Shine in {ShineDelaySeconds:F1} s");
+        EmitSignal(SignalName.Defeated);
+    }
     private void OnClipEnd(StringName name)
     {
         string n = name;
@@ -2818,37 +2971,9 @@ public partial class SmsKingBooRematch : Node3D
                 }
                 else { EnterWait(NextGap()); if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: back to the wait, {Hp} hit point(s) left, the next move in {_gapT:F1} s"); }
             }
-            else
-            {
-                var swDown = System.Diagnostics.Stopwatch.StartNew(); double tClip, tSe, tCopies;                                   // 226: where the down's frame goes (it ran 58-68 ms)
-                State = Phase.Down; PlayClip(BckDown);
-                tClip = swDown.Elapsed.TotalMilliseconds;
-                if (_sound != null && !string.IsNullOrEmpty(DownSe)) _sound.Play(DownSe);
-                tSe = swDown.Elapsed.TotalMilliseconds;
-                int popNth = 0;
-                foreach (var c in _copies.ToArray())
-                {
-                    if (c == null || !IsInstanceValid(c) || c.State == Phase.Gone) continue;
-                    if (!CopiesPanic) { c.DismissCopy(); continue; }                                                                 // 177: his copies go with him -- a laugh, a fade
-                    // 338: in their panic since his last hit, they POP one after the other through his down
-                    if (c.State != Phase.Panic) c.BeginPanic(1f);
-                    c.PopIn(Mathf.Max(0.05f, CopyPopFirst) + popNth * Mathf.Max(0.1f, CopyPopGap)); popNth++;
-                }
-                tCopies = swDown.Elapsed.TotalMilliseconds;
-                DeathBegin();                                                                                                        // 183: the mist, the stars, the blink, the glow and the crown through the tumble
-                if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: DOWN ({_deathLen:F2} s of the down clip, then the burst)");
-                if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the DOWN's entry took {swDown.Elapsed.TotalMilliseconds:F1} ms on the main thread -- the down clip {tClip:F1}, its sound {tSe - tClip:F1}, the copies dismissed {tCopies - tSe:F1}, DeathBegin (the music fade, the mist, the stars) {swDown.Elapsed.TotalMilliseconds - tCopies:F1}");
-            }
+            else BeginDown();                                                                                                        // (339: its own method -- the last hit's tumble may be cut to it)
         }
-        else if (State == Phase.Down && n == BckDown)
-        {
-            DeathBurst();                                                                                                            // 183: he bursts where the tumble ended; the Shine follows
-            State = Phase.Gone;
-            if (_model != null) _model.Visible = false;
-            PlaceFx();
-            if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: gone -- defeated; the Shine in {ShineDelaySeconds:F1} s");
-            EmitSignal(SignalName.Defeated);
-        }
+        else if (State == Phase.Down && n == BckDown) DownOver();                                                                    // 183: he bursts where the tumble ended; the Shine follows
         else if (State == Phase.Panic) { if (n == PanicClipNow) PlayClip(PanicClipNow); }                                             // 338: a panic clip that does not loop by itself is begun again
         else if (_revealing && n == BckLaugh) { State = Phase.Vanish; _fadeT = 0f; if (_sound != null && !string.IsNullOrEmpty(VanishSe)) _sound.Play(VanishSe); }   // 177: the found-out copy's laugh is over: it fades (181: a poof at the end of the fade)
         else if (State == Phase.Lick && n == LickClip) _lickClipEnded = true;
@@ -3340,51 +3465,233 @@ public partial class SmsKingBooRematch : Node3D
         if (_sound != null && !string.IsNullOrEmpty(HurtSe)) _sound.Play(HurtSe);
         if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: HIT by {by?.Name ?? "?"}{(midLick ? " mid-lick" : midSmash ? " mid-smash (the tell called off)" : midLightning ? " mid-lightning (the walls gone)" : midBreath ? " mid-breath (the breath cut off)" : midFire ? " mid-volley (the fireballs fizzle)" : midWind ? " mid-wind (the tornados gone)" : "")} -> {(IsCopy ? $"a COPY: no damage (its hit {CopyHitsTaken})" : $"{Hp} left")} (the hit clip, {_hurtLen:F2} s)");
         if (IsCopy) Original?.EmitSignal(SignalName.CopyHit, this); else EmitSignal(SignalName.Hit, Hp);
-        if (!IsCopy && Hp == 0) GcQuietBegin("the fatal hit");                                                       // 226: the collector's one pause now, under the blast and his flash, then none through his death, the Shine and the card
-        if (!IsCopy && Hp == 0) { FinalBlowBegin(); PanicCopies(); }                                                 // 338: the last hit's weight (after the collector's pause: the hold is counted from here), and the fakes' panic
+        bool freezeFrame = !IsCopy && Hp == 0 && FinalBlow && FinalBlowCloseUp && FinalBlowHold > 0.001f;       // (339: with the freeze-frame the collector's pause is taken INSIDE it, where the picture is held on purpose: FinalBlowTick)
+        if (!IsCopy && Hp == 0 && !freezeFrame) GcQuietBegin("the fatal hit");                                                       // 226: the collector's one pause now, under the blast and his flash, then none through his death, the Shine and the card
+        if (!IsCopy && Hp == 0) { CutBossMusic("the last hit"); FinalBlowBegin(); PanicCopies(); }                                                 // 338: the last hit's weight (after the collector's pause: the hold is counted from here), and the fakes' panic
         return true;
     }
     // ---- 338: THE LAST HIT'S WEIGHT -- the picture holds, the flash, the kick, the thud -----------------------------------------------------------
-    private bool _fbOn; private ulong _fbBeganUsec; private double _fbScaleWas = 1.0;
-    /// <summary>338, for the drives: how many last hits have had their weight (one a fight); whether the game's clock is held or coming back
-    /// now; the clock's scale as it was found, the least it was set to, and how long by the wall clock it was off what it was found at.</summary>
+    // (339: the FREEZE-FRAME -- the game stopped, the picture cut to a close shot of his face, the world dimmed, a white burst and a ring, his
+    // shudder, all on the wall clock -- or, with no freeze-frame, he alone STUCK in the hit while everything else runs on)
+    private const double FinalBlowClock = 0.01;                                                  // the game's clock through the freeze-frame, of what it was (never 0: a frame of no time at all is divided by)
+    private bool _fbOn, _fbGcDue, _fbLandDue; private ulong _fbBeganUsec, _wallLast; private double _fbScaleWas = 1.0; private float _wallDt, _fbStickT, _fbStickClock, _fbStickSpeed = 1f;
+    private Camera3D _fbCam, _fbCamWas; private Vector3 _fbAim, _fbCamAt; private int _fbCamFrames;
+    /// <summary>338 / 339, for the drives: how many last hits have had their weight (one a fight); whether the freeze-frame is on now; the
+    /// game clock's scale as it was found and the least it was set to; how long by the wall clock the freeze-frame lasted; its close camera
+    /// while it is up, the frames on which the picture was its own (or the shake's of it), how far round from straight ahead of him it
+    /// stands (degrees, signed by the side); whether he is stuck in the hit now (no freeze-frame) and for how long he was; whether the
+    /// boss music was cut on the hit.</summary>
     public int FinalBlows { get; private set; }
     public bool FinalBlowHolding => _fbOn;
     public double FinalBlowScaleWas => _fbScaleWas;
     public double FinalBlowLeastScale { get; private set; } = 1.0;
     public float FinalBlowHeldSeconds { get; private set; } = -1f;
+    public Camera3D FinalBlowCam => _fbCam != null && IsInstanceValid(_fbCam) && !_fbCam.IsQueuedForDeletion() ? _fbCam : null;
+    public int FinalBlowCamFrames => _fbCamFrames;
+    public float FinalBlowCamTurnedDeg { get; private set; }
+    public bool FinalBlowSticking => _fbStickT > 0f;
+    public float FinalBlowStuckSeconds { get; private set; }
+    public bool MusicCutAtHit { get; private set; }
+    /// <summary>339: the boss music stops DEAD on the last hit -- no fade: the silence is the hit's.</summary>
+    private void CutBossMusic(string why)
+    {
+        if (!MusicCutOnLastHit || IsCopy || !BossMusicPlaying || BossMusicFaded) return;
+        BossMusicFaded = true; MusicCutAtHit = true;
+        BossMusic.Stop();
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the boss music is CUT ({why})");
+    }
     private void FinalBlowBegin()
     {
         if (!FinalBlow || IsCopy) return;
         FinalBlows++;
-        Vector3 at = BodyPoint + Vector3.Up * 1.5f;
-        // (the flash begins big: the frame the picture holds on is the white of the blow, him in the middle of it)
-        if (FinalBlowFlashSize > 0f) FlashAt("FinalBlowFlash", at, FinalBlowFlashSize, 0.5f, flat: false, 0.7f, 1.25f);
-        if (FinalBlowShake > 0f) SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, FinalBlowShake);
         if (_sound != null && !string.IsNullOrEmpty(FinalBlowSe)) _sound.Play(FinalBlowSe, FinalBlowDb, Mathf.Clamp(FinalBlowPitch, 0.3f, 2f));
-        if ((FinalBlowFreeze <= 0.001f && FinalBlowSlowSeconds <= 0.001f) || _fbOn) return;
-        _fbOn = true; _fbBeganUsec = Time.GetTicksUsec(); _fbScaleWas = Engine.TimeScale;
-        Engine.TimeScale = _fbScaleWas * Math.Clamp(FinalBlowTimeScale, 0.01, 1.0); FinalBlowLeastScale = Engine.TimeScale;
-        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the LAST HIT -- the picture holds {FinalBlowFreeze:F2} s (the game's clock x{Engine.TimeScale:F3}; it was x{_fbScaleWas:F2}) and comes back over {FinalBlowSlowSeconds:F2} s; the flash {FinalBlowFlashSize:F0} m, the camera kicked {FinalBlowShake:F1}");
+        if (FinalBlowCloseUp && FinalBlowHold > 0.001f && !_fbOn)
+        {
+            // THE FREEZE-FRAME: the game stops and the picture cuts to him; the hit's own flash and kick wait for the cut back (FinalBlowEnd)
+            _fbOn = true; _fbLandDue = true; _fbGcDue = true; _fbBeganUsec = Time.GetTicksUsec(); _fbScaleWas = Engine.TimeScale; _fbCamFrames = 0;
+            Engine.TimeScale = _fbScaleWas * FinalBlowClock; FinalBlowLeastScale = Engine.TimeScale;
+            FinalBlowCamBegin();
+            var white = new Color(1f, 1f, 1f);
+            if (FinalBlowBurstSize > 0f) FlashAt("FinalBlowBurst", _fbAim, FinalBlowBurstSize, Mathf.Max(0.05f, FinalBlowBurstSeconds), flat: false, 0.6f, 1.1f, white, wall: true, sized: true);
+            if (FinalBlowRingSize > 0f) FlashAt("FinalBlowRing", _fbAim, FinalBlowRingSize, Mathf.Max(0.05f, FinalBlowRingSeconds), flat: false, 0.12f, 1f, white, wall: true, look: RingLook, sized: true);
+            if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the LAST HIT -- the FREEZE-FRAME: the game stopped {FinalBlowHold:F2} s (its clock x{Engine.TimeScale:F4}; it was x{_fbScaleWas:F2}), the picture cut to {(FinalBlowCam != null ? $"a close camera at {_fbCamAt} looking at {_fbAim}, {FinalBlowCamTurnedDeg:F0} degrees round from straight ahead of him" : "NO close camera (no gameplay camera to take it from)")}, the world dimmed {FinalBlowDim:F2}, his shudder {FinalBlowShudder:F2} m");
+            return;
+        }
+        FinalBlowLand();
+        if (!FinalBlowCloseUp && FinalBlowStick > 0.001f && _anim != null)                                                              // no freeze: he alone sticks
+        {
+            _fbStickT = FinalBlowStick; _fbStickClock = 0f; FinalBlowStuckSeconds = 0f; _fbStickSpeed = _anim.SpeedScale; _anim.SpeedScale = 0f;
+            if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the LAST HIT -- no freeze: he STICKS in it for {FinalBlowStick:F2} s (his clip held, shuddering {FinalBlowShudder:F2} m); the flash {FinalBlowFlashSize:F0} m, the camera kicked {FinalBlowShake:F1}");
+        }
     }
-    /// <summary>Every drawn frame, by the WALL clock (the game's own is the one being held): the hold, then the clock eased back -- slow off the
-    /// hold, quickening -- to exactly what it was found at.</summary>
+    /// <summary>The hit's flash and kick in the game's own picture (at the hit; with the freeze-frame, as the picture cuts back).</summary>
+    private void FinalBlowLand()
+    {
+        Vector3 at = BodyPoint + Vector3.Up * 1.5f;
+        if (FinalBlowFlashSize > 0f) FlashAt("FinalBlowFlash", at, FinalBlowFlashSize, 0.5f, flat: false, 0.7f, 1.25f, sized: true);      // (339: drawn at its size -- 338's was a 1 m dot: see FlashAt)
+        if (FinalBlowShake > 0f) SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, FinalBlowShake);
+    }
+    private const string RingLook = "ring339";
+    private static ImageTexture _ringTex;
+    /// <summary>A soft white ring, made once (the game's own ring texture is a few dozen texels: across a close shot it is blocks -- pictures
+    /// run p3): soft on its inside, a harder edge outside.</summary>
+    private static Texture2D RingTex()
+    {
+        if (_ringTex != null && IsInstanceValid(_ringTex)) return _ringTex;
+        const int n = 128; var img = Image.CreateEmpty(n, n, false, Image.Format.Rgba8);
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f, r = MathF.Sqrt(u * u + v * v);
+                float d = (r - 0.84f) / (r < 0.84f ? 0.12f : 0.05f);
+                img.SetPixel(x, y, new Color(1f, 1f, 1f, MathF.Exp(-d * d)));
+            }
+        _ringTex = ImageTexture.CreateFromImage(img);
+        return _ringTex;
+    }
+    /// <summary>The veil's material: black, of an opacity, drawn before everything else that blends and over everything solid.</summary>
+    private static StandardMaterial3D FinalBlowVeilMat(float alpha) => new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = new Color(0f, 0f, 0f, alpha), NoDepthTest = true, RenderPriority = -100, CullMode = BaseMaterial3D.CullModeEnum.Disabled, DisableReceiveShadows = true, DisableFog = true };
+    /// <summary>The freeze-frame's own materials -- the veil's, and the sized camera-facing flash's with each of its textures (the burst, the
+    /// ring) -- DRAWN at the fight's start, unseen (no light in them, a speck, never culled), so that their pipelines are made on the load's
+    /// frames and not on the frame of the last hit. Made there, the first frame of the freeze-frame stood 0.4 s (pictures run p2).</summary>
+    private void FinalBlowWarm()
+    {
+        if (IsCopy || !IsInsideTree() || !FinalBlow) return;
+        Vector3 at = GlobalPosition; var none = new Color(0f, 0f, 0f);
+        foreach (string look in new[] { "radgrad_raw", RingLook })                                                                        // (the ring's texture is made here too)
+        {
+            int n = _flashes.Count;
+            FlashAt("FinalBlowWarm", at, 0.02f, 0.8f, flat: false, 1f, 1f, none, look: look, sized: true);
+            if (_flashes.Count > n) _flashes[^1].Mi.ExtraCullMargin = 16000f;
+        }
+        var veil = new MeshInstance3D { Name = "FinalBlowWarmVeil", TopLevel = true, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 16000f, Mesh = new QuadMesh { Size = new Vector2(0.02f, 0.02f), Material = FinalBlowVeilMat(0f) } };
+        AddChild(veil); veil.GlobalPosition = at;
+        GetTree().CreateTimer(0.8).Timeout += () => { if (IsInstanceValid(veil)) veil.QueueFree(); };
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the freeze-frame's materials are drawn ahead (the veil, the sized flash with its two textures), unseen");
+    }
+    /// <summary>A shudder: three sines that never line up, about 30 Hz -- times an amplitude.</summary>
+    private static Vector3 Shudder(float t) => new Vector3(MathF.Sin(t * 173f), 0.7f * MathF.Sin(t * 211f + 1.3f), MathF.Sin(t * 191f + 2.1f));
+    /// <summary>No freeze-frame: he alone STICKS in the hit -- his clip held where the hit caught him, shuddering about his spot, on the game's
+    /// own clock -- while everything else runs on; then his tumble goes on from there.</summary>
+    private void FinalBlowStickTick(float dt)
+    {
+        _fbStickT -= dt; _fbStickClock += dt; FinalBlowStuckSeconds += dt;
+        float u = Mathf.Clamp(1f - _fbStickT / Mathf.Max(0.01f, FinalBlowStick), 0f, 1f);
+        Position = _home + Shudder(_fbStickClock) * (Mathf.Max(0f, FinalBlowShudder) * (1f - 0.6f * u));
+        if (_fbStickT > 0f) return;
+        _fbStickT = 0f; Position = _home;
+        if (_anim != null) _anim.SpeedScale = _fbStickSpeed;
+    }
+    /// <summary>The freeze-frame's close camera: before his FACE -- FinalBlowCamAngle round from straight ahead of him, toward the side the
+    /// gameplay camera stands on (the cut keeps what it can of the picture's sense); other bearings about him are tried in turn where a
+    /// fake's body is in its line of sight; FinalBlowCamRise over his middle, looking at it; the world behind him dimmed by a veil.</summary>
+    private void FinalBlowCamBegin()
+    {
+        _fbAim = BodyPoint + Vector3.Up * 0.5f; _fbCamAt = _fbAim; FinalBlowCamTurnedDeg = 0f;
+        var tree = IsInsideTree() ? GetTree() : null; var from = DeathCamGameplay();
+        if (tree == null || from == null) return;
+        Vector3 ahead = new Vector3(MathF.Sin(_yaw), 0f, MathF.Cos(_yaw));                                                                // (the model faces +Z at yaw 0)
+        Vector3 toCam = from.GlobalPosition - _fbAim; toCam.Y = 0f;
+        toCam = toCam.LengthSquared() > 1e-4f ? toCam.Normalized() : ahead;
+        float side = ahead.Cross(toCam).Y >= 0f ? 1f : -1f, a = Mathf.Clamp(FinalBlowCamAngle, 0f, 90f);
+        float dist = Mathf.Max(3f, FinalBlowCamDistance);
+        float fy = FloorUnder(_fbAim); if (float.IsNaN(fy)) fy = float.IsNaN(_floorAtSpot) ? _introFloorY : _floorAtSpot;
+        Vector3 rise = Vector3.Up * FinalBlowCamRise, at = _fbAim + ahead.Rotated(Vector3.Up, Mathf.DegToRad(a) * side) * dist + rise;
+        FinalBlowCamTurnedDeg = a * side;
+        foreach (float deg in new[] { a, a + 25f, Mathf.Max(0f, a - 20f), a + 50f, -a, -a - 25f, 110f, -110f, 180f })
+        {
+            Vector3 tryAt = _fbAim + ahead.Rotated(Vector3.Up, Mathf.DegToRad(deg) * side) * dist + rise;
+            if (!FinalBlowSightClear(tryAt, _fbAim)) continue;
+            at = tryAt; FinalBlowCamTurnedDeg = deg * side; break;
+        }
+        if (!float.IsNaN(fy) && at.Y < fy + 1.2f) at.Y = fy + 1.2f;                                                                       // (never under the stone)
+        _fbCamAt = at; _fbCamWas = from;
+        _fbCam = new Camera3D
+        {
+            Name = "SmsFinalBlowCam", ProcessMode = ProcessModeEnum.Always, Projection = from.Projection, Near = from.Near, Far = from.Far, KeepAspect = from.KeepAspect,
+            CullMask = from.CullMask, Environment = from.Environment, Attributes = from.Attributes, HOffset = from.HOffset, VOffset = from.VOffset, Fov = Mathf.Clamp(FinalBlowCamFov, 10f, 120f)
+        };
+        (tree.CurrentScene ?? tree.Root).AddChild(_fbCam);
+        // THE VEIL: a black sheet before the camera, drawn over all that is solid (the stone, the sky, Mario) and under all that is drawn
+        // after it -- the three of him (their shader blends) and every effect: the world goes dark, he keeps his light. Wide enough for
+        // any picture's shape, and for the shake's of this camera.
+        float dim = Mathf.Clamp(FinalBlowDim, 0f, 1f);
+        if (dim > 0.001f)
+        {
+            float d = 3f, h = 2f * d * MathF.Tan(Mathf.DegToRad(_fbCam.Fov) * 0.5f) * 2.5f;
+            var mat = FinalBlowVeilMat(dim);
+            _fbCam.AddChild(new MeshInstance3D { Name = "FinalBlowDim", CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Mesh = new QuadMesh { Size = new Vector2(h * 2.4f, h), Material = mat }, Position = new Vector3(0f, 0f, -d) });
+        }
+        FinalBlowCamPose(0f, 0f);
+        _fbCam.MakeCurrent();
+    }
+    /// <summary>Whether no fake's body lies in the line of sight from a camera spot to him (a fake is 8.6 m across; one beside or behind him
+    /// is in the picture, not in the way).</summary>
+    private bool FinalBlowSightClear(Vector3 from, Vector3 to)
+    {
+        Vector3 seg = to - from; float len = seg.Length();
+        if (len < 0.1f) return true;
+        seg /= len;
+        foreach (var c in _copies)
+        {
+            if (c == null || !IsInstanceValid(c) || c.State == Phase.Gone || c.State == Phase.Hidden) continue;
+            Vector3 rel = c.BodyPoint - from; float along = rel.Dot(seg);
+            if (along > -4f && along < len - 3f && (rel - seg * Mathf.Clamp(along, 0f, len)).Length() < 6.5f) return false;
+        }
+        return true;
+    }
+    /// <summary>The close camera through the freeze-frame, `u` of the way through it, `real` seconds in: pushed in quick and settling, and
+    /// shuddering about its aim -- hard on the hit, out in a quarter of a second.</summary>
+    private void FinalBlowCamPose(float u, float real)
+    {
+        var cam = FinalBlowCam; if (cam == null || !cam.IsInsideTree()) return;
+        float push = Mathf.Clamp(FinalBlowCamPush, 0f, 0.6f) * (1f - (1f - u) * (1f - u));
+        Vector3 at = _fbCamAt.Lerp(_fbAim, push);
+        float k = Mathf.Max(0f, 1f - real / 0.25f); k *= k;
+        Vector3 aim = _fbAim + new Vector3(MathF.Sin(real * 151f), MathF.Sin(real * 197f + 0.7f), MathF.Sin(real * 167f + 1.9f)) * (0.4f * k);
+        Vector3 view = aim - at;
+        if (view.LengthSquared() < 0.01f || Mathf.Abs(view.Normalized().Dot(Vector3.Up)) > 0.995f) return;
+        cam.LookAtFromPosition(at, aim, Vector3.Up);
+    }
+    /// <summary>Every drawn frame of the freeze-frame, by the WALL clock (the game's own is stopped): he shudders about his spot, the close
+    /// camera pushes in and shudders, the picture is kept the close camera's; the collector's one pause is taken here (226: it sat on the
+    /// frame of the hit, in the game's moving picture). At FinalBlowHold it is over: the cut back, at once.</summary>
     private void FinalBlowTick()
     {
         if (!_fbOn) return;
-        double real = (Time.GetTicksUsec() - _fbBeganUsec) / 1e6, hold = Math.Clamp(FinalBlowTimeScale, 0.01, 1.0);
-        double freeze = Math.Max(0.0, FinalBlowFreeze), slow = Math.Max(0.0, FinalBlowSlowSeconds);
-        if (real < freeze) { Engine.TimeScale = _fbScaleWas * hold; return; }
-        double k = slow > 0.001 ? Math.Clamp((real - freeze) / slow, 0.0, 1.0) : 1.0;
-        if (k >= 1.0) { FinalBlowEnd(); return; }
-        Engine.TimeScale = _fbScaleWas * (hold + (1.0 - hold) * k * k);
+        double real = (Time.GetTicksUsec() - _fbBeganUsec) / 1e6, hold = Math.Max(0.02, FinalBlowHold);
+        if (real >= hold) { FinalBlowEnd(); return; }
+        Engine.TimeScale = _fbScaleWas * FinalBlowClock;
+        if (_fbGcDue && real > 0.03) { _fbGcDue = false; GcQuietBegin("the fatal hit (inside its freeze-frame)"); }
+        float u = (float)(real / hold);
+        if (State == Phase.Hurt) Position = _home + Shudder((float)real) * (Mathf.Max(0f, FinalBlowShudder) * (1f - 0.6f * u));
+        FinalBlowCamPose(u, (float)real);
+        var cam = FinalBlowCam;
+        if (cam == null) return;
+        var cur = GetViewport()?.GetCamera3D(); var shake = SmsCameraShake.Current?.Camera;
+        if (cur == cam || (shake != null && cur == shake)) _fbCamFrames++;                                                                // (a shake that runs renders the close camera, shaken: SmsCameraShake copies whoever is current)
+        else cam.MakeCurrent();                                                                                                           // (something else took the picture: it is the freeze-frame's while it lasts)
     }
-    private void FinalBlowEnd()
+    /// <summary>The freeze-frame is over (or he leaves the tree inside it): the game's clock back to exactly what it was, he back on his
+    /// spot, the picture CUT back to the gameplay camera (when it is still the close camera's, or the shake's of it), the close camera freed
+    /// -- and the hit's own flash and kick land in the game's picture.</summary>
+    private void FinalBlowEnd(bool leaving = false)
     {
         if (!_fbOn) return;
         _fbOn = false; Engine.TimeScale = _fbScaleWas;
         FinalBlowHeldSeconds = (float)((Time.GetTicksUsec() - _fbBeganUsec) / 1e6);
-        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the last hit's hold is over -- the game's clock back at x{Engine.TimeScale:F2}, {FinalBlowHeldSeconds:F2} s of the wall clock after the hit");
+        if (State == Phase.Hurt && !leaving) Position = _home;
+        var cam = _fbCam; var was = _fbCamWas; _fbCam = null; _fbCamWas = null;
+        if (cam != null && IsInstanceValid(cam))
+        {
+            var cur = IsInsideTree() ? GetViewport()?.GetCamera3D() : null; var shake = SmsCameraShake.Current?.Camera;
+            if (was != null && IsInstanceValid(was) && was.IsInsideTree() && (cur == null || cur == cam || (shake != null && cur == shake))) was.MakeCurrent();
+            cam.QueueFree();
+        }
+        bool gc = _fbGcDue, land = _fbLandDue; _fbGcDue = false; _fbLandDue = false;
+        if (!leaving && gc) GcQuietBegin("the fatal hit");
+        if (!leaving && land && State == Phase.Hurt) FinalBlowLand();
+        if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: the freeze-frame is over -- the game's clock back at x{Engine.TimeScale:F2}, {FinalBlowHeldSeconds:F2} s of the wall clock after the hit; the picture was the close camera's on {_fbCamFrames} frame(s){(was != null && IsInstanceValid(was) ? $", back with {was.Name}" : "")}");
     }
     // ---- 338: THE FAKES PANIC -- from his last hit till each pops, through his down ----------------------------------------------------------------
     private float _panicT, _popIn = -1f, _popT = -1f, _popFreeT = -1f; private bool _popped; private Vector3 _panicHome;
@@ -3404,7 +3711,10 @@ public partial class SmsKingBooRematch : Node3D
         {
             if (c == null || !IsInstanceValid(c) || c.State == Phase.Gone) continue;
             // (each a shade off the other's pitch, as their laughs are in the split's chorus)
-            if (c.BeginPanic(1f + (k % 2 == 0 ? 1f : -1f) * SplitLaughSpread * (1 + k / 2))) { CopiesPanicked++; k++; }
+            if (!c.BeginPanic(1f + (k % 2 == 0 ? 1f : -1f) * SplitLaughSpread * (1 + k / 2))) continue;
+            CopiesPanicked++;
+            if (LastPopFirst >= 0f) c.PopIn(Mathf.Max(0.05f, LastPopFirst) + k * Mathf.Max(0.1f, LastPopGap));                             // 339: they pop INSIDE his tumble, counted from the hit (its freeze-frame is no time of theirs)
+            k++;
         }
     }
     /// <summary>A fake's panic begins (the real one has taken his last hit): whatever it was doing is called off; it is shown where it hangs,
@@ -4971,6 +5281,7 @@ public partial class SmsKingBooRematch : Node3D
     {
         if (Engine.IsEditorHint()) return;
         _frameDt = (float)delta;                                                                                                             // 299: the frame's time, for the pose's callback (the swing's carry)
+        ulong wallNow = Time.GetTicksUsec(); _wallDt = _wallLast == 0UL ? 0f : Mathf.Min(0.1f, (wallNow - _wallLast) / 1e6f); _wallLast = wallNow;    // 339: the wall clock's frame (the freeze-frame runs on it: the game's own is stopped)
         OwnStretchTick();                                                                                                                    // 300: a stretch of one of his own clips held at its last frame
         if (!IsCopy) { HitBoxTick(); FinalSkyTick((float)delta); PeaceSkyTick((float)delta); GcQuietTick((float)delta); }                                      // 226: the collector held off through his death and the Shine                                                                                          // 192: Mario's cylinder drawn (ShowHitBoxes); 208b: the final sky's fade
         if (!IsCopy) FinalBlowTick();                                                                                                                            // 338: the last hit's hold, by the wall clock
@@ -5001,13 +5312,16 @@ public partial class SmsKingBooRematch : Node3D
             else if (DebugPrint) GD.Print($"[SMS kingboo] {Name}: no sound node for the laugh");
         }
         if (_splitFlashT > 0f) { _splitFlashT -= dt; if (_splitFlashT <= 0f && State != Phase.Hurt) SetFlash(false); }   // 177: the split's / the reveal's flash
-        if (State == Phase.Hurt)
+        if (State == Phase.Hurt && _fbStickT > 0f) FinalBlowStickTick(dt);                                             // 339: stuck in the last hit (no freeze-frame): his clip held, he shudders; the tumble's own clock waits
+        else if (State == Phase.Hurt)
         {
             _hurtT += dt;
             float k = _hurtLen > 0f ? Mathf.Clamp(_hurtT / _hurtLen, 0f, 1f) : 1f;
             if (HurtTurns != 0f) Rotation = new Vector3(0f, _hurtYaw0 + HurtTurns * MathF.Tau * Mathf.SmoothStep(0f, 1f, k), 0f);   // the flinch's turn about himself (the tumble clip has its own)
             bool flash = ((int)(_hurtT * 15f) & 1) == 0 && k < 0.8f;
             if (flash != _flashOn) SetFlash(flash);
+            // 339: the LAST hit's tumble is cut to his down (its clip goes on to stand him back up and bob, as after every other hit)
+            if (!IsCopy && Hp == 0 && !_fbOn && LastHurtSeconds > 0.01f && _hurtT >= LastHurtSeconds && _hurtT < _hurtLen - 0.05f) { LastTumbleCutAt = _hurtT; SetFlash(false); Rotation = new Vector3(0f, _yaw, 0f); BeginDown(); }
         }
         if (State == Phase.Wait)
         {
