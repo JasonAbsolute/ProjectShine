@@ -2791,3 +2791,16 @@ SMS 338 (same branch; 2026-12-15, pushed by Kiro): the ending. Jaysonn: "alright
   Knobs (King Boo, "The end (338)"): FinalBlow*, CopiesPanic / CopyPanic* / CopyPop*, CrownLeft / Crown*; all off = the old ending.
   Commits: `SMS 338` (SmsCrownDrop.cs, SmsKingBooRematch.cs, SmsActorSound.cs, CROWN_RING.wav + .import) and its log commit with this file.
   To try: PRESS BUILD. Beat him (or tick UltimateTest and hit him three times): the first time the editor opens CROWN_RING.wav it imports it.
+
+SMS 339 (same branch; 2026-12-16, pushed by Kiro): the ending again. Jaysonn: "the impact frame feels more like lag"; "yeah lets try all of that"
+  Why: 338 slowed the whole game's clock, and its flash, kick and blast froze with it. Its white flash also never showed (it drew 1 m across).
+  Changed: (1) a FREEZE-FRAME on the last hit: the game stops 0.45 s and the picture cuts to a close shot of his face -- the world behind him
+  dimmed, a white burst and a ring, he shuddering -- then cuts back, and the hit's flash and kick land. With FinalBlowCloseUp off there is no
+  freeze: he alone sticks 0.2 s. (2) The boss music stops dead on the last hit. (3) His tumble is cut to his down 1.2 s in, the fakes pop
+  inside it, the down's spiral is x1.35. (4) He SWELLS to x1.5 before he bursts, and the burst is bigger; the crown falls from 11 m (under 5).
+  The Shine comes 8.8 s after the last hit (about 10.4); he bursts 4.4 s after it (6.8).
+  Knobs (King Boo, "The end, second go (339)"): FinalBlowCloseUp / FinalBlowHold / FinalBlowCam* / FinalBlowDim / FinalBlowBurst* /
+  FinalBlowRing* / FinalBlowShudder / FinalBlowStick, MusicCutOnLastHit, LastHurtSeconds, LastPopFirst / LastPopGap, LastDownSpeed,
+  LastSwell / LastSwell* / LastBurst*. Gone: FinalBlowFreeze, FinalBlowSlowSeconds, FinalBlowTimeScale.
+  Commits: `SMS 339` (SmsKingBooRematch.cs) and its log commit with this file.
+  To try: PRESS BUILD. Beat him (or tick UltimateTest and hit him three times).
