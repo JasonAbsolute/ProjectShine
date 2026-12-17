@@ -55,6 +55,8 @@ public partial class SmsUltimatePainting : SmsUltimate
         public float Big = 1f;                                           // 340: how many times a frame's size it is, each way (the finale's; the others' 1)
         public float Held;                                               // 340: how big it is drawn while he holds it, of a frame's size (the real one's GROWS before the finale)
         public float HangY;                                              // 340: the finale's: the height it hangs at before it drops (the world's y)
+        public Vector3 Push;                                             // 340b: the finale's: how far aside of its rectangle it hangs, clear of the lens (flat)
+        public float PushFrom = -1f;                                     // 340b: the part of its drop (0..1) at which it is under the lens and starts back to its rectangle (under 0: not dropping yet)
         public Vector3 TrapXZ;                                           // 330 / 340: where it stands while it holds him (its own middle; the finale's: where he stood)
     }
     private readonly List<Throw> _frames = new();
@@ -125,6 +127,39 @@ public partial class SmsUltimatePainting : SmsUltimate
     public float BigHungAt { get; private set; } = -1f;                 // (how high over the floor the finale hangs before it drops: over the camera)
     public float BigCameraUp { get; private set; } = -1f;               // (how high over the floor the camera was as it was cast)
     private const float BigOverCamera = 4f;                              // (it hangs this far over the camera's own height at the least, metres)
+    // ---- 340b: THE LENS -- the finale never comes down THROUGH THE CAMERA ----
+    // It hangs over the camera's height and drops: where the camera's floor point is inside its outline it came down through the lens --
+    // the picture all gold moulding, then all canvas, for a tenth of a second (pictures pq1). Where it lies is settled as its rectangle
+    // lights, but the camera follows Mario for the second and a half after, and he runs: placing it cannot keep the lens out from under
+    // it (a Mario who runs out of its far side carries the camera in over it). So it HANGS ASIDE: while it flies in and hangs, the place
+    // it hangs at is moved off the lens the shortest way -- until the lens's floor point is BigLensClear outside its outline -- and
+    // follows the camera, no faster than BigPushSpeed. It DIVES from there: straight down past the camera's height, and only once it is
+    // BigUnderLens under the lens does it slide back in over its rectangle, on which it lands as it always did.
+    private const float BigLensClear = 8f, BigUnderLens = 4f, BigPushSpeed = 30f;
+    /// <summary>340b, for the drives: how far aside of its rectangle the finale hung at the most (metres; 0: the lens was clear of it all
+    /// the while), and as its drop began: how far the lens's floor point was outside its outline where it hung.</summary>
+    public float BigPushed { get; private set; }
+    public float BigLensAtDive { get; private set; } = -1f;
+    /// <summary>How far the lens's floor point is outside a lying frame's outline, its middle at `mid` (under 0: inside it).</summary>
+    private float LensOutside(Throw f, Vector3 mid, Vector3 lens)
+    {
+        Vector3 al = f.Along, ac = al.Cross(Vector3.Up).Normalized(), d = lens - mid; d.Y = 0f;
+        float ox = MathF.Abs(d.Dot(al)) - Long * f.Big * 0.5f, oz = MathF.Abs(d.Dot(ac)) - Short * f.Big * 0.5f;
+        return ox <= 0f && oz <= 0f ? MathF.Max(ox, oz) : new Vector2(MathF.Max(ox, 0f), MathF.Max(oz, 0f)).Length();
+    }
+    /// <summary>How far aside of its rectangle, and which way, the finale is to hang for the lens's floor point to be BigLensClear outside
+    /// its outline: nothing where it is that far beyond one of its sides already; else off the lens along its length or across it --
+    /// the shorter way, and of two much alike the one that leaves it nearer the arena's middle (the three hang beyond the edge).</summary>
+    private Vector3 LensPush(Throw f, Vector3 lens)
+    {
+        Vector3 al = f.Along, ac = al.Cross(Vector3.Up).Normalized(), d = lens - f.Centre; d.Y = 0f;
+        float x = d.Dot(al), z = d.Dot(ac);
+        float px = BigLensClear + Long * f.Big * 0.5f - MathF.Abs(x), pz = BigLensClear + Short * f.Big * 0.5f - MathF.Abs(z);
+        if (px <= 0f || pz <= 0f) return Vector3.Zero;
+        Vector3 wx = al * (x >= 0f ? -px : px), wz = ac * (z >= 0f ? -pz : pz);
+        if (MathF.Abs(px - pz) < 4f) return Flat(f.Centre + wx, _centre) <= Flat(f.Centre + wz, _centre) ? wx : wz;
+        return px < pz ? wx : wz;
+    }
     /// <summary>How long the build has: the pause before the last round (when it begins there), and that round up to his throw -- the first
     /// cast's wait, the others' casts, their fall, and his breath.</summary>
     private float BuildTime(bool fromPause)
@@ -168,12 +203,21 @@ public partial class SmsUltimatePainting : SmsUltimate
         {
             var b = _all[i]; if (!InIt(b)) continue;
             b.UltPoofOut();
-            b.UltPlace(_spots[i], _yaw[i]);
+            b.UltPlace(_spots[i], _yaw[i]); b.UltFade(0f);               // (out of nothing, as they come back in after it: RegroupTick)
             b.UltPoofIn();
             if (_held[i] != null) _held[i].Size = 0f;
         }
-        Regroups++;
+        Regroups++; _regroupT = 0f;
         Snd(Boss, Boss.PaintingAppearSe, Boss.PaintingDb, 0.8f);
+    }
+    /// <summary>The row formed again: the three come in out of nothing at their new spots over a third of a second.</summary>
+    private float _regroupT = -1f;
+    private void RegroupTick(float dt)
+    {
+        _regroupT += dt;
+        float k = Ease(_regroupT, 0f, 0.3f);
+        foreach (var b in _all) if (InIt(b)) b.UltFade(k);
+        if (_regroupT >= 0.3f) _regroupT = -1f;
     }
     /// <summary>The build, every frame from its beginning to his throw: his held frame's size, its picture's glow, its notes.</summary>
     private void BuildTick(float dt)
@@ -244,6 +288,7 @@ public partial class SmsUltimatePainting : SmsUltimate
         }
         FaceTick(dt);
         if (_buildOn && !_buildDone && Stage == 1) BuildTick(dt);       // 340: the real one's frame grows till he throws it
+        if (_regroupT >= 0f && Stage == 1) RegroupTick(dt);             // 340: the row formed again for it: they come in out of nothing
         for (int i = _frames.Count - 1; i >= 0; i--)
         {
             FrameTick(_frames[i], dt);
@@ -517,6 +562,8 @@ public partial class SmsUltimatePainting : SmsUltimate
             BigCameraUp = cam != null ? cam.GlobalPosition.Y - _floorY : 0f;
             BigHungAt = MathF.Max(BigDropHeight, BigCameraUp + BigOverCamera);
             f.HangY = _floorY + BigHungAt;
+            // 340b: and ASIDE of the lens from the first (CastTick has it follow the camera from here)
+            f.Push = cam != null ? LensPush(f, cam.GlobalPosition) : Vector3.Zero; f.PushFrom = -1f; BigPushed = f.Push.Length();
         }
         if (!b.UltStretch(Clip, last ? "last" : "up", last ? "" : "back", last ? LastCastSeconds : CastSeconds)) b.UltClip(WaitClip);
         if (last) _toWait[i] = Time + LastCastSeconds;
@@ -528,7 +575,7 @@ public partial class SmsUltimatePainting : SmsUltimate
         switch (f.State)
         {
             case 0: f.Size = Mathf.MoveToward(f.Size, 1f, dt / 0.3f); Hold(f, 0f); break;
-            case 1: f.T += dt; f.Size = Mathf.MoveToward(f.Size, 1f, dt / 0.3f); CastTick(f); break;
+            case 1: f.T += dt; f.Size = Mathf.MoveToward(f.Size, 1f, dt / 0.3f); CastTick(f, dt); break;
             case 2: f.T += dt; LyingTick(f, dt); break;
             case 4: f.T += dt; TrapTick(f, dt); break;
         }
@@ -536,11 +583,31 @@ public partial class SmsUltimatePainting : SmsUltimate
     /// <summary>A frame cast: at his side a moment yet, tipping forward and lifting with his chop; then through the air to over its
     /// rectangle -- up and out first, clear of his own face and tongue -- turning flat and growing to its full size as it goes; a breath's
     /// hang there, lifting; and the drop.</summary>
-    private void CastTick(Throw f)
+    private void CastTick(Throw f, float dt)
     {
         bool big = f.Big > 1.01f;                                        // (340, the finale: it hangs higher -- over the camera -- and a little longer, and its drop is twice as long)
         float fall = f.Fall, slam = Mathf.Clamp(Boss.PaintingSlamSeconds * (big ? 2f : 1f), 0.08f, fall * 0.4f), hang = big ? Mathf.Min(BigHang, fall * 0.2f) : Mathf.Min(0.14f, fall * 0.15f), tOver = fall - slam - hang;
-        Vector3 over = new(f.Centre.X, big ? f.HangY : _floorY + Mathf.Max(4f, Boss.PaintingDropHeight), f.Centre.Z);
+        Vector3 over = new(f.Centre.X, big ? f.HangY : _floorY + Mathf.Max(4f, Boss.PaintingDropHeight), f.Centre.Z), home = over;   // (home: over its rectangle; over: where it hangs)
+        if (big)
+        {
+            // 340b: it hangs ASIDE of the lens -- the place follows the camera while it flies in and hangs, and is settled as its drop begins;
+            // from then: how far through the drop it is BigUnderLens under the lens, where its way back in over its rectangle begins
+            var lens = GetViewport()?.GetCamera3D();
+            // (flying in it is seen, and the place follows smoothly; hanging over the camera's height it is out of the picture: there the place
+            // follows four times as fast, and is put right at once as the drop begins -- the lens crossing its middle line turns the shortest
+            // way off it to the other side, and a place still on its way over would have it drop through the lens after all)
+            if (f.T < fall - slam) { if (lens != null) f.Push = f.Push.MoveToward(LensPush(f, lens.GlobalPosition), BigPushSpeed * (f.T < tOver ? 1f : 4f) * dt); }
+            else if (f.PushFrom < 0f)
+            {
+                if (lens != null) f.Push = LensPush(f, lens.GlobalPosition);
+                float top = over.Y + 0.6f, lensY = lens != null ? lens.GlobalPosition.Y : top + BigUnderLens;
+                f.PushFrom = MathF.Pow(Mathf.Clamp((top - (lensY - BigUnderLens)) / MathF.Max(0.1f, top - RestY(f)), 0f, 0.9f), 1f / 2.4f);
+                BigLensAtDive = lens != null ? LensOutside(f, f.Centre + f.Push, lens.GlobalPosition) : -1f;
+                if (Debug) GD.Print($"[SMS ultimate] {Name}: the FINALE drops at {Time:F2} s -- it hung {f.Push.Length():F1} m aside of its rectangle, the lens {BigLensAtDive:F1} m outside its outline there; back in over its rectangle from {f.PushFrom:F2} of the drop");
+            }
+            BigPushed = MathF.Max(BigPushed, f.Push.Length());
+            over += f.Push;
+        }
         // the rectangle: up at once, brighter and its beat quicker as the frame comes
         if (f.Mark != null && IsInstanceValid(f.Mark) && !f.Mark.Fading)
         {
@@ -571,7 +638,13 @@ public partial class SmsUltimatePainting : SmsUltimate
             size = Mathf.Lerp(f.Held > 0.01f ? f.Held : _hs, f.Big, big ? Ease(u, 0.25f, 1f) : u);
         }
         else if (f.T < fall - slam) at = over + Vector3.Up * (0.6f * MathF.Sin(Mathf.Clamp((f.T - tOver) / Mathf.Max(0.01f, hang), 0f, 1f) * MathF.PI * 0.5f));
-        else if (f.T < fall) { at = over; at.Y = Mathf.Lerp(over.Y + 0.6f, RestY(f), MathF.Pow((f.T - (fall - slam)) / slam, 2.4f)); }
+        else if (f.T < fall)
+        {
+            // (340b: the finale that hung aside comes straight down past the camera, and under the lens slides back in over its rectangle)
+            float u = (f.T - (fall - slam)) / slam;
+            at = big ? home + f.Push * (1f - Mathf.SmoothStep(Mathf.Max(0f, f.PushFrom), 1f, u)) : over;
+            at.Y = Mathf.Lerp(over.Y + 0.6f, RestY(f), MathF.Pow(u, 2.4f));
+        }
         else { Land(f); return; }
         size *= Pop(f.Size);
         if (!f.Frame.Visible) f.Frame.Visible = true;

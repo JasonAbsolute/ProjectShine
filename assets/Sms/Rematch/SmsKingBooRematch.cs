@@ -1283,6 +1283,11 @@ public partial class SmsKingBooRematch : Node3D
     /// lower lies between the camera and Mario, and by the far rim it filled the whole picture -- and drops into it. Its middle is drawn
     /// in until none of its corners lies more than 2.5 m beyond the stone's edge. One catch a round still: a Mario a frame of that round
     /// has caught is left be by it.
+    /// 340b: it never comes down THROUGH THE CAMERA. The camera follows Mario for the second and a half after its rectangle lights, and
+    /// a Mario who runs out of its far side carries the camera in over it: hung over its rectangle it then fell through the lens -- the
+    /// picture all gold moulding and canvas for a tenth of a second. Where the camera's floor point is within 8 m of its outline it hangs
+    /// ASIDE of its rectangle, the shortest way off the lens, drops past the camera's height there, and slides back in over its rectangle
+    /// once it is under the lens: it lands on its rectangle as before, and comes down through the picture as a frame.
     /// THE BUILD (Jaysonn: "also lets make it when the 3rd cycle starts the real king boo is in the background making it bigger slowly
     /// untill he thorws it"): from the moment the round before the last is down, the real one -- in the middle of the row beyond the far
     /// edge -- makes the frame beside him BIGGER, slowly, all through the pause and the last round, until he throws it: from the size the
