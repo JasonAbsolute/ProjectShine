@@ -1268,10 +1268,33 @@ public partial class SmsKingBooRematch : Node3D
     /// they vanish and come back in over the arena (PaintingReturnRadius metres from its middle, at their hover), laugh PaintingAfterSeconds
     /// and go back to their waits. None of them can be hit through it.</summary>
     [Export] public float PaintingGatherSeconds = 1.6f;
-    [Export(PropertyHint.Range, "1,4,1")] public int PaintingRounds = 2;
-    [Export] public float[] PaintingFallSeconds = { 1.1f, 1.0f };
+    [Export(PropertyHint.Range, "1,4,1")] public int PaintingRounds = 3;                     // 340: three (it was 2)
+    [Export] public float[] PaintingFallSeconds = { 1.1f, 1.0f, 0.9f };                      // 340: the third round's, a tenth quicker again
     [Export(PropertyHint.Range, "0.2,1.5,0.05")] public float PaintingChainGap = 0.55f;
     [Export] public float PaintingRoundGap = 0.7f, PaintingStaySeconds = 0.7f, PaintingAfterSeconds = 1f, PaintingReturnRadius = 17f;
+    /// <summary>340 (Jaysonn: "ok the frame attack needs one more cycle to it and having the last frame being very big"): a THIRD round (above),
+    /// and THE FINALE: the last frame of the last round is VERY BIG -- PaintingBigSize times a frame's size each way (2.5: 25 x 17.5 m, more
+    /// than a fifth of the floor; 1 = no finale: a frame like the others). It is the real one's (he casts last in that round), and it waits:
+    /// the round's other frames are down (a trap played out), PaintingBigPause seconds more, and then its rectangle lights -- on Mario, led
+    /// PaintingBigLead of the way to where he is running (less than the others': he is inside it from the first, and the run out of it is
+    /// 7.5 m at the least; by the rim it lies the way round that covers him best) -- and it lands PaintingBigFallSeconds later (smaller =
+    /// harder). It grows to its size as it flies, climbs out of the top of the picture and hangs OVER THE CAMERA -- 4 m over the camera's
+    /// own height (26 m over the floor in this fight), and PaintingBigDropHeight m over the floor at the least: so big a frame hung any
+    /// lower lies between the camera and Mario, and by the far rim it filled the whole picture -- and drops into it. Its middle is drawn
+    /// in until none of its corners lies more than 2.5 m beyond the stone's edge. One catch a round still: a Mario a frame of that round
+    /// has caught is left be by it.
+    /// THE BUILD (Jaysonn: "also lets make it when the 3rd cycle starts the real king boo is in the background making it bigger slowly
+    /// untill he thorws it"): from the moment the round before the last is down, the real one -- in the middle of the row beyond the far
+    /// edge -- makes the frame beside him BIGGER, slowly, all through the pause and the last round, until he throws it: from the size the
+    /// others are held at (PaintingHeldSize) to PaintingBigHeldSize of a frame's size (1.4: twice as big as it was; it goes on to the
+    /// finale's size as it flies), its picture burning brighter, three soft notes rising. If the camera has swung away from him by then
+    /// the three poof and form their row again beyond the far edge as the camera sees it now, so that he is in the picture as it begins.</summary>
+    [Export(PropertyHint.Range, "0.7,2.5,0.05")] public float PaintingBigHeldSize = 1.4f;
+    [Export(PropertyHint.Range, "1,3.5,0.1")] public float PaintingBigSize = 2.5f;
+    [Export(PropertyHint.Range, "0.8,4,0.05")] public float PaintingBigFallSeconds = 1.5f;
+    [Export(PropertyHint.Range, "0,2,0.05")] public float PaintingBigPause = 0.4f;
+    [Export(PropertyHint.Range, "0,1,0.05")] public float PaintingBigLead = 0.3f;
+    [Export(PropertyHint.Range, "4,40,0.5")] public float PaintingBigDropHeight = 16f;
     /// <summary>WHERE they hang through it: in a row along the arena's far edge as the camera sees it, so all three are in the picture and none
     /// of them stands between the camera and Mario. PaintingBeyondEdge: how far out beyond the stone's edge, metres (at least 11.5: out
     /// there no frame can come down on any of them, and his tongue, which his chop throws ten metres toward Mario, stops short of the

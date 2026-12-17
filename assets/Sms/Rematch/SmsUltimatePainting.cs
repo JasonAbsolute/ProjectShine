@@ -19,6 +19,14 @@ using System.Collections.Generic;
 ///      over it, turning flat, hangs a breath and DROPS; it lands PaintingFallSeconds after the rectangle lit. Mario inside the rectangle
 ///      then (its edge less PaintingGrace) is caught: hurt, the picture flashing. One catch a round: a Mario it has caught is left be till
 ///      the next round. The frame lies where it landed (PaintingStaySeconds) and is gone; each of them brings out a new one for the next round.
+///      340 (Jaysonn: "the frame attack needs one more cycle to it and having the last frame being very big"): three rounds, and THE
+///      FINALE -- the last frame of the last round is VERY BIG (PaintingBigSize times a frame's size each way). It is the real one's: he
+///      casts last in that round, and only once the round's other frames are down and a breath more (PaintingBigPause). Its rectangle
+///      lights on Mario (led less than the others': PaintingBigLead -- he is inside it from the first), it grows to its size as it
+///      flies, climbs out of the top of the picture and hangs OVER THE CAMERA (4 m over its height; PaintingBigDropHeight over the floor
+///      at the least: the fight's camera looks down from 22 m up, and so big a frame hung lower lies between it and Mario) and drops
+///      into the picture, PaintingBigFallSeconds after the rectangle lit. THE BUILD: from the moment the round before the last is down
+///      the real one, in the middle of the row, makes the frame beside him BIGGER, slowly, until he throws it (PaintingBigHeldSize).
 ///   2  AFTER (PaintingAfterSeconds): they vanish from beyond the edge and come back in over the arena (PaintingReturnRadius), laughing; then
 ///      everyone is back in his wait, where he hangs.
 /// None of them can be hit through it.
@@ -44,6 +52,10 @@ public partial class SmsUltimatePainting : SmsUltimate
         public float T, Fall, Size, Flash;                               // seconds since it was cast (2: since it landed); cast to landing; how far it has popped out, 0..1; the picture's flash
         public Vector3 Centre, Along, From; public Quaternion FromQ, ToQ;
         public bool Released, Caught, Renewed, GoneSaid;
+        public float Big = 1f;                                           // 340: how many times a frame's size it is, each way (the finale's; the others' 1)
+        public float Held;                                               // 340: how big it is drawn while he holds it, of a frame's size (the real one's GROWS before the finale)
+        public float HangY;                                              // 340: the finale's: the height it hangs at before it drops (the world's y)
+        public Vector3 TrapXZ;                                           // 330 / 340: where it stands while it holds him (its own middle; the finale's: where he stood)
     }
     private readonly List<Throw> _frames = new();
     private readonly List<Vector3> _spots = new(), _back = new(); private readonly List<int> _order = new();
@@ -65,6 +77,115 @@ public partial class SmsUltimatePainting : SmsUltimate
     public float Long => Mathf.Clamp(Boss.PaintingLong, 4f, 16f);
     public float Short => Mathf.Clamp(Boss.PaintingShort, 3f, Long);
     public Vector2 HitHalf => new(Mathf.Max(0.5f, Long * 0.5f - Mathf.Max(0f, Boss.PaintingGrace)), Mathf.Max(0.5f, Short * 0.5f - Mathf.Max(0f, Boss.PaintingGrace)));
+    // ---- 340: THE FINALE -- the last frame of the last round is VERY BIG ----
+    private const float BigHang = 0.25f, BigStayMore = 0.5f;            // (it hangs this long over its rectangle before it drops; it lies this much longer than the others do)
+    private const float BigOverhang = 2.5f;                              // (no corner of it lies further than this beyond the stone's edge, metres)
+    private float _bigWaitT;
+    /// <summary>340, for the drives: how many times a frame's size the finale's is (1: there is none) and whether there is one; how long from
+    /// its rectangle to its landing; the breath before it is cast; how high it hangs before it drops; how many have been cast (one a
+    /// time), its number, and how long after the round's other frames were down (a trap played out) it was cast; whether it is what the
+    /// round waits to cast now; of a frame in the air: how many times a frame's size it is, and the half of it a Mario's middle is
+    /// caught in; that half of the last one to land; how many times a frame's size any frame is, by its place in the list.</summary>
+    public float BigSize => Mathf.Clamp(Boss.PaintingBigSize, 1f, 3.5f);
+    public bool BigOn => BigSize > 1.01f;
+    public float BigFall => Mathf.Clamp(Boss.PaintingBigFallSeconds, 0.8f, 4f);
+    public float BigPause => Mathf.Clamp(Boss.PaintingBigPause, 0f, 2f);
+    public float BigDropHeight => Mathf.Clamp(Boss.PaintingBigDropHeight, 4f, 40f);
+    public int BigCasts { get; private set; }
+    public int BigId { get; private set; } = -1;
+    public float BigWaited { get; private set; } = -1f;
+    public string BigWho { get; private set; } = "";                    // (which of them cast it: the real one)
+    public bool BigNext => BigOn && Stage == 1 && _round + 1 >= Rounds && _order.Count > 0 && _cast == _order.Count - 1;
+    public float PendingBig(int i) => Pending(i)?.Big ?? 1f;
+    public Vector2 PendingHalf(int i) { var f = Pending(i); return f == null ? HitHalf : HalfOf(f); }
+    public Vector2 LastLandHalf { get; private set; }
+    public float FrameBig(int i) => i >= 0 && i < _frames.Count ? _frames[i].Big : 1f;
+    private Vector2 HalfOf(Throw f) { float g = Mathf.Max(0f, Boss.PaintingGrace); return new(Mathf.Max(0.5f, Long * f.Big * 0.5f - g), Mathf.Max(0.5f, Short * f.Big * 0.5f - g)); }
+    // ---- 340: THE BUILD -- the real one, in the background, makes his frame BIGGER, slowly, until he throws it ----
+    // (Jaysonn: "also lets make it when the 3rd cycle starts the real king boo is in the background making it bigger slowly untill he
+    // thorws it"). It begins as the round before the last is down -- the pause before the last round and that round itself are its time --
+    // and the frame beside him grows from the size the others are held at to PaintingBigHeldSize of a frame's size, its picture burning
+    // brighter, three soft notes rising; when he throws it, it goes on growing to the finale's size as it flies. He is to be SEEN at it:
+    // he hangs in the MIDDLE of the row from the gather on (RowSpots), and if the camera has swung away from him by the time it begins,
+    // the three poof and form their row again beyond the far edge AS THE CAMERA SEES IT NOW, him in its middle.
+    private bool _buildOn, _buildDone; private float _buildT, _buildLen = 2f; private int _buildNotes;
+    /// <summary>340, for the drives: how big the real one's frame has grown beside him by his throw, of a frame's size (set); whether he is
+    /// at it now, and how far through (0..1); how big his held frame is drawn now (under 0: he holds none); how long it was meant to
+    /// take and how long it has run; whether he and the place of his frame were in the picture as it began (after any re-forming), and
+    /// how many times the row was formed again for it.</summary>
+    public float BigHeld => Mathf.Clamp(Boss.PaintingBigHeldSize, _hs, Mathf.Max(_hs, BigSize));
+    public bool BuildOn => _buildOn && !_buildDone;
+    public float BuildProgress => _buildOn ? Mathf.Clamp(_buildT / Mathf.Max(0.05f, _buildLen), 0f, 1f) : 0f;
+    public float RealHeldNow { get { int r = _all.IndexOf(Boss); return r >= 0 && r < _held.Length && _held[r] != null ? _held[r].Held : -1f; } }
+    public float BuildSeconds => _buildLen;
+    public float BuildRan => _buildT;
+    public bool BuildSeen { get; private set; }
+    public int Regroups { get; private set; }
+    public float BigHeldAtThrow { get; private set; } = -1f;            // (how big it had grown beside him as he threw it, of a frame's size)
+    public float BigHungAt { get; private set; } = -1f;                 // (how high over the floor the finale hangs before it drops: over the camera)
+    public float BigCameraUp { get; private set; } = -1f;               // (how high over the floor the camera was as it was cast)
+    private const float BigOverCamera = 4f;                              // (it hangs this far over the camera's own height at the least, metres)
+    /// <summary>How long the build has: the pause before the last round (when it begins there), and that round up to his throw -- the first
+    /// cast's wait, the others' casts, their fall, and his breath.</summary>
+    private float BuildTime(bool fromPause)
+    {
+        int n = 0; foreach (var b in _all) if (InIt(b)) n++;
+        float gap = Mathf.Max(0.2f, Boss.PaintingChainGap), fall = Mathf.Max(0.5f, Pick(Boss.PaintingFallSeconds, Rounds - 1, 1f));
+        return (fromPause ? Mathf.Max(0.4f, Boss.PaintingRoundGap) : 0f) + FirstCast + (n > 1 ? (n - 2) * gap + fall : 0f) + BigPause;
+    }
+    private void BeginBuild(bool fromPause)
+    {
+        if (_buildOn || !BigOn) return;
+        _buildOn = true; _buildT = 0f; _buildLen = Mathf.Max(0.5f, BuildTime(fromPause)); _buildNotes = 0;
+        if (!RealSeen()) Regroup();
+        BuildSeen = RealSeen();
+        if (Debug) GD.Print($"[SMS ultimate] {Name}: the BUILD begins at {Time:F2} s -- the real one's frame grows from {_hs:F2} to {BigHeld:F2} of a frame's size over {_buildLen:F2} s, till he throws it; he is {(BuildSeen ? "in the picture" : "NOT in the picture")}{(Regroups > 0 ? " (the row formed again for it)" : "")}");
+    }
+    /// <summary>Whether the real one, and the place his grown frame will stand at beside him, are in the game's picture now (well inside its
+    /// sides: his frame is to have room).</summary>
+    private bool RealSeen()
+    {
+        var cam = GetViewport()?.GetCamera3D(); int r = _all.IndexOf(Boss);
+        if (cam == null || r < 0 || !Live(Boss)) return true;
+        Vector2 view = GetViewport().GetVisibleRect().Size;
+        float yaw = Boss.UltYaw; int s = _side[r] >= 0 ? 1 : -1;
+        Vector3 facing = new(MathF.Sin(yaw), 0f, MathF.Cos(yaw)), left = Vector3.Up.Cross(facing).Normalized();
+        Vector3 body = Boss.GlobalPosition + Vector3.Up * 1.5f, frame = Boss.GlobalPosition + left * (s * (HoldClear + Short * 0.5f * BigHeld)) + facing * HoldAhead;
+        foreach (var p in new[] { body, frame })
+        {
+            if (cam.IsPositionBehind(p)) return false;
+            Vector2 at = cam.UnprojectPosition(p);
+            if (at.X < view.X * 0.08f || at.X > view.X * 0.92f || at.Y < 0f || at.Y > view.Y * 0.9f) return false;
+        }
+        return true;
+    }
+    /// <summary>The row formed again beyond the far edge as the camera sees it now (the real one in its middle): each of them poofs away and
+    /// in at his new spot, his frame popping out beside him there.</summary>
+    private void Regroup()
+    {
+        RowSpots();
+        for (int i = 0; i < _all.Count; i++)
+        {
+            var b = _all[i]; if (!InIt(b)) continue;
+            b.UltPoofOut();
+            b.UltPlace(_spots[i], _yaw[i]);
+            b.UltPoofIn();
+            if (_held[i] != null) _held[i].Size = 0f;
+        }
+        Regroups++;
+        Snd(Boss, Boss.PaintingAppearSe, Boss.PaintingDb, 0.8f);
+    }
+    /// <summary>The build, every frame from its beginning to his throw: his held frame's size, its picture's glow, its notes.</summary>
+    private void BuildTick(float dt)
+    {
+        _buildT += dt;
+        int r = _all.IndexOf(Boss); var f = r >= 0 && r < _held.Length ? _held[r] : null;
+        if (f == null) return;                                           // (his new frame is not out yet -- a quarter of a second after his last landed)
+        float g = Mathf.Clamp(_buildT / _buildLen, 0f, 1f);
+        f.Held = Mathf.Lerp(_hs, BigHeld, g);
+        f.Canvas?.SetShaderParameter("glow", Boss.PaintingCanvasGlow * (1f + 0.9f * g));
+        while (_buildNotes < 3 && g >= (_buildNotes + 1) * 0.25f) { Snd(Boss, Boss.PaintingAppearSe, Boss.PaintingDb - 4f, 0.8f + 0.15f * _buildNotes); _buildNotes++; }
+    }
     public int FramesHeld => Count(0);
     public int PendingCount => Count(1);
     public int FramesLying => Count(2);
@@ -96,7 +217,7 @@ public partial class SmsUltimatePainting : SmsUltimate
     private static Basis Portrait(Vector3 facing) => new(Vector3.Up, facing, Vector3.Up.Cross(facing).Normalized());
     private static Basis Lying(Vector3 along) => new(along, Vector3.Up, along.Cross(Vector3.Up));
     /// <summary>How high its middle rests, lying on the floor (one lying over another rests on it).</summary>
-    private float RestY(Throw f) => _floorY + Deep * 0.5f + 0.03f + f.Layer * (Deep + 0.18f);
+    private float RestY(Throw f) => _floorY + Deep * f.Big * 0.5f + 0.03f + f.Layer * (Deep + 0.18f);   // (340: the finale's is that much deeper)
     /// <summary>How big a frame is drawn as it pops out (0..1 of the way out: a little over, and back).</summary>
     private static float Pop(float size) => size < 1f ? size * (1f + 0.3f * MathF.Sin(size * MathF.PI)) : 1f;
 
@@ -109,7 +230,7 @@ public partial class SmsUltimatePainting : SmsUltimate
         BuildMesh();
         Chorus(bossClip: false, fakeClips: false);
         foreach (var b in _all) { b.UltGlow(Boss.PaintingGold, 1.6f); b.UltHittable(false); }
-        if (Debug) GD.Print($"[SMS ultimate] {Name}: the PAINTING TRAP -- {n} of him; {Rounds} round(s) of {n} frame(s), each {Long:F1} x {Short:F1} m (a Mario within {HitHalf.X:F1} x {HitHalf.Y:F1} m of its middle is caught), {Boss.PaintingChainGap:F2} s apart, aimed {Boss.PaintingLead:F2} of the way to where he is running; held at {_hs:F2} of its size");
+        if (Debug) GD.Print($"[SMS ultimate] {Name}: the PAINTING TRAP -- {n} of him; {Rounds} round(s) of {n} frame(s), each {Long:F1} x {Short:F1} m (a Mario within {HitHalf.X:F1} x {HitHalf.Y:F1} m of its middle is caught), {Boss.PaintingChainGap:F2} s apart, aimed {Boss.PaintingLead:F2} of the way to where he is running; held at {_hs:F2} of its size{(BigOn ? $"; the last of all is the FINALE, x{BigSize:F1}: {Long * BigSize:F1} x {Short * BigSize:F1} m, hung {BigDropHeight:F0} m up" : "")}");
     }
 
     protected override void Tick(float dt)
@@ -122,6 +243,7 @@ public partial class SmsUltimatePainting : SmsUltimate
             case 2: AfterTick(t); break;
         }
         FaceTick(dt);
+        if (_buildOn && !_buildDone && Stage == 1) BuildTick(dt);       // 340: the real one's frame grows till he throws it
         for (int i = _frames.Count - 1; i >= 0; i--)
         {
             FrameTick(_frames[i], dt);
@@ -158,7 +280,7 @@ public partial class SmsUltimatePainting : SmsUltimate
     private void BringOut(int i)
     {
         var b = _all[i]; if (!InIt(b) || _held[i] != null || _mesh == null) return;
-        var f = new Throw { Id = ++_ids, Slot = i, Who = b };
+        var f = new Throw { Id = ++_ids, Slot = i, Who = b, Held = _hs };
         f.Frame = MakeFrame(out f.Canvas); f.Frame.Name = $"PaintingFrame{f.Id}";
         _held[i] = f; _frames.Add(f);
         Hold(f, 0f);
@@ -174,9 +296,13 @@ public partial class SmsUltimatePainting : SmsUltimate
         Vector3 face = (facing - left * (s * HoldToe)).Normalized(), across = Vector3.Up.Cross(face).Normalized();
         var basis = Portrait(face);
         if (lean > 0.001f) basis = new Basis(across, lean) * basis;                               // (its top toward where it is going)
-        float size = _hs * Pop(f.Size);
-        Vector3 at = b.GlobalPosition + left * (s * (HoldClear + Short * 0.5f * _hs)) + facing * HoldAhead + face * (lean * 2.5f)
-            + Vector3.Up * (HoldLift + 0.14f * MathF.Sin(_fxT * 2.3f + f.Slot * 2.1f) + lean * 2.4f);
+        // (340: its own held size -- the real one's grows before the finale: its near edge stays where it was, clear of him, and it is
+        // lifted half of what it grows by, so that it stands up out from behind the stone's far rim as it gets bigger. And as he chops
+        // a grown one away it swings OUT from him first: he turns to where it is going and chops his whole body that way, and a frame
+        // that size left at his side came within a hand's breadth of his body (run pc_dodge))
+        float held = f.Held > 0.01f ? f.Held : _hs, size = held * Pop(f.Size), swing = held > _hs + 0.05f ? lean * 6f : 0f;
+        Vector3 at = b.GlobalPosition + left * (s * (HoldClear + Short * 0.5f * held + swing)) + facing * HoldAhead + face * (lean * 2.5f)
+            + Vector3.Up * (HoldLift + Long * 0.25f * (held - _hs) + 0.14f * MathF.Sin(_fxT * 2.3f + f.Slot * 2.1f) + lean * 2.4f);
         bool shown = size > 0.01f && b.OpacityShown > 0.05f;
         if (f.Frame.Visible != shown) f.Frame.Visible = shown;
         f.Frame.GlobalTransform = new Transform3D(basis.Scaled(Vector3.One * Mathf.Max(0.01f, size)), at);
@@ -239,6 +365,8 @@ public partial class SmsUltimatePainting : SmsUltimate
         var who = new List<int>();
         for (int i = 0; i < n; i++) who.Add(i);
         for (int i = n - 1; i > 0; i--) { int j = _rng.Next(i + 1); (who[i], who[j]) = (who[j], who[i]); }
+        // 340: with the finale on, the real one hangs in the MIDDLE of the row -- it is he who builds the big frame, and he is to be seen at it
+        if (BigOn) { int real = _all.IndexOf(Boss), isAt = who.IndexOf(real), midK = n / 2; if (isAt >= 0 && isAt != midK) (who[isAt], who[midK]) = (who[midK], who[isAt]); }
         _spots.Clear();
         for (int i = 0; i < n; i++) _spots.Add(Vector3.Zero);
         for (int k = 0; k < n; k++)
@@ -280,16 +408,31 @@ public partial class SmsUltimatePainting : SmsUltimate
         _order.Clear();
         for (int i = 0; i < _all.Count; i++) if (InIt(_all[i]) && _held[i] != null) _order.Add(i);
         for (int i = _order.Count - 1; i > 0; i--) { int j = _rng.Next(i + 1); (_order[i], _order[j]) = (_order[j], _order[i]); }   // (whose turn is when is drawn afresh)
-        if (Debug) GD.Print($"[SMS ultimate] {Name}: round {round + 1} of {Rounds}: {_order.Count} frame(s), {Pick(Boss.PaintingFallSeconds, round, 1f):F2} s from the rectangle to the landing");
+        bool finale = BigOn && round + 1 >= Rounds;
+        if (finale) { int real = _all.IndexOf(Boss); if (_order.Remove(real)) _order.Add(real); }                                   // 340: the finale is the real one's -- he casts last in the last round
+        _bigWaitT = 0f;
+        if (finale && !_buildOn) BeginBuild(fromPause: false);                                                                     // (a single round: the build has that round alone)
+        if (Debug) GD.Print($"[SMS ultimate] {Name}: round {round + 1} of {Rounds}: {_order.Count} frame(s), {Pick(Boss.PaintingFallSeconds, round, 1f):F2} s from the rectangle to the landing{(finale ? $"; its last is the FINALE -- x{BigSize:F1}: {Long * BigSize:F1} x {Short * BigSize:F1} m, {BigFall:F2} s from its rectangle to its landing, cast {BigPause:F2} s after the others are down" : "")}");
     }
     private void RoundTick(float dt)
     {
         _roundT += dt;
         float gap = Mathf.Max(0.2f, Boss.PaintingChainGap);
-        while (_cast < _order.Count && _roundT >= FirstCast + _cast * gap) { Cast(_order[_cast]); _cast++; }
+        while (_cast < _order.Count && _roundT >= FirstCast + _cast * gap)
+        {
+            if (BigNext)
+            {
+                // 340: the FINALE waits -- for the round's other frames to be down (and a trap to have played out), and a breath more
+                if (PendingCount > 0 || _trap != null) { _bigWaitT = 0f; break; }
+                _bigWaitT += dt;
+                if (_bigWaitT < BigPause) break;
+            }
+            Cast(_order[_cast]); _cast++;
+        }
         if (_cast < _order.Count || PendingCount > 0 || _trap != null) { _restT = 0f; return; }   // (330: and a trap plays out before the next round)
         // every frame of the round is down: the next round after the pause (they have new frames out by then) -- or, after the last, once
         // the last frame is gone
+        if (BigOn && !_buildOn && _round + 2 == Rounds) BeginBuild(fromPause: true);   // 340: the round before the last is down -- the real one begins to build the finale's frame
         _restT += dt;
         if (_round + 1 < Rounds) { if (_restT >= Mathf.Max(0.4f, Boss.PaintingRoundGap)) BeginRound(_round + 1); }
         else if (FramesLying == 0) NextStage(2);
@@ -300,33 +443,84 @@ public partial class SmsUltimatePainting : SmsUltimate
     {
         var b = _all[i]; var f = _held[i];
         if (f == null || !InIt(b)) return;
+        bool big = BigNext;                                              // 340: the FINALE -- the last frame of the last round
         _held[i] = null;
         bool last = _round + 1 >= Rounds;
-        float fall = Mathf.Max(0.5f, Pick(Boss.PaintingFallSeconds, _round, 1f));
+        f.Big = big ? BigSize : 1f;
+        float L = Long * f.Big, S = Short * f.Big;                       // (this frame's own length and width)
+        float fall = big ? BigFall : Mathf.Max(0.5f, Pick(Boss.PaintingFallSeconds, _round, 1f));
         Vector3 mp = _mario.GlobalPosition, v = _mario.Velocity; v.Y = 0f;
         float speed = v.Length();
-        Vector3 aim = mp + v * (Mathf.Clamp(Boss.PaintingLead, 0f, 1f) * fall), along = speed > 3f ? v / speed : CameraForwardFlat().Cross(Vector3.Up).Normalized();
+        Vector3 aim = mp + v * (Mathf.Clamp(big ? Boss.PaintingBigLead : Boss.PaintingLead, 0f, 1f) * fall), along = speed > 3f ? v / speed : CameraForwardFlat().Cross(Vector3.Up).Normalized();
         // on the stone: its middle no nearer the edge than half its width
-        Vector3 off = aim - _centre; off.Y = 0f; float most = Mathf.Max(2f, _stoneR - Short * 0.5f);
+        Vector3 off = aim - _centre; off.Y = 0f; float most = Mathf.Max(2f, _stoneR - S * 0.5f);
         if (off.Length() > most) aim = _centre + off.Normalized() * most;
         // clear of the camera: its middle no nearer it than its own half length and six metres more
         var cam = GetViewport()?.GetCamera3D();
         if (cam != null)
         {
-            Vector3 c = aim - cam.GlobalPosition; c.Y = 0f; float least = Long * 0.5f + 6f;
+            Vector3 c = aim - cam.GlobalPosition; c.Y = 0f; float least = L * 0.5f + 6f;
             if (c.Length() < least) { Vector3 away = c.LengthSquared() > 0.01f ? c.Normalized() : CameraForwardFlat(); aim = new Vector3(cam.GlobalPosition.X, 0f, cam.GlobalPosition.Z) + away * least; }
         }
+        if (big)
+        {
+            // (the finale: the stone has the last word -- so big a frame, pushed from the camera, could be sent off it. Its middle is
+            // drawn in until none of its corners hangs more than BigOverhang beyond the stone's edge: what hangs over is over nothing,
+            // and the three hang not far beyond. And of its two ways round it lies the way that has Mario deepest inside it: by the
+            // rim its middle is held well in from him, and the way he runs could leave him outside it -- lengthways out to the rim it
+            // reaches the rim)
+            off = aim - _centre; off.Y = 0f;
+            if (off.Length() > most) aim = _centre + off.Normalized() * most;
+            Vector2 half = HalfOf(f);
+            Vector3 Fit(Vector3 a, Vector3 al)
+            {
+                Vector3 ax = al * (L * 0.5f), ac = al.Cross(Vector3.Up).Normalized() * (S * 0.5f);
+                for (int k = 0; k < 6; k++)
+                {
+                    float far = MathF.Max(MathF.Max(Flat(a + ax + ac, _centre), Flat(a + ax - ac, _centre)), MathF.Max(Flat(a - ax + ac, _centre), Flat(a - ax - ac, _centre)));
+                    float over = far - (_stoneR + BigOverhang);
+                    Vector3 o = a - _centre; o.Y = 0f; float r = o.Length();
+                    if (over <= 0.01f || r < 0.05f) break;
+                    a = _centre + o / r * Mathf.Max(0f, r - over);
+                }
+                return a;
+            }
+            float Deepest(Vector3 a, Vector3 al)
+            {
+                Vector3 m = mp - a; m.Y = 0f; Vector3 ac = al.Cross(Vector3.Up).Normalized();
+                return MathF.Min(half.X - MathF.Abs(m.Dot(al)), half.Y - MathF.Abs(m.Dot(ac)));
+            }
+            Vector3 other = along.Cross(Vector3.Up).Normalized(), aimA = Fit(aim, along), aimB = Fit(aim, other);
+            if (Deepest(aimB, other) > Deepest(aimA, along) + 0.5f) { along = other; aim = aimB; } else aim = aimA;
+        }
         aim.Y = _floorY;
-        // (one that will lie over another -- still in the air or lying -- rests on it)
+        // (one that will lie over another -- still in the air or lying -- rests on it; 340: one that will be gone by the time this lands is
+        // not there to rest on -- the finale comes when the round's others are down, and lands when they are gone)
         int layer = 0;
-        foreach (var o in _frames) if (o != f && (o.State == 1 || o.State == 2) && Flat(o.Centre, aim) < Long) layer = Math.Max(layer, o.Layer + 1);
+        foreach (var o in _frames)
+        {
+            if (o == f || (o.State != 1 && o.State != 2)) continue;
+            float lies = Mathf.Max(0.2f, Boss.PaintingStaySeconds) + (o.Caught ? 0.25f : 0f) + (o.Big > 1.01f ? BigStayMore : 0f) + 0.22f;
+            float goneIn = o.State == 2 ? lies - o.T : o.Fall - o.T + lies;
+            if (goneIn > fall && Flat(o.Centre, aim) < (L + Long * o.Big) * 0.5f) layer = Math.Max(layer, o.Layer + 1);
+        }
         f.State = 1; f.T = 0f; f.Fall = fall; f.Centre = aim; f.Along = along; f.Layer = layer; f.Released = false;
-        f.Mark = SmsFloorMark.Rect(FxParent, aim, Short, Long, MathF.Atan2(along.X, along.Z), Boss.PaintingMarkColor, "PaintingMark");
-        f.Mark.Param("fill", 0.1f); f.Mark.Param("edge", 1f); f.Mark.Param("edge_m", 0.45f);
-        f.Mark.Param("frame_m", Bar);                                    // (326: the rectangle is drawn as the frame's own outline -- its bars, its corner blocks)
+        f.Mark = SmsFloorMark.Rect(FxParent, aim, S, L, MathF.Atan2(along.X, along.Z), Boss.PaintingMarkColor, "PaintingMark");
+        f.Mark.Param("fill", 0.1f); f.Mark.Param("edge", 1f); f.Mark.Param("edge_m", big ? 0.8f : 0.45f);
+        f.Mark.Param("frame_m", Bar * f.Big);                            // (326: the rectangle is drawn as the frame's own outline -- its bars, its corner blocks)
+        if (big)
+        {
+            BigCasts++; BigId = f.Id; BigWaited = _bigWaitT; BigWho = b.Name; _buildDone = true; BigHeldAtThrow = f.Held;
+            // It hangs OVER THE CAMERA: a slab that size between the lens and the floor hides Mario and its own rectangle -- by the far
+            // rim it reaches back to under the camera, and hung at 16 m it filled the whole picture for half a second (pictures pp2).
+            // Over the camera's height it is out of the picture's top while it flies in and hangs, and comes down into it.
+            BigCameraUp = cam != null ? cam.GlobalPosition.Y - _floorY : 0f;
+            BigHungAt = MathF.Max(BigDropHeight, BigCameraUp + BigOverCamera);
+            f.HangY = _floorY + BigHungAt;
+        }
         if (!b.UltStretch(Clip, last ? "last" : "up", last ? "" : "back", last ? LastCastSeconds : CastSeconds)) b.UltClip(WaitClip);
         if (last) _toWait[i] = Time + LastCastSeconds;
-        if (Debug) GD.Print($"[SMS ultimate] {Name}: {b.Name} CASTS frame {f.Id} at {Time:F2} s -- its rectangle {Flat(aim, mp):F1} m from Mario (he runs {speed:F1} m/s), lands in {fall:F2} s{(layer > 0 ? $", over {layer} other(s)" : "")}; it has {Flat(aim, b.GlobalPosition):F0} m to fly");
+        if (Debug) GD.Print($"[SMS ultimate] {Name}: {b.Name} CASTS frame {f.Id} at {Time:F2} s{(big ? $" -- the FINALE, {L:F1} x {S:F1} m, {_bigWaitT:F2} s after the round's others were down" : "")} -- its rectangle {Flat(aim, mp):F1} m from Mario (he runs {speed:F1} m/s), lands in {fall:F2} s{(layer > 0 ? $", over {layer} other(s)" : "")}; it has {Flat(aim, b.GlobalPosition):F0} m to fly");
     }
     private void FrameTick(Throw f, float dt)
     {
@@ -344,8 +538,9 @@ public partial class SmsUltimatePainting : SmsUltimate
     /// hang there, lifting; and the drop.</summary>
     private void CastTick(Throw f)
     {
-        float fall = f.Fall, slam = Mathf.Clamp(Boss.PaintingSlamSeconds, 0.08f, fall * 0.4f), hang = Mathf.Min(0.14f, fall * 0.15f), tOver = fall - slam - hang;
-        Vector3 over = new(f.Centre.X, _floorY + Mathf.Max(4f, Boss.PaintingDropHeight), f.Centre.Z);
+        bool big = f.Big > 1.01f;                                        // (340, the finale: it hangs higher -- over the camera -- and a little longer, and its drop is twice as long)
+        float fall = f.Fall, slam = Mathf.Clamp(Boss.PaintingSlamSeconds * (big ? 2f : 1f), 0.08f, fall * 0.4f), hang = big ? Mathf.Min(BigHang, fall * 0.2f) : Mathf.Min(0.14f, fall * 0.15f), tOver = fall - slam - hang;
+        Vector3 over = new(f.Centre.X, big ? f.HangY : _floorY + Mathf.Max(4f, Boss.PaintingDropHeight), f.Centre.Z);
         // the rectangle: up at once, brighter and its beat quicker as the frame comes
         if (f.Mark != null && IsInstanceValid(f.Mark) && !f.Mark.Fading)
         {
@@ -361,16 +556,19 @@ public partial class SmsUltimatePainting : SmsUltimate
             Quaternion a = Lying(f.Along).GetRotationQuaternion(), b = Lying(-f.Along).GetRotationQuaternion();
             if (MathF.Abs(f.FromQ.Dot(b)) > MathF.Abs(f.FromQ.Dot(a))) { f.Along = -f.Along; a = b; }
             f.ToQ = a;
-            Snd(f.Who, Boss.PaintingThrowSe, Boss.PaintingDb, 1f + 0.05f * _round);
+            Snd(f.Who, Boss.PaintingThrowSe, Boss.PaintingDb + (big ? 3f : 0f), big ? 0.75f : 1f + 0.05f * _round);
         }
-        Vector3 at; Quaternion q = f.ToQ; float size = 1f;
+        Vector3 at; Quaternion q = f.ToQ; float size = f.Big;
         if (f.T < tOver)
         {
             float u = Ease(f.T, Release, tOver);
-            Vector3 way = over - f.From, lift = f.From + way * 0.35f + Vector3.Up * 8f, p0 = f.From.Lerp(lift, u), p1 = lift.Lerp(over, u);
+            // (the finale climbs EARLY -- its way's turning point is higher than where it will hang: it is over the camera's height while
+            // it is still far off, and leaves the picture by its top)
+            Vector3 way = over - f.From, lift = f.From + way * 0.35f + Vector3.Up * (big ? MathF.Max(8f, over.Y - f.From.Y + 6f - way.Y * 0.35f) : 8f), p0 = f.From.Lerp(lift, u), p1 = lift.Lerp(over, u);
             at = p0.Lerp(p1, u);
             q = f.FromQ.Slerp(f.ToQ, Mathf.Clamp(u * 1.15f, 0f, 1f));
-            size = Mathf.Lerp(_hs, 1f, u);
+            // (it grows from the size he held it at to its own as it flies: the finale's a long way, and only once it is up and away from him)
+            size = Mathf.Lerp(f.Held > 0.01f ? f.Held : _hs, f.Big, big ? Ease(u, 0.25f, 1f) : u);
         }
         else if (f.T < fall - slam) at = over + Vector3.Up * (0.6f * MathF.Sin(Mathf.Clamp((f.T - tOver) / Mathf.Max(0.01f, hang), 0f, 1f) * MathF.PI * 0.5f));
         else if (f.T < fall) { at = over; at.Y = Mathf.Lerp(over.Y + 0.6f, RestY(f), MathF.Pow((f.T - (fall - slam)) / slam, 2.4f)); }
@@ -384,12 +582,13 @@ public partial class SmsUltimatePainting : SmsUltimate
     /// four sides.</summary>
     private void Land(Throw f)
     {
+        bool big = f.Big > 1.01f; float L = Long * f.Big, S = Short * f.Big;
         f.State = 2; f.T = 0f; f.Size = 1f; Slams++;
         f.Frame.Visible = true;
-        f.Frame.GlobalTransform = new Transform3D(Lying(f.Along), new Vector3(f.Centre.X, RestY(f), f.Centre.Z));
+        f.Frame.GlobalTransform = new Transform3D(Lying(f.Along).Scaled(Vector3.One * f.Big), new Vector3(f.Centre.X, RestY(f), f.Centre.Z));
         Vector3 m = _mario.GlobalPosition - f.Centre; float my = _mario.GlobalPosition.Y - _floorY; m.Y = 0f;
         float along = m.Dot(f.Along), across = m.Dot(f.Along.Cross(Vector3.Up));
-        Vector2 half = HitHalf;
+        Vector2 half = HalfOf(f);
         bool inside = MathF.Abs(along) <= half.X && MathF.Abs(across) <= half.Y && my < 6f;
         if (inside && !_roundCaught && Boss.PaintingTrap && _trap == null && BeginTrap(f))
         {
@@ -405,16 +604,17 @@ public partial class SmsUltimatePainting : SmsUltimate
                 if (!string.IsNullOrEmpty(Boss.PaintingCaughtSe)) SmsActorSound.Attach(_mario)?.Play(Boss.PaintingCaughtSe);
             }
         }
-        LastLandId = f.Id; LastLandCaught = f.Caught; LastLandMario = new Vector2(MathF.Abs(along), MathF.Abs(across));
-        Snd(f.Who, Boss.PaintingSlamSe, Boss.PaintingDb, 0.95f + 0.06f * (Slams % 3));
-        float shake = Mathf.Clamp(Boss.PaintingShake, 0f, 1f) * (f.Caught ? 1.5f : 1f);
+        LastLandId = f.Id; LastLandCaught = f.Caught; LastLandMario = new Vector2(MathF.Abs(along), MathF.Abs(across)); LastLandHalf = half;
+        // (340: the finale lands deeper, louder and harder)
+        Snd(f.Who, Boss.PaintingSlamSe, Boss.PaintingDb + (big ? 4f : 0f), big ? 0.62f : 0.95f + 0.06f * (Slams % 3));
+        float shake = Mathf.Clamp(Boss.PaintingShake, 0f, 1f) * (f.Caught ? 1.5f : 1f) * (big ? 2.5f : 1f);
         if (shake > 0.01f) SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, shake);
         // the rectangle's light bursts out from under the frame, the same all round, and is gone
         if (f.Mark != null && IsInstanceValid(f.Mark) && !f.Mark.Fading)
         {
-            var mark = f.Mark; const float seconds = 0.36f;
-            mark.Param("fill", 0.34f); mark.Param("edge_m", 0.7f); mark.Alpha(1.25f); mark.Pulse(0f); mark.FadeOut(seconds);
-            var to = new Vector3((Short + 2f * Burst) / Short, 1f, (Long + 2f * Burst) / Long);
+            var mark = f.Mark; const float seconds = 0.36f; float burst = Burst * (big ? 2f : 1f);
+            mark.Param("fill", 0.34f); mark.Param("edge_m", big ? 1.2f : 0.7f); mark.Alpha(1.25f); mark.Pulse(0f); mark.FadeOut(seconds);
+            var to = new Vector3((S + 2f * burst) / S, 1f, (L + 2f * burst) / L);
             mark.CreateTween().TweenProperty(mark, "scale", to, seconds).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quad);
         }
         f.Mark = null;
@@ -429,24 +629,32 @@ public partial class SmsUltimatePainting : SmsUltimate
         if (puffs <= 0 || parent == null) return;
         Vector3 along = f.Along, across = f.Along.Cross(Vector3.Up), c = new(f.Centre.X, _floorY, f.Centre.Z);
         var dust = new Color(0.8f, 0.74f, 0.68f, 0.55f);
+        bool big = f.Big > 1.01f; float L = Long * f.Big, S = Short * f.Big;
         void Spot(Vector3 at, Vector3 outward)
         {
             if (Flat(at, _centre) > _stoneR - 0.6f) return;
-            var fx = SmsSmashFx.Smoke(parent, at, 1.8f, puffs, dust);
+            var fx = SmsSmashFx.Smoke(parent, at, big ? 2.8f : 1.8f, puffs, dust);
             if (fx.ProcessMaterial is ParticleProcessMaterial pm) { pm.Direction = outward; pm.Spread = 62f; }   // (thrown OUT from under it, not back in under it)
         }
         for (int s = -1; s <= 1; s += 2)
         {
-            Spot(c + across * (s * (Short * 0.5f + 0.5f)) + along * (Long * 0.26f), across * s);
-            Spot(c + across * (s * (Short * 0.5f + 0.5f)) - along * (Long * 0.26f), across * s);
-            Spot(c + along * (s * (Long * 0.5f + 0.5f)), along * s);
+            if (big)
+            {
+                // (340, the finale: five spots along each long side and three along each short)
+                for (int k = -2; k <= 2; k++) Spot(c + across * (s * (S * 0.5f + 0.8f)) + along * (L * 0.2f * k), across * s);
+                for (int k = -1; k <= 1; k++) Spot(c + along * (s * (L * 0.5f + 0.8f)) + across * (S * 0.3f * k), along * s);
+                continue;
+            }
+            Spot(c + across * (s * (S * 0.5f + 0.5f)) + along * (L * 0.26f), across * s);
+            Spot(c + across * (s * (S * 0.5f + 0.5f)) - along * (L * 0.26f), across * s);
+            Spot(c + along * (s * (L * 0.5f + 0.5f)), along * s);
         }
     }
     /// <summary>A frame lying where it landed: one small bounce as it settles, the picture's flash dying away; then it shrinks away and is
     /// gone. Its King Boo brings out a new one for the next round a quarter of a second after it lands.</summary>
     private void LyingTick(Throw f, float dt)
     {
-        float stay = Mathf.Max(0.2f, Boss.PaintingStaySeconds) + (f.Caught ? 0.25f : 0f);
+        float stay = Mathf.Max(0.2f, Boss.PaintingStaySeconds) + (f.Caught ? 0.25f : 0f) + (f.Big > 1.01f ? BigStayMore : 0f);   // (340: the finale lies a little longer -- its size is to be seen)
         const float gone = 0.22f;
         if (!f.Renewed && f.T >= 0.25f && _trap == null) { f.Renewed = true; if (_round + 1 < Rounds && Stage == 1) BringOut(f.Slot); }   // (330: none while a trap plays: see EndTrap)
         if (f.Flash > 0f) { f.Flash = Mathf.MoveToward(f.Flash, 0f, dt / 0.5f); f.Canvas?.SetShaderParameter("flash", f.Flash); }
@@ -454,7 +662,7 @@ public partial class SmsUltimatePainting : SmsUltimate
         float k = f.T <= stay ? 1f : 1f - Ease(f.T, stay, stay + gone);
         if (f.T > stay && !f.GoneSaid) { f.GoneSaid = true; Snd(f.Who, Boss.PaintingGoneSe, Boss.PaintingDb - 3f, 1.1f); }
         if (f.T >= stay + gone) { f.Frame.QueueFree(); f.Frame = null; f.State = 3; return; }
-        f.Frame.GlobalTransform = new Transform3D(Lying(f.Along).Scaled(Vector3.One * Mathf.Max(0.01f, k)), new Vector3(f.Centre.X, RestY(f) + bounce + (1f - k) * 0.8f, f.Centre.Z));
+        f.Frame.GlobalTransform = new Transform3D(Lying(f.Along).Scaled(Vector3.One * Mathf.Max(0.01f, k * f.Big)), new Vector3(f.Centre.X, RestY(f) + bounce + (1f - k) * 0.8f, f.Centre.Z));
     }
 
     // ---- 330: THE TRAP -- Mario stuck in the picture, the laugh, the throw, the shatter, and then the hurt ----
@@ -475,7 +683,7 @@ public partial class SmsUltimatePainting : SmsUltimate
     /// <summary>A sound of the painting: heard all over the arena (PaintingSoundWide) or from the King Boo, as before.</summary>
     private void Snd(SmsKingBooRematch who, string se, float db, float pitch) { if (Boss.PaintingSoundWide) SoundWide(se, db, pitch); else if (Live(who)) who.UltSound(se, db, pitch); }
     /// <summary>Where a frame stands while it holds him: over where it landed, on end, its face to the camera, its bottom edge this high up.</summary>
-    private Vector3 TrapAt(Throw f, float up) => new(f.Centre.X, _floorY + Long * TrapSize * 0.5f + up, f.Centre.Z);
+    private Vector3 TrapAt(Throw f, float up) => new(f.TrapXZ.X, _floorY + Long * TrapSize * 0.5f + up, f.TrapXZ.Z);
     /// <summary>The frame has landed on Mario: he is held still in it (refused -- false -- if he cannot be: hurt, invincible, down).</summary>
     private bool BeginTrap(Throw f)
     {
@@ -484,8 +692,17 @@ public partial class SmsUltimatePainting : SmsUltimate
         if (!m.SmsFreezeFor(total)) return false;
         var tint = Boss.PaintingCanvasColor.Lightened(0.35f); m.SmsFrostFogTint = tint;
         _trap = f; _trapPart = 1; f.State = 4; f.T = 0f; Traps++;
+        // (where it stands while it holds him: over its own middle -- the finale's over where HE stood, kept in from the stone's edge: its
+        // middle may be a dozen metres from him, and it draws in to its trap's size round him as it rises)
+        Vector3 stand = f.Centre;
+        if (f.Big > 1.01f)
+        {
+            stand = m.GlobalPosition; Vector3 o = stand - _centre; o.Y = 0f; float lim = Mathf.Max(2f, _stoneR - 4f);
+            if (o.Length() > lim) stand = _centre + o.Normalized() * lim;
+        }
+        f.TrapXZ = new Vector3(stand.X, 0f, stand.Z);
         var cam = GetViewport()?.GetCamera3D();
-        Vector3 face = cam != null ? cam.GlobalPosition - f.Centre : -CameraForwardFlat(); _trapCamUp = face.Y; face.Y = 0f;
+        Vector3 face = cam != null ? cam.GlobalPosition - new Vector3(stand.X, f.Centre.Y, stand.Z) : -CameraForwardFlat(); _trapCamUp = face.Y; face.Y = 0f;
         _trapFace = face.LengthSquared() > 0.01f ? face.Normalized() : Vector3.Back;
         _trapCamUp = face.LengthSquared() > 0.01f ? Mathf.Clamp(MathF.Atan2(_trapCamUp, face.Length()), 0f, 1.0f) : 0f;   // (how steeply the camera looks down on it: it leans back that much, its face to the lens)
         _trapFromQ = Lying(f.Along).GetRotationQuaternion(); _trapFromY = RestY(f); _trapMarioFrom = m.GlobalPosition;
@@ -502,8 +719,8 @@ public partial class SmsUltimatePainting : SmsUltimate
         if (f.T < rise)
         {
             float u = Ease(f.T, 0f, rise);
-            Vector3 hi = TrapAt(f, 2f); at = new Vector3(hi.X, Mathf.Lerp(_trapFromY, hi.Y, u) + 1.2f * MathF.Sin(u * MathF.PI), hi.Z);
-            q = _trapFromQ.Slerp(toQ, u); s = Mathf.Lerp(1f, size, u);
+            Vector3 hi = TrapAt(f, 2f); at = new Vector3(Mathf.Lerp(f.Centre.X, hi.X, u), Mathf.Lerp(_trapFromY, hi.Y, u) + 1.2f * MathF.Sin(u * MathF.PI), Mathf.Lerp(f.Centre.Z, hi.Z, u));
+            q = _trapFromQ.Slerp(toQ, u); s = Mathf.Lerp(f.Big, size, u);                         // (340: from its own size -- the finale's draws in a long way -- and from its own middle to where it stands)
         }
         else if (f.T < rise + hold)
         {
