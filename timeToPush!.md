@@ -2825,3 +2825,10 @@ SMS 340 (same branch; 2026-12-16, pushed by Kiro): the Painting Trap -- a third 
   PaintingBigDropHeight 16.
   Commits: `SMS 340` (SmsUltimatePainting.cs, SmsKingBooRematch.cs) and its log commit with this file.
   To try: PRESS BUILD. On King Boo tick UltimateTest and set UltimateKind to Painting.
+
+SMS 340b (same branch; 2026-12-16, pushed by Kiro): the big frame never comes down through the camera.
+  Why: if Mario ran out of the big rectangle's far side the camera followed him in and the frame fell through the lens (a tenth of a second
+  of all gold, then all canvas). Changed: it hangs aside of the camera, dives past it and slides back in over its rectangle; it lands where
+  it always did. The three that form again for the build now come in out of nothing instead of popping in whole. No new knobs.
+  Commits: `SMS 340b` (SmsUltimatePainting.cs, SmsKingBooRematch.cs comment) and its log commit with this file.
+  To try: PRESS BUILD. On King Boo tick UltimateTest and set UltimateKind to Painting; run away from the camera inside the big rectangle.
