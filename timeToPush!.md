@@ -2804,3 +2804,11 @@ SMS 339 (same branch; 2026-12-16, pushed by Kiro): the ending again. Jaysonn: "t
   LastSwell / LastSwell* / LastBurst*. Gone: FinalBlowFreeze, FinalBlowSlowSeconds, FinalBlowTimeScale.
   Commits: `SMS 339` (SmsKingBooRematch.cs) and its log commit with this file.
   To try: PRESS BUILD. Beat him (or tick UltimateTest and hit him three times).
+
+SMS 339b (same branch; 2026-12-16, pushed by Kiro): the fakes stay longer. Jaysonn: "i feel like the other boos disappear too fast"
+  Why: 339 popped them inside his tumble, 0.75 and 1.35 s after the last hit: straight after the freeze-frame, while the eye is on him.
+  Changed: they stay in their panic through his tumble and pop in his spiral, 2.0 and 2.95 s after the hit: a pop, a pop, then his own
+  burst (3.94 s), about a second apart. The ending is no longer for it (the Shine still comes 8.8 s after the hit).
+  Knobs (King Boo, "The end, second go (339)"): LastPopFirst 1.75 (was 0.5), LastPopGap 0.95 (was 0.6). The pop itself: CopyPopSwell.
+  Commits: `SMS 339b` (SmsKingBooRematch.cs) and its log commit with this file.
+  To try: PRESS BUILD. Beat him (or tick UltimateTest and hit him three times).
