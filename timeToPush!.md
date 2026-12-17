@@ -2832,3 +2832,13 @@ SMS 340b (same branch; 2026-12-16, pushed by Kiro): the big frame never comes do
   it always did. The three that form again for the build now come in out of nothing instead of popping in whole. No new knobs.
   Commits: `SMS 340b` (SmsUltimatePainting.cs, SmsKingBooRematch.cs comment) and its log commit with this file.
   To try: PRESS BUILD. On King Boo tick UltimateTest and set UltimateKind to Painting; run away from the camera inside the big rectangle.
+
+SMS 342 (same branch; 2026-12-16, pushed by Kiro): a lava ball landing plays FireStart.
+  Jaysonn: "lets replace the fire ball landing sound with FireStart.wav thats in the ref folder under fireSounds".
+  Changed: a lava ball coming down on the floor plays FireStart (the pop's sound; the same file as Ref/fireSounds/FireStart.wav) where it
+  played the game's BOUND. Its first landing is at the pop's level, its second small hop 6 dB under; the three balls of a pop land together
+  and play one: five in a volley. The bounce off the arena's wall still plays the old sound.
+  Knob (King Boo, with his Fireball knobs): FireballLandSeDb 0 (0 = as loud as the pop; under 0 = quieter).
+  (341, four additions to the tongue attack, was withdrawn before it was committed.)
+  Commits: `SMS 342` (SmsFireballs.cs, SmsKingBooRematch.cs) and its log commit with this file.
+  To try: PRESS BUILD. Any fight: his fireballs.
