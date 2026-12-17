@@ -2812,3 +2812,16 @@ SMS 339b (same branch; 2026-12-16, pushed by Kiro): the fakes stay longer. Jayso
   Knobs (King Boo, "The end, second go (339)"): LastPopFirst 1.75 (was 0.5), LastPopGap 0.95 (was 0.6). The pop itself: CopyPopSwell.
   Commits: `SMS 339b` (SmsKingBooRematch.cs) and its log commit with this file.
   To try: PRESS BUILD. Beat him (or tick UltimateTest and hit him three times).
+
+SMS 340 (same branch; 2026-12-16, pushed by Kiro): the Painting Trap -- a third round, a very big last frame, the real one grows it.
+  Jaysonn: "the frame attack needs one more cycle to it and having the last frame being very big" and "when the 3rd cycle starts the
+  real king boo is in the background making it bigger slowly untill he thorws it."
+  Changed: (1) Three rounds (2): the third lands 0.9 s after its rectangle lights. (2) The last frame of all is the real one's and is
+  25 x 17.5 m: it waits until the round's others are down, its rectangle lights round Mario, and it lands 1.5 s later. It flies up out
+  of the top of the picture and drops in (hung lower it hid Mario). (3) From the moment round 2 is down the real one, in the middle of
+  the row, grows the frame beside him to twice its size until he throws it. Dodged, the attack runs 13.8 s (9.0).
+  Knobs (King Boo, "The ULTIMATE (322): the PAINTING TRAP"): PaintingRounds 3, PaintingFallSeconds {1.1, 1.0, 0.9}, PaintingBigSize 2.5
+  (1 = no big frame), PaintingBigFallSeconds 1.5, PaintingBigPause 0.4, PaintingBigLead 0.3, PaintingBigHeldSize 1.4,
+  PaintingBigDropHeight 16.
+  Commits: `SMS 340` (SmsUltimatePainting.cs, SmsKingBooRematch.cs) and its log commit with this file.
+  To try: PRESS BUILD. On King Boo tick UltimateTest and set UltimateKind to Painting.
