@@ -320,12 +320,15 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>THE MUSIC CUT (MusicCutOnLastHit; off = it fades as his down begins, as it did): the boss music stops dead on the last hit.</summary>
     [Export] public bool MusicCutOnLastHit = true;
     /// <summary>THE QUICKER FALL. The last hit's tumble is CUT to his down LastHurtSeconds after the hit (the clip's own 2.9 s ends with him
-    /// back up and bobbing, as after every other hit; 0 = the whole of it, as it was). The fakes pop INSIDE it: the first begins to swell
-    /// LastPopFirst seconds after the hit, the next LastPopGap after (LastPopFirst under 0 = counted from his down by CopyPopFirst and
-    /// CopyPopGap, as they were). His down's spiral plays LastDownSpeed x as fast (1 = as it was).</summary>
+    /// back up and bobbing, as after every other hit; 0 = the whole of it, as it was). The fakes' pops are counted from the HIT: the first
+    /// begins to swell LastPopFirst seconds after it, the next LastPopGap after that (LastPopFirst under 0 = counted from his down by
+    /// CopyPopFirst and CopyPopGap, as they were). 339 popped them inside his tumble (0.5 / 0.6: gone 0.75 and 1.35 s after the hit, while
+    /// the eye is still on him) -- Jaysonn: "i feel like the other boos disappear too fast". 339b: they stay in their panic through his
+    /// tumble and pop in his SPIRAL, 2.0 and 2.95 s after the hit -- a pop, a pop, then his own burst (3.94 s), about a second apart; both
+    /// are gone before his swell begins (3.34 s). His down's spiral plays LastDownSpeed x as fast (1 = as it was).</summary>
     [Export(PropertyHint.Range, "0,3,0.05")] public float LastHurtSeconds = 1.2f;
-    [Export(PropertyHint.Range, "-1,3,0.05")] public float LastPopFirst = 0.5f;
-    [Export(PropertyHint.Range, "0.1,3,0.05")] public float LastPopGap = 0.6f;
+    [Export(PropertyHint.Range, "-1,6,0.05")] public float LastPopFirst = 1.75f;
+    [Export(PropertyHint.Range, "0.1,3,0.05")] public float LastPopGap = 0.95f;
     [Export(PropertyHint.Range, "0.5,2.5,0.05")] public float LastDownSpeed = 1.35f;
     /// <summary>HIS SWELL (LastSwell; off = the down clip to its end: he shrinks to a third and bursts small, as he did). The down clip
     /// shrinks him to under half through its spiral, blows him back up in its last frames and drops him to a third. With this the clip's
@@ -3713,7 +3716,7 @@ public partial class SmsKingBooRematch : Node3D
             // (each a shade off the other's pitch, as their laughs are in the split's chorus)
             if (!c.BeginPanic(1f + (k % 2 == 0 ? 1f : -1f) * SplitLaughSpread * (1 + k / 2))) continue;
             CopiesPanicked++;
-            if (LastPopFirst >= 0f) c.PopIn(Mathf.Max(0.05f, LastPopFirst) + k * Mathf.Max(0.1f, LastPopGap));                             // 339: they pop INSIDE his tumble, counted from the hit (its freeze-frame is no time of theirs)
+            if (LastPopFirst >= 0f) c.PopIn(Mathf.Max(0.05f, LastPopFirst) + k * Mathf.Max(0.1f, LastPopGap));                             // 339: told at the hit when to pop, counted from it (its freeze-frame is no time of theirs; 339b: through his tumble and into his spiral)
             k++;
         }
     }
