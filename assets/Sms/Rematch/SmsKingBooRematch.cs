@@ -646,6 +646,10 @@ public partial class SmsKingBooRematch : Node3D
     /// <summary>How many lava balls a Fireballs move pops in all.</summary>
     public int FireballCount => FireballPops * FireballPerPop;
     [Export] public bool FireballDiesOnHit = true;
+    /// <summary>342 (Jaysonn: "lets replace the fire ball landing sound with FireStart.wav"): a lava ball coming down on the floor plays FireStart, the
+    /// pop's sound (SmsFireballs.LandSe). FireballLandSeDb: how loud, in dB over the pop's own level (0 = as loud as the pop: -14 dB on the file;
+    /// under 0 = quieter). A ball's second, smaller hop is 6 dB under this.</summary>
+    [Export(PropertyHint.Range, "-30,12,0.5")] public float FireballLandSeDb = 0f;
     [ExportGroup("The fight (200): the Bomb Boo VOLLEY")]
     /// <summary>200 (Jaysonn: "one more attack involving boos somehow"): the volley runs at all and its weight among the attacks; the crown's colour for it (the
     /// Bomb Boo's eye yellow); the tell before the first Boo; how long he watches after the last leaves before the wait; the clip (the casino spit, held at
@@ -4383,7 +4387,7 @@ public partial class SmsKingBooRematch : Node3D
             {
                 var m = M();
                 if (m == null) { EndFireballs(); return; }
-                var f = new SmsFireballs { Name = $"Fireballs{FireballVolleys}", DebugPrint = DebugPrint, Pops = FireballPops, PerPop = FireballPerPop, PopSeconds = FireballPopSeconds / ThrowSpeedScale, LobHeight = FireballLobHeight, Scatter = FireballScatter, AimedWithin = FireballAimedWithin, RollSpeed = FireballRollSpeed * ThrowSpeedScale, Size = FireballSize, LifeSeconds = FireballSeconds, HitHeight = FireballHitHeight, DiesOnHit = FireballDiesOnHit };
+                var f = new SmsFireballs { Name = $"Fireballs{FireballVolleys}", DebugPrint = DebugPrint, Pops = FireballPops, PerPop = FireballPerPop, PopSeconds = FireballPopSeconds / ThrowSpeedScale, LobHeight = FireballLobHeight, Scatter = FireballScatter, AimedWithin = FireballAimedWithin, RollSpeed = FireballRollSpeed * ThrowSpeedScale, Size = FireballSize, LifeSeconds = FireballSeconds, HitHeight = FireballHitHeight, DiesOnHit = FireballDiesOnHit, LandSeDb = FireballLandSeDb };
                 (GetTree().CurrentScene ?? GetParent()).AddChild(f);
                 float fy = FloorUnder(m.GlobalPosition); if (float.IsNaN(fy)) fy = m.GlobalPosition.Y;
                 Vector3 d = m.GlobalPosition - GlobalPosition; float yawTo = d.LengthSquared() > 1e-4f ? MathF.Atan2(d.X, d.Z) : _yaw;
