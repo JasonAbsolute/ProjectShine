@@ -2842,3 +2842,14 @@ SMS 342 (same branch; 2026-12-16, pushed by Kiro): a lava ball landing plays Fir
   (341, four additions to the tongue attack, was withdrawn before it was committed.)
   Commits: `SMS 342` (SmsFireballs.cs, SmsKingBooRematch.cs) and its log commit with this file.
   To try: PRESS BUILD. Any fight: his fireballs.
+
+SMS 343 (same branch; 2026-12-17, pushed by Kiro): King Boo's Level Select poster has a new level picture.
+  Jaysonn: "lets redo the art on the wanted poster. i like the drawing bit we made but we need the level image preveiw to look vetter";
+  of the three shown: "lets use pop=out that ones look clean however lets move it up a bit so it more centered on the poster".
+  Changed: the picture on King Boo's poster is the lit casino -- him out over his slot machine on the gold dais, the starry sky -- as a
+  pop-out sticker (a card with the Player Select heads' outline and shadow, his head and crown over its top edge). It sits 7 poster pixels
+  higher than the scene puts a picture (12 px on his window), even between the name and the panel's bottom edge.
+  The Boo stamp and the name are untouched; the other posters and the Player Select do not move.
+  Knob (assets/levels/KingBooEntry.tres, in the inspector): Art Offset (0, -7) -- x right, y down, poster pixels; (0, 0) = the scene's place.
+  Commits: `SMS 343` (art_king_boo.png, CharacterEntry.cs, LevelEntry.cs, CharacterPoster.cs, KingBooEntry.tres) and its log commit with this file.
+  To try: PRESS BUILD. Start the game and pick a player: the Level Select shows King Boo's poster.
