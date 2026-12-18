@@ -10,6 +10,7 @@ script = ExtResource("1_script")
 DisplayName = "King Boo"
 ScenePath = "res://assets/Sms/Enemy/BossTelesa/KingBooFightLights.tscn"
 Art = ExtResource("2_art")
+ArtOffset = Vector2(0, -7)
 NameArt = ExtResource("3_name")
 StrokeArt = ExtResource("4_stroke")
 PaintColor = Color(0.05, 0.045, 0.06, 1)

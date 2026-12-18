@@ -17,6 +17,11 @@ public partial class LevelEntry : Resource
     /// <summary>The level's picture, dropped into the poster's photo panel (where a character's head goes).</summary>
     [Export] public Texture2D Art;
 
+    /// <summary>343: nudges the picture from where the poster scene puts it, in the poster's own pixels (x right, y down; the poster is 220 x 320,
+    /// one of its pixels is 1.7 on a 1930-wide window). (0, 0) = the scene's placement. King Boo's picture is a pop-out sticker -- its card is
+    /// shorter than a square picture, his head standing over its top edge -- so at the scene's place it hung low in the panel: his sits 7 up.</summary>
+    [Export] public Vector2 ArtOffset = Vector2.Zero;
+
     /// <summary>The stylised, arched name art that sits above the picture.</summary>
     [Export] public Texture2D NameArt;
 
@@ -44,6 +49,6 @@ public partial class LevelEntry : Resource
     public CharacterEntry AsPosterEntry() => new CharacterEntry
     {
         DisplayName = DisplayName, HeadArt = Art, NameArt = NameArt, Portrait = Portrait, StrokeArt = StrokeArt, PaintColor = PaintColor,
-        StampRim = StampRim, StampRimColor = StampRimColor, Unlocked = Unlocked,
+        StampRim = StampRim, StampRimColor = StampRimColor, Unlocked = Unlocked, HeadArtOffset = ArtOffset,
     };
 }
