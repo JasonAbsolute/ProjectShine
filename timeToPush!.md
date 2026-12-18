@@ -2853,3 +2853,12 @@ SMS 343 (same branch; 2026-12-17, pushed by Kiro): King Boo's Level Select poste
   Knob (assets/levels/KingBooEntry.tres, in the inspector): Art Offset (0, -7) -- x right, y down, poster pixels; (0, 0) = the scene's place.
   Commits: `SMS 343` (art_king_boo.png, CharacterEntry.cs, LevelEntry.cs, CharacterPoster.cs, KingBooEntry.tres) and its log commit with this file.
   To try: PRESS BUILD. Start the game and pick a player: the Level Select shows King Boo's poster.
+
+SMS 344 (same branch; 2026-12-18, pushed by Kiro): the rematch loads the character you picked.
+  Jaysonn: "when i select luigi it plays the first fight noraml but then when i load the rematch it loads with mario instead of luigi".
+  Changed: the rematch arena had a Mario of its own in its scene, so it was Mario whatever the Player Select's pick. The arena now
+  exchanges that node for the picked character as it loads (Luigi, Piantissimo; with Mario picked nothing changes). The intro, the Boos
+  taking the FLUDD, the fight and the ending all run with the pick.
+  Knob (the arena's root node, RematchArena.tscn): Player Is The Pick, on. Off = the arena's own Mario, as before.
+  Commits: `SMS 344` (Level.cs, RematchArena.tscn) and its log commit with this file.
+  To try: PRESS BUILD. Pick Luigi on the Player Select and play through the casino into the rematch.
