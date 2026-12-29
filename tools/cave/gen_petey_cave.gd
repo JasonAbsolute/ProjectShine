@@ -16,7 +16,12 @@ extends SceneTree
 const DIR := "res://assets/Sms/Enemy/BossPakkun/Cave/"
 const SCENE := "res://assets/Sms/Enemy/BossPakkun/PeteyCaveArena.tscn"
 
-# ---- the shape, in metres (Petey stands 12.9 m tall, Mario 2.15) ----
+# ---- HOW BIG: the whole cave is built in the measures below and every length of it is then multiplied by this -- the meshes, what is
+# solid, the lights' places and reach, the pools of light, the dust. 1 = the cave as first built (a floor 30 m in radius). The arena's
+# root carries it as "cave_scale" (metadata) for the level's tools. The level's PlayerSpawner is placed by hand: move it to suit. ----
+const SCALE := 1.2
+
+# ---- the shape, in metres BEFORE the scale (Petey stands 12.9 m tall, Mario 2.15) ----
 const RF := 30.0          # the fight's sand floor: its radius
 const STEP_H := 1.6       # the ledge round it: how high over the floor
 const RW := 37.0          # the wall's radius
@@ -52,6 +57,7 @@ var trunk_ph := []        # a trunk's own numbers: lobes' turn, roots' turn, the
 # A mesh being built: rows of points joined into a skin. With flip off the skin faces (the way round the row) x (the way up the rows):
 # up for a floor laid ring by ring outward, INWARD for a wall built upward round the middle, outward for a tube.
 class MB:
+	static var out_scale := 1.0       # every point is multiplied by this as it goes into a mesh (the cave's SCALE, set once at the start)
 	var st := SurfaceTool.new()
 	var base := 0
 	var flat := false
@@ -69,7 +75,7 @@ class MB:
 			var crow: PackedColorArray = cols[i]
 			for j in n:
 				st.set_color(crow[j])
-				st.add_vertex(row[j])
+				st.add_vertex(row[j] * out_scale)
 		var jmax := n if wrap else n - 1
 		for i in rows - 1:
 			for j in jmax:
@@ -194,13 +200,17 @@ class MB:
 
 
 # ---- the cave's own measures ----
-func floor_y(x: float, z: float) -> float:                   # the fight floor: low dunes, and sand banked up against the ledge
-	var bank := smoothstep(RF - 2.6, RF + 0.2, sqrt(x * x + z * z))
-	return 0.20 * n1.get_noise_2d(x, z) + 0.05 * n2.get_noise_2d(x, z) + 0.38 * bank * bank
+# The sand is DRAWN with a faint swell and STOOD ON flat (build_ground: a slab at 0 for the floor, a flat ring at STEP_H for the ledge),
+# so every height here stays within 5 cm of those, but for the low bank at the ledge's foot and the heap against the wall.
+# (345b: the first sand rose and fell by 0.25 m and was solid as drawn, 37,000 small triangles. The player's body is a flat-footed
+# cylinder; the engine read the small rises under its rim as walls, and he stuck on open sand -- IsOnWall, the wallPush state.)
+func floor_y(x: float, z: float) -> float:                   # the fight floor: a faint swell, and sand banked a little against the ledge
+	var bank := smoothstep(RF - 2.2, RF + 0.2, sqrt(x * x + z * z))
+	return 0.035 * n1.get_noise_2d(x, z) + 0.012 * n2.get_noise_2d(x, z) + 0.12 * bank * bank
 
 func top_y(x: float, z: float) -> float:                     # the ledge's sand: heaped a little against the wall
 	var r := sqrt(x * x + z * z)
-	return STEP_H + 0.16 * n1.get_noise_2d(x, z) + 0.04 * n2.get_noise_2d(x, z) + pow(smoothstep(RF + 3.0, RW + 0.5, r), 2.0) * 1.1
+	return STEP_H + 0.03 * n1.get_noise_2d(x, z) + 0.01 * n2.get_noise_2d(x, z) + pow(smoothstep(RF + 3.0, RW + 0.5, r), 2.0) * 0.6
 
 func step_top_r(a: float) -> float:                          # the ledge's face: rounded posts side by side, a crease between each
 	return RF + 0.34 - 0.26 * pow(absf(sin(a * LOBES)), 0.6)
@@ -304,10 +314,10 @@ func own(n: Node, o: Node) -> void:
 func omni(parent: Node, node_name: String, at: Vector3, col: Color, energy: float, reach: float) -> void:
 	var l := OmniLight3D.new()
 	l.name = node_name
-	l.position = at
+	l.position = at * SCALE
 	l.light_color = col
 	l.light_energy = energy
-	l.omni_range = reach
+	l.omni_range = reach * SCALE
 	l.omni_attenuation = 1.3
 	parent.add_child(l)
 
@@ -495,10 +505,23 @@ func build_ground(root: Node3D, sand_mat: Material, stone_mat: Material) -> Pack
 		round_to += (w + gap) / radius
 	mi(root, "Curb", curb.mesh(DIR + "cave_curb.res"), stone_mat)
 
-	var faces := PackedVector3Array()
-	faces.append_array(sand_mesh.get_faces())
-	faces.append_array(face_mesh.get_faces())
-	return faces
+	# ---- what he walks on, besides the floor's slab (a box, added with the body in _initialize): NOT the sand as drawn (see floor_y)
+	# but two plain skins of large flat pieces -- the ledge's face as a wall at its posts' fronts, and the ledge's top as one flat ring ----
+	var walk := MB.new()
+	var wseg := 96
+	var wcols := PackedColorArray()
+	wcols.resize(wseg)
+	wcols.fill(Color.WHITE)
+	var wrows := []
+	for spec in [Vector2(FACE_R, -0.5), Vector2(FACE_R, STEP_H), Vector2(RW + 1.0, STEP_H)]:
+		var sv: Vector2 = spec
+		var row := PackedVector3Array()
+		for j in wseg:
+			var a := TAU * float(j) / float(wseg)
+			row.append(Vector3(cos(a) * sv.x, sv.y, sin(a) * sv.x))
+		wrows.append(row)
+	walk.grid(wrows, [wcols, wcols, wcols], true, false)
+	return walk.st.commit().get_faces()
 
 
 # ---- the wall behind everything and the roof, one skin; it falls back and glows behind each opening ----
@@ -979,7 +1002,10 @@ func motes(parent: Node3D, node_name: String, top: Vector3, bot: Vector3, radius
 	var x := (Vector3.RIGHT - up * up.dot(Vector3.RIGHT)).normalized()
 	var p := GPUParticles3D.new()
 	p.name = node_name
-	p.transform = Transform3D(Basis(x, up, x.cross(up)), (top + bot) * 0.5)
+	# (the dust's place and the room it drifts in grow with the cave; a speck's own size does not)
+	span *= SCALE
+	radius *= SCALE
+	p.transform = Transform3D(Basis(x, up, x.cross(up)), (top + bot) * 0.5 * SCALE)
 	p.amount = 90
 	p.lifetime = 16.0
 	p.preprocess = 16.0
@@ -1023,7 +1049,7 @@ func win_core(a: float, y: float) -> float:                  # 0 .. 1: how near 
 
 # a CaveRock material in four of the DS game's colours (hex), with any other settings in extra
 func rock_mat(save_as: String, tex: Texture2D, dark: String, mid: String, pale: String, shine: String, extra: Dictionary = {}) -> ShaderMaterial:
-	var params := {"detail": tex, "dark": Color.html(dark), "mid": Color.html(mid), "pale": Color.html(pale), "shine": Color.html(shine)}
+	var params := {"detail": tex, "dark": Color.html(dark), "mid": Color.html(mid), "pale": Color.html(pale), "shine": Color.html(shine), "wash_height": 8.0 * SCALE}
 	params.merge(extra, true)
 	return shader_mat("CaveRock.gdshader", params, save_as)
 
@@ -1094,6 +1120,7 @@ func build_canopy(root: Node3D, vine_mat: Material, leaf_mat: Material) -> void:
 # the beams are not solid. ----
 const SOLID_R := 35.4     # the wall he meets: the folds' fronts stand 35.3 to 36.1 m out
 const SOLID_PAD := 0.3    # how much fatter than drawn a trunk is to him
+const FACE_R := RF + 0.08 # the ledge's face as he meets it: its posts' fronts (they stand RF + 0.08 to RF + 0.34 out)
 
 func build_solid(root: Node3D) -> void:
 	var seg := 96
@@ -1138,8 +1165,7 @@ func build_solid(root: Node3D) -> void:
 		var row := PackedVector3Array()
 		for j in cseg:
 			var a := TAU * float(j) / float(cseg)
-			var top := top_y(cos(a) * mid_r, sin(a) * mid_r)
-			var cy := (top + 0.74) if (i == 1 or i == 2) else (top - 0.4)
+			var cy := (STEP_H + 0.74) if (i == 1 or i == 2) else (STEP_H - 0.4)      # level all the way round: he can run along its top
 			row.append(Vector3(cos(a) * cr, cy, sin(a) * cr))
 		pts.append(row)
 		cols.append(cwhite)
@@ -1203,6 +1229,7 @@ func build_solid(root: Node3D) -> void:
 
 
 func _initialize() -> void:
+	MB.out_scale = SCALE
 	n1.seed = 345
 	n1.frequency = 0.07
 	n2.seed = 346
@@ -1272,9 +1299,20 @@ func _initialize() -> void:
 	cs.shape = shape
 	body.add_child(cs)
 
-	# ---- what stops him besides the ground; and where the level may stand him (its PlayerSpawner is placed by hand from this) ----
+	# the fight floor itself: one flat slab, its top at 0 (see floor_y for why the sand is not solid as drawn)
+	var slab := CollisionShape3D.new()
+	slab.name = "Floor"
+	var slab_box := BoxShape3D.new()
+	slab_box.size = Vector3(2.0 * (RF + 0.5), 4.0, 2.0 * (RF + 0.5)) * SCALE
+	slab.shape = slab_box
+	slab.position = Vector3(0.0, -2.0 * SCALE, 0.0)
+	body.add_child(slab)
+	root.set_meta("cave_scale", SCALE)
+
+	# ---- what stops him besides the ground ----
 	build_solid(root)
-	print("[CAVE] the sand at (0, 20) lies at y ", snappedf(floor_y(0.0, 20.0), 0.001), "; at (0, 0) at y ", snappedf(floor_y(0.0, 0.0), 0.001))
+	print("[CAVE] scale ", SCALE, ": the floor is ", snappedf(RF * SCALE, 0.01), " m in radius (its ledge's face ", snappedf(FACE_R * SCALE, 0.01), " m out), the ledge ", snappedf(STEP_H * SCALE, 0.01),
+		" m up, the wall he meets ", snappedf(SOLID_R * SCALE, 0.01), " m out, the roof's top ", snappedf((HW + HD - 0.6) * SCALE, 0.01), " m up, the trunks ", snappedf(TRUNK_D * SCALE, 0.01), " m out")
 
 	# ---- the light ----
 	var lights := Node3D.new()
@@ -1291,7 +1329,7 @@ func _initialize() -> void:
 	key.shadow_enabled = true
 	key.shadow_normal_bias = 1.5
 	key.shadow_opacity = 0.85
-	key.directional_shadow_max_distance = 110.0
+	key.directional_shadow_max_distance = 110.0 * SCALE
 	key.directional_shadow_blend_splits = true
 	lights.add_child(key)
 	# each hole in the roof: a beam, a pool on the sand (drawn by the sand itself), a spot light for whoever stands in it, dust in the beam
@@ -1312,11 +1350,11 @@ func _initialize() -> void:
 		beam(sh, top, bot, hr * 0.5, hr * 0.62, 1.0)
 		mi(lights, "Shaft%d" % idx, sh.mesh(DIR + "cave_shaft%d.res" % idx), shaft_mat, false)
 		motes(lights, "Motes%d" % idx, top, bot + Vector3(0.0, 0.5, 0.0), hr, mote_mat)
-		pools.append(Vector4(bot.x, bot.z, hr * 1.5, 1.0))
+		pools.append(Vector4(bot.x * SCALE, bot.z * SCALE, hr * 1.5 * SCALE, 1.0))
 		var sl := SpotLight3D.new()
 		sl.name = "Sun%d" % idx
-		sl.transform = Transform3D(Basis.looking_at(sun, Vector3.RIGHT), top - sun * 1.5)
-		sl.spot_range = fall + 8.0
+		sl.transform = Transform3D(Basis.looking_at(sun, Vector3.RIGHT), (top - sun * 1.5) * SCALE)
+		sl.spot_range = (fall + 8.0) * SCALE
 		sl.spot_angle = rad_to_deg(atan(hr * 1.6 / fall))
 		sl.spot_angle_attenuation = 0.6
 		sl.spot_attenuation = 0.15
@@ -1368,7 +1406,7 @@ func _initialize() -> void:
 	env.glow_hdr_threshold = 1.0
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.02, 0.30, 0.36)
-	env.fog_density = 0.0012
+	env.fog_density = 0.0012 / SCALE
 	env.fog_sky_affect = 0.0
 	print("[CAVE] environment saved: ", ResourceSaver.save(env, DIR + "CaveEnvironment.tres"))
 

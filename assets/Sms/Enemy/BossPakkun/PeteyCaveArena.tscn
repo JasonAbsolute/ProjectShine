@@ -40,16 +40,19 @@
 [ext_resource type="ArrayMesh" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_shaft3.res" id="38_2rm5y"]
 [ext_resource type="ArrayMesh" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_shaft4.res" id="39_iype1"]
 
-[sub_resource type="Gradient" id="Gradient_v3p1r"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_v3p1r"]
+size = Vector3(73.200005, 4.8, 73.200005)
+
+[sub_resource type="Gradient" id="Gradient_rfoaf"]
 offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_rfoaf"]
-gradient = SubResource("Gradient_v3p1r")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_e04jg"]
+gradient = SubResource("Gradient_rfoaf")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_e04jg"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_pivaj"]
 emission_shape = 3
-emission_box_extents = Vector3(2.79, 19.437397, 2.79)
+emission_box_extents = Vector3(3.348, 23.272795, 3.348)
 direction = Vector3(0, -1, 0)
 spread = 180.0
 initial_velocity_min = 0.03
@@ -57,21 +60,21 @@ initial_velocity_max = 0.14
 gravity = Vector3(0, -0.015, 0)
 scale_min = 0.03
 scale_max = 0.085
-color_ramp = SubResource("GradientTexture1D_rfoaf")
+color_ramp = SubResource("GradientTexture1D_e04jg")
 
-[sub_resource type="QuadMesh" id="QuadMesh_pivaj"]
+[sub_resource type="QuadMesh" id="QuadMesh_rgyk5"]
 material = ExtResource("35_3jxwc")
 
-[sub_resource type="Gradient" id="Gradient_rgyk5"]
+[sub_resource type="Gradient" id="Gradient_7n555"]
 offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_7n555"]
-gradient = SubResource("Gradient_rgyk5")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_fhgij"]
+gradient = SubResource("Gradient_7n555")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fhgij"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_g1bue"]
 emission_shape = 3
-emission_box_extents = Vector3(1.736, 18.320988, 1.736)
+emission_box_extents = Vector3(2.0832, 21.976837, 2.0832)
 direction = Vector3(0, -1, 0)
 spread = 180.0
 initial_velocity_min = 0.03
@@ -79,21 +82,21 @@ initial_velocity_max = 0.14
 gravity = Vector3(0, -0.015, 0)
 scale_min = 0.03
 scale_max = 0.085
-color_ramp = SubResource("GradientTexture1D_7n555")
+color_ramp = SubResource("GradientTexture1D_fhgij")
 
-[sub_resource type="QuadMesh" id="QuadMesh_g1bue"]
+[sub_resource type="QuadMesh" id="QuadMesh_w4q6e"]
 material = ExtResource("35_3jxwc")
 
-[sub_resource type="Gradient" id="Gradient_w4q6e"]
+[sub_resource type="Gradient" id="Gradient_f80nb"]
 offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_f80nb"]
-gradient = SubResource("Gradient_w4q6e")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_i1m4f"]
+gradient = SubResource("Gradient_f80nb")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_i1m4f"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_0dw7g"]
 emission_shape = 3
-emission_box_extents = Vector3(2.108, 18.595182, 2.108)
+emission_box_extents = Vector3(2.5296, 22.310211, 2.5296)
 direction = Vector3(0, -1, 0)
 spread = 180.0
 initial_velocity_min = 0.03
@@ -101,21 +104,21 @@ initial_velocity_max = 0.14
 gravity = Vector3(0, -0.015, 0)
 scale_min = 0.03
 scale_max = 0.085
-color_ramp = SubResource("GradientTexture1D_f80nb")
+color_ramp = SubResource("GradientTexture1D_i1m4f")
 
-[sub_resource type="QuadMesh" id="QuadMesh_0dw7g"]
+[sub_resource type="QuadMesh" id="QuadMesh_ove5o"]
 material = ExtResource("35_3jxwc")
 
-[sub_resource type="Gradient" id="Gradient_ove5o"]
+[sub_resource type="Gradient" id="Gradient_ro05c"]
 offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_ro05c"]
-gradient = SubResource("Gradient_ove5o")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_smc03"]
+gradient = SubResource("Gradient_ro05c")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_smc03"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_5j5af"]
 emission_shape = 3
-emission_box_extents = Vector3(1.55, 18.15044, 1.55)
+emission_box_extents = Vector3(1.86, 21.81528, 1.86)
 direction = Vector3(0, -1, 0)
 spread = 180.0
 initial_velocity_min = 0.03
@@ -123,21 +126,21 @@ initial_velocity_max = 0.14
 gravity = Vector3(0, -0.015, 0)
 scale_min = 0.03
 scale_max = 0.085
-color_ramp = SubResource("GradientTexture1D_ro05c")
+color_ramp = SubResource("GradientTexture1D_smc03")
 
-[sub_resource type="QuadMesh" id="QuadMesh_5j5af"]
+[sub_resource type="QuadMesh" id="QuadMesh_4tnc0"]
 material = ExtResource("35_3jxwc")
 
-[sub_resource type="Gradient" id="Gradient_4tnc0"]
+[sub_resource type="Gradient" id="Gradient_05j6q"]
 offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_05j6q"]
-gradient = SubResource("Gradient_4tnc0")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_5y12f"]
+gradient = SubResource("Gradient_05j6q")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_5y12f"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_o40wm"]
 emission_shape = 3
-emission_box_extents = Vector3(1.922, 18.473274, 1.922)
+emission_box_extents = Vector3(2.3064, 22.179703, 2.3064)
 direction = Vector3(0, -1, 0)
 spread = 180.0
 initial_velocity_min = 0.03
@@ -145,105 +148,110 @@ initial_velocity_max = 0.14
 gravity = Vector3(0, -0.015, 0)
 scale_min = 0.03
 scale_max = 0.085
-color_ramp = SubResource("GradientTexture1D_05j6q")
+color_ramp = SubResource("GradientTexture1D_5y12f")
 
-[sub_resource type="QuadMesh" id="QuadMesh_o40wm"]
+[sub_resource type="QuadMesh" id="QuadMesh_la0if"]
 material = ExtResource("35_3jxwc")
 
-[node name="PeteyCaveArena" type="Node3D" unique_id=876157690]
+[node name="PeteyCaveArena" type="Node3D" unique_id=1363115261]
+metadata/cave_scale = 1.2
 
-[node name="Sand" type="MeshInstance3D" parent="." unique_id=1503044104]
+[node name="Sand" type="MeshInstance3D" parent="." unique_id=1860066876]
 material_override = ExtResource("1_7aja3")
 cast_shadow = 0
 mesh = ExtResource("2_q46ir")
 
-[node name="Step" type="MeshInstance3D" parent="." unique_id=581541722]
+[node name="Step" type="MeshInstance3D" parent="." unique_id=1649864249]
 material_override = ExtResource("3_6sggt")
 cast_shadow = 0
 mesh = ExtResource("4_rn1ta")
 
-[node name="Curb" type="MeshInstance3D" parent="." unique_id=1105848727]
+[node name="Curb" type="MeshInstance3D" parent="." unique_id=323812161]
 material_override = ExtResource("3_6sggt")
 mesh = ExtResource("5_67wxq")
 
-[node name="Shell" type="MeshInstance3D" parent="." unique_id=866544928]
+[node name="Shell" type="MeshInstance3D" parent="." unique_id=93599198]
 material_override = ExtResource("6_7u5q8")
 cast_shadow = 0
 mesh = ExtResource("7_lurfl")
 
-[node name="Chimneys" type="MeshInstance3D" parent="." unique_id=79250386]
+[node name="Chimneys" type="MeshInstance3D" parent="." unique_id=1326172705]
 material_override = ExtResource("8_41iqt")
 cast_shadow = 0
 mesh = ExtResource("9_ntpi2")
 
-[node name="Drapes" type="MeshInstance3D" parent="." unique_id=885276171]
+[node name="Drapes" type="MeshInstance3D" parent="." unique_id=542753877]
 material_override = ExtResource("10_ivijc")
 cast_shadow = 0
 mesh = ExtResource("11_rv8uf")
 
-[node name="Stalactites" type="MeshInstance3D" parent="." unique_id=718366628]
+[node name="Stalactites" type="MeshInstance3D" parent="." unique_id=250449374]
 material_override = ExtResource("10_ivijc")
 cast_shadow = 0
 mesh = ExtResource("12_sgi04")
 
-[node name="Trunks" type="MeshInstance3D" parent="." unique_id=405388161]
+[node name="Trunks" type="MeshInstance3D" parent="." unique_id=645915220]
 material_override = ExtResource("13_xmit1")
 cast_shadow = 0
 mesh = ExtResource("14_mnhor")
 
-[node name="Vines" type="MeshInstance3D" parent="." unique_id=776614353]
+[node name="Vines" type="MeshInstance3D" parent="." unique_id=1921575166]
 material_override = ExtResource("15_jgidg")
 cast_shadow = 0
 mesh = ExtResource("16_gl1c4")
 
-[node name="Canopy" type="MeshInstance3D" parent="." unique_id=108100050]
+[node name="Canopy" type="MeshInstance3D" parent="." unique_id=198232775]
 material_override = ExtResource("15_jgidg")
 cast_shadow = 0
 mesh = ExtResource("17_l4nkm")
 
-[node name="Leaves" type="MeshInstance3D" parent="." unique_id=399721999]
+[node name="Leaves" type="MeshInstance3D" parent="." unique_id=661486464]
 material_override = ExtResource("18_tnql2")
 cast_shadow = 0
 mesh = ExtResource("19_5ulb8")
 
-[node name="Bulbs" type="MeshInstance3D" parent="." unique_id=1347788155]
+[node name="Bulbs" type="MeshInstance3D" parent="." unique_id=1362942627]
 material_override = ExtResource("20_cvndh")
 cast_shadow = 0
 mesh = ExtResource("21_fhsrd")
 
-[node name="Spikes" type="MeshInstance3D" parent="." unique_id=312758728]
+[node name="Spikes" type="MeshInstance3D" parent="." unique_id=714117983]
 material_override = ExtResource("22_yos4a")
 mesh = ExtResource("23_e1gir")
 
-[node name="Crystals" type="MeshInstance3D" parent="." unique_id=1397692242]
+[node name="Crystals" type="MeshInstance3D" parent="." unique_id=1441332599]
 material_override = ExtResource("24_px0nu")
 mesh = ExtResource("25_80hut")
 
-[node name="Boulders" type="MeshInstance3D" parent="." unique_id=556648205]
+[node name="Boulders" type="MeshInstance3D" parent="." unique_id=819598785]
 material_override = ExtResource("3_6sggt")
 mesh = ExtResource("26_ayxpw")
 
-[node name="PiranhaRocks" type="MeshInstance3D" parent="." unique_id=2111489076]
+[node name="PiranhaRocks" type="MeshInstance3D" parent="." unique_id=980518722]
 material_override = ExtResource("27_bnah7")
 mesh = ExtResource("28_lw4ip")
 
-[node name="Teeth" type="MeshInstance3D" parent="." unique_id=1316476871]
+[node name="Teeth" type="MeshInstance3D" parent="." unique_id=323239457]
 material_override = ExtResource("29_jcvbi")
 mesh = ExtResource("30_44iqv")
 
-[node name="Ground" type="StaticBody3D" parent="." unique_id=349272810]
+[node name="Ground" type="StaticBody3D" parent="." unique_id=1611711794]
 
-[node name="Shape" type="CollisionShape3D" parent="Ground" unique_id=2124641302]
+[node name="Shape" type="CollisionShape3D" parent="Ground" unique_id=1605601587]
 shape = ExtResource("31_qgnmg")
 
-[node name="Walls" type="StaticBody3D" parent="." unique_id=414970293]
+[node name="Floor" type="CollisionShape3D" parent="Ground" unique_id=1704411966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.4, 0)
+shape = SubResource("BoxShape3D_v3p1r")
 
-[node name="Shape" type="CollisionShape3D" parent="Walls" unique_id=1699270137]
+[node name="Walls" type="StaticBody3D" parent="." unique_id=693410844]
+
+[node name="Shape" type="CollisionShape3D" parent="Walls" unique_id=605808892]
 shape = ExtResource("32_3mryd")
 
-[node name="Light" type="Node3D" parent="." unique_id=50179073]
+[node name="Light" type="Node3D" parent="." unique_id=41740861]
 
-[node name="Key" type="DirectionalLight3D" parent="Light" unique_id=1759464595]
+[node name="Key" type="DirectionalLight3D" parent="Light" unique_id=1475629449]
 transform = Transform3D(0.83205026, 0.48791373, -0.26387972, 0, 0.4757159, 0.879599, 0.5547002, -0.73187053, 0.39581954, 0, 30, 0)
 light_color = Color(1, 0.97, 0.88, 1)
 light_energy = 0.5
@@ -252,268 +260,268 @@ shadow_enabled = true
 shadow_normal_bias = 1.5
 shadow_opacity = 0.85
 directional_shadow_blend_splits = true
-directional_shadow_max_distance = 110.0
+directional_shadow_max_distance = 132.0
 
-[node name="Shaft0" type="MeshInstance3D" parent="Light" unique_id=1903670367]
+[node name="Shaft0" type="MeshInstance3D" parent="Light" unique_id=1046034405]
 material_override = ExtResource("33_eb21g")
 cast_shadow = 0
 mesh = ExtResource("34_gbc1y")
 
-[node name="Motes0" type="GPUParticles3D" parent="Light" unique_id=1130838471]
-transform = Transform3D(0.99495506, 0.100322075, 0, -0.10013832, 0.99313253, 0.06049846, 0.0060693314, -0.060193244, 0.9981683, -1.95, 19.696089, 1.17)
+[node name="Motes0" type="GPUParticles3D" parent="Light" unique_id=76944743]
+transform = Transform3D(0.99493235, 0.10054659, 4.656613e-10, -0.10036159, 0.9931017, 0.060635228, 0.0060966653, -0.060327947, 0.99816, -2.3400002, 23.687748, 1.404)
 cast_shadow = 0
 amount = 90
 lifetime = 16.0
 preprocess = 16.0
 randomness = 1.0
-visibility_aabb = AABB(-5.5, -20.437397, -5.5, 11, 40.874794, 11)
+visibility_aabb = AABB(-6.4, -24.272795, -6.4, 12.8, 48.54559, 12.8)
 local_coords = true
-process_material = SubResource("ParticleProcessMaterial_e04jg")
-draw_pass_1 = SubResource("QuadMesh_pivaj")
+process_material = SubResource("ParticleProcessMaterial_pivaj")
+draw_pass_1 = SubResource("QuadMesh_rgyk5")
 
-[node name="Sun0" type="SpotLight3D" parent="Light" unique_id=1296452191]
-transform = Transform3D(0, 0.9950549, 0.099326864, 0.05989229, -0.09914856, 0.9932686, 0.9982048, 0.0059489133, -0.059596118, 0.14899029, 40.489902, -0.08939417)
+[node name="Sun0" type="SpotLight3D" parent="Light" unique_id=675983492]
+transform = Transform3D(0, 0.9950549, 0.099326864, 0.05989229, -0.09914856, 0.9932686, 0.9982048, 0.0059489133, -0.059596118, 0.17878835, 48.587887, -0.107273005)
 light_color = Color(1, 0.95, 0.55, 1)
 light_energy = 3.0
 shadow_enabled = true
 shadow_bias = 0.3
 shadow_normal_bias = 2.0
-spot_range = 47.264305
+spot_range = 56.717167
 spot_attenuation = 0.15
 spot_angle = 10.391038
 spot_angle_attenuation = 0.6
 
-[node name="Shaft1" type="MeshInstance3D" parent="Light" unique_id=597802872]
+[node name="Shaft1" type="MeshInstance3D" parent="Light" unique_id=1743451804]
 material_override = ExtResource("33_eb21g")
 cast_shadow = 0
 mesh = ExtResource("36_f1jst")
 
-[node name="Motes1" type="GPUParticles3D" parent="Light" unique_id=1744189867]
-transform = Transform3D(0.99492437, 0.10062564, 4.656613e-10, -0.1004402, 0.9930908, 0.0606834, 0.006106306, -0.060375392, 0.9981571, 12.711284, 18.676819, 13.319101)
+[node name="Motes1" type="GPUParticles3D" parent="Light" unique_id=1544403486]
+transform = Transform3D(0.9949205, 0.10066386, 0, -0.1004782, 0.9930855, 0.060706683, 0.006110969, -0.06039832, 0.99815565, 15.253541, 22.42059, 15.982923)
 cast_shadow = 0
 amount = 90
 lifetime = 16.0
 preprocess = 16.0
 randomness = 1.0
-visibility_aabb = AABB(-3.8, -19.320988, -3.8, 7.6, 38.641975, 7.6)
+visibility_aabb = AABB(-4.36, -22.976837, -4.36, 8.72, 45.953674, 8.72)
 local_coords = true
-process_material = SubResource("ParticleProcessMaterial_fhgij")
-draw_pass_1 = SubResource("QuadMesh_g1bue")
+process_material = SubResource("ParticleProcessMaterial_g1bue")
+draw_pass_1 = SubResource("QuadMesh_w4q6e")
 
-[node name="Sun1" type="SpotLight3D" parent="Light" unique_id=164061861]
-transform = Transform3D(0, 0.9950549, 0.099326864, 0.05989229, -0.09914856, 0.9932686, 0.9982048, 0.0059489133, -0.059596118, 14.7038355, 38.361126, 12.12357)
+[node name="Sun1" type="SpotLight3D" parent="Light" unique_id=1369040908]
+transform = Transform3D(0, 0.9950549, 0.099326864, 0.05989229, -0.09914856, 0.9932686, 0.9982048, 0.0059489133, -0.059596118, 17.644604, 46.03335, 14.5482855)
 light_color = Color(1, 0.95, 0.55, 1)
 light_energy = 3.0
 shadow_enabled = true
 shadow_bias = 0.3
 shadow_normal_bias = 2.0
-spot_range = 45.1211
+spot_range = 54.14532
 spot_attenuation = 0.15
 spot_angle = 6.881521
 spot_angle_attenuation = 0.6
 
-[node name="Shaft2" type="MeshInstance3D" parent="Light" unique_id=70325326]
+[node name="Shaft2" type="MeshInstance3D" parent="Light" unique_id=563057283]
 material_override = ExtResource("33_eb21g")
 cast_shadow = 0
 mesh = ExtResource("37_p1ig7")
 
-[node name="Motes2" type="GPUParticles3D" parent="Light" unique_id=342201347]
-transform = Transform3D(0.9949236, 0.10063332, 4.656613e-10, -0.10044784, 0.99308974, 0.06068807, 0.0061072423, -0.060379993, 0.99815685, -12.029709, 18.959215, 14.124954)
+[node name="Motes2" type="GPUParticles3D" parent="Light" unique_id=1051336300]
+transform = Transform3D(0.99492174, 0.1006514, 4.656613e-10, -0.10046581, 0.99308723, 0.060699087, 0.0061094477, -0.06039084, 0.99815613, -14.435651, 22.755095, 16.949945)
 cast_shadow = 0
 amount = 90
 lifetime = 16.0
 preprocess = 16.0
 randomness = 1.0
-visibility_aabb = AABB(-4.4, -19.595182, -4.4, 8.8, 39.190365, 8.8)
+visibility_aabb = AABB(-5.08, -23.310211, -5.08, 10.16, 46.620422, 10.16)
 local_coords = true
-process_material = SubResource("ParticleProcessMaterial_i1m4f")
-draw_pass_1 = SubResource("QuadMesh_0dw7g")
+process_material = SubResource("ParticleProcessMaterial_0dw7g")
+draw_pass_1 = SubResource("QuadMesh_ove5o")
 
-[node name="Sun2" type="SpotLight3D" parent="Light" unique_id=127647751]
-transform = Transform3D(0, 0.9950549, 0.099326864, 0.05989229, -0.09914856, 0.9932686, 0.9982048, 0.0059489133, -0.059596118, -10.009423, 38.915802, 12.912783)
+[node name="Sun2" type="SpotLight3D" parent="Light" unique_id=1522048326]
+transform = Transform3D(0, 0.9950549, 0.099326864, 0.05989229, -0.09914856, 0.9932686, 0.9982048, 0.0059489133, -0.059596118, -12.011309, 46.698963, 15.495339)
 light_color = Color(1, 0.95, 0.55, 1)
 light_energy = 3.0
 shadow_enabled = true
 shadow_bias = 0.3
 shadow_normal_bias = 2.0
-spot_range = 45.67954
+spot_range = 54.815445
 spot_attenuation = 0.15
 spot_angle = 8.215337
 spot_angle_attenuation = 0.6
 
-[node name="Shaft3" type="MeshInstance3D" parent="Light" unique_id=1487559788]
+[node name="Shaft3" type="MeshInstance3D" parent="Light" unique_id=2109812911]
 material_override = ExtResource("33_eb21g")
 cast_shadow = 0
 mesh = ExtResource("38_2rm5y")
 
-[node name="Motes3" type="GPUParticles3D" parent="Light" unique_id=1431505809]
-transform = Transform3D(0.99489874, 0.100878485, 4.656613e-10, -0.100691624, 0.9930558, 0.060837433, 0.006137188, -0.060527086, 0.9981476, -19.957146, 18.59537, -7.3537717)
+[node name="Motes3" type="GPUParticles3D" parent="Light" unique_id=1037746320]
+transform = Transform3D(0.994915, 0.100717776, 4.656613e-10, -0.10053181, 0.99307805, 0.060739517, 0.006117549, -0.06043066, 0.9981536, -23.948576, 22.279448, -8.824527)
 cast_shadow = 0
 amount = 90
 lifetime = 16.0
 preprocess = 16.0
 randomness = 1.0
-visibility_aabb = AABB(-3.5, -19.15044, -3.5, 7, 38.30088, 7)
+visibility_aabb = AABB(-4, -22.81528, -4, 8, 45.63056, 8)
 local_coords = true
-process_material = SubResource("ParticleProcessMaterial_smc03")
-draw_pass_1 = SubResource("QuadMesh_5j5af")
+process_material = SubResource("ParticleProcessMaterial_5j5af")
+draw_pass_1 = SubResource("QuadMesh_4tnc0")
 
-[node name="Sun3" type="SpotLight3D" parent="Light" unique_id=1386308914]
-transform = Transform3D(0, 0.9950549, 0.099326864, 0.05989229, -0.09914856, 0.9932686, 0.9982048, 0.0059489133, -0.059596118, -17.977165, 38.109673, -8.5417595)
+[node name="Sun3" type="SpotLight3D" parent="Light" unique_id=779719113]
+transform = Transform3D(0, 0.9950549, 0.099326864, 0.05989229, -0.09914856, 0.9932686, 0.9982048, 0.0059489133, -0.059596118, -21.5726, 45.73161, -10.250112)
 light_color = Color(1, 0.95, 0.55, 1)
 light_energy = 3.0
 shadow_enabled = true
 shadow_bias = 0.3
 shadow_normal_bias = 2.0
-spot_range = 44.867947
+spot_range = 53.841534
 spot_attenuation = 0.15
 spot_angle = 6.1921043
 spot_angle_attenuation = 0.6
 
-[node name="Shaft4" type="MeshInstance3D" parent="Light" unique_id=508736777]
+[node name="Shaft4" type="MeshInstance3D" parent="Light" unique_id=816700559]
 material_override = ExtResource("33_eb21g")
 cast_shadow = 0
 mesh = ExtResource("39_iype1")
 
-[node name="Motes4" type="GPUParticles3D" parent="Light" unique_id=622612637]
-transform = Transform3D(0.9949138, 0.10072972, 0, -0.10054369, 0.99307644, 0.0607468, 0.006119008, -0.060437832, 0.9981532, 6.8891926, 18.870779, -14.0389595)
+[node name="Motes4" type="GPUParticles3D" parent="Light" unique_id=2143787928]
+transform = Transform3D(0.99491924, 0.100676246, -4.656613e-10, -0.1004905, 0.9930837, 0.060714222, 0.00611248, -0.06040575, 0.9981551, 8.267032, 22.633081, -16.846752)
 cast_shadow = 0
 amount = 90
 lifetime = 16.0
 preprocess = 16.0
 randomness = 1.0
-visibility_aabb = AABB(-4.1, -19.473274, -4.1, 8.2, 38.94655, 8.2)
+visibility_aabb = AABB(-4.72, -23.179703, -4.72, 9.44, 46.359406, 9.44)
 local_coords = true
-process_material = SubResource("ParticleProcessMaterial_5y12f")
-draw_pass_1 = SubResource("QuadMesh_o40wm")
+process_material = SubResource("ParticleProcessMaterial_o40wm")
+draw_pass_1 = SubResource("QuadMesh_la0if")
 
-[node name="Sun4" type="SpotLight3D" parent="Light" unique_id=1041748051]
-transform = Transform3D(0, 0.9950549, 0.099326864, 0.05989229, -0.09914856, 0.9932686, 0.9982048, 0.0059489133, -0.059596118, 8.898991, 38.706055, -15.244839)
+[node name="Sun4" type="SpotLight3D" parent="Light" unique_id=1136174409]
+transform = Transform3D(0, 0.9950549, 0.099326864, 0.05989229, -0.09914856, 0.9932686, 0.9982048, 0.0059489133, -0.059596118, 10.678789, 46.447266, -18.293808)
 light_color = Color(1, 0.95, 0.55, 1)
 light_energy = 3.0
 shadow_enabled = true
 shadow_bias = 0.3
 shadow_normal_bias = 2.0
-spot_range = 45.46837
+spot_range = 54.562042
 spot_attenuation = 0.15
 spot_angle = 7.5408745
 spot_angle_attenuation = 0.6
 
-[node name="Opening0" type="OmniLight3D" parent="Light" unique_id=939528916]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.395184, 11, -24.395184)
+[node name="Opening0" type="OmniLight3D" parent="Light" unique_id=1300446506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.274221, 13.200001, -29.274221)
 light_color = Color(0.25, 0.8, 1, 1)
 light_energy = 1.6
-omni_range = 18.0
+omni_range = 21.6
 omni_attenuation = 1.3
 
-[node name="Opening1" type="OmniLight3D" parent="Light" unique_id=325972765]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.395184, 11, -24.395184)
+[node name="Opening1" type="OmniLight3D" parent="Light" unique_id=1969257567]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.274221, 13.200001, -29.274221)
 light_color = Color(0.25, 0.8, 1, 1)
 light_energy = 1.6
-omni_range = 18.0
+omni_range = 21.6
 omni_attenuation = 1.3
 
-[node name="Opening2" type="OmniLight3D" parent="Light" unique_id=1142240489]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.5, 11, 4.2250313e-15)
+[node name="Opening2" type="OmniLight3D" parent="Light" unique_id=1515695872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.4, 13.200001, 5.0700377e-15)
 light_color = Color(0.25, 0.8, 1, 1)
 light_energy = 1.6
-omni_range = 18.0
+omni_range = 21.6
 omni_attenuation = 1.3
 
-[node name="Opening3" type="OmniLight3D" parent="Light" unique_id=1358548867]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 11, 0)
+[node name="Opening3" type="OmniLight3D" parent="Light" unique_id=850139549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.4, 13.200001, 0)
 light_color = Color(0.25, 0.8, 1, 1)
 light_energy = 1.6
-omni_range = 18.0
+omni_range = 21.6
 omni_attenuation = 1.3
 
-[node name="Opening4" type="OmniLight3D" parent="Light" unique_id=2118480745]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1125156e-15, 11, 34.5)
+[node name="Opening4" type="OmniLight3D" parent="Light" unique_id=1355264831]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5350188e-15, 13.200001, 41.4)
 light_color = Color(0.25, 0.8, 1, 1)
 light_energy = 1.6
-omni_range = 18.0
+omni_range = 21.6
 omni_attenuation = 1.3
 
-[node name="Bulb0" type="OmniLight3D" parent="Light" unique_id=471219518]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4683747, 9.5, -32.349083)
+[node name="Bulb0" type="OmniLight3D" parent="Light" unique_id=2112179789]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.96205, 11.400001, -38.8189)
 light_color = Color(1, 0.9, 0.4, 1)
 light_energy = 1.4
-omni_range = 9.0
+omni_range = 10.8
 omni_attenuation = 1.3
 
-[node name="Bulb1" type="OmniLight3D" parent="Light" unique_id=219988391]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4683747, 10.5, -32.349083)
+[node name="Bulb1" type="OmniLight3D" parent="Light" unique_id=811315818]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.96205, 12.6, -38.8189)
 light_color = Color(1, 0.9, 0.4, 1)
 light_energy = 1.4
-omni_range = 9.0
+omni_range = 10.8
 omni_attenuation = 1.3
 
-[node name="Bulb2" type="OmniLight3D" parent="Light" unique_id=1927228046]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.4745, 8.5, 6.9026675)
+[node name="Bulb2" type="OmniLight3D" parent="Light" unique_id=39674456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.9694, 10.200001, 8.283201)
 light_color = Color(1, 0.9, 0.4, 1)
 light_energy = 1.4
-omni_range = 9.0
+omni_range = 10.8
 omni_attenuation = 1.3
 
-[node name="Bulb3" type="OmniLight3D" parent="Light" unique_id=1622556612]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.4745, 9, 6.9026675)
+[node name="Bulb3" type="OmniLight3D" parent="Light" unique_id=375687878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.9694, 10.8, 8.283201)
 light_color = Color(1, 0.9, 0.4, 1)
 light_energy = 1.4
-omni_range = 9.0
+omni_range = 10.8
 omni_attenuation = 1.3
 
-[node name="Bulb4" type="OmniLight3D" parent="Light" unique_id=94401169]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.259364, 8, 31.575075)
+[node name="Bulb4" type="OmniLight3D" parent="Light" unique_id=940964545]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.311237, 9.6, 37.89009)
 light_color = Color(1, 0.9, 0.4, 1)
 light_energy = 1.4
-omni_range = 9.0
+omni_range = 10.8
 omni_attenuation = 1.3
 
-[node name="Bulb5" type="OmniLight3D" parent="Light" unique_id=108128235]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.259364, 9.5, 31.575075)
+[node name="Bulb5" type="OmniLight3D" parent="Light" unique_id=1997474369]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.311237, 11.400001, 37.89009)
 light_color = Color(1, 0.9, 0.4, 1)
 light_energy = 1.4
-omni_range = 9.0
+omni_range = 10.8
 omni_attenuation = 1.3
 
-[node name="Crystal0" type="OmniLight3D" parent="Light" unique_id=1216815824]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.55247, 2.9072247, -27.505167)
+[node name="Crystal0" type="OmniLight3D" parent="Light" unique_id=1499895821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.262964, 3.480382, -33.006203)
 light_color = Color(0.5, 0.95, 1, 1)
 light_energy = 0.6
-omni_range = 6.0
+omni_range = 7.2
 omni_attenuation = 1.3
 
-[node name="Crystal1" type="OmniLight3D" parent="Light" unique_id=1616307274]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.23088, 2.915804, -27.02839)
+[node name="Crystal1" type="OmniLight3D" parent="Light" unique_id=1282562234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.877058, 3.4836318, -32.43407)
 light_color = Color(0.5, 0.95, 1, 1)
 light_energy = 0.6
-omni_range = 6.0
+omni_range = 7.2
 omni_attenuation = 1.3
 
-[node name="Crystal2" type="OmniLight3D" parent="Light" unique_id=1611839931]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.52518, 3.0038009, -6.516635)
+[node name="Crystal2" type="OmniLight3D" parent="Light" unique_id=1886916120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.230217, 3.5162904, -7.819962)
 light_color = Color(0.5, 0.95, 1, 1)
 light_energy = 0.6
-omni_range = 6.0
+omni_range = 7.2
 omni_attenuation = 1.3
 
-[node name="Crystal3" type="OmniLight3D" parent="Light" unique_id=1970174365]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.06139, 2.9743693, -6.232103)
+[node name="Crystal3" type="OmniLight3D" parent="Light" unique_id=976620309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.47367, 3.4971263, -7.4785237)
 light_color = Color(0.5, 0.95, 1, 1)
 light_energy = 0.6
-omni_range = 6.0
+omni_range = 7.2
 omni_attenuation = 1.3
 
-[node name="Crystal4" type="OmniLight3D" parent="Light" unique_id=1025577935]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3896317, 2.9140399, 32.871803)
+[node name="Crystal4" type="OmniLight3D" parent="Light" unique_id=306580083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.667558, 3.4827435, 39.446167)
 light_color = Color(0.5, 0.95, 1, 1)
 light_energy = 0.6
-omni_range = 6.0
+omni_range = 7.2
 omni_attenuation = 1.3
 
-[node name="Crystal5" type="OmniLight3D" parent="Light" unique_id=1333238084]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1828384, 2.958527, 31.807947)
+[node name="Crystal5" type="OmniLight3D" parent="Light" unique_id=1539930101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4194064, 3.493451, 38.169537)
 light_color = Color(0.5, 0.95, 1, 1)
 light_energy = 0.6
-omni_range = 6.0
+omni_range = 7.2
 omni_attenuation = 1.3

@@ -39,10 +39,10 @@ script = ExtResource("8_stagemusic")
 metadata/_sms_note = "345: the BOSS theme from the load, as in Petey's room (274: MSD_BGM_BOSS through SmsStageMusic). Until the fight is here it plays over an empty cave; 346 / 347 decide when it really starts."
 
 [node name="PlayerSpawner" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 20)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 24)
 script = ExtResource("2_spawner")
 FallbackCharacter = ExtResource("3_mario")
-metadata/_sms_note = "345: he starts on the sand 20 m south of the middle, facing it (the generator prints the sand's height there: 0.002 m). 346 replaces this with the drop through the roof."
+metadata/_sms_note = "345: he starts on the sand 24 m south of the middle, facing it -- two thirds of the way out to the ledge (the floor is 36 m in radius at the generator's SCALE 1.2; what he stands on is a flat slab at 0). 346 replaces this with the drop through the roof."
 
 [node name="DeathPlane" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -30, 0)
