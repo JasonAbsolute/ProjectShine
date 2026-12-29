@@ -2173,7 +2173,7 @@ public partial class Mario : CharacterBody3D
         if (_smsDemoHold)
         {
             bool taken = _smsDemoClip == "" || stateOfMario != MarioState.idle || (animTree != null && animTree.Active);
-            if (taken) { _smsDemoHold = false; _smsDemoClip = ""; _smsDemoThen = ""; }
+            if (taken) { _smsDemoHold = false; _smsDemoClip = ""; _smsDemoThen = ""; SmsDemoOwnFeet = false; }   // 296: the held stance owns his feet -- not once a hit has taken him out of it
             else if (SmsPlayerInputNow()) { _smsDemoHold = false; SmsEndDemoClip(); }
             else
             {
@@ -5453,10 +5453,15 @@ public partial class Mario : CharacterBody3D
             RightHandMeshClosed.SetSurfaceOverrideMaterial(0, RightHandClosedMaterial);
         }
 
+        // 298: the open hands are hidden by a zero albedo alpha (ApplyHandPose), which needs a material that reads alpha -- but not a BLENDED
+        // one. Transparency ALPHA put these two surfaces in the transparent pass, where nothing writes depth: a glove's triangles went down
+        // in mesh order whatever was nearer (its far fingers and far side drawn across the back of the hand, one glove through the other),
+        // and they cast no shadow. ALPHA SCISSOR is an opaque draw that discards under the threshold: alpha 1 draws the whole glove with its
+        // depth, like the rest of him; alpha 0 draws nothing. (Jaysonn, of 297's reach for the FLUDD: "wierd overlap? or masking?")
         if (RightHandMaterial != null)
-            RightHandMaterial.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+            SmsOpenHandDraw(RightHandMaterial);
         if (LeftHandMaterial != null)
-            LeftHandMaterial.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+            SmsOpenHandDraw(LeftHandMaterial);
 
         // Remember the open-hand albedo so ShowOpenHands() can restore it after
         // the closed-hand swap zeroes it out.
@@ -5466,6 +5471,14 @@ public partial class Mario : CharacterBody3D
             _leftHandOpenAlbedo = LeftHandMaterial.AlbedoColor;
 
         GD.Print("Hand materials successfully duplicated and assigned.");
+    }
+
+    /// <summary>298: how an open-hand surface of the body mesh is drawn -- alpha scissor (see setupHandSwaping). SmsBodyOverlay restates it
+    /// under the damage fog and the goop skin with MarioFogScissor.gdshader.</summary>
+    private static void SmsOpenHandDraw(StandardMaterial3D m)
+    {
+        m.Transparency = BaseMaterial3D.TransparencyEnum.AlphaScissor;
+        m.AlphaScissorThreshold = 0.5f;
     }
 
     /// <summary>
@@ -7066,7 +7079,9 @@ public partial class Mario : CharacterBody3D
     ///
     /// The open hands are SURFACES on Mario's main mesh rather than separate
     /// nodes, so they're hidden by zeroing their albedo alpha instead of a
-    /// Visible flag; the other two are instanced scenes on the hand bones.</summary>
+    /// Visible flag; the other two are instanced scenes on the hand bones.
+    /// 298: their material is alpha SCISSOR (SmsOpenHandDraw), so alpha 0
+    /// discards the surface and alpha 1 draws it as a solid one.</summary>
     private void ApplyHandPose(HandPose pose)
     {
         if (_handPose == pose)
@@ -10488,6 +10503,7 @@ public partial class Mario : CharacterBody3D
             FootIKEnabled
             && IsOnFloor()
             && !sittingOrAsleep
+            && !(SmsDemoOwnFeet && _smsDemoClip != "")   // 295: a demo clip that walks and jumps on the spot keeps its own feet
             && (stateOfMario == MarioState.idle || stateOfMario == MarioState.pivot
                 // SMS: the foot callbacks act in every WAITING-type status -- the squat, the landing recoveries (JUMP_END, SEC_JUMP_END,
                 // LAND_END, HIP_ATTACK_END), not only the idle; never while running, sleeping or in BRAKE_END (MarioDraw.cpp 524)
@@ -10504,6 +10520,8 @@ public partial class Mario : CharacterBody3D
         _footIKWeight = Mathf.MoveToward(_footIKWeight, wants ? 1f : 0f, FootIKEaseSpeed * delta);
         _footIK.Weight = _footIKWeight;
     }
+    /// <summary>295, for the drives: how much of the idle's foot IK is on (0 = the clip's own feet, 1 = laid on the ground).</summary>
+    public float SmsFootIkWeight => _footIKWeight;
 
     private void UpdateHeadLock(float delta)
     {
@@ -11653,6 +11671,9 @@ public partial class Mario : CharacterBody3D
     public string SmsEyeNow => leftEyeMaterial == null ? "none" : leftEyeMaterial.AlbedoTexture == awakeEyeTexture ? "awake" : leftEyeMaterial.AlbedoTexture == sleepingEyeTexture ? "sleep" : leftEyeMaterial.AlbedoTexture == hurtEyeTexture ? "hurt" : leftEyeMaterial.AlbedoTexture == tiredEyeTexture ? "tired" : "other";
     /// <summary>167: the frost fog's colour (an ice blue; framebuffer values as the damage pink is) and a thaw's immunity to another freeze (ticks).</summary>
     public static readonly Color SmsFrostFog = new Color(0.55f, 0.85f, 1f);
+    /// <summary>330: a hold that is not ice (the painting trap: Mario stuck in a picture) tints the fog its own colour instead; set it right after
+    /// SmsFreezeFor. The thaw clears it.</summary>
+    public Color? SmsFrostFogTint { get; set; }
     public const int FrostImmunityTicks = 60;
     /// <summary>167, for the ice and the drives: he is in the frost (not the kick's two-frame freeze), his pose is held by it, how many times he has been, the seconds left.</summary>
     public bool SmsFrosted => _smsFrostHold && _smsFreezeTicks > 0;
@@ -11673,7 +11694,7 @@ public partial class Mario : CharacterBody3D
     private void SmsThaw()
     {
         if (!_smsFrostHold) return;
-        _smsFrostHold = false; _smsFreezeTicks = 0;
+        _smsFrostHold = false; _smsFreezeTicks = 0; SmsFrostFogTint = null;
         _smsFreezeImmunityTicks = Math.Max(_smsFreezeImmunityTicks, FrostImmunityTicks);
         if (_smsFrostClip != "" && animPlayer != null) { animPlayer.Stop(true); _smsFrostClip = ""; SleepStatus(false); }   // 171: the shock frame let go (the pose kept until the tree's next frame), the eyes open
         if (animTree != null && animTree.CallbackModeProcess == AnimationMixer.AnimationCallbackModeProcess.Manual) animTree.CallbackModeProcess = _smsFrostTreeMode;
@@ -16671,7 +16692,8 @@ public partial class Mario : CharacterBody3D
     /// <summary>receiveMessage(HIT_MESSAGE_THROWN) (MarioReceiveMsg.cpp 123): changePlayerStatus(THROWN_DOWN, 0, false), then TMario::throwMario
     /// (MarioMove.cpp 711): the vector normalised (a zero vector = straight up), mFaceAngle.y = matan(z, x) + 0x8000 -- he FACES BACK along the
     /// flight, at the thrower -- mForwardVel = -speed x |xz| (negative: he moves along the vector, backwards), mVel.y = speed x y. ANIM_THROWN
-    /// loops until the second bounce (thrownDowning). Speed in units a tick; the sound (MA_HANEAGARI) is not ported.</summary>
+    /// loops until the second bounce (thrownDowning). Speed in units a tick; the launch's sound (MA_HANEAGARI, a sequence the bake has no wave for) is not
+    /// ported; 294: the landings are -- SmsMarioSound.OnThrownTouchdown at each bounce and the last landing (soundMovement's FALL_AFTER and the grunt).</summary>
     public void SmsThrowMario(Vector3 dir, float speedUnitsPerTick, Node thrower)   // pass 128: any thrower (an NPC's TNpcThrow, the Cataquack's TNervePoihanaThrow)
     {
         if (stateOfMario == MarioState.dead || _smsGameOver)
@@ -16737,10 +16759,12 @@ public partial class Mario : CharacterBody3D
                 _smsTrueVyValid = false;
                 _smsNoLandFrames = 3;
                 SmsDownApplyVelocity();
+                GetNodeOrNull<SmsMarioSound>("SmsSound")?.OnThrownTouchdown();   // 294: the body's thud at each bounce (soundMovement: FALL_AFTER as the floor flag flips under THROWN_DOWN)
                 if (SmsDebugPrint)
                     GD.Print($"[SMS thrown] bounce {_smsThrownBounces}: vy {_smsThrownVy:F1} ({SmsUnits.SpeedToMps(_smsThrownVy):F1} m/s), fwd {_smsDownFwd:F1}");
                 return;
             }
+            GetNodeOrNull<SmsMarioSound>("SmsSound")?.OnThrownTouchdown();       // 294: and at the last landing (the status is still THROWN_DOWN as the floor is met)
             SmsThrownEndEnter();
             return;
         }
@@ -18031,6 +18055,11 @@ public partial class Mario : CharacterBody3D
 
     // ---- 176: demo clips ---------------------------------------------------------------------------------------------------------------------
     private string _smsDemoClip = "", _smsDemoThen = ""; private bool _smsDemoHold;
+    /// <summary>295: the demo clip now playing OWNS HIS FEET -- the idle's foot IK (FootIK: the feet laid flat on the ground under them) eases out for
+    /// as long as it plays. For a clip that walks, tiptoes and jumps on the spot (the snatch's ma_fludd_taken): laid flat, a foot pushing off its toes
+    /// hovers level in the air. The game has no foot control in a demo either. Set it AFTER SmsPlayDemoClip; the next demo clip, or the end of this
+    /// one, clears it.</summary>
+    public bool SmsDemoOwnFeet { get; set; }
     /// <summary>176b: keep the demo clip on after the cutscene hands the controls back, until the player's FIRST input (the stick or a button) --
     /// the rematch intro's battle stance held until he moves. A hit, or anything else that takes the tree back, ends it too.</summary>
     public void SmsHoldDemoClipUntilInput() { _smsDemoHold = _smsDemoClip != ""; }
@@ -18050,6 +18079,7 @@ public partial class Mario : CharacterBody3D
         animPlayer.SpeedScale = speed;
         animPlayer.Play(name);
         _smsDemoClip = name; _smsDemoThen = !string.IsNullOrEmpty(thenPlay) && animPlayer.HasAnimation(thenPlay) ? thenPlay : "";
+        SmsDemoOwnFeet = false;   // 295: a new clip: the feet are the foot IK's again unless its caller says otherwise
         return true;
     }
     /// <summary>176: the demo clip is over -- the player stopped, the tree back on (its state's clip takes over on the next frame; a camera cut
@@ -18057,7 +18087,7 @@ public partial class Mario : CharacterBody3D
     public void SmsEndDemoClip()
     {
         if (_smsDemoClip == "") return;
-        _smsDemoClip = ""; _smsDemoThen = ""; _smsDemoHold = false;
+        _smsDemoClip = ""; _smsDemoThen = ""; _smsDemoHold = false; SmsDemoOwnFeet = false;
         if (animPlayer != null) { animPlayer.SpeedScale = 1f; animPlayer.Stop(false); }
         if (animTree != null) animTree.Active = true;
     }
@@ -18076,6 +18106,25 @@ public partial class Mario : CharacterBody3D
         if (f.LengthSquared() <= 1e-6f) return;
         f = f.Normalized(); lastFacingDirection = f; SmsLatchFace(f, 2);
         if (armature != null) armature.Rotation = armature.Rotation with { Y = BaseYawFromDir(f) };
+    }
+    /// <summary>308: a cutscene PUTS HIM ON ITS MARK (the rematch intro's hard-set spot, SmsRematchIntro): standing at the point, facing the way given, his
+    /// velocity zeroed, the ride he was on dropped, whatever he was doing ended (a dive, a belly slide, a jump -- the lock that follows freezes the state
+    /// machine where it stands, so it is stood at idle first), the game camera behind him again. SmsCarryTo without the TAKEN voice. Call it on the frame
+    /// the cutscene's own camera cuts in (the cut hides the move); the caller holds the controls (CameraLocked) from here.
+    /// What he was doing may have left an effect RUNNING that only the state loop's own end of frame switches off -- the belly slide's smoke, the wall
+    /// slide's dust, the grounded spin's sparks -- and the lock skips that: they are switched off here (the smoke otherwise pours out of him all
+    /// through the cutscene: a white cloud behind his head in the look-about, seen in 308's first pictures).</summary>
+    public void SmsPutOnMark(Vector3 at, Vector3 face)
+    {
+        GlobalPosition = at;
+        velocity = Vector3.Zero; Velocity = Vector3.Zero;
+        _smsRideBody = null; _smsRideApplied = false; _smsRideShift = Vector3.Zero;
+        SmsDemoFace(face);
+        stateOfMario = MarioState.idle; SetMarioState(MarioState.idle);
+        if (_smsSlipSmoke != null) _smsSlipSmoke.Active = false;
+        if (_smsWallSlideDust != null) _smsWallSlideDust.Active = false;
+        if (footSparks != null) footSparks.Emitting = false;
+        SmsCameraWarpBehind();
     }
 
     /// <summary>The body's half height off its first CollisionShape3D (his fruit are centred RigidBody3Ds; the game's object origin is its
@@ -20383,7 +20432,7 @@ public partial class Mario : CharacterBody3D
         // addDamageFog() (MarioDraw.cpp 2184): the fog while mInvincibilityFrames > 0, OR while DIRTY on SLIP paint -- yellow-green (0x82, 0x96, 0x00)
         // while mStandingOnGraffitoTimer > 240, the damage pink (0xFF, 0x00, 0x80) below it (the HP tick comes at 360); never while talking
         bool smsSlipDirty = _smsDirty && _smsPollution == SmsPollution.Slip;
-        _smsBodyOverlay?.SetFogColor(_smsFrostHold ? SmsFrostFog : (smsSlipDirty && _smsFogTimer > SmsParams.Dirty.FogTimeYellow ? SmsBodyOverlay.GoopYellow : SmsBodyOverlay.DamagePink));   // 167: the frost's ice blue first
+        _smsBodyOverlay?.SetFogColor(_smsFrostHold ? (SmsFrostFogTint ?? SmsFrostFog) : (smsSlipDirty && _smsFogTimer > SmsParams.Dirty.FogTimeYellow ? SmsBodyOverlay.GoopYellow : SmsBodyOverlay.DamagePink));   // 167: the frost's ice blue first
         _smsBodyOverlay?.SetDamageFog((_smsInvincibleTicks > 0 || smsSlipDirty || _smsFrostHold) && stateOfMario != MarioState.talking);
         if (_smsBodyOverlay != null) _smsBodyOverlay.SteadyFog = _smsFrostHold;   // 167: the frost holds the fog steady (no damage pulse)
         // addDirty() (MarioDraw.cpp 2139, every frame from MarioMain.cpp 136): mDirty into every body / hand material's konst alpha -- the goop

@@ -17686,3 +17686,1448 @@ own camera; the fight without FLUDD; the hit (HitPoints 1) -> the win -> `WinSce
 carry; the item let go, down and sitting 3.5 m from him 0.02 m off his floor height; the touch -> `HasFludd` true and the seat shown again. After a
 miss: no prop, no snatch, King Boo straight on. The beat as a sheet: `shots292/292_sheet.png` (the drive's frames: `snatch_{fall,approach,grab,
 flyoff_a,flyoff_b,flyoff_c,lookabout,return_carry_25/50/75,return_landed,pickup}.png`).
+
+### 293 -- the Boos HOLD the FLUDD; the arm; the glide; the early cues (code `104a030`, 2026-12-04 PST)
+
+**Jaysonn** (after playing 292): "the boos flying away with fludd are not looking ike they are carryinging him very good or aligned. same with the
+outro. and marios left arm looks like hes bending it the wrong way. and we need to transition alittle better from that scene to the next. since its
+a bit hard cut? it just seems eraly silent. maybe i need to find a new song with a longer start up?"
+
+**What**: THE CARRY (`SmsFluddSnatch.cs`, the "The carry (293)" group). The pack HANGS UNDER the Boos from its TOP: `HolderCount` 3 Boos sit on it --
+one on the nozzle bell (`NozzleTop` 0.35 m up the nozzle), two on the tank's shoulders (`GripSide` 0.55 m out, `GripUp` 0.1 m) -- and the rest fly
+ESCORT beside and above (`EscortOut` / `EscortUp` / `EscortAhead`). The top and the centre are BONE points (`nozzle_center`, `jnt_G_main`): Godot's
+skinned-mesh AABBs are the rig's rest bounds and read the nozzle a metre too high. It comes away in its worn orientation, then SWINGS to hang straight
+down over `HangSettleSeconds` 0.6 (a slerp about the carry origin), LEANS `LeanDeg` 18 into the flight with speed and SWAYS `SwayDeg` 6 at `SwayHz`
+0.9; the orbit and the tumble are gone (`OrbitRevSeconds`, `PackTumbleDegPerSec` removed). The return at the win hangs the item the same way, the
+three holders in a row ACROSS the flight (`_spreadAcross`) because the fight camera looks along it. `SmsSnatchBoo.PlaceAt` gained a pitch
+(`HolderPitch` 25, the holders lean over their grip) and `Bottom` (the Boo's own underside, so a holder's seat clears the pack whatever `BooScale`).
+THE ARM: he said his LEFT arm, but the arm that reaches round and pats is his RIGHT (`jnt_arm_R1/R2`; the left only swings `L_BACK`) -- 292 bent the
+elbow with a body-axis `forward` 95 after an `up` -80 twist, which bent it backward and sideways, and put the hand at rig z -14, 3 cm INSIDE his shirt
+(the back surface is z -17..-20 at y 70-80, `bones293.gd`). The baker (`tools/anim/bake_anim.gd`) gained JOINT-OWN axes: `along` (the bone's own
+length), `hinge` (the elbow's real axis, cross(parent bone, this bone) as posed; `acc * X` when they are parallel) and `hinge_up/left/forward`; a
+bone's deltas are now an ORDERED list of turns applied in the written order, accumulated down the chain (`_pose_chain`). `fluddtaken_curves.py`: the
+upper arm adducts `forward` 8, twists `along` -95 (in), swings `left` 38 back (the pats +16); the forearm `hinge` 70 (the pats 58). Aimed by a read-back
+grid (`probe293_grid.py` + `rank293.sh`): the hand at rig (-10, 73.5, -17) on the back surface, the elbow at (-21.5, 75, -19), the bend the natural
+way. `ma_fludd_taken.tres` re-baked.
+THE CUT: a new `Phase.Handover` -- when the flight is done the snatch camera keeps the picture and GLIDES over `HandoverSeconds` 0.9 onto the intro's
+look-about camera: the eye lerped, the aim from the flight's point to the point on the target's line of sight at Mario's distance (eased at s*1.5),
+the fov lerped; `SmsRematchIntro.PlaceCam` leaves `Current` alone through it; `EndHandover` then hands over as before. 0 = the old cut. A plain
+`Transform3D.InterpolateWith` looked off into the dark halfway.
+THE SILENCE: the default cue is unchanged (LookAbout, as 197: the Antasma rise is 7.5 s and from the landing its drop would fall in the look-about).
+Two earlier cues added to `BossMusicCues`: `Landing` (the song under the landing) and `Snatch` (under the Boos' entrance); the intro fires them where
+they fall and records `_earlyCueAt` on `_t` (`_sinceReveal` stands still through the snatch), and the look-about SUBTRACTS the lead (`MusicLeadSeconds`;
+`FightCueSeconds - lead`; `PlannedFightAt += lead`) so the fight still lands on its beat. Set `KingBoo.BossMusicCue = Landing` for the song under the
+whole stretch, or a new song with a ~12.5 s rise on LookAbout. THE TEAR: `TearSe` `MSD_SE_MA_HAT_STOLEN` as the pack comes off.
+
+**Verified** -- `snatch293.gd` (GPU, 1080p, six runs; the last 71 checks, 0 fails): no music under the snatch with the LookAbout cue; the three holders
+on the pack's top at the tug (0.46-0.56 m from the top point, at its height or over, none on his cap); the flight at 0.4 s (the pack still worn,
+settling) and 1.4 s (hung straight down, the holders over the top, the escorts beside); the return at 50 % the same; the arm probes (`s293_arm_back /
+arm_side / arm_pat`: the elbow bent the natural way, the glove on his back); the handover: state 8, the camera's distance to the look-about camera
+falling under 15 % of its start by the end, Mario in frame through the glide, `MusicLeadSeconds` 0; a third load with `BossMusicCue = Landing`: the
+music started at the landing, the look-about counted a lead of 4.97 s and planned the fight at 10.98 s of the song (FightCueSeconds 7.5). The pass as
+a sheet: `shots293/293_sheet.png` (the drive's frames: `s293_{fall,approach,grab,flyoff_a,flyoff_b,flyoff_c,arm_back,arm_side,arm_pat,handover_mid,
+lookabout,return_carry_25/50/75,return_close,return_landed,pickup}.png`).
+
+### 294 -- the snatch's beats and sounds; the thrown landing's thud; the pickup chime (code `40c08b4`, 2026-12-04 PST)
+
+**Jaysonn**: "when mario is thrown from the wind attack he makes no sound when landing. it should use the sound when mario is thrown landing sound. like when a
+pianta throws him. also we need some better sounds of the boos taking fludd away i think sunshine has some sounds we could use for that. and lets have it so
+when the boos take fludd he turns to them reaching out for fludd and then hears king boo and turns around to him that way we can keep the music queue the same
+but give this a more natural and cinematic battle. so when king boo laughs mario turns back around" -- and "fludd needs his pick up sound at the end of the fight".
+
+**What**: THE BEATS (`SmsFluddSnatch.cs`, the "Mario (294)" group; `TurnToBoos` on). As the pack lifts off Mario SPINS ROUND to his right to face the Boos
+(`TurnAt` 0.12 s into the flight, over `TurnSeconds` 0.5 -- his body is the snatch node's, `SmsDemoFace` each frame) and REACHES OUT after it; King Boo's
+short laugh now comes `LaughAt` 1.0 s into the flight (not at the tear) and `TurnBackDelay` 0.2 later he turns on round to his right again, back to King Boo's
+spot (the landing's facing), over `TurnBackSeconds` 0.55 -- a full circle, done before the swarm fades (the turn back is clamped to end 0.1 s before the
+flight does, so the look-about's own `SmsDemoFace` finds him already square: no snap). The music's cue stays the look-about's. The clip (`ma_fludd_taken`, 2.85 s
+now, `fluddtaken_curves.py` re-written, re-baked): the tug and the jolt as before; the HEAD LEADS each body turn over his right shoulder (-45, unwinding as the
+body comes round; the snap to -70 at the laugh, unwinding onto King Boo's spot); the REACH is the LEFT ARM'S -- after the half turn to the right it is the arm on
+the side camera's side (the right one, raised, hid behind his head) -- swung forward and up 100, drawn in 40, twisted 25, the elbow near straight, the chest
+LUNGING 12 after it, the face turned UP 50 to the pack 1-3 m over him (it rises nearly overhead), the right arm back 20 for balance; from the laugh the arm
+drops and everything is the idle by 2.4. Aimed by a read-back grid (`probe294_grid.py` / `rank294.sh`): raised steeper (130-150) this rig's short arm sat the
+glove against his head and read as a hand to the face; at 100 with the lunge the wrist is at (19, 86, 27) -- out ahead of his chin, clear of his face. 293's
+pat on the back is gone with the turn. THE SOUNDS: `SmsActorSound.ActorOf` gained `SmsFluddSnatch` -- 292 / 293 had called `Attach` and got null back (as the
+attacks had before 211): the Boos' appear / vanish and the hat-stolen tear had NEVER played; only King Boo's laugh (his own node) had. Now, each a knob: the
+Boos' whoops (`AppearSe`, the hotel Boo's) as a CHORUS -- one per Boo up to the pool's four, `AppearStagger` 0.09 s apart, the pitch spread `ChorusPitchSpread`
+0.08 across them -- as they come and (`GoneSe`) as they fade, the return's too; FLUDD's clasps RATTLE under the tug (`TugSes`, the four PO_GACHA clicks in turn
+every `TugRattleSeconds` 0.11); the tear is the hat-stolen sound (`TearSe`) with FLUDD's nozzle-off hiss (`PackOffSe`, PO_NOZZLE_OFF); King Boo's ESCAPE sweep
+(`FlySe`, BS_TELESA_ESCAPE) as they lift; the laugh (`LaughSe`) at `LaughAt`. Read-backs `TurnK`, `MarioFacing`, `LaughedAt`, `SoundsPlayed`. The lesser Boo's own
+flying sound (EN_TELESA_FLY) is a synth line the bake has no wave for. THE THROWN LANDING (`SmsMarioSound.OnThrownTouchdown`, called from `Mario.SmsTickThrown`
+at each bounce and `SmsThrownEndEnter`): soundMovement (MarioSound.cpp 218) plays MA_FALL_AFTER, the body's thud, each time the floor flag flips under
+THROWN_DOWN -- the two bounces and the last landing -- and the little damage grunt (MV03) at most once in 180 ticks (6 s); every thrower's (the wind's fling,
+a Pianta's TNpcThrow, the Cataquack's). The launch's MA_HANEAGARI is a sequence the bake has no wave for (still unported). THE PICKUP CHIME
+(`SmsMarioSound.OnGetItem` from `SmsNozzleItem.Take`): TMario::emitGetEffect's startSoundActor(0x1989) = MA_SHINING_EFF_CALM2 (resolved in mSound.asn; the
+chime that goes with the get sparkle whenever a nozzle item is taken, the helmet and the glasses too), BAKED with `sms_audio.py extract` (1.85 s) into
+`assets/Sms/Sound/Mario/` and in the table; the plaza's nozzle items chime too now (the sparkle scene's Sound slot had always been empty).
+
+**Verified** -- `snatch294.gd` (GPU, 1080p, five runs; the last 88 checks, 0 fails): the arrival chorus (4 whoops for 5 Boos, 0.09 s apart, pitches x0.96..1.04);
+3 GACHA clicks in the 0.45 s tug; the tear and the hiss together; no laugh at the tear; his body 51 % round at 0.37 s, to his RIGHT; facing the Boos (dot -1.00)
+by 0.7 s; the ESCAPE once; the reach: the left wrist 0.23 m ahead of the head bone, 0.04 m under it; the laugh at 1.1 s (LaughAt 1.0; the drive's shots stall a
+frame); on his way back round at 1.5 s; square to King Boo's spot (dot 1.00, TurnK 2.00) by 1.85 s and still at the hand-over; the vanishing chorus (4); the 293
+carry, handover and music checks all as before; the return's Boos whoop in and out (3 / 3); the pickup chimes (MA_SHINING_EFF_CALM2 in Mario's sound log);
+a throw as the wind flings him (SmsThrowMario at 85 u/tick): Thrown, two bounces, THROWN_END -- 3 FALL_AFTER thuds and the grunt once. One run logged two
+`Handle is not initialized` errors from `SmsKingBooRematch.MakeShineAhead`'s `PackedScene.Instantiate` at the second load (a Godot C# GC-handle flake at a
+scene reload; not seen in the other seven runs of 293 / 294, nothing of this pass's). The pass as a sheet: `shots294/294_sheet.png` (the drive's frames:
+`s294_{fall,approach,grab,turn_mid,flyoff_a,reach,reach_front,startle,flyoff_b,turnback_mid,faced_back,flyoff_c,handover_mid,lookabout,return_carry_25/50/75,
+return_close,return_landed,pickup,thrown_end}.png`).
+
+### 295 -- Mario ACTS the snatch: the whole body, in his clip; the Boos snatch, dangle and make off (code `fa973a0`, 2026-12-04 PST)
+
+**Jaysonn**: "no marios looks so robotic. its the right idea but we need mario to move more naturally please do it to give mario more charecter"
+
+**What**: 294 turned him by code (`SmsDemoFace` each frame: a turntable on frozen legs) with only the chest, the head and two arms moving. Now THE WHOLE
+PERFORMANCE IS HIS CLIP (`ma_fludd_taken`, 3.75 s, `tools/anim/fluddtaken_curves.py` re-written as motion curves with a key every frame, re-baked) -- the
+same choreography, the music's cue untouched. The beats (seconds of the clip): 0.00 the YANK (hauled back, the chest arched, the arms thrown up in front);
+0.10 the STRAIN (he leans in and RUNS ON THE SPOT against the Boos -- the game's own `ma_push` legs at 2.5 times its pace -- the arms pumping); 0.45 the TEAR
+(he pitches forward off the pull, two stumbling steps, 17 units forward); 0.62 "huh?" (the head round over his right shoulder and up, the chest after it);
+0.92 a HOP-TURN round to his right to face them (wound up to the left first, the arms swung out loose); 1.32 REACH 1 (straight out of the landing's crouch
+into a jump after the pack, the left arm stretched up at it, the right back for balance, the game's `ma_jump` legs); 1.80 REACH 2 (a bigger jump, both arms,
+arched, the heels kicked up behind); 2.30 the YEARN (up on his toes, still reaching) and the SAG (the arms drop, the right a beat before the left); 2.70 King
+Boo's laugh: the FLINCH (ducked, the hands snatched in); 2.86 a SCARED HOP (knees up, arms and legs flung wide) spinning on round to King Boo's spot; 3.14
+the GUARD (low and wide), the feet stepping back in, the idle by 3.75. Every jump is a parabola with a crouch before it and a squash after, off the toes and
+onto them; he travels (the stumble forward, the hop and the jumps back), so the feet step and plant; the waist winds up against each turn and overshoots
+after it; the two arms are never keyed alike. The clip's heading ends at -360 -- the way he began -- so NOTHING OUTSIDE IT TURNS HIM: `TurnToBoos` is off
+(kept for a clip that stands square). THE BAKER (`tools/anim/bake_anim.gd`) grew the whole-body tools the clip is written in, per key: `"heading"` (the whole
+body turned on the root bone; every body axis of the key carried by it); `"legs": "ik"` with `"feet"` (each ankle SOLVED onto its place on the floor under a
+centre that crouches, travels and jumps; the foot's yaw and pitch; "short" logged when it cannot reach) and `"knees"` (bowed out); `"from"` (the key's base
+pose blended toward a clip of the game's for named bone groups: legs, arms, chest, head, waist, centre); `"look"` (the head holds a GAZE in the world while
+the body turns under it, within the neck's limits); and the joint turn `"aim"` (the bone POINTED a way in the body's frame: an upper arm reached at a thing).
+The three other custom clips and 294's script re-bake to their committed files exactly. THE ARMS: an arm is written as the upper arm's direction and an
+elbow bend. His head is as tall as his arm is long and wider than his shoulders, so a raised arm cannot get over it: a reach goes forward of his face, about
+45 degrees up, with the body arched back under it. (The first bakes had the left elbow's bend negated -- the baker's `hinge` is flexion on either arm -- and
+the forearm folded over his face in both reaches; found by measuring the baked arms, `armprobe295.gd`, and fixed: the reaching elbows are 10-14 degrees off
+straight.) HIS FEET ARE THE CLIP'S (`Mario.SmsDemoOwnFeet`, set by the snatch after `SmsPlayDemoClip`, cleared by the next demo clip or this one's end): the
+idle's foot IK laid a foot pushing off its toes flat in the air, so it eases out while such a clip plays. THE BOOS' FLIGHT is the same path with a new
+timing -- SNATCH, DANGLE, AWAY (`SnatchSeconds` 0.35, `SnatchShare` 0.13, `DangleSeconds` 1.9, `DangleShare` 0.25; three cubic pieces, the speed continuous):
+they whip the pack 1.8 m up off his back (on 293's slow start the tank went through his cap as he straightened and hopped round), dangle it just over his
+two jumps, 2.5 to 3.4 m up, then make off with it; the camera cranes out with the distance they have gone, not the clock, so it stays near him through the
+jumps; `DangleSeconds` 0 = 293's single ease. `FlyOffSeconds` 3.3 (was 2.4) and `LaughAt` 2.25 (was 1.0) give the clip its time: the intro is 0.9 s longer.
+The fly-off phase lasts the flight or the rest of his clip, whichever is longer, so a shorter flight never cuts him off. HIS SOUNDS through the clip
+(`SmsMarioSound.PortClips`, the port's own clips' tables beside the game's generated ones): 20 footsteps (the scrabble, the stumble, each push-off and
+landing, the guard's feet stepping in) and his VOICE -- the surprise at the yank (MV27), a jump call on each reach (MV21, MV22), the fright at the laugh
+(MV30); `MarioVoices` off = he says nothing, his feet still sound (`SmsMarioSound.ClipVoices`).
+
+**Verified** -- the clip in numbers (`clipprobe295.gd`: his mesh's own head, cap, trunk, hands and soles against the 113 baked frames): no frame with a note;
+a sole at most 1.0 of the rig's units (he stands 145) under the floor, the hands 0.0 into the head, a forearm at most 1.7 (the tolerance 3.5), a hand at most
+3.6 into the trunk's proxy (4.0). The baker's regression (`regress295.sh`): `ma_lookabout`, `ma_battle_stance`, `ma_battle_stance_in` and 294's
+`ma_fludd_taken` re-baked from their scripts match the committed `.tres` to 0.0000 degrees. `snatch295.gd` (GPU, 1080p, eight runs; the last 116 checks, 0
+fails), sampled EVERY FRAME from the tug to the hand-over (447 samples): nothing outside the clip turns him (his held facing the landing's throughout, TurnK
+0); the body's yaw 0 at 0.5 s, -90 mid-air at 1.05 s (to his right), 180 at 1.5 and 2.6 s (facing the Boos through both reaches and the sag), 90 at 3.0 s,
+0 at 3.6 s; four jumps -- the centre rises 0.28, 0.60, 0.81 and 0.44 m; the ankles 0.85 m up at the reaches' tops and within 0.010 m of standing between
+them; the centre 0.17 m under standing in the crouches; the foot IK's weight 0.00 from 0.4 s and 1.00 again in the look-about; King Boo's laugh 2.26 s into
+the flight = 2.70 s of the clip; the clip ran to 3.74 of 3.75 before the hand-over; no snap at the hand-off (the head moves at most 0.006 m between frames
+across it, the left hand 0.009 m) and no pop inside the clip (the head's biggest step 0.094 m, at the scared hop's push-off); the pack 1.75 m up at 0.3 s,
+2.52 m at 1.05 s, 3.40 m at 1.9 s, 8.7 m by 2.9 s; from 0.70 s its body never nearer than 0.91 m to his head or his cap; his left wrist comes within 1.57 m
+of the tank at the first reach's top (out of reach); 20 steps and one of each voice line; the 293 carry, glide and music checks and the 294 sounds, thrown
+landing and pickup chime all as before. A fourth load with `FlyOffSeconds` 2.0, `DangleSeconds` 0 and `MarioVoices` off: the flight 2.00 s, the phase still
+3.30 s (the shot waits for his clip), 293's ease (0.317 of the way at 1.0 s), no voice lines, 20 steps, `ClipVoices` back on after. The last run logged the
+`Handle is not initialized` flake twice at the second load (`SmsKingBooRematch.MakeShineAhead`, as 294's entry has it; not in the two runs before it). The
+pass as a sheet: `shots295/295_sheet.png` (ten beats from the game's camera); the whole clip frame by frame: `shots295/s295_strip_cam.png` (the game's
+camera) and `s295_strip_close.png`, and the viewer's `view295/n_{side,back,front34}.png` (the drive's frames:
+`s295_{strain,tear,lookback,hopturn,reach1,reach2,yearn,sag,flinch,scaredhop,guard,lookabout,...}.png`).
+
+### 296 -- the look-about and the battle stance as whole-body clips; King Boo comes up out of the floor on one smooth path (code `2f91a1e`, 2026-12-05 PST)
+
+**Jaysonn**: "that looks so good. im amazed by it. i would like you to give that expession to the look around and battle stance animations also. and since
+you did a good job with that can you make king boo  appearing from the ground look a bit more smooth?"
+
+**What**: THE LOOK-ABOUT (`ma_lookabout`, still 2.0 s, so the music's cue and the fight's start do not move; `tools/anim/lookabout_curves.py` re-written with
+295's baker tools). 207's clip turned the head, the chest and the arms on a body that never moved; now the whole body looks, all of it in the clip: 0.00 the
+laugh's JOLT (a quick duck, the hands snatched up); 0.16 the head WHIPS to his RIGHT and up, the chest and the hips after it with less of the turn, the right
+foot stepped out and back onto it; 0.52 a second look that way, higher; 0.78 the slower SEARCH round to his left as the weight rolls across onto a step of
+the left foot, the right heel peeling, a peer down and out; 1.52 the FRONT, straightening, the feet stepping back in (left, then right), the idle on the last
+frame. RIGHT first because of the camera: after the snatch its side camera is 7 m off his right and glides round that side onto the look-about camera over
+the first 0.9 s, so his face turns TO it (left first showed the back of his head). The heading never turns (his "no whole-body rotation" of 199 / 207: the
+head leads, the chest follows about 0.15 s later with 40 % of the turn, the feet step), no head roll, the hunch a 0.15 s flinch. An arm is a direction in
+the chest's frame (so a guard stays in front of the chest as it turns) plus an elbow bend and a twist; the two arms are never keyed alike. Against his
+earlier "relaxed arms": the arms are active now (a guard on each look) and he takes four steps. THE STANCE (`tools/anim/stance_curves.py`, new; the POSE is
+262d's, fitted to his sprite sheets, untouched -- only motion is added). `ma_battle_stance_in`, 0.90 s (was 0.45): a dip, a JUMP (off the floor 0.15 s, the
+centre 18 units up at 0.29 s, the feet tucked 26 and 31 units, the fists whipping up), the landing at 0.44 s sunk well through the pose and sprung back,
+the loop's own motion faded in under the settle so its last frame is the loop's first moving as it moves. `ma_battle_stance`, 2.0 s (was 0.9): a fighter's
+bounce in four beats, the pose the top of each -- a bounce (7.0 units), a deeper wind-up (8.5), a small HOP off it (both feet off the floor 0.82..1.06 s),
+the landing sunk through (9.5), a small one (5.5) with a quick shake of the lead fist; the chest and the fists a beat after the hips, the rear heel popping,
+the lead fist rolling forward on each sink. The centre's height is one curve in each clip and the loop's curves are periodic, so there is no corner in the
+speed at a take-off, a landing or the seam. Neither clip's length times anything: the stand-off lasts as long as King Boo's rise, laugh and dive, and the
+fight starts `FightCueSeconds` after the music's start. THE WIRING (`SmsRematchIntro`): `ClipsOwnFeet` (on) sets `Mario.SmsDemoOwnFeet` after each play, so
+the idle's foot planting does not lay a peeled heel flat or hold a hop down; it lasts through the stance held after the cutscene until the first input, and
+a hit in the held stance clears it (`Mario.cs`). `StanceVoice` (on) = his jump call into the stance; off he hops in without a word. The steps sound
+(`SmsMarioSound.PortClips`: the look-about's four, the drop-in's push-off and two landings, the loop's soft hop). `StanceLookFloor` (4 m): in the stance his
+head follows King Boo (175's head-look, which REPLACES the clip's head) no lower than 4 m over the floor at King Boo's spot. He is under the stone through
+the tell and after his dive, and following him down there had Mario's head 34 to 45 degrees under level: the cap's brim came down into the raised lead fist
+and his face was hidden from the camera for the first second of the stand-off. This was 262's too; found here by replaying the head-look on the baked
+clips. -10 = the old way. KING BOO'S RISE (`SmsKingBooRematch`). Measured first (`riseprobe296.gd`): 198's cross-fade melted the tell's wait pose into the
+appear clip, so he showed WHOLE IN MID-AIR at the hover height, dipped 2.4 m and leapt -- he never came out of the floor -- and 182's damp bent the leap's
+speed where the body passed the hover (30 m/s to 16 in one frame going up, 13 to 22 coming down). Now the appear clip CUTS in (he is under the stone) and
+the body joint follows a monotone-cubic path, the node placed against the clip's own lift as each pose is applied (`AnimationMixer.mixer_applied`: no frame
+of lag): from `RiseStartDepth` 5 m under the floor (the top of his head just under the stone), swelling up out of the glow, launching, slowing into the
+leap's top (the hover + 4.44 m, as before), floating back down, a soft dip of `RiseSettleDip` 0.5 m as the crown lands, and to rest. The clip's spin,
+stretch and crown play as they did; the rise is as long as it was. The same path serves the intro's surface, the fight's spawn rise (the slot machine
+rides the path's climb: 285's node follow would have it start high and come down) and the ambush's eruption; his glow and stars are re-placed after the
+node moves. `RiseSmooth` off = 182's leap, still cut in.
+
+**Verified** -- `drive296.gd` (GPU, 1080p, the real intro at game speed, eight runs; the last 146 checks, 0 fails; three loads: the defaults with the snatch,
+every new knob off, and a hit in the held stance). THE LOOK-ABOUT, read every frame: 2.00 s at its own pace, the music's cue on its first frame; no snap
+into it (the head 0.001 m from the frame before); the heading moves 0.00 degrees; the head 78 degrees to his right first, then 78 to his left, the front by
+1.9 s; at 0.40 s the camera is 82 degrees round to his right and his face 78 -- within 38 degrees of it from 0.36 to 0.66 s; the feet the clip's (the foot
+planting's weight 0.00 from 0.5 s); the right foot 9.0 units out, the left 10.0, each lifted 4.3 to 5.6 units, both back under him at the end; the hips
+duck 7.4 units at the laugh and ride 9.5 low; the head's top speed between two frames 2.23 m/s (the jolt); 4 step sounds, no voice. THE STANCE: the drop-in
+hands over to the loop once with the head and the lead fist 0.000 m apart across it; a dip of 8.8 units, the hips 18.0 up, the feet 26.0 and 31.0 off the
+floor, the hips 19.0 under standing at the landing's bottom (the pose 9.95); the loop's hop lifts the lead foot 3.8 units and the rear 11.4 at 0.94 s; the
+hips travel 14.5 units (262's bob was 2); the seam 0.0007 m, the head's top speed in the loop 1.27 m/s; the push-off, his jump call and the two landings
+sound, 6 soft step sounds over two rounds; his head never under 2 degrees over level in the stand-off (the landing's dip: the head-look runs a beat behind
+the chest), 15 over at the tell's end, up to 31 on King Boo at his leap's top (with `StanceLookFloor` -10: 45 under, 34 under at the tell's end). The fight
+starts 7.52 s after the music's start (`FightCueSeconds` 7.5); 2.6 s into the fight with no input he is still in the loop, still hopping, the foot planting
+out; the first push of the stick ends it (the tree back, his feet the idle's again, the planting's weight 0.90); a hit instead (HP 8 to 7) ends it the same
+way. KING BOO, read every frame of the appear clip (196 frames, the intro's surface and the fight's spawn alike): under the stone through the tell (the body
+joint 6.56 to 7.32 m under); 4.99 m under on the clip's first frame; what is drawn is the path to 0.000 m; no step down on the way up (the old cross-fade:
+2.4 m); the top 12.94 m (the hover 8.50 + 4.44) 0.40 s into the clip; the dip 0.50 m under the hover (the old bounce: 1.28); at rest at 8.50; the biggest
+change of speed from one frame to the next 5.7 m/s per 1/60 s (the old leap: 14.5), 49 m/s up at most, 15 down. Knobs off: the foot planting stays on over
+the clips (its weight 1.00), no jump call (his three steps still sound), 182's leap (the path used in 0 of 196 frames, the top 12.95 m, the end 8.50). The
+ambush's eruption on the path: `riseprobe296.gd` run d. THE CLIPS in numbers (`clipprobe295.gd`, his mesh's own head, cap, trunk, hands and soles against
+every baked frame): no sole under the floor; with the head-look replayed on the clips (`look=`, 12 m ahead), the lead fist 11.0 to 12.3 units into the
+head's proxy and the forearm 6.9 to 8.2 when he looks 7.3 m under the floor, against 5.9 to 7.4 and 0 to 1.9 on the 4 m point (the clips' own head, as
+baked and viewed: 7.0 to 7.9 and 0 to 1.6); the brim in the fist and its absence are in `view296/hl_loop_front34.png` and `g_loop_front34.png`. The baker's
+regression (`regress295.sh`): the three clips and 295's `ma_fludd_taken` re-bake from their scripts to 0.0000 degrees. The snatch's regression: 295's drive
+with its look-about feet check made 296's (`snatch296r.gd`), 116 checks, 0 fails on the final build. Sheets: `shots296/296_rise.png` (before and after,
+1/30 s a cell), `296_look.png` and `296_stance.png` (the game's own camera), `s296h_{look_cam,stance_cam,standoff,spawn}.png`; the clips frame by frame:
+`view296/li_*`, `sd_*`.
+
+### 297 -- three touch-ups: his hands reach for FLUDD, the battle stance bobs lightly, the camera glides to the stand-off (code `f71ef55`, 2026-12-05 PST)
+
+**Jaysonn**: "ok few fine touch ups: when mario is jumping for floor lets have his hands positioned alittle better like more liek hes reaching for flood they
+look kinda flat right now. when mario is in his battle stance lets not make him bob up and down so much. and instead of the hard cut to king boo and mario
+lets have the camera be more dynamic like the rest of the cut scene? what do you think?" ("floor" / "flood" = FLUDD.)
+
+**What**: HIS HANDS (`ma_fludd_taken`). Measured first (`handprobe297.gd`, `reachprobe297.gd`): 295's clip never keyed his wrists. They stayed as the idle
+has them (bent 32 degrees off the forearm on the left, 17 on the right) and rode the arm swing, and a glove is 35 units long -- longer than his whole arm
+(13.7 + 12.0) -- so where the hand points is most of what a reach reads as: in both reaches the gloves lay flat with the fingers out to the side (0.40 to
+0.47 "up", 1 = straight up). The baker (`tools/anim/bake_anim.gd`) has a new turn, `["hand", {"fingers": [left, up, forward], "palm": [...], "w": 0..1,
+"max": degrees}]`: the wrist is turned so the fingers and the palm point where the key says in his own frame, blended by `w` with what the arm gives it, and
+held within `max` of the forearm's line. `fluddtaken_curves.py` keys both wrists with it (`HAND_L` / `HAND_R`: time, fingers, palm, weight, curl;
+`HAND_MAX` 55): the hand trails the arm on the swing up, the fingers are thrown open UP at the pack at each reach, a small curl closes on nothing at each
+jump's top (the grab that misses), and the hands go limp again at the end. Two arm keys moved with it: the left arm reaches from under his chin's line (the
+glove turns up at the pack from there instead of lying across his face), and in the second reach the right arm is the higher one (it is the far arm from
+the snatch camera, so it cannot hide his face). The hand models are untouched (the open hands through the reaches, as before). THE STANCE
+(`tools/anim/stance_curves.py`). 296's loop moved his hips 14.5 units a round: four dips in 2 s and a hop off the floor. 262's bob was 3 units every 0.9 s
+on planted feet (the standing ask is a "subtle looping bounce"). The loop is two slow sinks a round now (3.4 units at 0.46 s, 2.6 at 1.46 s, the pose at
+0.00 and 1.00), both feet on the floor (the rear heel still lifts), the chest's and the fists' motion about two thirds of 296's, the lead fist's shake kept
+and smaller; the hop is gone and with it the loop's step sounds (`SmsMarioSound.PortClips["ma_battle_stance"]` removed). `BOB` (1.0) at the top of the file
+scales the whole loop's motion: 0 holds the pose still, 2 doubles it. Tried and dropped: four quick small bounces (the hips 3.2) -- still busy. The drop-in
+lands softer (the hips 17.5 under standing, was 19; no bounce back up past the pose). The pose, the jump into it, both clips' lengths and the hold until
+the first input are as they were. THE CAMERA (`SmsRematchIntro`). The snatch's camera glides into the look-about's (293's hand-over); the stand-off was a
+hard cut, 21.7 m in one frame. `StandoffGlideSeconds` (1.2; 0 = the cut as before): from the stand-off's first frame the eye and the aim go from where the
+look-about's camera stood, close on his face, to the live side two-shot on one smooth-step share (`PlaceCam`), so the two-shot's own slow push-in and its
+aim's follow of King Boo carry on underneath and the glide lands on them moving. It starts as Mario jumps into the stance and is over 0.18 s before King
+Boo tops his leap (1.38 s in). 1.2 s is the longest that keeps the leap framed as the cut framed it: at 1.3 and 1.4 s the camera is still too near and too
+low when he leaps and more of his head leaves the top of the frame; a faster upward follow of the aim to make up for it was added and taken out again (it
+came from a paper simulation with the wrong hover height). King Boo's beats, Mario's clips' timing and the music's cue are untouched.
+`StandoffGlideShare` reads the glide's progress for the drive.
+
+**Verified** -- `drive297.gd` (GPU, 1080p, the real intro at game speed, four runs; the last 226 checks, 0 fails; four loads: the defaults with the snatch,
+`StandoffGlideSeconds` 0, every knob off, a hit in the held stance). THE GLIDE, read every frame: on the stand-off's first frame the camera is 0.00 m from
+where the look-about left it (the cut: 21.7 m); its biggest move between two frames is 0.22 m, its top speed 28.1 m/s at 0.58 s; 4.9 m/s at most in its
+first 0.1 s, 5.6 in its last, 0.64 after it (the two-shot's push-in); 1.26 s in it is 21.7 m off Mario and 4.8 m over the floor; the view turns one way, 94
+degrees from his face round to his side, never back; Mario's head and feet are never nearer an edge than 21 % of the frame; King Boo's spot is in the
+picture from the moment he starts up out of the floor (0.72 s in), never nearer the frame's side than 23 % over the 196 frames of his rise; at his leap's
+top the top of his head is 105 % of the way from the middle to the frame's top edge with the glide and 105 % with the cut, his crown 118 % / 118 % (out of
+the top for a moment either way: the two-shot's own, as it has been). With 0 the camera cuts as it did. The music's cue fires on the look-about's first
+frame and the fight starts 7.51 s after it (`FightCueSeconds` 7.5). THE STANCE: the loop's lead ankle moves 0.02 units through a round, the rear 2.13 (296
+hopped 3.8 and 5); the hips travel 3.4 units (296: 14.5); two sinks a round; the head's top speed between two frames 0.28 m/s (296: 1.6); no step sound and
+no voice over two rounds; the seam 0.0003 m; the drop-in's landing 17.5 under standing, no pop into the loop (0.000 m). The generator prints the loop's seam
+and the drop-in-to-loop gap as 0.000. THE HANDS: 296's snatch regression with 297's checks added (`snatch297r.gd`, GPU, 1080p), 124 checks, 0 fails. In the
+game, per frame: at the first reach the left glove's fingers point 0.82 up (296: 0.40); at the second 0.82 and 0.88 (0.47 and 0.40); in the yearn after it
+0.80 and 0.65 (0.42 and 0.23); the fingers are 38 degrees off the line from the wrist to the tank at 1.46 s and 30 / 35 at 1.96 s; the wrists bend between
+3 and 32 degrees (left) and 9 and 53 (right) off the forearm (296: held at 32 and 17); what is drawn is the clip (the wrists at most 0.67 and 1.14 degrees
+off its keys from 1.0 to 3.6 s: nothing else turns his hands); the open hand models on all 181 frames from 1.2 to 2.7 s. NO NEW CLIPPING:
+`clipprobe295.gd` on the three clips reads no more than 0.2 units deeper than on 296's (`view297/before_*.tres`) anywhere, with and without the stand-off's
+head-look. That probe stands one ball for a hand, which no longer covers a keyed glove, so `gloveprobe297.gd` skins his whole body at each sample and tests
+every glove vertex for being inside the rest of him (the winding number of his triangles round it): over the whole clip at 60 a second, 111 samples with a
+glove more than 1 unit in his skin against 296's 115, the same parts with the deepest of each within 0.3 units (his chest, waist and legs, in the crouches
+and where the hands hang at his sides; the game's own idle reads 2.1), nothing at his head or cap in either; one sample is deeper than 296's by more than
+half a unit (the left glove at his chest at 1.283 s, 2.6 against 1.9, four vertices). THE CHAIN (`chain297.sh`): the four curves files write the pose
+scripts in the repo, the pose scripts bake to the clips in the repo (0.0000 degrees), and 296's snatch script through 297's baker gives 296's clip exactly.
+Sheets: `report297/m1_reach_game.png` (the reaches before and after, the game's camera), `shots297/r297a_reach.png` (the reaches, 18 frames),
+`view297/r1_stance_loop.png` (the loop before and after), `shots297/s297d_glide.png` and `s297d_glide_cut.png` (the glide and the cut, the same moments).
+
+### 298 -- Mario's open hands are drawn solid: no glove showing through itself or the other, no open hand over a fist under the fog (code `ac1d9b9`, 2026-12-05 PST)
+
+**Jaysonn**: "can you fix marios hands? it seems like there is wierd overlap? or masking? idk"
+
+**What**: THE CAUSE. Looked for in the real game (`hands298.gd`; the clip viewer strips his script and with it the game's hand materials, so its strips
+cannot show this): the body mesh's two open-hand surfaces (`Mesh_0` surfaces 4 and 5, `_mat_head(5)` the right and `_mat_head(6)` the left) wear override
+materials that `setupHandSwaping` set to transparency ALPHA, so that `ApplyHandPose` can hide them with a zero albedo alpha while a fist or grip model is
+on the hand bone. A blended surface is drawn in the transparent pass, where nothing writes depth: a glove's triangles go down in mesh order whatever is
+nearer. So a glove's far fingers and far side were drawn across the back of the hand, and one glove through the other; and the open hands cast no shadow.
+It was always so, but the idle's half-curled hands at his sides hid it; 297 keyed the gloves open and turned in the reaches for the FLUDD, and the
+look-about holds them in front of him, close to the camera.
+THE FIX (`Mario.cs`): the two materials are alpha SCISSOR (`SmsOpenHandDraw`, threshold 0.5) -- an opaque draw with depth, like the rest of him. Alpha 1
+draws the whole glove, alpha 0 discards it, so the hiding works as it did. (Transparency DISABLED would not do: the hiding needs a material that reads
+alpha.)
+UNDER THE FOG (`SmsBodyOverlay.cs`), found on the way: while he flashes pink after a hit, is frozen or wears the goop, every body surface is swapped for a
+fog copy of its material, and the copy kept the albedo alpha it was made with (1). So under the fog the hidden open hand was drawn on top of whichever
+hand was selected: a run's fists with open fingers through them. `SyncAlbedo`, which already followed the base material's albedo texture (the eyes),
+follows its albedo COLOUR too -- only while the base is still the material the copy was made of (by instance id), so a surface some other code swapped
+(the cap off his head) is left as it was.
+THE FOG'S SHADER: `MarioFog.gdshaderinc` has a third static switch, `MARIO_FOG_SCISSOR` (writes ALPHA and ALPHA_SCISSOR_THRESHOLD; uniform
+`alpha_scissor`), the new `MarioFogScissor.gdshader` picks it with cull back, `BodyOverlay.tscn` carries it (`FogShaderScissor`). The overlay refuses,
+with its usual warning, scissor with no culling and scissor with alpha antialiasing (no variant for them; nothing of his uses either).
+SIDE EFFECT: where his own mesh casts his shadow (the levels without `SmsCharacterLight`; with it a shadow-only proxy casts for him from the mesh's own
+materials, unchanged) the open hands cast a shadow now, like his fists and the rest of him. Hidden, they cast none. No new knobs.
+
+**Verified** -- `hands298.gd` (GPU, the real intro in the arena; three 512 px close cameras at the game camera's place -- both hands, the left, the right
+-- with no TAA and no scaling; 36 samples of the snatch from 1.10 to 2.85 s, 20 of the look-about, 10 of the jump into the stance and the stance): on
+this build 12 checks, 0 fails; on 297's build the same drive fails 6 of the 12. MODES: the open-hand surfaces blended on 0 of the 57 samples with the open
+hands shown (297: 57 of 57); an open hand drawn under a fist or grip on 0 samples. CMP, at six moments (three of the reaches, three of the look-about):
+the game's frame against the same frame with the two surfaces swapped for fully opaque copies differs at 1 px at the most in any view, and a blended copy
+by up to 12608 px (4.8% of the view) -- on 297's build the game's frame WAS the blended one (up to 16880 px off the opaque one, 6.4%). (The copies are
+made ahead and swapped in as surface overrides: changing a material's transparency and drawing again in the same frame draws the same thing, the material
+flushes at the frame's end.) HURT: a hit in the held stance, then a run: the pink pulse on for 296 frames, 232 with the open hands and 64 with fists; the
+open hand over a fist on 0 frames, no hand at all on 0 (297: over both fists on all 66 of its fist frames); all 16 body surfaces take the fog, none
+skipped at Bind. DIRTY: under the goop the hands' fog copies are shown in the look-about and hidden in the stance.
+THE SHADOW PASS (`shadow298.gd`, a box over a floor under a sun, 8 checks, 0 fails): a scissor surface with alpha 1 is drawn and casts, with alpha 0 is
+neither drawn nor casts, and the same for the fog copy's shader; a blended one is drawn and casts nothing (297).
+297'S DRIVES on this build: the intro (`drive297.gd`: the glide, the cut, the knobs off, a hit in the stance) 226 checks, 0 fails; the snatch regression
+(`snatch297r.gd`) 124 checks, 0 fails; no clip changed. Mac build 0 errors.
+Sheets: `report298/298_gloves.png` (a reach and the look-about: the gloves blended as 297 drew them against the game now, the same frames),
+`report298/298_hit.png` (the run under the pink pulse, 297's build against this one), `shots298/h298h_*.png` (every sample, three views).
+
+### 299 -- King Boo SWINGS the slot machine round himself and hurls it: a clip of his own, the machine on his hand (code `bf0ce9e`, 2026-12-06 PST)
+
+**Jaysonn**: "ok nice things are looking really nice. can we improve the attack where he throws the slot machiine? i thinkwe can make it look better. for
+example make it seem like king boo is thorwing it rather then it just being launched. make hurl it around himself and making an animation of king bo
+swinging it around himself throwing it at mario? make sense?" After playing it on the Mac: "ok amazing attack looks great".
+
+**What**: THE THROW IS HIS. 285's wind-up lifted the machine over his head on a path of its own while he played `btelesa_laugh`, and launched it from
+there: nothing of his body threw it (in the game camera it left the top of the screen and came back down). Now the wind-up is a clip of his whole body
+and the machine rides his hand.
+THE CLIP, `btelesa_slot_swing` (3.0 s; `tools/anim/slotswing_curves.py` writes its pose script with a key every 30th of a second, `bake_anim.gd` bakes
+it on `btelesa.glb`; 34 tracks; base pose the wait's first frame). The beats: `take` 0.03 (the machine starts round his right side to his hand, so he
+is in plain view from Mario's side), `caught` 0.52 (it is on the hand), a 25 degree backswing to 0.62, THE HEAVE (300 degrees a second reached in 0.26 s
+and held: round his front, his left, behind him and out on his right), `release` 2.027 .. `release_by` 2.217 (2.09 with Mario 20 m off), the arm's whip
+at 2.16, carried on 60 degrees to 2.46, one ease back to face Mario (222 degrees a second at its quickest), at rest at 3.0 in the wait's pose. The body:
+the lean away from the load (26 degrees), the squash under the catch and the spring out of it (the stretch, the rise and the tip forward peak a beat
+apart), the right arm pulled to 1.6 times its length, the left thrown out the other side, the tail whipped out behind the turn.
+Rejected stagings: a coil and snap with the machine caught on the fly (it jumped 6 m in 0.1 s to meet the hand); a grab in front of him (hidden behind
+the machine from Mario's side); a side grip with its width along the arm (12 m out: a slow turn or a 67 m/s release against a 30 m/s flight, and its end
+swept through the fight camera). Kept: its back to the hand, 8.5 m from his axis, 45 to 48 m/s in the hand.
+THE MACHINE ON HIS HAND. It is not in the clip. `SwingCarryTick`, called from the player's `mixer_applied`, places it each frame (`SlotCarryTransform`:
+out along the line from his middle through `jnt_rhand2`, `SlotSwingGap` off the hand, tilted `SlotSwingTiltDeg`); from `take` to `caught` it comes
+round from its hold (`SlotPolarBlend`). The four beats are the clip's MARKERS, read by name: dragging a flag in the editor re-times that beat.
+THE RELEASE: from `release` on, the frame the machine's own heading (its velocity's) crosses the line to the throw's target, or `release_by`. A nearer
+Mario gets a later release, a farther one an earlier one.
+THE FLIGHT (`SmsSlotThrow`: `BeginCarry`, `Carry`, `Throw(..., spinTurns, fromSpeed)`): the same target, the same time and the same landing as 285, so
+the dodge is unchanged. It keeps `SlotSwingSpinCarry` of the swing's turn about the vertical, and leaves at the hand's speed capped at
+`SlotSwingSpeedCarry` x the flight's even speed, slowing along the path to land on time. Rejected: an even-speed flight from the hand (a visible drop in
+speed at the release).
+THE TONGUE (8 m of it; the clip first left it in the wait's held pose through the whole spin). The turn flings it out off his front (`TONGUE_OUT` 15,
+21, 4, -14 degrees root to tip: an arc, not a stick) and it trails the turn (up to 28 degrees, most of it toward the tip, each joint 0.045 s after the
+one above). It is quick out and SLOW down (`TONGUE_HANG` 0.12, `TONGUE_FALL` 0.70): following the turn's speed alone it fell limp in the quarter second
+he is stopped between the throw and the swing back -- to 0.9 m off the floor -- and flapped out again. It does not follow 0.7 of his tip forward
+(`TONGUE_KEEP`): stiff, the 24 degree lunge swung its tip to 1.1 m off the floor. The wait's own lap runs on into the clip (a `"from"` blend of
+`btelesa_wait` on the mouth and tongue, eased out from 0.10 to 0.62 s) so it does not stop dead at the blend's end; all of it settles over the last 0.45 s.
+THE HAND-OVER TO THE WAIT: he watches through the WHOLE rest of the clip. Cut a blend (0.25 s) short of its end he was still 35 degrees round, and the
+blend to the wait's heading kicked his turn (the tongue's tip from 25 to 41 m/s in a frame). So the wind-up is about 2.1 s where the lift took 0.55 s,
+and the watch after the release about 0.9 s where it was 0.4 s.
+THE EDITOR: `KingBooRematch.tscn` has a `Clips` AnimationPlayer beside `Model` holding the clip (select it, pick the clip in the Animation panel); it
+never plays in the game -- `TakeOwnClips` copies its library into the model's own player as `rematch/`, and `PlayClip` plays such a clip at its own
+length. `assets/Sms/Rematch/Anims/README.md` is the how-to.
+THE BAKER (`tools/anim/bake_anim.gd`): another rig (the scene's first `Skeleton3D` when there is no `Armature/Skeleton3D`); `["scale", [x, y, z]]` on a
+joint; `"markers": {name: seconds}`; a bone's own name in a `"from"` blend; `"quiet_readback"`.
+KEPT: 285's lift, with `SlotSwingOn` off and for his copies (they never swing).
+Knobs ("The fight (299): the slot machine SWUNG and hurled"): `SlotSwingOn`, `SlotSwingClip`, `SlotSwingSpeed`, `SlotSwingHand`, `SlotSwingGap`,
+`SlotSwingLift`, `SlotSwingTiltDeg`, `SlotSwingSpinCarry`, `SlotSwingSpeedCarry`, `SlotSwingSwishSe`, `SlotSwingSwishDb`.
+
+**Verified**: Mac build 0 errors. `slot299.gd` (285's headless drive with the swing read, run n): 47 checks, 0 fails -- his own clip plays and the
+machine is carried; on his hand 0.3-0.7 s in, 55-135 degrees to his right, within 0.05 m of the grip; drawn back, then heaved 330-460 degrees round him,
+never nearer than 6.2 m to his middle, its bottom over 1.9 m off the floor; 35-62 m/s in the hand; let go inside the markers' window under 6 degrees off
+Mario; the first step of the flight within 20 degrees of the last carried one, its speed 1 to 1.5 x the even speed, the spin kept; the tongue flung to
+7.7 m, 3.5 m from the machine at the nearest once it is on his hand, 1.6 m off the floor at the lowest, its hardest pull 672 m/s2 (538 as the wait takes
+over; 2309 in the player's own cross-fade from the wait, as at any clip change); B, the swing off: 285's lift as it was.
+The real opener on the GPU (`swing299.gd` in `RematchArenaLights.tscn`, run c): 4 checks, 0 fails; with the swing off (run d): 4 checks, 0 fails.
+The clip from the scene (`kbclips299.gd`): 34 of 34 tracks found on the `Clips` player's root, the four markers on it.
+Regressions: the snatch (`regress297drive`) 124 checks, 0 fails; the intro (`drive297`) 226 checks, 0 fails; Mario's clips re-baked with the changed baker
+(`chain297.sh`): 5 bakes, no file changed. 285's own drive (`slot285.gd`) on this build: 39 of 41 -- the two that expect the lift over his head, which
+`slot299.gd` checks with the swing off. Not run on this build: `hands298`.
+Sheets: `report299/299_swing.png` (the swing in eight beats from the game camera), `report299/299_before.png` (285's throw, the same camera),
+`shots299/w299c_*.png` (every sample, three views).
+
+### 300 -- the thunder walls: King Boo swells wide and claps himself shut as they close; a clip played by its markers (code `40dad44`, 2026-12-06 PST)
+
+**Jaysonn**: (after 299's swing) "ok amazing attack looks great can you look at the other attacks and tell me what you think should be improved to better
+match the attacks?" -- the answer: four attacks (the lightning, the smash, the wind, the Boo circle) loop his laugh while the attack happens somewhere
+else, three (the breath, the fireballs, the Bomb Boo volley) hold one frame of his spit; the lick and the ambush are his body's already. Then: "do them
+all and then i can judge theme". 300-306 are that batch, one attack a pass; 300 is the lightning and the machinery the rest use.
+
+**What**: THE CLIP, `btelesa_walls_clap` (2.65 s). Through the tell he rises and swells WIDE (1.20 across, the arms flung out and back); as a wall stands
+each side of Mario he draws back and fills (1.27); as they close he squeezes NARROW and tall (0.76 across, 1.16 tall) and lunges at Mario, the arms
+swung in, the tongue thrown out off his front -- shut as the walls meet; through the flash and the pause he springs open again for the next squeeze;
+after the last he comes down into his wait's pose. He is seen from below, so the wind-up is a drawing back and up, not a lean (tipped back more than a
+few degrees his eyes go out of sight); and his arms are short flappers that never reach his front (the game's own clips only flap them), so the
+gesture is his whole body -- its girth, its height, the lunge -- with the arms as the accent.
+A CLIP PLAYED BY ITS MARKERS (`OwnStretch`, `OwnStretchTick` in `SmsKingBooRematch.cs`). An attack's beats last what its knobs say, so its clip is not
+played straight through: each beat plays the stretch between two markers in that beat's time, and the stretch's last frame is held if the beat runs
+on (he is put ON the marker a frame early, never carried past it). A stretch asked for while he is still short of its start plays on through and makes
+up the time; a stretch that starts elsewhere is jumped to (two markers on one pose are a loop's two ends). The lightning's beats drive it: the tell
+start .. `wide`, Warn `wide` .. `set`, Close `set` .. `clap` (in WallGap / 2 WallSpeed seconds), Meet `clap` .. `open` -- and at the last squeeze
+`clap_out` .. end, in the flash's and his watch's time, so he is in the wait's pose as the wait takes over.
+`LightningOwnClip` names the clip ("" = the laugh looped, as before 300). The lightning itself and the attack's length are untouched.
+THE GENERATOR, `tools/anim/kbattack_curves.py`: a clip as a few named poses (wide / tall / front, pitch, roll, rise, ahead, each arm's aim and length,
+the hands, the jaws, the tongue, the tail, the crown, the heading) and a score (which pose at which second); every part a monotone cubic through the
+score, a key every 30th of a second; baked on `btelesa.glb` by `bake_anim.gd`.
+Tools (outside the repo): `attack300.gd` / `attack300.sh <tag> <attack> [gpu]` -- one attack in the real rematch, his own clip read every frame (and the
+pictures on the GPU); `kbrange300.gd` -- what the game's own clips do with each joint; `kbbake300.sh <clip>`; `cells300.py` (report strips).
+
+**Verified**: Mac build 0 errors. `attack300.gd` lightning, headless (run f): 5 checks, 0 fails -- his own clip is on him from the attack's start to the
+wait (10 stretches, back in his wait 5.75 s on); at each of the 3 squeezes he stood 1.24 wide with his hands 12.5 m apart and was 0.75 wide, 6.6 m,
+as the walls met (narrowest 0.07 s after); his tongue 1.8 m over the floor at its lowest, a hand 3.1 m from it at the nearest; the hardest pull
+1165 m/s2 (the clap's own stop), 944 as the wait takes over. With the knob emptied (run h, on the GPU): the laugh plays as before, 3 checks, 0 fails.
+The swing (`slot299.gd`) on this build: 47 checks, 0 fails. Sheets: `report299/300_walls.png` (the laugh against the clap, the same beats, from the
+game camera's place), `shots300/a300g_zoom.png` / `a300g_game.png` (every sample).
+
+### 301 -- the Sleepy Boo smash: King Boo rears up calling them and casts each one down (code `50e326c`, 2026-12-06 PST)
+
+**Jaysonn**: "do them all and then i can judge theme" (the second of the seven attack gestures from the review after 299).
+
+**What**: he looped his laugh while the Sleepy Boos dropped in from somewhere else. The smash now has a clip of his own, `btelesa_smash_call`
+(`assets/Sms/Rematch/Anims`, baked on `btelesa.glb`, in the `Clips` player's library), played by its markers as 300's is:
+the tell (start .. `up`, in `SmashTellSeconds`) -- he rears up tall, arms thrown high, mouth wide, CALLING them; each Boo that comes (`up` ..
+`back`, in `SmashStagger`) -- his whole body chops forward and down, CASTING it at Mario, and up again (`back` is `up`'s pose, the loop's two ends);
+the last Boo (`last` .. the end, through `SmashWatchSeconds`) -- the cast, then down into his wait's pose.
+His body goes with each Boo's COMING and not its landing: he is back in his wait about a second after the last one is out, before most have landed,
+so a slam per landing would have had no body left to play on. The cast's bottom is 0.22 s after the launch.
+Two poses in `tools/anim/kbattack_curves.py` (`smash_call()`): UP (0.90 wide, 1.18 tall, risen, arms high, jaws open, tipped back 5 degrees only -- his
+eyes stay in sight from below) and CAST (1.16 wide, 0.84 tall, tipped 22 degrees forward, lunged ahead and down, arms chopped down and forward, the
+tongue thrown out and up so it does not swing at the floor).
+`SmashOwnClip` names the clip ("" = the laugh looped, as before 301). The smash itself is untouched: the tell, the stagger, the Boos, their shadows and
+landing circles, and the attack's length (3.06 s to his wait with the clip, 3.07 s without).
+The drive: `attack300.gd` has the smash's readout (`_tick_smash` / `_report_smash`): each `Boolossus*` node's coming against his body's height.
+
+**Verified**: Mac build 0 errors. `attack300.gd` smash, headless (run a2): 5 checks, 0 fails -- his own clip is on him from the attack's start to the
+wait (4 stretches, 2 held at their last frame, back in his wait 3.06 s on); 3 of 3 Boos seen and 3 casts counted, each time he stood 1.20 tall and
+was 0.84 at the bottom of the cast 0.25 .. 0.28 s after the Boo appeared; his tongue 1.7 m over the floor at its lowest, a hand 4.7 m from it at the
+nearest; the hardest pull 1412 m/s2 (a hand, at a cast's stop), 746 as the wait takes over (limit 1500). On the GPU (run b1): 3 checks, 0 fails.
+With the knob emptied (run b2, on the GPU): the laugh plays as before, 3 checks, 0 fails.
+Sheets: `report299/301_smash.png` (the laugh against the call and cast, the same moments, from the game camera's place), `shots300/a300b1_zoom.png`.
+
+### 302 -- the tornados: King Boo coils back and spins like a top to whip up the wind (code `f5e5758`, 2026-12-06 PST)
+
+**Jaysonn**: "do them all and then i can judge theme" (the third of the seven attack gestures).
+
+**What**: he looped his laugh while the tornados rose somewhere else. The wind now has a clip of his own, `btelesa_wind_whirl`, played by its markers:
+the tell (start .. `whirl`, in `WindTellSeconds`) -- he coils back to his right, squat, then whips round to his LEFT (the way the funnels turn), spun
+out flat (1.15 wide and deep, 0.84 tall), arms flung wide, the tongue streaming out and round behind the turn; the tornados rise (`whirl` .. the end,
+in `WindWatchSeconds`) -- he is at full spin as they break the floor and spins down as they grow: two turns in all, a jolt to a stop facing Mario
+again (what trailed him -- tongue, arms, tail -- swings on round the way he was turning), and into his wait's pose.
+A MARKER PASSED THROUGH. `whirl` sits in the middle of the spin, where he turns 1460 degrees a second: held on it for even a frame he would stall, and
+jumped back to it he would step. `OwnStretch` has `through` for that: he is not held on such a marker, and the stretch that follows on from it starts
+wherever he has got to. The two stretches are one motion; the marker only keeps the launch on its beat when the knobs change.
+A TURN DRAWN AS ITS RATE (`turn_from_rate` in `tools/anim/kbattack_curves.py`): the heading through the score's poses came out bumpy (the rate
+1047, 1505, 1511, 1770 ... between poses), so a spin's turn is drawn as degrees a second at a few seconds -- into the coil, up to full spin, held, down
+to a stop a touch past facing Mario, back -- and summed; the full spin's rate is whatever makes the whole two turns exactly. A clip may hand over any
+part's curve this way (`curves=`). New part `tail_side` (written only where a clip uses it: the clips already baked come out byte for byte the same).
+`WindOwnClip` names the clip ("" = the laugh looped, as before 302). The wind itself is untouched: the tell, the tornados, the attack's length.
+The drive (`attack300.gd`): the pull on each point is now read in his own turning frame (a steady spin pulls its hands in at thousands of m/s2 by
+itself, which is no pop), his turn is read on its own (how far round, how fast, how hard its rate changes), and a sliver of a frame (the catch-up
+after a long one) is not read; the wind's readout (`_tick_wind` / `_report_wind`) is the tornados' coming against his turn.
+
+**Verified**: Mac build 0 errors. `attack300.gd` wind, headless (run c4): 5 checks, 0 fails -- his own clip is on him from the attack's start to the wait
+(2 stretches, none held); 720 degrees round in all, 1467 degrees a second at his fastest; the tornados broke the floor 0.62 s in with him 364 degrees
+round, at full spin and 0.86 tall; his spin was down 0.35 s after (they take 0.60 s to rise); his tongue 1.8 m over the floor at its lowest, a hand
+4.8 m from it at the nearest; the hardest pull in his own frame 1136 m/s2 (the tongue, flung out), 530 as the wait takes over; his turn's rate
+changed by 9237 degrees/s2 at the most (limit 20000). On the GPU (run d1): 3 checks, 0 fails. With the knob emptied (run d2, on the GPU): the laugh
+plays as before, 3 checks, 0 fails. The lightning (run i) and the smash (run a3) on this build, headless: 5 checks, 0 fails each.
+Sheets: `report299/302_wind.png` (the laugh against the whirl, the same moments, from the game camera's place), `shots300/a300d1_zoom.png`.
+
+### 303 -- the fireballs: King Boo is the mortar under his crown, kicked down by each pop (code `292f1c4`, 2026-12-06 PST)
+
+**Jaysonn**: "do them all and then i can judge theme" (the fourth of the seven attack gestures).
+
+**What**: the lava balls pop out of his CROWN, but his body held one frame of the casino's MOUTH spit through the whole volley. The fireballs now
+have a clip of his own, `btelesa_fire_pop`, played by its markers: the tell (start .. `ready`, in `FireballTellSeconds`) -- he crouches, gathering,
+then swells tall, leaning at Mario, arms raised: loaded; each pop (`ready` .. `again`, in the pops' own spacing) -- the shot punches him DOWN and
+wide in a tenth of a second (1.12 tall to 0.80), nodding it at Mario, arms slapped down, the crown thrown a metre up off his head as the head drops
+away under it; he rebounds and swells for the next (`again` is `ready`'s pose); the last pop (`last` .. the end, through `FireballWatchSeconds`) --
+the same kick, then down into his wait's pose.
+IN STEP WITH THE POPS. `SmsFireballs` makes its pops on its own clock. The first kick is started as the volley begins (its first pop leaves at
+once), so the clip and the pops count the same seconds from the same frame; the later kicks follow `PopsMade`. (Started on seeing the first pop
+instead, a long frame as the balls were built put the clip 0.08 s behind them, and the second pop cut the rebound short: a 0.2 m step.)
+A BLOW NEEDS FINER KEYS. At 30 keys a second a tenth-of-a-second kick is three keys and jerks (hands pulled at 4760 m/s2 in the drive); a clip may
+now set its own key rate (`fps=` in `tools/anim/kbattack_curves.py`) and this one is keyed at 60: 1344.
+`FireballOwnClip` names the clip ("" = the spit held at `FireballHoldFrame`, as before 303). The volley itself is untouched.
+The drive (`attack300.gd`): the fireballs' readout (`_tick_fireballs` / `_report_fireballs`: each pop against his height and the crown's hop); a new
+reading for every attack -- the JUMPS between markers (a loop's two ends), and how far a point moves across one (the two ends must meet); and with the
+knob emptied the "nothing where it should not be" line is read, not judged (the old clip is what it was).
+
+**Verified**: Mac build 0 errors. `attack300.gd` fireballs, headless (run e4): 5 checks, 0 fails -- his own clip is on him from the attack's start to
+the wait (4 stretches); 3 of 3 pops seen and 3 kicks counted, each time he stood 1.13 .. 1.14 tall as it left and was 0.82 at the bottom of the kick
+0.08 .. 0.11 s after, the crown thrown 1.0 m up off his head; his tongue 1.7 m over the floor at its lowest, a hand 4.8 m from it at the nearest; the
+hardest pull 1344 m/s2 (the hands, in a kick), 765 as the wait takes over (limit 1500); 2 jumps between markers, a point moved 0.05 m across one at
+the most (limit 0.2). On the GPU (run f1): 3 checks, 0 fails. With the knob emptied (run f2, on the GPU): the spit plays as before and he is back in
+his wait on time -- and the reading shows the OLD pose's own fault: the spit swings his tongue 0.1 m INTO the floor at 0.56 s. The new clip does not.
+Sheets: `report299/303_fire.png` (the held spit against the swell and kick, the same moments, from the game camera's place), `shots300/a300f1_zoom.png`.
+
+### 304 -- the Bomb Boo volley: King Boo spits each one, rearing back blown up full and thrusting it out (code `7f7cd69`, 2026-12-06 PST)
+
+**Jaysonn**: "do them all and then i can judge theme" (the fifth of the seven attack gestures).
+
+**What**: the Bomb Boos come out of his mouth one after another, but his body held one frame of the casino's spit through the whole volley. The
+volley now has a clip of his own, `btelesa_boo_spit`, played by its markers: the tell (start .. `spit`, in `VolleyTellSeconds`) -- he dips, rears
+back and up, blown up like a balloon (1.22 wide, 1.18 deep), arms raised, and THRUSTS: lunged at Mario, squeezed long, jaws thrown wide, the tongue
+flung out, arms whipped back -- the thrust landing on `spit` as the first Boo leaves his mouth; each Boo after (`spit` .. `again`, in the Boos' own
+spacing) -- back, full again, and the next thrust, landing on `again` (`spit`'s pose) as it leaves; after the last (`last` .. the end, through
+`VolleyWatchSeconds`) -- down into his wait's pose.
+CAUSE BEFORE EFFECT. The first version started each thrust as its Boo left (as the fireballs' kick follows its pop): the Boo was out of his mouth
+0.12 s before his body got there, which reads as the Boo dragging him. A spit is the cause of what flies, so the clip was re-cut with the thrust
+ENDING on the marker: he is furthest forward 0.04 .. 0.06 s after each Boo leaves, from 0.65 m back before it.
+As the fireballs' is, the first stretch after the tell is started as the volley begins (its first Boo leaves at once) and the later ones follow
+`SmsBooVolley.SpatCount`, so the clip and the volley count the same seconds from the same frame. Keyed at 60 a second (the thrust is a blow).
+`VolleyOwnClip` names the clip ("" = the spit held at `VolleyHoldFrame`, as before 304). The volley itself is untouched: 2.47 s to his wait with the
+clip, 2.46 s without.
+The drive (`attack300.gd`): the volley's readout (`_tick_volley` / `_report_volley`: each Boo's leaving against how far forward his body is).
+
+**Verified**: Mac build 0 errors. `attack300.gd` volley, headless (run g3): 5 checks, 0 fails -- his own clip is on him from the attack's start to the
+wait (4 stretches); 3 of 3 Boos seen and 3 spits counted, each time he was 0.94 .. 0.99 m forward as it left, from 0.64 .. 0.65 m back before it,
+furthest forward 0.04 .. 0.06 s after; his tongue 1.6 m over the floor at its lowest, a hand 4.8 m from it at the nearest; the hardest pull
+1126 m/s2 (the crown, in a thrust), 765 as the wait takes over (limit 1500); 2 jumps between markers, a point moved 0.06 m across one at the most.
+On the GPU (run h4): 3 checks, 0 fails. With the knob emptied (run h2, on the GPU): the spit plays as before, 2 checks, 0 fails (and the old pose's
+tongue again reads 0.1 m into the floor). Sheets: `report299/304_volley_b.png`, `shots300/a300h4_zoom.png`.
+(The Mac ran out of battery at 04:45 with the first GPU run of the final clip under way and slept until 11:07; that run was thrown away and re-made.)
+
+### 305 -- the Boo circle: King Boo stirs the ring up with his whole body and throws it open about Mario (code `3847b22`, 2026-12-06 PST)
+
+**Jaysonn**: "do them all and then i can judge theme" (the sixth of the seven attack gestures).
+
+**What**: he looped his laugh while the ring of Boos appeared about Mario. The circle now has a clip of his own, `btelesa_ring_stir`, played by its
+markers: the tell (start .. `ring`, in `CircleTellSeconds`) -- he tips to his left and swings ROUND once: forward and low at Mario, to his right,
+back -- his arms see-sawing, the tongue as the spoon (out at Mario at the front of the circle, swung to each side as he passes it); as the swing
+comes round he is drawn back and gathered small (0.90 wide); then he bursts OPEN -- big all round (1.22 wide), arms flung wide and up -- landing on
+`ring` as the Boos appear; his watch (`ring` .. the end, in `CircleWatchSeconds`) -- a touch further, then down into his wait's pose.
+The ring closes over the eight seconds after, with him back in his wait or at his next move: as with the smash, his body goes with its COMING. (The
+review's "squeeze as it closes" has no body left to play on.)
+A LEAN THAT GOES ROUND. The swing is not in the poses: it is a lean whose direction is drawn as its rate (`turn_from_rate`) and whose amount as an
+envelope, laid over the score's curves (`swing` in `ring_stir()`): pitch and roll in quadrature (18 degrees to the sides, 15 forward, a third less
+back so his eyes stay in sight), the body carried round a circle a metre deep and 1.3 m wide (new part `aside`: moved to his left), the arms
+see-sawing, the tongue and the tail a twelfth of a turn behind.
+TWO THINGS THE DRIVE FOUND. (1) The game cross-fades into a clip over a quarter second (linear): a clip that is far from his wait's pose as that
+ends is caught up with and then let go -- a hitch in its speed on the cross-fade's last frame (the hands pulled at 1400 .. 1700 m/s2 there, three
+times the other clips). The swing now WIDENS as it goes (under half of it as he first tips, all of it as he comes round at Mario): 385 .. 730.
+(2) He goes on a touch past `ring`, so held on it for a frame he stalled mid-burst (the tongue's tip pulled at 1421): the marker is passed THROUGH,
+as the whirl's is (302's `through`): 0 holds.
+`CircleOwnClip` names the clip ("" = `CircleClip`, the laugh, as before 305). The circle itself is untouched: 1.76 s to his wait with the clip and
+without.
+The drive (`attack300.gd`): the circle's readout (`_tick_circle` / `_report_circle`: how far round his lean goes -- against how he hung as the
+attack began, his wait's pose not being the rig's rest -- how small he gathers, how open he is as the ring appears); the blend in's hardest pull is
+now timed.
+
+**Verified**: Mac build 0 errors. `attack300.gd` circle, headless (run j8): 5 checks, 0 fails -- his own clip is on him from the attack's start to the
+wait (2 stretches, none held); his lean went 207 degrees round while tipped 3 degrees or more (19 at the most, 3.9 back at the most); he gathered to
+0.89 wide 0.69 s in, and as the ring appeared (0.80 s in) he was 1.20 wide with his hands 12.5 m apart (9.2 m as the attack began), widest 0.06 s
+after; his tongue 1.8 m over the floor at its lowest, a hand 4.6 m from it at the nearest; the hardest pull 1234 m/s2 (the hands, in the burst),
+530 as the wait takes over (limit 1500). On the GPU (run k3): 3 checks, 0 fails. With the knob emptied (run k2, on the GPU): the laugh plays as
+before, 2 checks, 0 fails. Sheets: `report299/305_circle_b.png`, `shots300/a300k3_zoom.png`.
+
+### 306 -- the freeze breath: King Boo fills himself to bursting and blows himself empty (code `ffd74b2`, 2026-12-06 PST)
+
+**Jaysonn** (after 299's swing): "can you look at the other attacks and tell me what you think should be improved to better match the attacks?" ...
+"do them all and then i can judge theme". The seventh and last: the freeze breath. He played the casino's spit up to its 50th frame and held that
+one pose through the whole sweep.
+
+**What**: the breath has a clip of his own, `btelesa_breath_blow`, played by its markers as 300's is.
+- The tell (start .. `blow`, in `BreathTellSeconds`): he rears back and up, arms out, and draws it in -- his tongue sucked up into his mouth with
+  the air, the mouth shut on it, blown up 1.3 wide -- then lunges, the mouth bursting open. The lunge lands on `blow` as the cold leaves his
+  mouth, and the cold blows his tongue back out of him.
+- The sweep (`blow` .. `spent`, in the sweep's seconds): he blows himself EMPTY, 1.28 wide down to 0.86, slowly at first and then faster, and
+  TREMBLES with the strain (11 times a second, harder as he empties); the tongue streams out along the cold and flutters in it.
+- His watch (`spent` .. end, in `BreathWatchSeconds`): spent, he sags, and comes up into his wait.
+HIS MOUTH IS THE BREATH'S REACH. The cold leaves from his mouth (the tongue's root) every frame. So from `blow` to `spent` the clip KEEPS the mouth
+where the old pose had it -- `mouth_at` works out where a pose's parts put it, `keep` makes up the difference as his body goes down under it; the
+lower jaw, which carries it, stays as it is and the upper one sinks. The breath starts where it started and sweeps the floor it swept. The sweep's
+own turn (the game turning him with the breath) is as it was.
+THE FIRST CUT THREW AWAY THE SPIT'S BEST BEAT. It swelled with the mouth hanging open: against the old clip's pictures, the old one's drawn breath
+(the mouth shut, the tongue gone, a round ball) read as a breath and the new one did not. The casino's spit shuts the mouth 50 degrees up from
+where his wait hangs it and draws the tongue in to a twentieth of its length (`kbtrack306.gd` reads a clip's joints in the baker's terms). The
+clip now does the same on a bigger bag (new part `tongue_len`), and lets the cold blow the tongue back out: a third out as the cold starts, all
+of it a quarter second on.
+`BreathOwnClip` names the clip ("" = `BreathClip` held at `BreathHoldFrame`, as before 306). The breath itself is untouched: 3.06 s to his wait
+with the clip, 3.08 without; the cold leaves 0.71 s in and blows 1.6 s both ways.
+The drive (`attack300.gd`): the breath's readout (`_tick_breath` / `_report_breath`: where his mouth sits through the blow, in his own frame,
+against the old pose's; how wide he is as the cold leaves and as it ends; his trembles). His turn is now read from the clip's own root joint, the
+game's sweep turn apart.
+
+**Verified**: Mac build 0 errors. `attack300.gd` breath, headless (run n4): 5 checks, 0 fails -- his own clip is on him from the attack's start to
+the wait (3 stretches); the cold left his mouth 0.71 s in and blew 1.59 s; through it the mouth sat 0.00 m from the old pose's, moving 0.03 m at
+the most; he was 1.25 wide as it left and 0.84 as it ended; 34 trembles, 1.2 degrees at the most; his tongue 1.7 m over the floor at its lowest,
+a hand 4.4 m from it at the nearest; the hardest pull 1201 m/s2 (the tongue's tip, blown out), 682 as the wait takes over (limit 1500). On the
+GPU (run p3): 3 checks, 0 fails. With the knob emptied (run p2, on the GPU): the spit plays as before, 2 checks, 0 fails (its tongue 0.1 m INTO
+the floor at its lowest, as it always was; the new clip's is 1.7 m over it). Sheets: `report299/306_breath.png`, `shots300/a300p3_zoom.png`.
+
+### 300 to 306 -- the batch's end: the regressions, and a gesture cut short by a hit (no code, 2026-12-06 PST)
+
+**Jaysonn**: "do them all and then i can judge theme". The seven are in (300 .. 306, one commit each); pushed and built together, for him to judge
+together. `timeToPush!.md` #22 carries the note for all seven.
+
+**What**: nothing new in the game. One question the batch raised, answered by a drive (`cut306.gd`): a Bomb Boo can burst on him in the MIDDLE of a
+gesture, and the hurt clip then takes over. The rematch's own clips move things the casino's clips never name (all of him turned about on the root
+joint -- the whirl, the swing -- the arms' lengths, the hands' sizes). Would a gesture cut short leave him standing turned, or long-armed?
+NO, AND NO CODE IS NEEDED FOR IT. Godot's player gives a joint the rig's REST for any track the clip it plays does not name, and cross-fades to that
+as it does to the rest of the pose. Hit mid-whirl (turned 136 degrees about, an arm joint 0.64 off its size), mid-swing of the slot machine (110
+degrees) and mid-breath (the tongue drawn in to a twentieth), all of it was gone 0.20 s after the hit -- the cross-fade's quarter second at the hurt
+clip's speed -- by 13 degrees a frame at the most: eased, not snapped. (`kbscale306.gd` lists which tracks the casino's clips carry: every one of
+them scales the tongue's root and the body, none turns the root joint or scales an arm.) So a new clip may key any joint.
+
+**Verified** (Mac, the tree as committed at `ffd74b2`): `attack300.gd` headless, each of the seven with his own clip (runs r1 .. r7): 5 checks, 0
+fails each; with its knob emptied (runs s1 .. s7): 2 checks, 0 fails each -- the old clip plays and he is back in his wait as before. `cut306.gd`
+(hit mid-gesture; the seven and the slot machine's swing, runs a .. h): 4 checks, 0 fails each. `slot299.gd` (run p): 47 checks, 0 fails.
+`kbclips299.gd`: the eight clips' tracks all found on his rig (36 of 36 each; the swing 34 of 34). `regress297drive.sh` (run d): 124 checks, 0
+fails. `drive297.sh` on the GPU (run g): 226 checks, 0 fails.
+
+### 307 -- the Sleepy Boo smash: King Boo's arms keep their own size (code `05d2ae8`, 2026-12-06 PST)
+
+**Jaysonn** (having played the seven): "ok the thunder clap one and boolousses attack i think should be redone. otherwsie the ohters look good! for
+boolousses attack i dont think we need his arms getting so big. otherwise its fine. then for thunder wall we need to work shop it".
+
+**What**: 301's clip grew his arms as he called the Boos down -- 1.7 times their length as he reared up, 1.9 as he cast, the hands half as big
+again. They now keep their own size all through `btelesa_smash_call`: thrown up for the call and down with each cast, as they were. Nothing else in
+the clip is changed (the same poses, the markers `up` / `back` / `last`, the timing), so the game plays it as it did. `smash_call()` in
+`tools/anim/kbattack_curves.py` no longer sets the arms' length or the hands' size; the other six clips come out of the generator byte for byte the
+same. (The thunder walls are to be worked out with him: not touched here.)
+
+**Verified**: `attack300.gd` smash, headless (run a4): 5 checks, 0 fails -- 3 casts, 1.20 tall to 0.84 at the bottom of each, 0.24 .. 0.28 s after
+each Boo; his tongue 1.7 m over the floor at its lowest; the hardest pull 1146 m/s2 (the hands 913, from 1412 with the long arms; limit 1500). On
+the GPU (run b3): 3 checks, 0 fails. Sheets: `report299/307_smash_arms.png` (301's arms over these), `shots300/a300b3_zoom.png`.
+
+### 308 -- the rematch intro plays on a hard-set spot, whatever the player did in the fall (code `6727d29`, 2026-12-06 PST)
+
+**Jaysonn** (playing on the PC): "ok one other bug is in the intro we need mario to be set in the same spot. i just dove during the fall and everything
+was moved forward. we need that to be a hardset position rather then it playing wehere mario is".
+
+**What**: the intro's show was staged on wherever Mario landed, facing however he landed. The snatch took his place as it began (`_marioAt`), and the
+look-about, King Boo's rise (`SurfaceDistance` 12 m in front of him toward the BooSpawn marker) and every camera followed from there. He has the
+controls from the reveal to `SnatchDelay` (0.8 s) after the landing, and a dive in the fall carries him 22 m -- from his marker at z 10 to the far
+side of the arena. The show went with him: King Boo rose 12 m "in front" of a Mario who was past him, the look-about's camera stood in his slide's
+smoke, the fight began with the camera in King Boo's face.
+THE SHOW IS STAGED ON ONE SPOT NOW: the floor under the MarioSpawn marker, facing the way the marker faces (what the reveal faces him).
+- `SmsRematchIntro.PutOnSpot()`, called as the show begins (the snatch; the look-about when there is no snatch) on the very frame its camera cuts
+  in, so the cut hides it: Mario is put on the spot standing if he is anywhere else or doing anything else -- a dive, a belly slide, a jump, turned
+  about. A player who touches nothing lands on the spot anyway (0.0000 m off, in his idle) and is NOT touched: the intro is then what it was.
+  The fall itself is still the player's.
+- `Mario.SmsPutOnMark(at, face)`: the placing. Position, facing, velocity zeroed, the ride dropped, STOOD AT IDLE, the game camera behind him.
+  The idle matters: a cutscene's lock (`CameraLocked`) freezes the state machine where it stands, so left in the slide he came out of the cutscene
+  still in it and his stance was not held (`SmsHoldDemoClipUntilInput` wants the idle).
+THE PICTURES FOUND ONE MORE. The first fixed run had a white cloud behind his head in the look-about and a puff at his feet in the stand-off: the
+belly slide's SMOKE (`_smsSlipSmoke.Active`) is switched off by the state loop's own end of frame (`EndFrame:`), which the lock skips -- it poured out
+of him all through the cutscene. `SmsPutOnMark` switches off what only that end of frame does: the slide's smoke, the wall slide's dust, the
+grounded spin's sparks. (Headless would not have shown it; the drive now reads the smoke's flag.)
+Knobs (the intro node, "The hard-set spot (308)"): `HardSetSpot` (off = the show plays where he is, as before 308), `HardSetSlack` (how far off the
+spot he may stand and be left alone, 2 cm).
+TRIED AND DROPPED: also taking his controls for the fall with the game's disabled pad (`Mario.SmsDisablePad`, topped up every frame). A dead pad
+RELEASES B every tick, but Godot's `IsActionJustPressed` stays true for the tick of a press even when the action is released in it (4.x, unless the
+legacy setting is on): the dive got through, 18 m of it. So the red coin switch's dead pad (pass 109 / 114) does not stop a dive either -- found, not
+changed here.
+The drive, `intro308.gd` (the REAL path: the stick and the buttons pressed through Godot's Input in the fall, as a pad would): none / dive / steer /
+jump, and `HARDSET=0` for the show as it was.
+
+**Verified**: Mac build 0 errors. `intro308.gd` headless (runs h1 .. h5), 0 fails each -- no input: 7 checks, he lands 0.0000 m from the spot and is
+not touched; a dive (the stick forward, B): 8 checks, 22.11 m off and belly-sliding as the show began, put on the spot on the cut (0.000 m, 0.0
+degrees, idle, the smoke off), King Boo surfaced at (0, -2) as a clean run has him, the fight starts with him on the spot holding his stance and the
+camera straight behind him, and the stick is his again; the same dive with `HardSetSpot` off: 6 checks, the show staged 22.11 m away with the smoke
+on, as before 308 (the bug, reproduced); a jump as the show cuts in (0.73 m off, in the air): 8 checks; steering all the way down (9.84 m off, turned
+130 degrees, sprinting): 8 checks. On the GPU (runs p1, p4; p3 with no input as the reference): `report299/308_intro_spot_b.png`. Regressions:
+`regress297drive.sh` (run e) 124 checks, 0 fails; `drive297.sh` (run h) 226 checks, 0 fails; `slot299.gd` (run q) 47 checks, 0 fails.
+
+### 309 -- the thunder walls, again: the chomp -- the walls are King Boo's jaws (code `ca02fa0`, 2026-12-06 PST)
+
+**Jaysonn** (judging the seven gestures): "the thunder clap one and boolousses attack i think should be redone ... for thunder wall we need to work
+shop it". Three ideas were put to him (the chomp, a whip-crack of the tongue, a jolt). His pick: "lets see the chomp".
+
+**What**: a new clip of his own for the lightning, `btelesa_walls_chomp`, beside 300's `btelesa_walls_clap`. THE WALLS ARE HIS JAWS: two walls close
+on Mario, and so does his mouth.
+- The tell (start .. `wide`): his tongue is drawn up into his mouth (306's way) and his jaws part into a great gape, drawn back from Mario.
+- The walls stand (`wide` .. `set`): he draws back further, the jaws at their widest -- 92 degrees apart (his wait hangs them 39).
+- They close (`set` .. `clap`): the jaws come down with them, slowly, shaking with the strain (as 306's breath trembles), and SNAP shut as the
+  walls meet -- the last half of the way in under a tenth of a second -- all of him thrown 2.2 m forward into the bite, squashed flat and wide,
+  the arms swung down with it.
+- The flash (`clap` .. `open`): the clack of it (the crown jumps on his head), held shut a moment, and the jaws spring open for the next.
+- After the third (`clap_out` .. end): his mouth falls open and the tongue lolls back out, into his wait.
+His arms keep their own size (307). The bite goes back and forth, at Mario; the smash's cast is the one that goes up and down.
+THE SAME FIVE MARKERS at the same seconds as the clap, so the game's hooks and the walls' timing are untouched: `LightningOwnClip` names which
+clip plays. It now names the chomp; name `btelesa_walls_clap` there for 300's clap (kept, to compare); empty it for the old laugh, as before 300.
+The generator (`tools/anim/kbattack_curves.py`, `walls_chomp()`): three poses (the gape, the widest, the bite) and a score, the shake laid over
+the score; keyed at 60 a second. The other clips come out of it byte for byte as they were.
+The drive (`attack300.gd`) reads his two jaw joints every frame for a chomp: how far apart they are as the walls stand, half way in and as they
+meet, how far he is thrown forward, and when the mouth is tightest shut. `A300_CLIP=<name>` plays another clip of his own for a run (the clap
+beside the chomp).
+
+**Verified**: Mac build 0 errors. `attack300.gd` lightning headless (run j) 5 checks, 0 fails -- each of the three squeezes: jaws 92 degrees apart
+as the walls stood, 79 .. 80 with the walls half way in, -8 .. -10 as they met (shut), thrown 2.2 .. 2.3 m forward, tightest shut 0.06 .. 0.07 s
+after the meeting; his own clip on him from the start to the wait; the tongue 1.8 m over the floor at its lowest; no pop (the hardest pull 1178
+m/s2, limit 1500). On the GPU (run k) 3 checks, 0 fails: `report299/309_chomp.png` (the clap above, run n; the chomp below). With the knob empty
+(run l) the old laugh plays; with the clap named (run m) the clap passes its 5 checks. Hit in mid-gesture (`cut306.gd`, run i) nothing of it is
+left on him, 4 checks. `kbclips299.gd`: all nine clips' tracks resolve. Regressions: `slot299.gd` (run r) 47 checks, 0 fails;
+`regress297drive.sh` (run f) 124 checks, 0 fails; `drive297.sh` (run i) 226 checks, 0 fails.
+
+### 310 -- the thunder walls, a third time: the jolt -- he is the lightning rod, his tongue out all through (code `bc7e25c`, 2026-12-06 PST)
+
+**Jaysonn** (having played 309's chomp on the PC): "hmmm not having the tounge looks off. lets try the jolt one".
+
+**What**: a third clip of his own for the lightning, `btelesa_walls_jolt`, beside the chomp and the clap. The idea as it was put to him: "He is the
+lightning rod. He stiffens and trembles as the walls close, then each strike snaps him tall and thin with a hard shake." HIS TONGUE HANGS OUT OF
+HIS MOUTH ALL THROUGH IT (the chomp drew it in for the whole attack: that is what looked off).
+- The tell (start .. `wide`): he goes stiff -- drawn up, his arms shot straight out to his sides.
+- The walls stand (`wide` .. `set`): he sinks into a crouch, hunched at Mario, arms clenched down; a slow shiver starts in him.
+- They close (`set` .. `clap`): he crouches deeper (0.85 tall, 1.17 wide) and the shiver QUICKENS to a buzz -- 8 a second as it starts, 15 as
+  they meet, and growing (his roll 1.2 degrees early, 1.9 late) -- his crown rattling on his head, his teeth chattering.
+- They meet (`clap`): the strike. In a tenth of a second he SNAPS tall and thin (1.33 tall, 0.73 wide), rigid, his arms flung up in a V, his
+  mouth torn open, the crown thrown half a metre off his head.
+- The flash (`clap` .. `open`): the hard shake of it, 10 a second, rattling him from side to side (3.5 degrees) and dying away as he comes down
+  stiff again for the next.
+- After the third (`clap_out` .. end): the shake dies away and he lets go, into his wait.
+His arms keep their own size (307).
+THE STRIKE GROWS HIM DOWNWARD. He hangs at the top of the fight's picture with his crown at its edge. The first version shot him up (as a jolt
+would) and the pictures showed his face leave the frame for the strike -- the one moment that has to be seen. Now his head stays where it is and
+his tail end stabs at the floor; tall, his 8 m of tongue hangs the longer, so it is lifted off its hang just far enough to clear the floor (1.5 m
+at its lowest) and no further: flung out at Mario it is all but out of sight from where he stands.
+THE SHAKES ARE SIZED BY THE FRAME. The first version's (7 degrees of roll, 12 a second) threw the tongue's end about 2 m to a side, most of that
+in a single frame at 60 a second (its pull read 12789 m/s2): he would have been in two places at once, not shaking. His top now goes 0.45 m to a
+side, under half a metre a frame, and the tongue is swung back against his roll so that it wags under him instead of whipping.
+THE SAME FIVE MARKERS at the same seconds as the clap and the chomp, so the game's hooks and the walls' timing are untouched: `LightningOwnClip`
+names which clip plays. It now names the jolt; `btelesa_walls_chomp` and `btelesa_walls_clap` are kept beside it while the walls are worked out;
+empty it for the old laugh, as before 300. The game jumps from `clap` to `clap_out` in mid-strike, so what leads up to `clap_out` in the clip is
+`clap`'s own lead-up over again: he goes through the two at the same speed.
+The drive (`attack300.gd`), for a jolt: per squeeze how low he crouches, his tremble (how often his roll turns back, how far early and late), how
+tall and thin the strike has him and when, the shake after it; all through, whether his tongue is out (its own length, how far its tip hangs
+below his mouth). For any of the three clips: the loop ends read off the clip itself (`open` against `wide`, `clap_out` against `clap`), and a
+jump between markers is judged against his own fastest ordinary frame (a jump made in mid-blow carries a point as far as the blow does). The
+jolt's own pulls (3300 .. 4400 m/s2 on the last runs: it is made of blows) are held to 8000, the hand-over to his wait still to 1500.
+FOUND, NOT CHANGED: the fireballs' pop check (303) sits at its 1500 limit and went over it on both of today's runs (a hand 1910, the crown 1529);
+its clip is as he judged it. The chomp's readings are the same before and after the drive's changes (1178 / 900 / 934), so the reading itself
+has not moved.
+
+**Verified**: Mac build 0 errors. `attack300.gd` lightning headless (run y) 7 checks, 0 fails -- each of the three squeezes: crouched 0.85 tall
+and 1.17 wide as the walls closed, his roll turning back 18 or 19 times (1.1 .. 1.2 degrees in the first third of their way in, 1.9 in the last);
+1.26 .. 1.28 tall as they met, tallest (1.33 tall, 0.73 wide) 0.06 s after the meeting; the shake after it 3.5 degrees, turning back 8 times. His
+tongue never drawn in (1.00 of its own length), its tip hanging 5.0 m below his mouth at the least (7.1 m in his wait), 1.5 m over the floor at
+its lowest. The clip's loop ends differ by 0.000 degrees. On the GPU (run t; q and s were the two earlier versions) 5 checks, 0 fails, a strike
+read at 30 pictures a second: `report299/310_jolt.png` (the chomp above, the jolt below), `report299/310_jolt_fight.png` (the fight's own
+camera). With the knob empty (run v) the old laugh plays; with the chomp (run z) or the clap (run x) named each passes its 6 checks. Hit in
+mid-gesture (`cut306.gd`, run j) nothing of it is left on him, 4 checks. `kbclips299.gd`: all ten clips' tracks resolve. Regressions:
+`slot299.gd` (run s) 47 checks, 0 fails; `regress297drive.sh` (run g) 124 checks, 0 fails; `drive297.sh` (run j) 226 checks, 0 fails.
+
+### 311 -- the Bomb Boo attack redone: the RING -- he teleports to the arena's middle and spits six out all round him (code `6463d23`, 2026-12-07 PST)
+
+**Jaysonn**: "ok i think we should redo the boo bomb attack. what are some ideas you have? i wanna redo it since its too easy to dodge need ideas";
+then, his own idea over the five put to him: "i think i want one where king boo teleports to the middle that spits 6 of them out around him to
+give an AOE type feel? does that make sense?"
+
+**What**: his Bomb Boo attack is a RING (`VolleyRing`, on; off = the volley exactly as it was before 311).
+- He vanishes where he stands and arrives over the MIDDLE of the arena (his own teleport: `BeginRingHop`, `MiddleSpot`). Already on the middle,
+  he begins at once. He stays over the middle afterwards, until his next hop.
+- The tell (0.7 s, as the volley's): he rears back, blown up full, and thrusts -- `btelesa_boo_spit`, start .. `spit`. No new clip.
+- The ring: with the thrust HELD he turns one whole circle to his left, a lit Bomb Boo out of his mouth each sixth of it (`RingCount` 6,
+  `RingSpacing` 0.18 s). `spit` .. `again` (the volley's pump between Boos) is not played. After the last, `last` .. end, down into his wait.
+- The turn is the game's (`RingTurnTick`), and EASED: from rest up to its rate through the first sixth, that rate held, then slowing evenly to
+  rest through the last sixth, which takes two spacings (1.26 s in all). The first version turned at one rate from its first frame to its last:
+  333 degrees a second taken up and dropped in a frame each.
+- HE IS NOT SNAPPED ONTO MARIO. His facing follows Mario at `TurnSpeed`, so it trails a Mario who runs round him (19 degrees in the drive). The
+  first version set his facing to Mario's bearing as the first Boo left -- a jump of that many degrees in one frame. Now the turn starts from
+  where he faces and takes the difference up evenly, ending where the first Boo went.
+- The Boos land in a ring about him and BLAST in the order he spat them, 0.18 s apart.
+WHERE IT LANDS (`RingAtMario`, on): at Mario's distance from King Boo as the first Boo leaves, the first Boo coming down ON Mario. Standing
+still is always a hit. The way out is IN under King Boo or OUT away from him; along the ring he runs into the next blast (out to 11 m the
+blasts overlap into a closed band). Never nearer than `RingMinRadius` 5 m -- there the blasts cover the middle too, so standing under him is
+no shelter -- nor further than `RingMaxRadius` 19.5 m, which keeps the whole of every blast on the stone (its edge 25 m out). Off: always
+`RingRadius` 12 m from him, a ring Mario could learn to stand clear of.
+HARDER THAN THE VOLLEY ON EVERY COUNT. Six Boos for three. 1.4 s in the air for 2.25 (`RingLobHeight` 2 m for 9). Each blast 5.5 m wide for 3.5
+(`RingBlastRadius`), its explosion drawn 1.57 times the size to match and each one's camera shake 0.7 of a blast's. And 4 m HIGH for 1.6
+(`RingBlastHeight`): no standing jump is over it -- his full jump tops out near 3.5 m (measured: 2.07 m up 0.15 s after the button, 2.85 at
+0.24, 3.40 at 0.33, 3.41 at 0.42, 2.79 at 0.55). The ring is got out of, not jumped. At 2.5 a full jump is over it for some 0.4 s of its arc; at
+the volley's 1.6 a hop is, for 0.6 s: that was most of why it was easy.
+THE MARK TELLS THE TRUTH NOW. The ring in the mark's picture (`hamonring3_flat`) is brightest 0.8 of the way out to the picture's edge, and the
+quad was sized to the blast: the bright line lay a fifth short of where the blast reached (4.4 m for a 5.5 m blast, and the blast adds Mario's
+own half metre). The quad is now that much wider (`LobMarkRingAt`), so the line lies on the blast's edge. The old volley's marks too.
+THE COPIES. A copy never makes the ring; with `CopyVolley` on (it is off) it spits the old volley. A copy WAITING within `SpotMinFromBoos` (11 m)
+of the middle is sent to another spot as he comes (and picks one clear of the middle: his `SpotNow` is the middle from the moment he vanishes).
+With one BUSY there -- in an attack of its own, arriving, tumbling from a hit (`MiddleFree`) -- he picks another move this time; if the volley
+is all there is to pick, the old volley where he stands. So two of him never stand in one place.
+Also: a hit, or a new move, ends a ring's hop under way (`_moveIsRing`); a hit through the ring stops the turn (`AbortVolley`); his watch does
+not end before the turn has come to rest (a slow ring's last sixth outlasts it). The ring has no dud. The supply is untouched.
+The knobs, in "The fight (311): the Bomb Boo RING", each with its description: `VolleyRing`, `RingCount`, `RingSpacing`, `RingLobHeight`,
+`RingBlastRadius`, `RingBlastHeight`, `RingAtMario`, `RingRadius`, `RingMinRadius`, `RingMaxRadius`.
+NOT BUILT (the five ideas put to him before his own): chasers, cluster bomb, lead and bracket, carpet line, minefield.
+The drive (`attack300.gd`), for the ring: made from over the middle; the marks' ring (radius, a sixth apart, the first on Mario); each Boo out
+of his mouth toward its own mark with the thrust held, its blast when its flight says, in order; the turn eased (how hard its rate changes, its
+top rate, its length) and his facing never snapped, the whole attack through; Mario standing is hit. `A300_DODGE=out|in` holds the stick (the
+real input, by the camera's axes) from the first Boo on, `A300_DELAY` later, and wants him clear of every blast with no health lost;
+`jump|hop` has him jump in place (`A300_LEAD` before the first blast) and wants the blast's height to decide it; `circle` runs him round King
+Boo from the attack's start. `A300_SET="Knob=value;..."` sets his knobs for a run. A pictures run reads on 0.8 s past the last blast.
+`mid311.gd` (new): two copies about, the volley alone in the pool, every frame for 150 s. `copy306.gd`: `C306_SET`, and that a copy's is the old
+volley.
+A LESSON FROM THE DRIVE: the first "Mario runs out and is clear" passed for the wrong reason. He ran into a Bomb Boo of the supply's floating in
+his way, was hurt by it, and the blast could not hurt him again. The reading "the nearest blast's edge came within -4.4 m" gave it away. The
+check now wants no health lost at all and every blast's edge short of him, and he steers round the supply's Boos as a player does.
+FOUND, NOT CHANGED: (1) the freeze breath's no-pop reading (306) went over its limit in 2 of 4 headless runs tonight -- the tongue's tip 1756
+and 2634 against 1500; 1087 and 1117 in the two that passed -- in the frames after the long frame its launch makes; its clip and code are
+untouched by this pass. (2) His tongue's tip reads 2200 .. 2850 through the cross-fade into the tell when the attack begins straight from his
+arrival (570 from an ordinary wait): the wait is cut in at its first frame as he arrives, and 0.3 s on its tongue is in mid-wag as the cross-fade ends.
+It is along the camera's line of sight (some 3 pixels a frame at the fight's distance), and the reading is not one the drive holds a limit to.
+(3) The first Bomb Boo blast of a run makes one long frame (41 ms headless): the explosion's first use. None at the spits.
+
+**Verified**: Mac build 0 errors. The ring headless (`attack300.gd` volley, run h34) 9 checks, 0 fails: made from 0.00 m off the middle; six
+marks 10.0 m from him, a sixth of a turn apart (off by 0.0 degrees), the first 0.00 m from where Mario stood; each Boo out of his mouth within 2
+degrees of its own way with his thrust 0.97 m forward, 1.38 s in the air, the blasts at 2.07 .. 2.96 s, 0.18 s apart, in the order spat; the
+turn eased (its rate changes 6984 deg/s2 at the most against 20000 for a turn begun at full rate, top rate 444 deg/s, 1.26 s to rest), his
+facing 444 deg/s at its fastest the whole attack through; Mario standing is hit by the first blast; his tongue 1.6 m over the floor at its
+lowest; the hardest pull 943 m/s2 (943 .. 1307 over the night's runs; limit 1500); back in his wait 2.97 s on. On the GPU (run h36) 6 checks, 0 fails:
+`report299/311_the_ring.png` (the fight's camera), `report299/311_the_ring_close.png`, `report299/311_before_now.png` (the volley's three
+marks at Mario's feet against the ring's six). A slow ring (`RingSpacing` 0.5, run h35) 9 checks: its turn 3.50 s, his wait after it.
+On the build before the one committed (it differs only in the watch not waiting for a turn still under way, never so at the default spacing):
+Mario running out (run h27) clear of every blast by 5.3 m, running in (h28) by 3.8 m; a full jump (h29) has his feet 3.43 m up as it blasts and
+is hit; running round him (h25) his facing is 19 degrees short as the first Boo leaves, the turn 379 degrees, his facing 468 deg/s at its
+fastest -- the build before that fix read 2853, the snap; `VolleyRing` off (h30) the old volley's 5 checks; `RingAtMario` off, and 3, 8 and 12
+Boos (h33) 9 checks each; his own clip off (h31) 2 checks; hit in the tell and in mid-turn (`cut306.gd`, runs k4, k3) nothing of it is left on
+him, 4 checks each; a copy let to spit (`copy306.gd`) spat the old volley and made no ring, 5 checks; `mid311.gd` 5 checks -- 23 rings in 150 s,
+13 teleports to the middle, the middle taken twice (he hopped instead), the nearest solid copy 11.8 m from him while he was over the middle
+for a ring, the copies 35 old volleys and no ring.
+On builds earlier in the pass (before the no-snap fix; it and the watch's wait touch the ring's turn alone): running out started 0.5 s after
+the first Boo clear by 3.4 m, 0.7 s after by 1.1 m, 0.85 s after HIT (run h17); a full jump over a 2.5 m blast, clear (h12), a late one, 2.07
+m up, hit (h13); running out on the GPU (h23) 6 checks; `kbclips299.gd`: all ten clips' tracks resolve; `regress306.sh`, the seven attacks one
+after another with his own clips on and off: all pass but the breath's reading above; `slot299.gd` (run t) 47 checks, 0 fails;
+`regress297drive.sh` (run h) 124 checks, 0 fails; `drive297.sh` (run k, GPU) 226 checks, 0 fails.
+
+### 312 -- a tenth attack: the INHALE into the Bomb Boo LASSO (code `07bf849`, 2026-12-07 PST)
+
+**Jaysonn**: "hoenslty i llike the inhale but i think it shouldnt hurt him but lead into the lasso attack.so we can combine 1 and 3, i dont want
+king boo to do any self inflict dmage." (the fireballs stay: he did not follow "replace the fireballs", so they were left alone)
+
+**What**: `InhaleOn` (on; off = he never does it). The real King Boo's alone: a copy never picks it. One attack in four beats.
+- The tell (`InhaleTellSeconds` 0.8): a gasp, then he rears back and up, swelling (`btelesa_inhale`, start .. `pull`).
+- The suction (`InhaleSeconds` 2): Mario is dragged at `InhalePullSpeed` 8 m/s (his run is 12.9, so running straight out still gets clear) to the
+  EYE, a floor spot `InhaleEyeDistance` 7 m in front of him toward Mario, marked by a ring shrinking in twice a second. The nearest free Bomb Boo
+  is hooked and dragged to hang `InhaleHangHeight` 2.8 m over the eye, on the line his tongue comes down along (over the head of a Mario dragged in
+  under it). With none free, a spare made in the tell is pulled UP OUT OF THE FLOOR there, in the supply's own black smoke. He faces the eye.
+- The strike: in the suction's last half second his tongue is whipped up short under his chin (drawn to about half its length, still out of his
+  mouth) and shot back down onto the eye, landing as the suction ends. A Mario still within `InhaleStrikeRadius` 3.5 m (feet under
+  `InhaleStrikeHeight` 2.5 m) is hurt; the camera shakes (`InhaleStrikeShake` 0.3). The Boo is caught on the tongue.
+- The lasso: the game turns him (eased up over `InhaleSpinUpSeconds` 0.7 to `InhaleSpinDegPerSec` 240, `btelesa_lasso_whirl`, no heading of its own)
+  while the Boo rides his tongue at Mario's distance (5 .. 22 m, the rope letting out 9 m/s), skimming 1.3 m over the floor, its fuse flashing red
+  at the end. Mario's feet over `InhaleRopeHitHeight` 1.4 m jump it; it hurts once an attack at most (`InhaleRopeOneHit`).
+- The throw: after `InhaleLassoSeconds` 2.8, as the Boo comes within 25 degrees of Mario's bearing (1.7 s later at the latest) it is lobbed at
+  Mario where he stands; the blast is 5.5 m wide and 3 m high. The turn eases to rest, then `InhaleWatchSeconds` 0.8.
+- King Boo is never hurt by it: a hooked Boo hits nothing, the drive reads his hit points the whole attack. A hit on him lets the Boo go (it
+  floats again). A Boo Mario carries is never taken.
+- New: `Mario.SmsPullToward`; the Bomb Boo's `Hooked` state (`Hook`, `HookPlace`, `Unhook`, `HookRiseSmoke`); clips `btelesa_inhale` and
+  `btelesa_lasso_whirl` (`tools/anim/kbattack_curves.py`, baked); knobs under "The fight (312): the INHALE into the LASSO".
+- Rejected along the way: `btelesa_breath_blow` for the tell (its draw ends in a lunge and then empties him; an inhale fills); the wind's own
+  whirl clip for the lasso (its spin-down is 675 deg/s, a snap against the game's turn); lasso blends of 0.08 / 0.15 s (tongue pops at 2300 ..
+  4000 m/s2) and 0.45 s (pops at the fade's end, 2700): 0.25 reads 1250; the Boo hung at 1.3 m over the eye (it sat in Mario's head); his
+  facing following Mario through the suction (the tongue came down where Mario had run to, not on the eye).
+
+**Verified** (`attack300.sh`, headless, one attack alone in his pool, the real stick and button): standing (o7) 14 checks: the beats, his hit
+points 9 / 9 / 9, Mario dragged to within 0.8 m of the eye and hurt by the strike, the Boo 0.00 m from its hanging place and hooked as the lasso
+began, held on his tongue 696 frames at Mario's distance, 1.2 m up, turned 1155 degrees at 240 deg/s with the rate changing 515 deg/s2 at the
+most, one throw landing on Mario's spot, blasting -0.03 s from its flight, no pop (tongue tip 826, the strike's own lash 2347 against its
+limit 6000); running straight out (p1) 15 checks: 15.5 m from the eye as the tongue lands, 0 strike hits, then hit once by the rope; jumping the
+rope (p2) 15 checks: 0 rope hits in 2 passes, 2 jumps; his own clips off (q1) 2 checks; hit in the suction (`cut306.gd`, run k5) and in the
+lasso (k6) nothing of it is left on him, 4 checks each; `regress306.sh` the seven other attacks, new and old clips, all pass; `kbclips299.gd`
+12 clips; `slot299.gd` (run u 46 / 1, rerun v 47 / 0: its tongue-fling timing check); `regress297drive.sh` (run i) 0 fails; `drive297.sh`
+(GPU; run l 225 / 1, rerun m 226 / 0: the intro camera's ease-out speed, a frame-time reading). GPU pictures (o4, p3) read the tell, the
+suction, the strike (the tongue drawn up short, then down), the lasso and the blast. Found, not changed: `copy306.gd` with the volley alone
+hangs after the copy is made (the copy is freed; the same on `c41aa70`, so not this pass), with the fireballs it passes 4 checks.
+
+### 312b -- the inhale into the lasso REMOVED: his attacks are the nine they were after 311 (code `179c52b`, 2026-12-07 PST)
+
+**Jaysonn**, after 312: "yeah not the biggest fan of the lasso attack. and inhale. lets remove it and give me the list of the ultimate attacks"
+
+**What**: commit `07bf849` (312) reverted whole. Gone: the attack and its knob group "The fight (312): the INHALE into the LASSO"
+(`SmsKingBooRematch.cs`), `Mario.SmsPullToward`, the Bomb Boo's hooked state (`Hook`, `HookPlace`, `Unhook`, `HookRiseSmoke`), the clips
+`btelesa_inhale` and `btelesa_lasso_whirl` (their `.tres` and `.pose.json`, their entries in `KingBooRematch.tscn`, their functions in
+`tools/anim/kbattack_curves.py`) and their two README rows. Nothing of it was kept back for later: it is in the history at `07bf849`.
+The 312 entry above stays as the record of what was built and why its parts were as they were.
+- Not to be offered again: an inhale / suction attack, or King Boo whirling a Bomb Boo as a lasso.
+- Next, at his word: the final-phase ULTIMATE (all three King Boos), once he has picked one of the concepts put to him.
+
+**Verified**: `git diff c41aa70 179c52b` over everything but this log and the push note is empty -- the game's code, scene and clips are byte for
+byte the tree 311 was verified on. The Mac build: 0 errors. No "inhale" left in `Mario.cs`, `SmsBombBoo.cs`, `SmsKingBooRematch.cs`,
+`KingBooRematch.tscn` or the generator. `attack300.sh` (run h37, headless, the ring): 9 checks, 0 fails, 10 clips of his own in his player
+again (12 with 312's two).
+
+### 313 -- the final-phase ULTIMATE: the shared machinery and THE BIG ONE (code `ca4d559`, 2026-12-08 PST)
+
+**Jaysonn**: "can you make all three?" -- of the three ultimate concepts (the giant, the big one, the star) for the final phase. 313 is the shared
+part and the first of the three; 314 (the star) and 315 (the giant) follow as their own passes.
+
+**What**:
+- An ultimate is one big attack all three King Boos do together, in the final phase only (`UltimateFromHp` 3), rarely (`UltimateChance` 0.1 on each
+  move), and forced straight out of the tumble of the hit that leaves him 1 hit point if it has not happened (`UltimateForceAtHp`). Once a fight
+  (`UltimatesPerFight`). It runs in play, so Mario dodges. Live attacks are faded as it begins. `UltimateKind` picks which (Random by default);
+  `UltimateTest` starts the fight in the final phase with the ultimate as his first move, to see it at once.
+- THE BIG ONE: they vanish and come in 16 m out, 120 degrees apart (one across the middle from Mario); a Bomb Boo rises at the middle; three
+  puffs on the breath clip, the mist streaming from each mouth into it (2.6, 4.6, 7 x a Boo); a held red beat; the drop; a blast that reaches
+  5 m short of the rim. A red disc on the floor shows its reach from the start. Through the puffs a swung Bomb Boo can hit them: the real one hit
+  fizzles it (he takes the hit as ever); a fake hit laughs it off and goes back to blowing. A Bomb Boo is asked of the supply if none is out.
+- New: `SmsUltimate.cs` (base, and `SmsFloorMark`), `SmsUltimateBigOne.cs`, `FloorMark.gdshader` (a disc or lane of light on the floor, clipped to
+  the stone and let down onto the middle platform, which lies 0.1 m lower). `SmsBombBoo` gains `Phase.Big`; the supply gains `SpawnSoon`.
+- Found on the way: with the final blow struck in the ultimate and the game quit 2.2 s on, the exit aborted in libc++ ("mutex lock failed") in
+  2 of 3 runs, none of 3 with the no-GC region off. `_ExitTree` now collects at once when the region was held; 4 of 4 runs after it exit clean.
+- Already there, not this pass's: the casino laugh clip and the wait clip's loop seam (5800 m/s2 every 0.98 s) pop the tongue by themselves; the
+  drive leaves both out.
+
+**Verified** (`ult313.sh`, the real stick and buttons, every frame read): standing 15 / 0 (hit for 1); out to the rim 15 / 0 (clear at 24 m,
+the blast reaches 20.1); a Bomb Boo swung into the real one 13 / 0 (fizzles, no blast); into a fake 15 / 0; the trigger rules 5 / 0 forced (also
+with `SplitCutscene` on), 4 / 0 chance, 2 / 0 off; the final blow in the ultimate 13 / 0 four times, clean exits. On the GPU: no frame of the
+ultimate longer than 27 ms against 33 ms in the ordinary fight on the same screen (120 Hz). Regressions: the seven attacks, with his own clip and
+with it emptied, 14 / 14; `kbclips299` 10 clips; `slot299` 47 / 0. Mac build 0 errors.
+
+### 314 -- the ULTIMATE's second kind: THE STAR (code `d266490`, 2026-12-08 PST)
+
+**Jaysonn**: "lets make the other ones in one go. just finish them!" -- the star and the giant, after 313's big one.
+
+**What**:
+- THE STAR: they laugh together and vanish. Then three single runs, the real one first: a lane lights on the floor from rim to rim through the spot
+  Mario stands on (it does not follow him), the rammer comes in beyond the rim where the camera is looking, sinks to the floor coiling for the
+  tell (0.8, 0.65, 0.5 s) and rams down the lane (32, 38, 44 m/s), his underside 0.85 m off the stone. Then the star itself: three lanes through
+  the arena's middle a sixth of a turn apart, one through Mario, lit 1.2 s, all three off a quarter second apart at 40 m/s. Then they come back
+  in over the arena laughing.
+- The hit is what his body reaches at Mario's height, 2.8 m from a lane's middle; the light is 7 m wide, so out of the light is always safe.
+  There is no jumping him. In the star the dark wedges between the lanes are safe from about 7 m out.
+- The real one can be hit by a swung Bomb Boo while he rams (he flies into it). He takes the hit, is lifted to his hover as he tumbles (at the
+  floor his tumble would swing his tongue through it), and the fakes come back in over the arena. It is a gamble, not a sure thing: the Boo has
+  to be on his side of its circle in the third of a second he takes to pass. With Mario 4.4 m from the lane's middle it met him in 3 runs of 5.
+- New clip `btelesa_ram` (the coil, the lunge, the run as a loop). The generator gains `tongue_to`: the tongue laid along a line, since its lifts
+  crumple a tongue that is swung far to one side. `UltLoop` plays a clip's loop so that it joins itself (carried back by the loop's own length).
+- `UltimateKind`: Random now draws from the big one and the star.
+
+**Verified** (`ult313.sh` with `KIND=star`, the real stick and buttons): standing still 12 / 0 (rammed three times, health 8 to 5); stepping out
+of every lane 12 / 0 (no hit; the nearest a rammer's middle came 5.0 m); a Bomb Boo held beside the real one's lane 11 / 0 with his hit cylinder
+widened so the Boo's place on its circle does not matter (his hit points 3 to 2, lifted from 4.7 to 8.6 m, his tongue 4 m over the floor at its
+lowest), and 3 of 5 runs with the cylinder as it is in the game; the forced trigger 5 / 0. The big one again on this build: 15 / 0 and
+13 / 0. On the GPU: the star's longest frame 28 ms against 25 ms in the ordinary fight after it (120 Hz screen). `kbclips299`: 11 clips, 0 fails.
+The nine older clips regenerate byte for byte. Mac build 0 errors.
+
+### 315 -- the ULTIMATE's third kind: THE GIANT (code `1a96bf8`, 2026-12-08 PST)
+
+**Jaysonn**: "lets make the other ones in one go. just finish them!" (the star and the giant; 314 and this pass, no stop between).
+
+**What**:
+- THE GIANT: the three laugh and vanish; the two fakes fly into the real one and he swells to x3 (`GiantSize`), hanging LOW beside the rock beyond the
+  rim, his mouth under the floor's level and his face over its edge (hung high over the floor, the fight camera showed only his chin). His height,
+  distance and the tongue's length are worked out from `GiantSize`. Three slams (`GiantSlams`, tells 0.9, 0.8, 0.7 s): a strip lights through Mario,
+  the tongue comes down along it, lies 0.45 s and lifts. Then the sweep: a band of light wipes the floor, the tongue comes down at one side and sweeps
+  about 80 degrees at 75 a second. It must be JUMPED (tongue top about 1.5 m, Mario's jump about 3.4 m). Then he bursts into the three again.
+- The tongue is drawn out across the arena by `SmsTongueStretch.OuterStretch`, which scales only the third and fourth joints: the mesh's tip is carried
+  by `jnt_sita_4` alone, 2.37 m past it, and the last joint carries no mesh (stretching it too left the drawn tongue short of the lit strip). Its length
+  is `FlatJoints` x outer stretch + `FlatTip`. The lying part is half as thick and wide (`tongue_out_thick`, `tongue_out_wide`).
+- A Bomb Boo the lying or sweeping tongue reaches bursts where it is, with no blast (a live one stood half inside the tongue otherwise); the supply is
+  asked for the next one as he bursts apart. Dust comes off the tongue's edges, thrown outward. None of them can be hit through the giant.
+- New clip `btelesa_giant_tongue` (generator `giant_tongue()`, `under_body()`); `UltimateKind` Random now draws from all three.
+
+**Verified** (`ult313.sh` with `KIND=giant`, the real stick and buttons): standing still on a strip with Bomb Boos out 16 / 0 and without 15 / 0
+(hit 3 times, health 8 to 5); dodging 15 / 0 (stepped off every strip, JUMPED the sweep with the real A button 0.16 s before its edge, no hit, health kept);
+the forced trigger 5 / 0; GPU run with pictures 14 / 0 (tongue lies 0.9 m over the floor, none of him hittable through it, nothing through the
+floor); GPU smooth run 16 / 0 (longest frame 31.8 ms against 30.8 ms in the ordinary fight after it, limit 46). The star again 12 / 0, 12 / 0, 11 / 0
+and the big one 15 / 0, 13 / 0 on this build. Old attacks: `regress306` 14 / 14 (seven with his own clip, seven with it off); `kbclips299` 12 clips,
+0 fails; `slot299` 47 / 0; `regress297drive` 124 passes; `drive297` (GPU) 226 / 0; `mid311` 0 fails. The eleven older clips regenerate byte for byte.
+Mac build 0 errors.
+
+### 316 -- THE BIG ONE is FED, not blown up: 3.7 s to the blast where it took 10 (code `e845b9d`, 2026-12-08 PST)
+
+**Jaysonn**: "how long is each attack? i know for the bomb one we need to make it much faster and we need to use a different effect rather then the
+blowing attack ... mind you i still want these to be hard to dodge"; of the forms put to him, "Go with feed it". (Measured for him: the big one
+12.0 s, the star 13.9 s, the giant 14.2 s.)
+
+**What**:
+- The three puffs of the freeze breath (its clip, its mist, its sound, 7.8 s of them) are gone. Now each King Boo SPITS a Bomb Boo into the one in
+  the middle, one after another, the real one first: 0.35 s from one spit to the next, each 0.3 s in the air, tumbling, black smoke behind it. As
+  each goes in (a puff and a ring of black smoke, the Boo's own burst sound) the big one swells a size in 0.22 s: x1.5 as it comes up, then 2.8,
+  4.8, 7. Held full 0.5 s, it drops and blasts as before: the whole floor but 5 m of rim.
+- The clock (the ultimate's own): they are in at 1.0 s, the spits at 1.4, 1.75 and 2.1 s, full at 2.6, let go at 3.1, the blast at 3.8, over at 5.0.
+- They come in SIDE BY SIDE across the middle from Mario (`BigOneSpread` 55 degrees from one to the next), all facing him over the Boo. 313 had an
+  even ring about the middle, and the fight's camera saw two of the three from behind; 120 or more on the knob is that ring again.
+- Each spits with the volley's own clip (`BigOneOwnClip`), at 0.8 s for the rear back and thrust (`BigOneSpitSeconds`; squeezed to 0.4 s the thrust
+  read as a pop, 2700 m/s2). The first begins his as they come in, so his Boo leaves 0.4 s after the gather. The gather's laugh is heard and its clip
+  not played: cross-faded out of the laugh into the spit, a tongue is whipped about.
+- A swung Bomb Boo still stops it through the feeds (the real one hit: it fizzles). A fake hit laughs it off, and the real one spits its share.
+- `SmsBombBoo`: `BigFly` (a fed Boo placed every drawn frame; it faces where it flies and tumbles) and `BigSwallowed` (its puff, no blast).
+- Knobs, "The ULTIMATE (313, 316): the BIG ONE": `BigOneFeeds`, `BigOneFeedTell`, `BigOneFeedGap`, `BigOneFeedFlight`, `BigOneSwellSeconds`,
+  `BigOneSpitSeconds`, `BigOneSpread`, `BigOneStartSize`, `BigOneOwnClip`, `BigOneSpitSe`. Gone: `BigOnePuffs`, `BigOnePuffSeconds`.
+
+**Verified** (`ult313.sh`, `KIND=bigone`, the real stick and buttons): standing still 17 / 0 (the blast 3.70 s after its first frame, health 8 to 7);
+running to the rim from 10 m off the middle, setting off 0.9 s in, 17 / 0 (out of its reach at 1.9 s: 1.8 s to spare); the forced trigger 5 / 0.
+With the feeds slowed to get a hit in (`BigOneFeedTell` 9): a Bomb Boo swung into the real one fizzles it 13 / 0; into a fake 16 / 0, and with the
+fake still laughing as its turn came (tell 3.3) the real one spat its share, 16 / 0. No pop: the hardest pull 917 m/s2 (limit 1500). On the GPU:
+pictures 14 / 0 twice; smooth 18 / 0, its longest frame 22.3 ms against 32.4 ms in the ordinary fight after it. The star 12 / 0 and the giant
+16 / 0 on this build; the volley's own drives pass. The drive now has every frame drawn when its window is covered (someone at the Mac):
+`DisplayServer.register_additional_output`. Mac build 0 errors.
+
+### 317 -- THE DUO: phase 2's attack for the two of him, each ultimate in its form for two (code `5bc1ee9`, 2026-12-08 PST)
+
+**Jaysonn**: "we should also make attacks like this for phase 2 that invloce just the 2. the real and the fake. the tounge attack works and sliding
+attack but the bomb one should be different ... mind you i still want these to be hard to dodge". (What he was told it would be, and let stand: the
+slide as a cross of two lanes, a smaller giant with two slams and the sweep, the fed bomb done by two; rare, once a fight, forced before the hit
+that ends phase 2; about 9 to 10 s each.)
+
+**What**:
+- In PHASE 2 (6 to 4 hit points: the real King Boo and his first fake) the two do one of the ultimate's three kinds together, once a fight. The rule
+  is the ultimate's own: by `DuoChance` (0.1) each move of his, and forced straight out of the tumble of the hit that leaves him `DuoForceAtHp` (4),
+  so it is always seen before the hit that ends the phase. A fight that goes its length sees one duo, then one ultimate.
+- The same node runs it (`SmsUltimate.IsDuo`): each kind runs with however many of him there are, and reads the few numbers that differ for two.
+- The BIG ONE for two: side by side they feed the Bomb Boo turn and turn about, `DuoBigOneFeeds` (4) spits -- real, fake, real, fake -- and it
+  swells in even steps (x1.5 as it comes up, then 2.9, 4.25, 5.6, 7). The blast 3.8 s after it begins, the whole floor but 5 m of rim; over at 4.6 s.
+- The STAR for two: `DuoStarRuns` (2) single runs, the real one and then the fake (tells 0.8 and 0.65 s), then a CROSS ON MARIO: two lanes at right
+  angles through the spot he stands on, the two coming from 45 degrees either side of where the camera looks, the second through the crossing
+  `DuoStarGap` (0.5 s) after the first -- nearer than about 0.45 s they pass through each other. A step out of one lane leaves him in the other: he
+  has to get clear of the corner. 10.6 s. First cut, thrown out: two lanes through the arena's middle, as three cross. With Mario 10 m from the
+  middle the second lane was nowhere near him, so the last run was one more single run with a longer tell.
+- The GIANT for two: the one fake flies into him and he swells to `DuoGiantSize` (x2.5; the tongue's outer part is made that much longer, x4.7, so
+  it still reaches the far rim), `DuoGiantSlams` (2) slams (tells 0.9 and 0.8 s) and the sweep, which is jumped. 10.1 s.
+- `DuoPace` (0.6): the gathering before the attack and the coming back after it take that much of the ultimate's time (the giant's merge, swell and
+  burst with them). The attack itself -- every tell, speed and hit -- is the ultimate's. Without it the three ran 5.3, 11.5 and 11.9 s.
+- With two they come back in at the two sides of the arena, not one of them over Mario's head (`ReturnSpots`).
+- The giant's tongue and the Bomb Boos (the ultimate's giant too): as it LANDS it bursts a Boo over its strip at any height -- it came down through
+  it -- and while it lies or sweeps, one within 0.4 m of its top. Before, only a Boo whose underside was under the tongue's top burst. A Boo bobs
+  0.7 to 1 m up and down, so one that was up was left floating over the lying tongue (read: 0.05 m clear of it for 64 frames under the duo's
+  thinner tongue, its top 1.30 m against the ultimate's 1.49).
+- Knobs, "The DUO (317): phase 2's attack for the two of him": `DuoOn`, `DuoKind` (Random = one of the three, picked afresh each fight), `DuoFromHp`,
+  `DuoChance`, `DuoForceAtHp`, `DuosPerFight`, `DuoBigOneFeeds`, `DuoStarRuns`, `DuoStarGap`, `DuoGiantSize`, `DuoGiantSlams`, `DuoPace`, and
+  `DuoTest` (the fight starts in phase 2 with no slot machine opener and the duo is his first move; `UltimateTest` wins if both are ticked).
+
+**Verified** (`ult313.sh` with `ULT_DUO=1`, the real stick and buttons):
+- The big one for two: standing still 17 / 0 (the blast 3.85 s in, over at 4.6 s); to the rim from 10 m off the middle 17 / 0 (out of its reach
+  1.7 s in, 2.1 s to spare); a Bomb Boo swung into the real one fizzles it 13 / 0, into the fake 16 / 0; pictures 14 / 0; smooth 18 / 0 (its
+  longest frame 25.9 ms against 30.4 ms in the ordinary fight after it).
+- The star for two: standing still 12 / 0 (rammed 3 times, health 8 to 5; 10.6 s); dodged 12 / 0 twice (the nearest a rammer's middle came 5.9 m;
+  the hit reaches 2.8). The cross as read: 2 lanes 90 degrees apart, both through his spot, the two from 45 degrees either side of the camera, the
+  second 0.5 s after the first, their middles never nearer each other than 13.9 m. A swung Bomb Boo held beside the real one's lane stops it
+  11 / 0, and at 4 hit points (4 to 3, into the final phase) 11 / 0. Pictures 11 / 0; smooth 13 / 0 (33.0 ms against 41.1 ms).
+- The giant for two: standing still 16 / 0 (10.1 s); dodged 16 / 0 (the sweep jumped, his feet 2.4 m up over a tongue 1.30 m high); pictures 15 / 0;
+  smooth 17 / 0 (25.6 ms against 25.0 ms, limit 38). As a slam lands no Boo is left over its strip (2 landings read a run, 0 left).
+- The rule: forced 5 / 0 (straight out of the tumble of the hit that leaves him 4, the fake taken in with him); by chance 4 / 0 (his next move with
+  the chance at 1, and no second one in 8 more moves); `DuoOn` off 2 / 0; a whole fight on the forced rules alone 4 / 0 twice (the duo at 4 hit
+  points, the ultimate at 1: one of each).
+- The ultimates of three on this build: the big one 17 / 0 (the blast 3.71 s in, over at 4.95 s), the star 12 / 0 standing (13.9 s) and 12 / 0
+  dodged, the giant 16 / 0 standing (14.2 s) and 16 / 0 dodged, the forced trigger 5 / 0.
+- The old drives: `regress306` 14 of 14; King Boo's 12 clips, 0 fails; `slot299` 47 / 0 (its first run failed the tongue's fling in the heave, the
+  timing-bound check that has passed on a rerun before; the opener's code is untouched); `regress297drive` 124 passes; `drive297` on the GPU
+  226 / 0; `mid311` 0 fails; the volley's drive 9 / 0. Mac build 0 errors.
+- The drive: a duo mode (`ULT_DUO=1`), `MODE=both`, the cross read and dodged (out along a corner between the lanes), and a Mario who steps away
+  from a floating Bomb Boo where he would only have stood: one touched him as the sweep came in a smooth run, and a hurt Mario cannot jump. Its
+  Boo check no longer asks for a burst a run: none need burst, a Boo that is up floats over the tongue.
+
+### 318 -- FLUDD's tank water is less shiny: its white highlights on one dial, `Shine` (code `79f9a84`, 2026-12-08 PST)
+
+**Jaysonn**: "can you go and modify the water tank on fludd? i think its alittle too shiny water. i want it to lookalittle more noramlish".
+
+**What**:
+- What read as shiny, in pictures taken with the game's own camera and close without a fill light: a near-white surface with a white web of light
+  and a white foam ring, white dots for bubbles that glint as they rise, a pale band under the surface and a pale edge round the body. At the size
+  the tank has in play (about 60 x 70 px at 1080p, 10 m from the camera) that is a pale glowing lid with white specks under it.
+- One dial for all of it: `Shine` on `TankWater` (Look group, 0 to 1, now 0.15). The shader's `shine` scales the web (0.65 x shine), the foam at
+  the glass (0.85 down to 0.2), the white of a bubble (0.75 of the way to white down to 0.22), the band under the surface (0.6 down to 0.25) and
+  the pale edge (0.22 x shine), and brings the surface's colour toward the water's own (at 0 it is 55 % `ShallowColor`, 45 % `SurfaceColor`).
+- At 0.15 the water is plain blue water with a calm lighter top, a faint web on it and soft pale bubbles. `Shine` 1 is the water of 290 again, term
+  for term; 0 is flat water with no web. The colours, `Bubbles`, `Streaks`, the ripples, the slosh and the glass are as they were.
+- Tried and passed over: 0.3 (the lid still pale with a clear web and white specks as played: hard to tell from before at that size); a calmer
+  blue for the body with half the bubbles (he asked about the shine, not the colour, and it added little).
+
+**Verified** (GPU, 1080p):
+- `tank318.gd` (new: the lit casino and the plaza, the game's own camera behind Mario after a short run, close shots from behind at three tank
+  levels, three-quarter and from above, no fill light): 11 / 0 on the shipped defaults.
+- The share of near-white pixels over the water (every channel over 200): as played 9.1 % -> 0.2 %, close from behind 6.5 % -> 0.0 %, in the
+  casino 9.7 % -> 3.0 %.
+- `Shine` 1 against the pictures taken before the change: the water's mean colour within 0.6 levels out of 255 in all three views.
+- `tank290.gd` (the water rides the pot, the level, the slosh): 23 / 0, as before the change. Mac build 0 errors.
+- Pictures: `report318/318_tank_water.png` (before over after: as played, from behind, from above, in the casino).
+
+### 314b -- the STAR's warning is three short flashes on his lane, not a lane that stays lit; shorter tells (code `30f1f45`, 2026-12-08 PST)
+
+**Jaysonn**: "for the ultimates can we have the slide attack telligrpah only be a few short burst? its kinda easy to dodge and should be more
+sudden like "oh hes coming at me!" just needs to e slighlty harder".
+
+**What**:
+- The slide attack is the STAR's rams (`SmsUltimateStar`). In 314 a ram's lane lit as its tell began and stayed lit, chevrons running, until
+  he was past: about two seconds of a lit strip under Mario on the first run. Stepping out of the light was all there was to it.
+- Now the warning is `StarTellBursts` (3) short flashes of the lane at an even beat through the tell, each `StarTellBurstSeconds` (0.09 s) and
+  brighter than the one before, the floor dark between them and after the last. He is off on the beat after the last flash, and the lane
+  stays dark while he rams (`StarLaneInRam` 0): the flashes are all the warning there is. A ram held back after the tell (the star's stagger,
+  the duo's gap) waits in the dark.
+- The tells are shorter with it: `StarTells` 0.6 / 0.5 / 0.4 s (were 0.8 / 0.65 / 0.5) and `StarFinalTell` 0.9 s (was 1.2). The speeds, the
+  lanes, the hit and his clips are as they were. Standing still, the first light to his reaching Mario is 1.89 / 1.55 / 1.37 s on the single
+  runs and 2.06 s for the star: 0.2 / 0.15 / 0.1 / 0.3 s less than 314.
+- The duo's star (317) runs the same code: its single runs and its cross on Mario flash the same way.
+- Three flashes at the most by default. More than three flashes in a second are hard on the eyes, and the knob's note says so.
+- Going back: `StarTellBursts` 0, `StarLaneInRam` 1 and the old tells give 314's look exactly. A faint lane while he rams is `StarLaneInRam`
+  about 0.3.
+- Passed over: only shortening the steady light (he asked for short bursts).
+
+**Verified**:
+- `ult313.gd` now reads each lane's light every frame (`RamLight`), counts its bursts and their lengths, checks the lane's light while he rams,
+  and can hold Mario's stick for a reaction time (`ULT_REACT`). Its speed measure skipped every frame of a slowed game on a 120 Hz screen
+  (the frames fell under its floor): the floor now scales with the time scale.
+- Headless, dodged with a 0.3 s reaction: 13 / 0. Mario is out of reach with 1.20 / 0.43 / 0.56 / 1.08 s to spare; with 314's settings in the
+  same drive 1.41 / 0.98 / 0.68 / 1.41 s. Tighter, still fair.
+- Headless: stood still 13 / 0 (every run hits him); the real one hit with a swung Bomb Boo 11 / 0; the duo's star dodged 13 / 0.
+- GPU at a quarter speed, 1080p: 12 / 0. Three flashes a lane, two pictures each at 25 a second, the floor dark between them and as he rams;
+  the star's three lanes flash together three times and the three come out of the dark.
+- No scene saves a star knob, so the new defaults are what plays. Mac build 0 errors.
+- Pictures: `report314b/314b_star_bursts.png` (flash, dark, flash, flash, dark, and he comes).
+
+### 315b -- the GIANT's tongue comes out of his mouth
+
+**Jaysonn:** "can we make the tounge animation look a bit better from it comeing out of his mouth?"
+
+**What:** The reared tongue pose in `tools/anim/kbattack_curves.py` is blended toward straight out of the mouth (`GIANT_MOUTH_OUT` 0.75, `GIANT_MOUTH_FALLOFF`). Before, it stood up across his face and eye. The clip `btelesa_giant_tongue` was rebaked. Timing and hit line are unchanged. Code commit `169cbca`.
+
+**Verified:** GPU close-ups (`kq`) show the tongue leaving the mouth forward, no clipping. Clip check CL fails=0. Giant run fails=0.
+
+### 319 -- the SHOWCASE: every attack once, for the video
+
+**Jaysonn:** "for the youtube video lets have king boo do at least every attack once, so in phase one go thru the normal attacks, phase 2 after every hit do one of the speical attacks and same for phase 3 so we can see them all"
+
+**What:** New `ShowcaseFight` knob on King Boo (off by default; group "The SHOWCASE (319)"), with `ShowcaseOrder` and `ShowcaseSpecials`.
+Phase 1 runs the slot opener then each attack once in order. In phase 2 every hit is followed by a duo kind, in the final phase by an ultimate kind (BigOne, Star, Giant).
+An attack a hit cuts short comes again next. With it off the fight is unchanged.
+
+**Verified:** `show319.gd` plays a whole fight: 15 checks, 0 fails, headless at 3x and on the GPU (164 pictures, 195 s).
+
+### 317b -- phase 2 no longer does the tongue attack
+
+**Jaysonn:** "ok lets remove the tounge attack from the 2nd phase. since adding one boo to king wouldnt make much sense."
+
+**What:** The GIANT is the final phase's alone. The duo has its own kinds (`DuoKinds`: Random, BigOne, Star, and Bolts from 320).
+The knobs `DuoGiantSize` and `DuoGiantSlams` are gone; `SmsUltimateGiant` reads `GiantSize` and `GiantSlams` alone. Code commit `5a854b6`.
+
+**Verified:** `show319.gd` fight 15 checks, 0 fails; `ult313.gd` MODE=both 4 checks, 0 fails (the duo forced at 4 hit points, the ultimate at 1).
+
+### 314c -- the STAR's warning: his slide path shown once, half a second at most
+
+**Jaysonn:** "lets make the slide attack not flash but just show his slide path for a breif half second at most to make it more reactionarry."
+
+**What:** No flashes (`StarTellBursts` 0). His path lights once, steady, for the tell's last `StarPathSeconds` (0.5; never longer than the tell)
+and is dark again as he sets off. On the last run every lane shows together. Tells, speeds, lanes and the hit are unchanged.
+`StarTellBursts` 3 gives 314b's flashes back; `StarPathSeconds` 1.5 with `StarLaneInRam` 1 gives 314's lit lane. Code commit `10f997f`.
+
+**Verified:** With a 0.3 s reaction counted from the path's first light: star dodge 13 checks, 0 fails (0.57 s to spare at the least), duo star dodge
+13 / 0 (0.33 s), stand 13 / 0 (he is rammed). GPU slow motion (`uc`) 12 / 0: the path lit 0.44 s, then the floor dark as he rams.
+
+### 320 -- the BOLTS: phase 2's own attack
+
+**Jaysonn:** "we need a attack for phase two that only happens in phase two instead of the lick attack"
+
+**Jaysonn:** "for the other duo attack we can have one where they charge up lighting bolts and pick 8 rnadom spots on the battled field and then strike in
+those spots. like the lighting attack in luigis mansion 3"
+
+**What:** New `SmsUltimateBolts.cs` (a duo-only kind of `SmsUltimate`) and `GhostBolt.gdshader`. The two come in side by side across the middle from Mario and
+charge: the jolt's crouch, crowns pulsing quicker, a ball of lightning swelling between them, fed by an arc from each crown. Then three volleys of 8 rings.
+The first ring is on the spot Mario stands on, 2 fall within 8 m of him, 5 anywhere on the stone, all picked afresh. Each ring is struck by a bolt out of the
+sky its tell after it lit (1.1, 0.95, 0.85 s), in the order they lit. A bolt shocks Mario within 2.9 m of a ring's middle (the ring is 3.2 m).
+The real one hit from the charge on calls it off. Knobs: group "The DUO (320): the BOLTS" (`BoltsVolleys`, `BoltsCount`, `BoltsTells`, `BoltsRadius`,
+`BoltsOnMario`, `BoltsNear`, ...). `DuoKind` offers Bolts; the showcase's phase 2 shows BigOne, Star, Bolts. Code commit `7d72a21`.
+
+**Verified:** `ult313.gd` (ULT_DUO=1 KIND=bolts): stand 12 checks, 0 fails (3 shocks, health 8 to 5); dodge with a 0.3 s reaction 12 / 0 (0.38, 0.27, 0.16 s to
+spare); the real one hit mid-volley 7 / 0 (called off, no bolt after); GPU smooth 13 / 0 (longest frame 11.6 ms at 120 Hz); GPU pictures (`bg`) 10 / 0.
+`show319.gd` fight 15 / 0: Duo BigOne, Duo Star, Duo Bolts, Ultimate BigOne, Ultimate Star, Ultimate Giant.
+Not run: `regress306` and the other regressions.
+
+### 321 -- the WALL OF BOOS: phase 2's attack in the dash's place
+
+**Jaysonn:** "ok i feel the dash attack is not vey good do we have any other ideas?"
+
+**Jaysonn:** "ok i do like wall of boos lets do that for the slide duo attack. since we only need two boos for that. and lets do painting trap for the 3rd
+phase"
+
+**What:** New `SmsUltimateWall.cs` (a duo-only kind of `SmsUltimate`). The two King Boos laugh, vanish and come back at the two ends of a wall of small
+Boos that spans the stone, and drive it across the floor at Mario. The wall stands 6.4 m, so there is no jumping it: there is one gap, and Mario runs to it.
+Three passes, each faster (26, 31, 36 m/s), each with its gap in a new place. The wall comes from the far side as the camera looks and sweeps toward it. As it
+forms the floor it will sweep lights, all but the lane the gap runs down: the dark lane is the way through. The gap is never where Mario stands; it is to one
+side of him, reachable with 0.5 s to spare after a 0.3 s reaction, and never further than 16 m. The wall is 71 hotel Boos packed like bricks (24 along, 3
+rows), following the real floor's height, tipped forward, fading only once past Mario. Neither King Boo can be hit through it. The duo no longer does the
+dash: `DuoKinds` is Random / BigOne / Wall / Bolts; the star's code for two stays in `SmsUltimateStar.cs`, unused. Knobs: group "The DUO (321): the WALL OF
+BOOS" (`WallPasses`, `WallSpeeds`, `WallGapWidth`, `WallGapReach`, `WallSpareSeconds`, `WallRows`, `WallBooScale`, ...). Code commit `16a6630`.
+
+**Verified:** `ult313.gd` (ULT_DUO=1 KIND=wall): stand 13 checks, 0 fails (hit by all three passes, health 8 to 5); dodge with a 0.3 s reaction 13 / 0
+(0.76, 0.61, 0.74 s to spare); no Boo nearer the real floor than 0.18 m, the lowest row never more than 0.53 m over it; GPU pictures (`wf`) 11 / 0; GPU smooth
+13 / 0 (8.34 ms average at 120 Hz, longest frame 22 ms against the ordinary fight's own 29 ms in the same run). `show319.gd` fight 15 / 0; `MODE=both` 4 / 0.
+
+### 322 -- the PAINTING TRAP: the final phase's attack in the dash's place
+
+**Jaysonn:** "and lets do painting trap for the 3rd phase"
+
+**What:** New `SmsUltimatePainting.cs` (a final-phase-only kind of `SmsUltimate`) and `PaintingCanvas.gdshader`, after Luigi's Mansion's portraits. The
+three laugh, vanish and come back in a row beyond the arena's far edge as the camera sees it, each with a gold picture frame standing beside him like a
+portrait. Then two rounds: in a round each of them in turn throws his frame at Mario, 0.55 s apart. The moment a frame is cast a gold rectangle lights on the
+floor where it will land, exactly its outline (10 x 7 m). The frame turns flat as it flies and drops 1.1 s after the rectangle lit (1.0 s in the second
+round). Mario inside the rectangle as it lands is caught and hurt, at most once a round. The aim leads his run (`PaintingLead` 0.65), so he has to turn, not
+just keep running. The frame is built in code; its picture is a swirl of purple fire. None of the three can be hit through it. `FloorMark.gdshader` gained a
+rectangle shape (`SmsFloorMark.Rect`). The first build had the three in a ring round the arena with the frame over the crown; the GPU pictures showed the top
+of the screen cutting them off, so they moved to the row beyond the far edge (12 m out, where his tongue stops short of the stone). The final phase no longer
+does the dash: `UltimateKinds` is Random / BigOne / Painting / Giant, and `ShowcaseSpecials` defaults to "BigOne, Wall, Painting, Giant, Bolts".
+`SmsUltimateStar.cs` and its knobs stay, unused, their group marked RETIRED. Knobs: group "The ULTIMATE (322): the PAINTING TRAP" (`PaintingRounds`,
+`PaintingFallSeconds`, `PaintingChainGap`, `PaintingLead`, `PaintingLong`, `PaintingShort`, `PaintingBeyondEdge`, `PaintingHangHeight`, ...). Code commit
+`87b4bd8`.
+
+**Verified:** `ult313.gd` (KIND=painting): stand 16 checks, 0 fails (caught once a round, health 8 to 6); dodge with a 0.3 s reaction 16 / 0 (0.27 s to
+spare at the least); all three and their frames whole in the picture as the first is cast; GPU pictures (`pi`) 14 / 0; GPU smooth 17 / 0 (8.42 ms average at
+120 Hz, longest frame 26 ms against the ordinary fight's own 37 ms in the same run); called off mid-attack by the drive 7 / 0 (nothing left, the three back
+over the arena). `show319.gd` fight 15 / 0: Duo BigOne, Duo Wall, Duo Bolts, Ultimate BigOne, Ultimate Painting, Ultimate Giant; its own-order run 5 / 0.
+`MODE=both` 4 / 0.
+Not run: `regress306` and the other regressions.
+
+### 323 -- the wall's lit floor shows only briefly; the bolts on 20 rings
+
+**Jaysonn:** "one thing i saw on the demo while you were working is for the wall attack you have the ground in red i think we can have that for a shorter
+duration since we still want it to be hard and should only brefily show. and for the thunder instead of 8 lets do like 20 since 8 doesnt cover much ground"
+
+**What:** Wall: the lit floor is up as a pass's wall begins to form and gone `WallMarkSeconds` later (0.9 s; 0 = never lit, 4 or more = lit till the wall is
+through, as before). After that the gap in the wall itself is all there is to read. Bolts: `BoltsCount` 8 to 20 (range 1-32, code clamp 16 to 32); the rings may
+sit closer (`BoltsApart` 0.85 to 0.6) and light quicker (`BoltsMarkStagger` 0.06 to 0.04), so a volley takes about the time it did. Code commit `974ccad`.
+
+**Verified:** `ult313.gd`: wall dodge with a 0.3 s reaction 14 / 0, floor lit to 0.88 s in every pass (new check "the LIT FLOOR is brief"); bolts dodge 12 / 0
+(0.41 and 0.24 s to spare on the ring on his spot); GPU pictures (`bm`) 10 / 0, twenty rings over the stone, none on another. Mac build 0 errors.
+Not run: `regress306` and the other regressions.
+
+### 324 -- the Double Stomp (phase 2)
+
+**Jaysonn**: "i think we can think of one new one for the second phase the bomb one is kinda lame in the 2 boo phase" / "Build the Double Stomp for phase 2"
+
+**What**: the duo's Big One is replaced in phase 2 by the Double Stomp. The two Boos take turns slamming onto a lit green circle on Mario's spot, each slam sending a ghost-fire ring to jump. The finale has both come down into one big circle. The Big One is now final-phase only. Knobs are in "The DUO (324): the DOUBLE STOMP". Code `c742ef6`.
+
+**Verified**: driven with the real stick and jump. Dodge 13/0, stand 13/0, called-off 7/0, GPU smooth 14/0, showcase fight 15/0, both-mode 4/0.
+
+### 325 -- the Double Stomp's ring is Boos
+
+**Jaysonn**: "do you think instead of ring of fire we use the boos like the boolouses attack?" / "yeah make the ring boos that go out."
+
+**What**: each slam of the Double Stomp now sends a ring of Boos bursting out from under King Boo, in place of 324's ring of ghost fire. They are the hotel Boo the Boolossus's wave uses, 24 a slam and 32 for the finale. Unlike that wave they do not slow down and hang: they keep going and pop away at the arena's edge. A Boo hits where it is drawn, and a jump clears it. `StompRing.gdshader` and the fire's knobs are gone; the new knobs (`StompBoos`, `StompFinaleBoos`, `StompBooScale`, `StompBooFloorGap`, `StompBooLean`, `StompBooHitK`, `StompBoosSe`) are in "The DUO (324): the DOUBLE STOMP". `StompRingSpeed` is 16. Code `81e1e3e`.
+
+**Verified**: driven with the real stick and jump. Dodge 14/0, standing still 14/0, running out of the circles but never jumping 15/0 (3 Boo hits), called-off 7/0, GPU capture 11/0, GPU smooth 15/0 (longest frame 26.2 ms), showcase fight 15/0, both-mode 4/0.
+
+### 326 -- a gilded frame for the painting trap, and glowing floor lights
+
+**Jaysonn**: "Also can you make sure all the graphics your making with the attacks look good? Like making sure the painting frame has nice graphics on it? Like the oriole graphics giving a little glow maybe?"
+
+**What**: the painting trap's frame is rebuilt as a gilded picture frame by a new class, `SmsPaintingFrame`, in place of 322's four plain gold bars. Its bars are a moulding (a rope edge, a broad band of eggs and darts, a row of pearls), with a rosette and leaves at each corner, a crest at each bar's middle and a moulded outer wall. `PaintingFrame.gdshader` carves the detail and lights the gold, with a glint that crosses it every few seconds. `PaintingGlow.gdshader` adds a soft glow round the outside, gold fading to the picture's purple, which lies on the floor under a landed frame. The outline is still exactly 10 x 7 m, so the trap catches Mario where it did. The arena is tonemapped (ACES), which showed a bright gold as cream, so both shaders deepen the gold first. The light on the floor for all six specials (`FloorMark.gdshader`) had a flat band round its edge; it is now a hot line on the edge with its glow dying away inward, in the same shape, place and timing, with hit areas untouched. The painting's rectangle is drawn as the frame's own outline. New knobs: `PaintingCarving`, `PaintingSheen`, `PaintingFrameGlow`, `PaintingGlowReach` in the painting's group, and `UltimateMarkGlow` (0 = the flat band it was). The other attacks' graphics (the stomp's Boos, circle and dust, the wall, the bolts with their charge and rings, the Big One's blast and scorch, the Giant's strip) were captured on the GPU, viewed close up and left as they are. Code `444bc7a`.
+
+**Verified**: Mac build 0 errors. Painting driven with the real stick: dodge 17/0, standing still 17/0, called-off 7/0, GPU capture viewed close up, GPU smooth 18/0 (longest frame 23.6 ms; 26.1 before this pass). Every other special captured on the GPU with the new floor light: stomp 11/0, wall 12/0, bolts 10/0, Big One 12/0, Giant 14/0. Whole fight by the forced rule (Stomp duo, then the Painting) 4/0, showcase fight 15/0.
+
+### 327 -- clean-up: the dash's code and its retired knobs are out
+
+**Jaysonn**: "Ok so any clean up you think you gotta do"
+
+**What**: nothing in how the fight plays or looks changes. The dash (314's star) left the fight in 321 and 322 but its code stayed; `SmsUltimateStar.cs` is now removed, with its group of 24 knobs marked RETIRED, the retired duo knobs `DuoStarRuns` and `DuoStarGap`, the internal kind `Star`, and the three boss hooks only the dash called (`UltLoop`, `UltHitLong`, `UltRiseTo` with its tick), which puts `InHitCylinder` back to main's code. `DuoBigOneFeeds` is removed (the duo has not done the Big One since 324), and `UltSoundStop`, which nothing called. Older leftovers in the rematch code went too: the knobs `BurstColor` (Bomb Boo) and `PlayWithoutGameData` (intro), which nothing read, and an unused variable in `SmsFloorShatter.cs`. That is 29 knobs fewer in the inspector. Kept: the dash's clip `btelesa_ram` and its generator, as a spare (`assets/Sms/Rematch/Anims/README.md` says so); the code is in the history at `a70ecd3`. `timeToPush!.md` #22 was eleven passes behind and is brought up to date (315b to 327). Code `ca4eb1e`.
+
+**Verified**: a scan of the rematch scripts finds no knob that nothing reads and no private or protected member without a use. Mac build 0 errors, 36 warnings (37 before). Driven on the cleaned build with the real stick: painting 17/0, Giant 15/0, Big One run to the rim 17/0, Big One hit with a swung Bomb Boo 13/0 (his hit points 3 to 2), Double Stomp 14/0, Wall of Boos 14/0, Bolts 12/0, whole fight by the forced rule (Stomp duo, then the Painting) 4/0, showcase fight 15/0 with all six specials in order. Not run: `regress306` and the other regressions.
+
+### 327b -- the dash's clip is out too
+
+**Jaysonn**: "Delete the old capture frames,, Remove the dash's clip too"
+
+**What**: 327 kept the dash's clip `btelesa_ram` as a spare; it is removed now. Gone are `btelesa_ram.tres` and its `.pose.json`, its entry in King Boo's clip library in `KingBooRematch.tscn`, `ram()` in `tools/anim/kbattack_curves.py` and its row in `assets/Sms/Rematch/Anims/README.md`. Nothing played it since the dash's code went, and no C# changed. Everything of the dash is in the history at `a70ecd3`. The capture frames were 11304 pictures outside the repository (9.8 GB), deleted from the Mac. Code `6ca8357`.
+
+**Verified**: the generator still builds the ten clips left, each byte for byte the `.pose.json` in the repository. The clip check (`kbclips299.gd`) finds eleven clips in King Boo's library with every track on its joint, 0 fails. Showcase fight 15/0 with every attack and all six specials. Not run: `regress306` and the other regressions.
+
+### 328 -- the Bomb Boo supply: one at a time, none during a special, a pause after one
+
+**Jaysonn**: "lets make it so the bomb boos dont spawn in during the ultimate attacks" / "lets only allow one bomb boo to be spawned in" / "the bomb boos should delay alittle bit after the ult for spawning just so king boo and fakes have a chance to get some attacks off."
+
+**What**: one Bomb Boo of the supply out at a time (`MaxOut` 1, was 2). While one of his specials runs, phase 2's duo or the final phase's ultimate, no spot forms and no Bomb Boo comes up (`HoldInSpecials`, on); a spot forming as a special begins is called off; a Boo already out stays and can still be swung. After a special is over the supply waits `AfterSpecialDelay` (8 s) before the next spot. `BigOneAskForBoo` is off by default now, so the Big One no longer asks the supply for a Boo as it begins: it is stopped only by one that was already out, and with none, Mario runs for the rim. On, it is the one exception. Knobs `HoldInSpecials` and `AfterSpecialDelay` are on the supply (`BombBooSpawner` in `RematchArena.tscn`). Code `a9254ca`.
+
+**Verified**: a new drive (`supply328.gd`) reads the supply every frame. Painting ultimate 6/0 (no spot in 9.0 s of it, the first spot 8.00 s after it, never more than one out), Double Stomp duo 6/0 (no spot in 11.8 s, the first 8.02 s after), a spot forming as the ultimate began called off with its eyes and pool gone 0.28 s in (8/0), the control with the rules off sees a spot and two Boos in the special, the Big One with `BigOneAskForBoo` on gets exactly one Boo. Big One hit with a swung Bomb Boo 13/0 (needs `BigOneAskForBoo` on now). Whole fight 4/0, showcase fight 15/0, Mac build 0 errors. Not run: `regress306` and the other regressions.
+
+### 329 -- the giant's tongue: longer, hangs normally, winds up, then slams; its sounds heard
+
+**Jaysonn**: "the tounge on the tounge attack should be alittle longer. feels too short fpr how big he gets" / "the tounge looks off sitting up and going over him he should have it normal and wind it upthen it slams down for the slam ones" / "also the tounge attack needs sounds"
+
+**What**: the lying tongue now ends 5 m past the far rim (`GiantReach`, was 2.5 m), and its hang is longer (`GiantTongueLong` 1.35); the strip and the hit follow it. His tongue hangs as in his wait through the merge and each tell. For the last `GiantWindSeconds` (0.8 s) of a tell he winds it up, and the throw comes when it always did, so the timing to dodge is unchanged. After a slam the lift reels the tongue in along the floor, then drops it down the rock's side (`GiantLiftSeconds` 0.8, was 0.44). While it turns between hang, wind-up and drop it is drawn in short, since at full length it went through the stone. The clip `btelesa_giant_tongue` was re-made around the hang. Sounds: they all played but were nearly silent, because he hangs about 80 m from the camera and the game's distance rule fades a sound to almost nothing there (-23 to -40 dB). `SmsUltimate.SoundWide` plays them at their own level on the SFX bus (`GiantSoundWide`, on); new wind-up swing and landing slap sounds (`GiantWindSe`, `GiantSlapSe`). The ultimate is 0.8 s longer. Code `11e3321`.
+
+**Verified**: Mac build 0 errors. `ult313` giant dodge 15/0, hit 14/0, stand 15/0, smooth 16/0 (no pop; nothing through the floor over the stone, with tongue more than 2 m under the floor or bending over the lip skipped, which the stone hides). GPU capture viewed: hang, wind-up, slam, reel-in and drop clear of the floor. Wide sounds play at -2 to -9 dB. Not run: `regress306` and the other regressions.
+
+### 330 -- the painting trap: Mario stuck in the picture, the laugh, the shatter, then the hurt; its sounds heard
+
+**Jaysonn**: "also the tounge attack needs sounds same with the painting. and also lets make the painting one alittle more fun where if you get hit mario get stuck in the painting the boos laugh and throw it at the ground shattering it and then mario takes damage"
+
+**What**: a frame that lands on Mario no longer hurts him on landing. He is held still in the picture (the frost's hold, in his shocked pose, tinted the canvas's purple). The frame rises and stands on end facing the camera (`PaintingTrapRiseSeconds` 0.6, `PaintingTrapSize` 0.55). It hangs there while they all laugh (`PaintingTrapHoldSeconds` 1.1). Then the King Boo whose frame it is throws it down at the floor (`PaintingTrapThrowSeconds` 0.45) and it shatters into gilt, canvas and glass shards (`PaintingShards` 34) with the glass-break sound (`PaintingShatterSe`). Only then is Mario let go and hurt, once. The next round waits for the trap. If the attack is called off he is let go unhurt. `PaintingTrap` off = the old catch. Sounds: like the giant's, they played but distance faded them to nothing; `PaintingSoundWide` (on) plays them at their own level. Code `66e0966`.
+
+**Verified**: Mac build 0 errors. `ult313` painting stand 18/0 with a new trap check (2 traps, both shattered, no hurt before the shatter, one after each), dodge 17/0, trap off 17/0, chance mode 4/0; showcase fight 15/0. GPU capture viewed. Not run: `regress306` and the other regressions.
+
+### 331 -- the Boo Snake: phase 1's own special, a line of Boos that follows the exact path Mario ran; fences dropped across his way
+
+**Jaysonn**: "ok just to shoot me ideas what about an ult for just the solo phase? after the seocnd hit he does an ultimate attack. any ideas?" Of the five ideas put to him (Phantom Manta, Boo Snake, Peekaboo, Fruit Stampede, Crown Toss): "i kinda like the boo snake lets make it and see how it feels"
+
+**What**: a new special for phase 1, King Boo alone, once a fight. It begins straight out of the tumble of the hit that leaves him `SoloAtHp` hit points (7 = after his second hit), and only while no fake has ever split off. `SoloOn` false = never. `SoloTest` starts the fight as ever with no slot machine opener and the snake as his first move. New class `SmsUltimateSnake` (kind `Snake`), run by the same node as the duo and the ultimate, so the Bomb Boo supply keeps away through it and for 8 s after. He laughs, vanishes and comes back beyond the arena's far edge, rearing back (`SnakeGatherSeconds` 1.5). For `SnakeSeconds` 12 Boos pour out of his mouth, arc over the arena and come down on the spot Mario stood on (a circle lit there). From there the line follows the exact path Mario ran, its head `SnakeDelay` 1.4 s behind him (`SnakeDelayEnd` 0.9 by the end), `SnakeBoos` 40 of them `SnakeSpacing` 2 m apart. Touching one hurts: keep moving, do not cross your own trail, or jump it. Glowing dots on the floor show the road between Mario and the head (`SnakeTrail`). A hit ends it (`SnakeEndsOnHit`), so it costs one hit at most. Changed from the idea's card, which said he lobs something slow now and then: one lobbed Boo does not break a lap, and one big lap beat the snake untouched. So he drops fences: every `SnakeFenceEvery` 2.6 s a row of `SnakeFenceBoos` 5 comes down across the way Mario is running, on a strip lit `SnakeFenceTell` 0.9 s before, placed along the curve he runs. Two things found on the GPU and fixed. Left on his spot he was out of the picture 71% of the time, because the camera turns more than once round with Mario's laps in the 12 s; he now glides round beyond the edge after the far side as the camera sees it (`SnakeFarSide`, `SnakeFarSideRate` 120). The line in the air crossed the picture over Mario's head and looked like Boos that hit; a Boo in the air is now a see-through ghost (`SnakeAirOpacity` 0.45) and turns solid as it lands. Mario's path is written down once a physics step, so the line glides at any frame rate. Its sounds are played wide (`SnakeSoundWide`).
+
+**Verified**: Mac build 0 errors. New drive `snake331` with Mario on the real stick and jump button, 8 cases: stand 12/0, lap 17/0 (153 m run with fences off, never touched; the supply paused 8 s after), cross 15/0, jump 15/0, fences 16/0 (3 fences, all jumped), fencehit 16/0, trigger 6/0, off 3/0. He stays within 18 degrees of the camera's line of sight (it sees 40 a side) and is never nearer to it than Mario. The showcase drive now expects the snake at 7 hit points and then the cut-short attack again: 16/0. Whole fight 4/0, duo stomp 14/0 (a first run failed its edge margin, 0.7 m against 0.8, with no hit), giant 15/0, supply rules pass. GPU captures viewed: the pour onto the lit circle, the line with its dots, a fence jumped, the top view. `regress306` not run.
+
+### 331b -- the Boo Snake's dotted trail is off: nothing on the floor shows the road the line is about to take
+
+**Jaysonn**: "for the snake attack lets not have the dotted trail line. since i feel like its taking awway from figuring out the attack"
+
+**What**: `SnakeTrail` now comes off. There are no glowing dots on the floor between Mario and the line's head, and none are made, so the player works out for himself that the line runs where he ran. Ticking `SnakeTrail` on King Boo brings the dots back as 331 had them. Unchanged: the circle lit where the line first comes down and the strip lit under each fence before it drops; those show where something is about to land, not the road the line follows.
+
+**Verified**: Mac build 0 errors. `snake331`'s 8 cases with a new check that no dot is shown and no trail is made: stand 13/0, lap 17/0, cross 16/0, jump 16/0, fences 17/0, fencehit 17/0, trigger 6/0, off 3/0. Control: the lap with `SnakeTrail` ticked 17/0 (16 dots, one trail made). GPU capture viewed: the pour onto the lit circle and the snake at 15 s, no dots in either. `regress306` not run.
+
+### 332 -- the menus now lead into the lit King Boo fights: Player Select, Level Select, the lit casino, the lit rematch
+
+**Jaysonn**: "ok i will test the new level with the attack. can you do me a favor and make sure the flow is correct char -> level -> kingboo noraml with imporved lights -> new king boo fight with lights"
+
+**What**: the flow was wrong. The Level Select's King Boo poster loaded the painted, unlit casino (`KingBooFight.tscn`), whose way out leads to the unlit rematch (`RematchArena.tscn`); the lit scenes of 282 and 283 were reachable only by opening them in the editor. Two lines changed. `KingBooEntry.tres` now loads `KingBooFightLights.tscn`, whose way out already led to `RematchArenaLights.tscn`. `RematchEntry.tres` (the Rematch poster on the full Level Select) loads `RematchArenaLights.tscn` too. The Player Select, video mode (King Boo alone), death (it reloads the lit scene it is in), the Petey and Test posters and the unlit scenes themselves are unchanged.
+
+**Verified**: no C# changed. New drive `flow332` through the real scenes: the main scene is the Player Select; the pick loads the Level Select with King Boo alone; its pick loads `KingBooFightLights`, which has its own dark (ACES), the boss's Rematch on and the way out pointing at the lit rematch; the exit opens as the boss's defeat would open it and Mario falls through the shattering table; `RematchArenaLights` loads with its storm and glow lights, `GameData.RematchFrom` is the lit casino, the intro runs and the fight begins, Mario alive. 19/0 headless and 19/0 windowed on the GPU, with 0 BUG / SCRIPT ERROR / crash lines through the casino to rematch scene change. GPU pictures viewed: the lit casino and the lit rematch fight. `menu288` and `kingboo264` now expect the lit casino. The boss's own Die nerve is private, so the drive opens the exit directly instead of killing him. `regress306` not run.
+
+### 334 -- the Bomb Boo ultimate in three stages: the spiral, the pack, the big one that hops after Mario
+
+**Jaysonn**: "no all the normal ones are fine. but i want to either replace the bomb boo attack or make it harder / and make the giant tounge attack harder / for the lightnintg we can make it fire more and alittle bit more qucikly. but lets thing about the bomb boo attack/replace before you start working"; of Bomb Boo tennis (spin to knock the thrown big one back), "ehh we cant really do D since theres nothing that will ever happen to signal this is how you dodge it. right? seems like random game desgin"; of the shadow, "i feel like that one would look wierd. give me a few more ideas"; of the three forms then put to him, "can we make it a 3 stage attack that does all three of these? let me know first"; then "yes do it, Go, build it at about 18 seconds i think thats good we can chnage thigns when done. go go go"
+
+**What**: the big one (`UltimateKinds.BigOne`, `SmsUltimateBigOne.cs`) is now the LAST of three stages, the bombs bigger each time, about 18.9 s in all, and every stage lights its own dodge on the floor (his rule from the tennis idea: an attack must show how it is dodged). STAGE 1, THE SPIRAL (stages 10-12): the three come in back to back over the arena's middle (`SpiralHangRadius` 7.5) and turn once together in 3 s, either way round, each spitting `SpiralPerKing` 6 lit Bomb Boos: 18 in three arms winding outward (12 to 22 m), one out of a mouth every sixth of a second, each lighting its ring (4 m) as it leaves; the real one's first comes down on Mario, and so does any spat while he stands nearer the middle than the arms begin. STAGE 2, THE PACK (20-21): they come in at three sides (`PackRingRadius` 17) and each spits 3 lit Bomb Boos that CHASE Mario, a red disc under each (`PackBlastRadius` 3.5); they gather speed from 4 to 9 m/s over 1.6 s (his run is 12.9 m/s, measured) and go off one after another in the order they were spat (the first 1.8 s into its chase, then one every 0.35 s), or at once on touching him. STAGE 3, THE BIG ONE (0-2 as 316 made it, then 30-32): fed and full, it is not dropped on the middle; it HOPS after Mario twice (`BigOneHops` 2, `HopSeconds` 1.2 and 1.0), each landing on its own lit disc (`HopRadius` 7.5), then sits solid red and blasts `HopBlastRadius` 14 m about where it stopped, so the rim is no shelter any more. `BigOneOneHitAStage`: a stage that has hurt Mario cannot hurt him again (what is left comes down harmless or lets its air out; new `SmsBombBoo.Harmless`), so the whole of it costs three at the worst. Each stage has its switch (`BigOneSpiral`, `BigOnePack`, `BigOneHops`); all three off is 316's big one as it was. Rule 328 stands: no supply Bomb Boo comes up during it. TUNED BY THE DRIVE, each because the reference runner was caught: `PackSpitGap` 0.3 to 0.18 (late spits landed in front of a Mario already running), the chase begins at least 7 m short of him, the pack gathers speed instead of starting at full speed, `PackBlastRadius` 4.5 to 3.5 (nine 9 m discs left no floor). TUNED BY THE PICTURES: at 5 m the three bodies over the middle were one white mass (7.5); the chasers were dots (`PackSize` 1.6); the big one on its hops was one flat red shape (its fuse now blinks through the hops, solid red kept for the last sit). WHAT THE FIGHT'S CAMERA SEES, found in the second round of pictures: a King Boo hanging by the ring (8.6 m of white) and then the big one (13 m) came between the trailing camera and a running Mario, and he and the discs he must read were hidden for a second and more. So the King Boos are OUT OF THE PICTURE while something hunts Mario over the floor (`BigOneKingsLeave`: each goes in his teleport's poof half a second after his last spit of the pack and the big one's gather brings them back in; all go again as its first hop begins and are back at its blast, laughing), and the big one ON ITS HOPS is drawn SEE-THROUGH while it lies between the camera and Mario (`BigOneSeeThrough` 0.35 of its pixels, thinner again right at the lens; 1 = always solid) and is solid at every other moment, its feeds included. That is a screen-door in the Boo's two shaders (new uniform `see`, `SmsBombBoo.BigSee`), not its alpha: the body writes depth, and the floor marks behind it, drawn after it, would be cut out of the picture. Not chosen: a blast wave, in and out, shark pools (offered, passed over); tennis and the shadow (his no, above); the three stages at full size, about 25 s. Still to come from the same talk: the Giant harder (335) and the Bolts quicker and more of them (336). Found on the way, old geometry and not fixed: running out over the middle platform's lip near (-0.5, -4.8) heading -z, Mario went into his wall push for 0.4 s once; sixty more crossings never did it again.
+
+**Verified**: 0 build errors. New drive `bombs334` in the real rematch (`RematchArenaLights.tscn`), the final phase from the first frame (`UltimateTest`), Mario on the real stick. All three stages: a Mario who leaves every lit disc and runs from the pack is not hit, 27/0, eight runs in a row (18.9 s each); a Mario who only stands is hit once by each stage and no more, three in all, 27/0 (16.3 s). Each stage alone: spiral 15/0, pack 15/0, hops 14/0, hops standing 14/0; 316's old path 9/0; both camera knobs off 27/0 (the King Boos seen in every frame of the chase and the hops, the big one solid). The drive reads the stages' order, who spat what and when, the turn, the arms, every ring, every chaser's speed and disc, the order they go off in, each hop's time and landing, the blast's place and reach, the King Boos in or out of the picture frame by frame, and the big one thinned when squarely between the camera and Mario by the drive's own measure. GPU pictures of all three stages viewed over four rounds. Regressions: `show319` 16/0 (one whole fight, 24 attacks; the real one hit in the big one calls it off), `ult313` chance 4/0, `supply328` 6/0 with the painting and 6/0 with the big one (that drive now allows for King Boo's own volley in the air as the pause ends, which holds the next spot by rule 2). `ult313`'s two old big-one runs (rim 16/1, hit 12/1) fail the same way with these files stashed, so they pre-date this pass.
+
+### 335 -- the Giant is harder: four slams, each quicker than the last, and the sweep comes back across the floor
+
+**Jaysonn**: "no all the normal ones are fine. but i want to either replace the bomb boo attack or make it harder / and make the giant tounge attack harder / for the lightnintg we can make it fire more and alittle bit more qucikly."
+
+**What**: the numbers were put to him with the Bomb Boo ultimate's plan (334) and built after it. THE SLAMS: four where there were three, their tells 0.8, 0.7, 0.6 and 0.5 s where they were 0.9, 0.8, 0.7 (`GiantSlams`, `GiantTells`). The wind-up is never played quicker than 0.6 s (`SmsUltimateGiant.WindFloor`): played in the fourth slam's half second, the tongue's tip snapped at the top of it (1900 m/s2 on the drive's own reading, whose guard stands at 1500), so where a tell is shorter than that the tongue starts up the difference BEFORE the strip lights; the strip's own warning is still the tell's number, and the tongue already on its way up is one more thing to read. THE SWEEP COMES BACK (`GiantSweepBack`; off = it goes over once, as it did): at the far edge the tongue lies off the stone, hitting no one, while a band of light wipes back the way it will come at the speed it will come; then it sweeps back across the whole floor at `GiantSweepBackDegPerSec` 90 degrees a second (it goes over at 75), a second jump. That tell lasts `GiantSweepBackTell` at the least and never less than the band's own wipe, 1.14 s as it stands. The whole of the Giant is 19.6 s (about 15.6 before): the merge 3.0, the slams 8.4, the sweep 5.8, the burst 2.4.
+
+**Verified**: 0 build errors. The giant's drive (`ult313`, `KIND=giant`) now reads each slam as its strip lights, the sweep's two passes apart and its rest between them, and its Mario jumps each pass by that pass's own way and speed. Stepping out of every strip and jumping both passes on the real stick and button he is not hit, 16/0, twice: 7.0, 7.0, 6.8 and 6.0 m off the tongue's middle line as the four slams land (it is 3.45 m to a side), his feet 2.4 m up at the lowest over the sweeping tongue (its top is 1.49 m). Only standing he is hit, 16/0, four times. With `GiantSweepBack` off it goes over once and one jump clears it, 16/0. No pop: the hardest pull on the tongue's tip is 1463 m/s2. GPU pictures viewed from the fight's camera and from over the whole arena: the fourth slam, the sweep, its rest at the far edge, the band wiping back through the whole of the rest, the return.
+
+### 336 -- the Bolts fire more, and a little quicker: four volleys of 24, each tell shorter, the pause between them 0.6 s
+
+**Jaysonn**: "for the lightnintg we can make it fire more and alittle bit more qucikly."
+
+**What**: knobs only, on King Boo's group "The DUO (320): the BOLTS"; `SmsUltimateBolts.cs` is unchanged. `BoltsVolleys` 4 (it was 3), `BoltsCount` 24 (20), `BoltsTells` 1.0, 0.85, 0.75, 0.65 s (1.1, 0.95, 0.85), `BoltsGapSeconds` 0.6 (0.8), `BoltsNear` 3 (2: the rings that fall about Mario's own). The whole of it is 11.5 s (9.6 before); through the shorter pause the two spring open and sink back into the crouch a third quicker. The numbers were put to him with the Bomb Boo ultimate's plan (334). What the drive says of them: from a standstill Mario is out of the ring on his spot 0.38 s after it lights, so the four volleys leave him 0.62, 0.46, 0.34 and 0.26 s; a Mario made to wait a quarter of a second before each (a player who stands and reacts) has 0.37, 0.19, 0.09 and 0.02 s, so the FOURTH volley is at the edge for one who stands and waits, and easy for one already running (out of a ring in about 0.22 s). `BoltsTells`' last number is the one to raise if that is too much.
+
+**Verified**: 0 build errors. The duo's drive (`ult313`, `ULT_DUO=1 KIND=bolts`) reads the knobs and needed no change; run before the change (12/0, 9.57 s) and after. Running out of every ring on the real stick Mario is not shocked, 12/0, and 12/0 again with the quarter second's wait; standing he is shocked four times, 12/0; the real one hit with rings lit calls it off, 7/0. GPU pictures of the fourth volley viewed from the fight's camera and from over the whole arena: 14 to 16 rings on the floor at the most with open floor between them. Regressions on this build, with 334 and 335 in it: `show319` 16/0 (one whole fight, 24 attacks, 218 s), `ult313` chance 4/0, the duo's stomp 14/0.
+
+### 337 -- the Wall of Boos' gap is a tad smaller: 5.2 m across (it was 6)
+
+**Jaysonn**: "lets make the wall attack a bit harder to dodge while were at it. smaller window to get thru just a tad smaller"
+
+**What**: one knob on King Boo's group "The DUO (321): the WALL OF BOOS"; `SmsUltimateWall.cs` is unchanged. `WallGapWidth` 5.2 (it was 6): Mario is safe within 2.2 m of the gap's middle (2.6 before), so the lane he may stand in is 4.4 m wide where it was 5.2. Nothing else of the wall moves with it. How far off the gap is picked, the time he has to reach it (`WallSpareSeconds`) and the passes' speeds are as they were, so the run to the gap's near edge is as long as it was and only the lane he must stop in is narrower. The hole in the wall follows the knob (the Boos within the gap's half width and an arm's reach of its middle are left out: 10 to 12 of its 71 on the drive's readings, 12 at 6 m), and the dark lane on the lit floor is exactly the gap.
+
+**Verified**: 0 build errors. The duo's drive (`ult313`, `ULT_DUO=1 KIND=wall`) reads the knob and needed no change; run before the change (14/0) and after. Running to every gap on the real stick Mario is not hit, 14/0: in the lane 0.62 to 0.83 s after the wall forms, 1.03 to 1.45 s to spare, 0.4 m from the gap's middle as the wall crosses him. Made to wait 0.3 s before he runs he is still clear, 14/0, with 0.57 to 0.86 s to spare. Standing he is hit by all three passes, 14/0. GPU pictures of a pass viewed from the fight's camera: the dark lane on the lit floor and the break in the line of Boos read as they did.
+
+### 338 -- the ending: the last hit has weight, the fakes panic and pop, his crown is left behind and the Shine comes out of it
+
+**Jaysonn**: "alright what is your opionon on the ending?"; told it was the weakest part of the fight (the casino boss's stock death after a fight that is all his own: the last hit landing like the eight before it, the two fakes laughing as he dies, nothing of his left) with three things to change, "yes do all of that". The way out of the arena is not part of this (he has said it comes later).
+
+**What**: THE LAST HIT'S WEIGHT (`FinalBlow`): the game's clock holds at x0.05 for 0.28 s of the wall clock and comes back over 0.45 s, with a white flash on him, the camera kicked 1.5 and a thud (the casino boss's own `MSD_SE_BS_BSPAKU_FALL_END`, pitched down); the clock is put back to exactly what it was found at, also if he leaves the tree inside the hold. THE FAKES PANIC (`CopiesPanic`, `Phase.Panic` appended last so the drives' numbers stand): at the last hit each fake drops what it is doing (an attack of its own is called off), turns to the real one, trembles in the casino boss's pepper clip (`btelesa_spicy`, looped; added to the clip table) and yelps (`MSD_SE_BS_TELESA_SPICY_HIT`, each a shade off the other's pitch); through his down they POP one after the other, 0.7 s and 1.5 s into it, each swelling white for a quarter second and bursting in a flash, puffs, stars, Boolossus's pop and a kick of the camera, the node freed once its effects are out (they are its children). Off = 177's laugh and fade. HIS CROWN IS LEFT BEHIND (`CrownLeft`, new `SmsCrownDrop.cs`): the crown is surface 1 of his model's one mesh, every vertex on `jnt_crown`, so that surface taken through the joint's bind pose is the crown by itself (turned so its axis is +Y, base at 0: 1.81 m tall, base 0.98 m, tips 1.56 m from its axis); it is cut at the fight's start with the Shine made ahead and drawn for three frames far under the arena so its pipeline is compiled long before his burst. At the burst it is let go where it sat on his head, tossed up 5 m/s, tumbles down righting itself, comes down on the stone (never within 5 m of the Shine's spot, never on Mario), RINGS (`CROWN_RING.wav`: one strike of the game's own bell, `MSD_SE_OBJ_BIA_BELL_SINGLE`'s first note, bank 6 program 22, lead-in cut, 0.65 s, baked by `tools/projectshine/sound154/crown338.py`; played pitched down to 0.62, quieter and higher each bounce), bounces twice, rocks on its rim and stands; the Shine waits for it (twelve seconds at the most) and comes OUT OF IT (`ShineFrom`: its root is put so the star's middle is the crown's), the death camera's fit taking that for its start. It stays on the stone after, shining by its shader's own sheen (no halo quad, no sparkles: he did not like either) and is solid once Mario is clear of it. The ending is 9.9 s from the last hit to the Shine (it was 6.3): his tumble 2.9, his down 3.3, the crown's fall and rest 3.1, the Shine's wait 0.5. Knobs in King Boo's group "The end (338)"; every one off is the ending as it was. A new custom sound is not in the game's table: its level is in `SmsActorSound.RematchLevels`, its `.wav.import` is committed beside it.
+
+**Verified**: 0 build errors. New drive `end338` in the real rematch (the final phase from the first frame, the hits `TakeHit`, the hit's own entry; one mode has Mario grab a Bomb Boo with the real button and swing it into him with the real stick and jump): quiet 17/0; a fake in an attack of its own as the last hit lands 16/0; the real swing 17/0; the three knobs off 9/0 (the old ending, to the letter). It reads the game's clock through the hold (x0.05, back at exactly x1.00, held 0.31 s of the wall clock and at speed 0.74 s after the hit), each fake (in its panic 0.01 s after the hit, the clip on every frame, turned to him within 1 degree, trembling 0.45 m at the most, no laugh, popped 0.95 and 1.75 s into his down), the crown (let go 0.05 m from where it sat, three landings with three rings, never under the floor, upright at rest 3.1 s after, 11.6 m from the middle), the Shine (0.00 m from the point that puts its star in the crown), the wide camera in and out and the win's scene over; and after it a ray across the floor meets the crown's body and Mario walked at it on the real stick is stopped 1.5 m off its axis. GPU pictures viewed from the fight's camera, from over the whole arena and from a close camera: the fakes trembling and popping, his tumble and burst, the crown's fall, rock and rest, the Shine coming out of it. Regressions: `show319` 16/0 (a whole fight, 218 s), `ult313` chance 4/0, `supply328` 6/0. Found on the way, not from this pass and not chased: the old-ending and busy runs print `Parameter "material" is null` twice at the very exit of the headless process, after the drive's DONE (the dummy renderer, `material_get_instance_shader_parameters`); the old path has no 338 object in it.
+
+### 339 -- the ending, second go: a freeze-frame close-up on the last hit, the music cut, a quicker fall, his swell before he bursts
+
+**Jaysonn**: "ok the ending could still be better lets workshop it a bit. i do like the crown falling but the impact frame feels more like lag."; told why (below) and offered a freeze-frame close-up on the hit or no freeze at all, the music cut on the hit, a tighter first half and a bigger burst: "yeah lets try all of that".
+
+**Why 338's hold read as lag**: it slowed the whole game's clock (x0.05 for 0.28 s, eased back over 0.45 s). The flash (`FxTick`), the camera's kick (`SmsCameraShake` counts its 120 Hz ticks off the frame's delta) and the blast's particles all run on that clock, so they froze with everything else: the wide fight picture only sat still for half a second, which is what a dropped frame looks like. And its white flash never showed: `FlashAt`'s camera-facing flashes are billboards whose material is not told to keep the node's scale (`BillboardKeepScale`), so each draws 1 m across whatever its size says -- true of every such flash in the fight (a teleport's, the split's, a fake's pop's, his burst's and its afterglow, the Shine's). Found in this pass's pictures (a 44 m ring drew 1 m). Those are LEFT as they have been seen and judged; the ones this pass adds or means to be seen pass `sized: true`.
+
+**What** (all in `SmsKingBooRematch.cs`; knob group "The end, second go (339)"): 338's hold is gone (`FinalBlowFreeze`, `FinalBlowSlowSeconds`, `FinalBlowTimeScale` removed). (1) THE FREEZE-FRAME (`FinalBlowCloseUp`, `FinalBlowHold` 0.45 s of the wall clock): the game stops dead (its clock x0.01, put back to exactly what it was) and the picture CUTS to a close camera before his face -- `FinalBlowCamDistance` 16 m off, `FinalBlowCamAngle` 30 degrees round from straight ahead of him toward the gameplay camera's side (other bearings about him are tried where a fake's body is in its line of sight), `FinalBlowCamRise` 1 m over his middle, fov 45, pushing in 12 % -- the world behind him dimmed by a veil (`FinalBlowDim` 0.75: a black sheet before the camera with no depth test and the lowest priority, so it is drawn over all that is solid -- the stone, the sky, Mario -- and under all that blends: the three of him and every effect keep their light), a white burst 30 m across on him (out in 0.22 s) and a ring that runs out to 44 m (its own soft texture: the game's ring is a few dozen texels), he shuddering 0.3 m about his spot. All of it runs on the wall clock, so the frame is never still. Then it cuts back and the hit's own flash (drawn at its size now) and kick land in the game's picture as he is flung. The collector's one pause (226) is taken inside it. Its materials are drawn once at the fight's start, unseen (`FinalBlowWarm`): made on the hit's frame, the freeze-frame's first frame stood 0.4 s. Off = NO freeze: he alone sticks in the hit for `FinalBlowStick` 0.2 s (his clip held, shuddering) while Mario, the camera and the blast run on. (2) THE MUSIC CUT (`MusicCutOnLastHit`): the boss music stops dead on the last hit; it used to play on through his tumble and fade as his down began. (3) THE QUICKER FALL: the last hit's tumble is cut to his down `LastHurtSeconds` 1.2 s in (its clip goes on to stand him back up and bob, as after every other hit); the fakes pop INSIDE it, the first beginning to swell `LastPopFirst` 0.5 s after the hit and the next `LastPopGap` 0.6 after; the down's spiral plays `LastDownSpeed` x1.35. (4) HIS SWELL (`LastSwell`): the down clip shrinks him to 0.47 through its spiral, blows him back up to about 1.2 in its last frames and drops him to 0.3, and he burst off that. Now the clip's own blow-up (its 2.85 to 3.15 s) is stretched over `LastSwellSeconds` 0.6 and carried on to `LastSwellSize` x1.5 his own size, his node scaled about his BODY in the pose's callback (he rises to keep his underside off the stone), flashing and trembling -- and he bursts at the top of it: his burst's flash x`LastBurstScale` 1.35 and at its size, its ring, puffs and kick x1.35 (its stars as they were), under a deeper pop (`LastBurstSe`). The crown is let go from the top of the swollen head, 11 m over the floor (under 5 before): it falls further and bounces higher. The Shine comes 8.8 s after the last hit by the wall clock (about 10.4 before); he bursts 4.4 s after it (6.8). With the group's knobs off the ending is 338's less its hold.
+
+**Tried and dropped**: a camera on the gameplay camera's own bearing (he was seen from the side: a blob with no face); a graded environment on the close camera (the whole frame went dark and muddy, him with it); letting his eyes through the hurt flash (`mask_k` 0.5: blotches on his belly, no eyes).
+
+**Verified**: 0 build errors. New drive `end339` (it takes `end338`'s place; `end338` names the removed knobs): the freeze-frame by the wall clock, the picture the close camera's on every frame of it and handed back, Mario held (a hundredth of his way), the burst and the ring, the hit's flash only after the cut back, the music stopped on the hit's frame, the tumble's cut, the pops inside it, the spiral's speed, the swell's start, length, size and clearance, the burst's flash, and all of 338's (the panic, the crown, the Shine out of it, the wide camera, the crown after) -- quiet 26/0, all three attacking 26/0, a real swung Bomb Boo 25/0, no freeze 20/0, 338's ending 18/0, the oldest 11/0. Windowed on the GPU with no pictures 26/0, every frame from the hit to his burst under 11 ms. `show319` 16/0, `supply328` 6/0, `ult313` chance 4/0. Pictures on the GPU, five rounds, each judged: the freeze-frame's sheet (the burst, the ring round him, him clear, the cut back with the hit's flash), the hit to the burst (the pops, the spiral, the swell to a third of the picture), the burst to the crown at rest. At his swell's top he covers Mario for about 0.3 s in the game camera; nothing is asked of Mario there.
+
+### 339b -- the fakes stay through his tumble and pop in his spiral (they were gone 0.75 and 1.35 s after the last hit)
+
+**Jaysonn**: "ok looks good! however i feel like the other boos disappear too fast".
+
+**Why**: 339 popped the two fakes INSIDE his tumble to tighten the ending: the first began to swell 0.5 s after the last hit and the next 0.6 s after that, so they were gone 0.75 and 1.35 s after it -- straight after the freeze-frame cuts back, while the eye is still on him being flung. The pop itself is 338's, unchanged, and 338 (its pops 3.9 and 4.7 s after the hit) drew no such note: it is the timing.
+
+**What**: two defaults in `SmsKingBooRematch.cs`, group "The end, second go (339)": `LastPopFirst` 1.75 (it was 0.5) and `LastPopGap` 0.95 (0.6); `LastPopFirst`'s range goes to 6. The fakes now stay in their panic through his tumble and pop in his SPIRAL, 2.0 and 2.95 s after the hit: a pop, a pop, then his own burst (3.94 s), about a second apart; both are gone before his swell begins (3.34 s), so the swell has the stage. The ending is no longer for it: he still bursts 4.4 s after the hit by the wall clock and the Shine still comes at 8.8 s.
+
+**Left alone**: the pop itself (`CopyPopSwell` 0.25 s to x`CopyPopSize` 1.25, its puffs and stars) and where the fakes look (at his node, the middle of his spiral, not at his body as it whirls: up to about 18 degrees off it late in the spiral).
+
+**Verified**: 0 build errors. `end339` has a new check, judged on the shipped knobs only: both pops fall inside his spiral (after his down begins, before his swell) and the three beats are 0.7 to 1.4 s apart -- quiet 27/0, all three attacking 27/0, a real swung Bomb Boo 26/0, no freeze 21/0, 338's ending 18/0, the oldest 11/0. One GPU sheet of the hit to his burst, a cell every 0.15 s, judged: both fakes on screen through his flash and his tumble, the first red and swelling at 1.8 s and gone at 2.1, the second at 2.85 and 3.0, then his swell.
+
+### 340 -- the Painting Trap: a third round, a very big last frame, and the real one grows it beside him until he throws it
+
+**Jaysonn**: "ok the frame attack needs one more cycle to it and having the last frame being very big" and, while it was being built: "also lets make it when the 3rd cycle starts the real king boo is in the background making it bigger slowly untill he thorws it."
+
+**What**: `SmsUltimatePainting.cs` and the Painting group in `SmsKingBooRematch.cs`.
+- A THIRD ROUND: `PaintingRounds` 3 (it was 2), `PaintingFallSeconds` { 1.1, 1.0, 0.9 }. Dodged, the attack runs 13.8 s (it was 9.0).
+- THE FINALE: the last frame of the last round is x`PaintingBigSize` 2.5 each way -- 25 x 17.5 m, more than a fifth of the floor (1 = no finale). It is the real one's: he casts last in that round. It waits for the round's other frames to be down (a trap played out) and `PaintingBigPause` 0.4 s more; then its rectangle lights on Mario, led `PaintingBigLead` 0.3 of the way to where he runs, and it lands `PaintingBigFallSeconds` 1.5 later. Its middle is drawn in until no corner lies more than 2.5 m beyond the stone's edge, and of its two ways round it lies the way that has Mario deepest inside. It lands deeper and louder (shake x2.5, 16 dust spots) and lies 0.5 s longer. One catch a round still; its trap stands where Mario stood. A frame that will be gone before the new one lands is no longer rested on.
+- THE BUILD: from the moment the round before the last is down, the real one -- in the MIDDLE of the row from the gather on -- makes the frame beside him bigger, slowly, through the pause and the last round, until he throws it (2.8 s): from `PaintingHeldSize` 0.7 to `PaintingBigHeldSize` 1.4 of a frame's size, its picture burning up to x1.9 brighter, three soft notes rising; it goes on to the finale's size as it flies. If he is not in the picture as it begins, the three poof and form their row again beyond the far edge as the camera sees it now.
+
+**Why it hangs over the camera**: the first build hung the finale 16 m up (`PaintingBigDropHeight`; a frame hangs 10). The camera is 22 m over the floor and 22 m behind Mario, so a slab at height h hides him once it reaches h metres from him toward the lens. With Mario at the far rim the stone's clamp pulls the frame back toward the camera, and it filled the whole picture for half a second: Mario and its own rectangle unseen. Now it hangs 4 m over the camera's own height (26 m in this fight; 16 at the least), climbs early, leaves the picture by its top and drops into it (its drop 0.4 s, twice a frame's). The rectangle on the floor is the dodge, and it is in clear view from the moment it lights.
+
+**Found by the drive**: grown to x1.4, the frame came 0.02 m from the real one's own body as he chopped it away (he turns to its target and chops his whole body that way). A grown frame now swings out from him as he chops, and its growth in flight starts a quarter of the way along.
+
+**Verified**: 0 build errors. `ult313` painting, extended (each frame's own size and catch, the finale, the build, the hang, a Mario who stands in the finale alone): dodging 22/0 twice -- out of the finale's rectangle 1.1 s after it lights, 0.3 to 0.4 s before it lands; the least to spare on any frame 0.22 s (round 3's); standing in the finale alone 20/0 (caught by it, 8 -> 7, its trap begun and shattered); standing still 22/0 (8 -> 5, one catch a round). Windowed on the GPU with no pictures 23/0: the longest frame 23 ms, none at the finale. On no frame of its flight is the finale between the lens and Mario. `show319` 16/0, `supply328` 6/0 both ways, `ult313` chance 4/0, `end339` quiet 27/0. No scene overrides the knobs. Pictures on the GPU, three rounds, each judged: the real one mid-row, his frame visibly bigger from 7.6 to 9.8 s; the big rectangle and Mario in clear view from 10.0 s until the frame comes down at 11.4.
+
+### 340b -- the big frame never comes down through the camera; the row that forms again comes in out of nothing
+
+**Found by**: the 340 drive, extended with a Mario who runs AWAY from the camera under the big frame, and a slow-motion GPU run (a tenth of the speed, a picture every 0.02 s). The camera follows Mario for the 1.5 s after the finale's rectangle lights, so a Mario who runs out of the rectangle's far side carries the camera in over it, and the frame, hung over its rectangle, fell THROUGH THE LENS: the picture was all gold moulding, then all canvas, for about a tenth of a second.
+
+**What**: `SmsUltimatePainting.cs`. The finale HANGS ASIDE of the lens: its hang place is moved off the camera's floor point the shortest way (until the lens is `BigLensClear` 8 m outside its outline), follows the camera while it flies in and hangs (30 m/s; four times that while it is over the camera's height and out of the picture), is put right at once as the drop begins, DIVES straight down past the camera's height, and only once `BigUnderLens` 4 m under the lens slides back in over its rectangle and lands on it as before. Where the lens is clear of it, it hangs over its rectangle exactly as in 340. The three constants are not knobs. And the row that forms again for the build (the camera had swung away from him) now comes in out of nothing over 0.3 s: placed whole, they showed at full size on the frame of the poof.
+
+**Verified**: 0 build errors. `ult313` painting, with three new modes (`ULT_AROUND=1`: Mario runs round the arena through round 2, so the row forms again; `ULT_BIGRUN=far`: he runs away from the camera under the big frame; `ULT_BIGRUN=under`: he runs to put the lens at its middle): dodging 23/0 x4, standing in the finale alone 21/0, standing still 23/0, running away 21/0, lens at its middle 21/0 x3, running round 24/0 x3 (the three come in 0.00 -> 1.00 shown, in the picture, the real one in the middle). New checks: as the frame passes the camera's height the lens is at least 4 m outside its outline, and it lies on its rectangle's middle; before the fix it failed with the lens 0.8 m INSIDE. `show319` 16/0, `supply328` 6/0 both ways, `ult313` chance 4/0, `end339` quiet 27/0. GPU pictures of the drop at a tenth of the speed, judged: the frame sweeps past over the top of the picture with the floor and Mario in view below it, then slides in and lands. It is still big and close as it passes (over the top third of the picture for about 0.1 s): it is a frame coming down past the camera, not through it.
+
+### 342 -- a lava ball landing plays FireStart (it played the game's BOUND)
+
+(341 was four additions to the tongue attack -- a follow-up slam, a dragging last slam, a stall in the sweep, an impact burst. Jaysonn asked for all four and, on seeing the preview, said "lets not do them". They were never committed; the tongue attack is as 335 left it.)
+
+**Jaysonn**: "ok lets replace the fire ball landing sound with FireStart.wav thats in the ref folder under fireSounds".
+
+**Read**: `Ref/fireSounds/FireStart.wav` is the file the game already has as `assets/Sms/Sound/Rematch/FIREBALL_START.wav` (the same md5 on his PC and on the Mac): the pop's sound since 211. Nothing new is brought in. The landing's sound was `BounceSe`, the game's `MSD_SE_MA_BOUND` (Mario's own bounce) at -6 dB, played on every bounce of a ball: off the floor as it comes down, and off the arena's wall as it rolls.
+
+**What**: `SmsFireballs.cs`. A ball coming down on the FLOOR plays `LandSe` (`FIREBALL_START`). A ball comes down twice before it rolls: its first landing at `LandSeDb` over the table's level (0 = the pop's own, -14 dB), its second, smaller hop 6 dB under that; a little deeper than the pop (x0.8 to x0.95; the pop is x0.85 to x1.05). It goes through `SeMinGap`: the three balls of a pop land on the same frame and play one, not three on top of each other. A first landing's sound is never dropped for a hop's; a hop's is, where a landing's has just started (the third pop's balls land as the first's come down again). That is five in a volley: three landings 0.45 s apart, as the pops were, and two hops; three going at once at the most (the node has four players). The knob is King Boo's: `FireballLandSeDb` (0 = as loud as the pop; under 0 = quieter), handed to the Fireballs node he makes (`LandSeDb`; its `LandSe` names the sound).
+
+**Left alone**: the bounce off the arena's WALL is `BounceSe`, the game's BOUND, as it was -- about eight a volley. The pop (`SpitSe`) and the end (`EndSe`) are as they were.
+
+**Verified**: 0 build errors. `attack300` fireballs -- the real attack; the Fireballs node's own counts against the sound node's own log, read every frame, on past his move until the first volley's balls are gone -- 7/0 five times, once with `FireballLandSeDb` -4 (the node reads -4): 9 balls come down on the floor 16 times, the landing's sound starts 5 times (2.74, 3.19, 3.64, 4.17, 4.61 s in), each one named `FIREBALL_START` in the log, none nearer another than 0.45 s; the game's BOUND at a landing 0 times; 8 bounces off the wall, 8 of the old sound. `show319` 16/0. Not listened to: the level and the count are read, not heard.
+
+### 343 -- King Boo's Level Select poster: a new level picture (a pop-out sticker of him over his slot machine), sat 7 up
+
+**Jaysonn**: "lets redo the art on the wanted poster. i like the drawing bit we made but we need the level image preveiw to look vetter". Shown three ways (plain, card, pop-out): "lets use pop=out that ones look clean however lets move it up a bit so it more centered on the poster".
+
+**Read**: the drawing bit is the black Boo stamp (`Font/LevelSelect/StrokeBoo.png`, 288); it and the name (`name_king_boo.png`) stay. The picture was `Font/LevelSelect/art_king_boo.png`, 512 x 512: a dark crop of a shot of the UNLIT casino -- a muddy floor, a tiny Mario, no King Boo -- while the poster loads the LIT one (`KingBooFightLights.tscn`, 332). The poster draws it 180 px wide on his 1930 window with no mipmaps and a linear filter, so a 512 picture skips texels (stars and bulbs sparkle); 320 stays under the filter's 2x.
+
+**What**: the picture is a GPU plate of the lit casino: King Boo out over his slot machine (his wait clip's frame 28, arms wide; opaque, his sparkles and Mario hidden, the haze off so the sky stays violet behind his white body), the gold dais and a ring of tiles under it, the starry sky over it. It is cut as a pop-out sticker in the Player Select heads' manner: a rounded card with their black outline and grey shadow, his head and crown standing over the card's top edge inside one outline (his cut mask is closed first, so the gaps between the crown's points keep the sky: grown round the bare mask the outline filled them and the crown was a black lump). 320 x 320. The nudge: `LevelEntry.ArtOffset` (poster pixels, x right and y down; (0, 0) = the scene's placement) goes over in `AsPosterEntry()` as `CharacterEntry.HeadArtOffset`, and `CharacterPoster` adds it to the scene's own `HeadArt` position (read once in `_Ready`). `KingBooEntry.tres` sets (0, -7): 12 px on his window. The pop-out's card is shorter than a square picture, so at the scene's place it hung low: the white over the card was 36 to 43 px and under it 18; at 7 up it is 24 to 31 over and 30 under, the crown 27 under the name. `CharacterPoster.tscn` is shared by the six level posters and the Player Select and is not touched; every other entry's offset is (0, 0).
+
+**Left alone**: the Boo stamp, the name, the WANTED frame, the other five posters' pictures, the Player Select.
+
+**Verified**: 0 build errors. The real screens windowed at his 1930 x 1086 (the Player Select, a pick, the Level Select, a pick), the frame read back: with the repo's own files the picture draws at y 456 (it was 468), and the screen is pixel for pixel the try-out's (the candidate swapped in and moved at run time), idle and with the stamp painted. The six-poster menu is pixel-identical to the old one outside King Boo's own picture; the Player Select differs by no more than 1 level anywhere (its glow moves with time). `flow332` 19/0, `menu288` 27/0. Judged by eye on those screens, on the Mac; not seen on his PC.
+
+### 344 -- the rematch loads the character picked on the Player Select (it always loaded Mario)
+
+**Jaysonn**: "ok one issue is that when i select luigi it plays the first fight noraml but then when i load the rematch it loads with mario instead of luigi".
+
+**Read**: the casino fight (`KingBooFight.tscn`, and the lit scene that inherits it) has a `PlayerSpawner`, which spawns the pick `GameData` carries from the Player Select. The rematch arena (`RematchArena.tscn`, 157; the lit `RematchArenaLights.tscn` inherits it) has a `Mario` node of its own, an instance of `Mario.tscn`: the rematch was Mario whatever the pick. Every drive picks Mario, so none saw it. Mario, Luigi and Piantissimo are all instances of `Player.tscn` (one script, one skeleton, the same clips: the snatch's and the look-about's live there); Piantissimo's scene adds nodes of its own (his cap), so the pick's scene is needed, not its profile alone. The arena reaches its player as `Mario`, a child of the level -- the intro and the snatch by path, the lit scene's character light, the drives -- and the intro's `_Ready` counts on the player's having run before it ("he is before this node in the scene").
+
+**What**: `Level.cs` has a knob, `PlayerIsThePick` (off; the arena's root sets it). On, as the level is given its parent -- its nodes all made, none inside the tree yet -- the node at `MarioPath` is exchanged for the pick's scene: the same name, the same place among the children, the same transform. Nothing is done with no pick (the scene run from the editor) or when the pick is that node's own scene, so with Mario picked the arena is as it was. Two facts of the engine shape it (measured on 4.7.2, `tools/projectshine/rematch157/pick344/ready_order.gd`): Godot readies a node's children in the order they were ADDED, not in their order among the children, so a child exchanged as its parent enters the tree is readied last wherever `MoveChild` puts it; and out of the tree, taking a node off and adding it again enters and leaves nothing, and what is under it keeps its owner. So the exchange is made before the level is in the tree, and the nodes after the player are taken off and added again behind him, their own owner put by for the moment (Godot warns of an owner that is not an ancestor as a node is added). One line is printed when it happens: `[SMS 344] RematchArenaLights: the player 'Mario' is the pick, Luigi.tscn ...`. Rejected: a `PlayerSpawner` in the arena, the other levels' way -- the player would move to `PlayerSpawner/Mario` under a node 25 m up, which changes the intro's and the snatch's paths, the lit scene's light (Jaysonn's PC has local edits in that file) and 13 places in the drives, and changes the Mario path too.
+
+**Left alone**: `RematchArenaLights.tscn`; the casino; the Test level (`Level.tscn` has a Mario of its own as well: its knob is off). Seen and not touched, the same in the casino where the pick is spawned: Piantissimo logs one engine error at his setup (`Index p_surface = 0 is out of bounds`, from `Mario.setupHandSwaping`: a hand mesh his scene empties), and the HUD's lives icon reads MARIO for every character.
+
+**Verified**: 0 build errors. `flow332` now steps the Player Select's hand (`FLOW_PLAYER`) and reads the player at every stop. The real menus -- Player Select, Level Select, the lit casino, through the table, the lit rematch -- with the hand on Mario, on Luigi and on Piantissimo, 27/0 each headless, and 27/0 windowed on the GPU as Luigi with 0 BUG / SCRIPT ERROR / crash lines: the casino's player and the rematch's are the pick's scene; one player in the tree; the level's children all there, the player seventh, and READIED seventh (each child's `ready` signal, taken as it enters the tree); still owned by the level; the lit scene's character light on his 20 meshes; the intro through and the fight begun, alive. The same against Jaysonn's own copy of the lit scene, fetched from his PC (`ShowcaseFight` on, its own `index` numbers: there the DeathPlane stands after the three lights): 27/0 as Mario and as Luigi. The snatch's drive windowed at 1920 x 1080 (the card, the fall, the Boos taking the FLUDD, his `ma_fludd_taken`, the look-about, the fight's start, King Boo downed, the Shine, the return of the FLUDD, the pick-up, the reload after a miss): 124/0 as Mario, as Luigi and as Piantissimo, the exchange made on each of its four loads. Fourteen headless drives of the fight with the pick handed to `GameData` (the intro twice, a whole fight, the Painting caught and dodged, the Giant's jumps, the Bolts' shock, the ending with a real swung Bomb Boo and quiet, the Bomb Boo ultimate, the breath's freeze, the volley, the Boo Snake, the showcase fight): the same counts for all three, 0 fails. `kingboo264` 27/0, `menu288` 27/0. Pictures on the GPU judged: Luigi with the pack on his back as the Boos come, the pack torn off, his look-about lit the stylised way, his stance, the fight. Not seen on his PC.
+
+### 293 to 344 -- the branch's end: the full regression on its tip, and the pull request (no code, 2026-12-28 PST)
+
+**Jaysonn**, with the fight's video out (https://youtu.be/_2EtU7sZSXY, 2026-12-27): "we can basically close the chapter of the king boo fight
+for now". The branch goes up as one pull request, https://github.com/JasonAbsolute/ProjectShine/pull/20, for him to squash-merge.
+
+**What**: nothing new in the game. `timeToPush!.md` #22 is PUSH + PR.
+
+**Verified**: the Mac build 0 warnings, 0 errors; the regression on the tip (`2f13846`), 13:08 to 13:36 PST, four lanes side by side
+(`regress306.sh`, `regress343.sh b`, `regress343.sh c`, `pick344.sh Luigi`), 67 runs. 64 came back clean; the three that did not:
+- **The freeze breath, as Mario (lane a) and as Luigi: 4 pass, 1 fail each**, "no pop in it": the tongue tip's pull 3748 and 3351 m/s2
+  against 1500, 0.71 and 0.70 s in -- the frame the cold is built, the headless run's long frame (343's regression, the fireballs: the
+  same reading). Four lanes are one more than 343's three; with that load fewer frames were left unread round the long one (4 of 439
+  and 7 of 437, where a run alone leaves 9 of 437 and 13 of 433) and one of them carried the reading. Run alone: 5 of 5 as Mario and
+  as Luigi, the tip's hardest pull 1108 and 1142, 0.46 s in. Run the breath alone, or three lanes, not four.
+- **The Bomb Boo supply through the duo's stomp (`supply328.sh`, SUP_CASE=duo): 5 pass, 1 fail, a script error, then the run hung.**
+  Its Mario only stands. After the stomp King Boo's fourth move is the wind, and its second tornado throws him (85, along +x) from
+  about (2.1, 15.95): one bounce on and he is over the rim, the death plane, a life lost, the stage reloaded -- King Boo and the supply
+  the drive holds are freed, its guard fails ("the stage was reloaded under the run"), line 204 reads a freed node and the script stops
+  WITHOUT quitting: the game plays on to `--quit-after 300000`, 83 minutes (it was killed by its pid; on SIGTERM this Godot hangs in
+  its teardown, SIGKILL ends it). Five runs of six go this way, from x 2.03 to 2.11, z 15.81 to 15.97. In the sixth he stands at
+  (1.44, 15.08) as the tornado comes, lands inside, and the run is 6 of 6 (rules 1, 5 and 2). It is not 344's: with `PlayerIsThePick`
+  put off on the arena before it is added (`supply328off.gd`) he is thrown off as well (one run of two; the other is the sixth), and
+  with it on by the same way of loading (`supply328on.gd`). It is not this branch's: `SmsGhostWind.cs` is untouched on it, Mario's
+  thrown bounces only gained their sound (294), the arena only 344's knob. On 2026-12-17 the same run was 6 of 6 once. Which of the two
+  places he stands in after the stomp's hits seems to turn on the frames' timing; that is not pinned down.
+66 of 67 clean, 930 checks, no fail, no script error; the 67th read as far as the fall, rules 1 and 5 holding.
+
+**About the game, as it is on `main`**: a tornado that catches Mario some 16 m or more from the arena's middle can throw him over the
+rim, and he loses a life. Told to Jaysonn; nothing changed for it.
+
+**The drives**: `supply_try.sh <tag>` (new) runs `supply328.gd` bounded -- stopped at the first lost life or after LIMIT seconds, by
+its pid. `supply328.gd` itself is as it was: it still does not quit when the stage reloads under it. The results are kept in
+`petey268/regress_pr_results/`.

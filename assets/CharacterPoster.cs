@@ -6,7 +6,9 @@ using Godot;
 /// The layout lives in CharacterPoster.tscn so the frame, name and head can be
 /// positioned by hand in the editor. This script only swaps in the textures for
 /// whichever character it's given — it never moves anything, so your placement
-/// is what ships.
+/// is what ships. (343: one exception, an entry's own HeadArtOffset -- a nudge
+/// added to the scene's head placement for that entry alone. It is (0, 0) for
+/// every entry but King Boo's level picture.)
 /// </summary>
 public partial class CharacterPoster : Button
 {
@@ -35,6 +37,7 @@ public partial class CharacterPoster : Button
 
     private TextureRect _nameArt;
     private TextureRect _headArt;
+    private Vector2? _headArtHome;   // 343: where the scene puts the head art, read once in _Ready before any entry's nudge
     private PaintReveal _paint;
     private Control _colorStrip;
     private Label _colorName;
@@ -52,6 +55,7 @@ public partial class CharacterPoster : Button
     {
         _nameArt = GetNodeOrNull<TextureRect>(NameArtPath);
         _headArt = GetNodeOrNull<TextureRect>(HeadArtPath);
+        if (_headArt != null) _headArtHome ??= _headArt.Position;   // 343: before Apply() below adds the entry's nudge
         _paint = GetNodeOrNull<PaintReveal>(PaintPath);
         Apply();
     }
@@ -162,6 +166,8 @@ public partial class CharacterPoster : Button
         {
             _headArt.Texture = Entry.HeadArt;
             _headArt.Visible = Entry.HeadArt != null;
+            // 343: the entry's own nudge on top of the scene's placement ((0, 0) for every entry but King Boo's level picture)
+            if (_headArtHome.HasValue) _headArt.Position = _headArtHome.Value + Entry.HeadArtOffset;
         }
 
         if (_paint != null)

@@ -15,6 +15,12 @@ public partial class SmsTongueStretch : SkeletonModifier3D
     public float BlendSeconds = 0.3f;
     /// <summary>The tongue's length as a multiple of the clips' (1 = as they are; 1.15 = a bit longer).</summary>
     public float Stretch = 1.15f;
+    /// <summary>315: its OUTER part again as long -- the stretches from the second joint to the third and from the third to the fourth (jnt_sita_2 ->
+    /// 3 -> 4: the joints that carry the mesh's outer half) times this, on top of Stretch. The giant throws his tongue across the whole arena: the
+    /// first stretch of it, from his mouth down to the floor, stays what it is (longer, he would have to hang that much higher and further off),
+    /// and what lies on the floor shoots out. The last joint (eff_sita) carries none of the mesh -- the tip is drawn a fixed way past the fourth
+    /// joint -- so it keeps the plain Stretch and stays just beyond the drawn tip. 1 = none.</summary>
+    public float OuterStretch = 1f;
     public bool Debug;
     public float Weight { get; private set; }
     public bool Bound => _bones.Count >= 2;
@@ -43,9 +49,9 @@ public partial class SmsTongueStretch : SkeletonModifier3D
         var skel = GetSkeleton();
         if (skel == null || !Bound) return;
         Weight = Mathf.MoveToward(Weight, On ? 1f : 0f, (float)delta / Mathf.Max(0.01f, BlendSeconds));
-        float k = 1f + (Stretch - 1f) * Weight;
-        if (Mathf.Abs(k - 1f) > 1e-4f)
-            foreach (int b in _bones) skel.SetBonePosePosition(b, skel.GetBonePosePosition(b) * k);
+        float k = 1f + (Stretch - 1f) * Weight, ko = 1f + (OuterStretch - 1f) * Weight;
+        if (Mathf.Abs(k - 1f) > 1e-4f || Mathf.Abs(ko - 1f) > 1e-4f)
+            for (int i = 0; i < _bones.Count; i++) { int b = _bones[i]; skel.SetBonePosePosition(b, skel.GetBonePosePosition(b) * (i >= 2 && i < _bones.Count - 1 ? k * ko : k)); }   // (a joint's place is the stretch from the joint before it: the third's and the fourth's are the outer part)
         Transform3D sg = skel.GlobalTransform;
         int n = _bones.Count;
         var pts = new Vector3[n];

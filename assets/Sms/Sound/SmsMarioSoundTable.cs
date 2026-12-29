@@ -273,6 +273,7 @@ public static class SmsMarioSoundTable
         ["MSD_SE_MA_ROPE_ROLL_HALF_A"] = new SeInfo(127, 128, false, true, 0.965f, id: 0x1815u),
         ["MSD_SE_MA_ROPE_ROLL_HALF_B"] = new SeInfo(127, 128, false, true, 0.815f, id: 0x1816u),
         ["MSD_SE_MA_SINK_IN_MUD"] = new SeInfo(100, 128, false, false, 6f, id: 0x100Bu),
+        ["MSD_SE_MA_SHINING_EFF_CALM2"] = new SeInfo(127, 160, false, true, 1.848f, id: 0x1989u),   // 294: emitGetEffect's chime (the nozzle items' pickup); baked for it
         ["MSD_SE_MA_SIRIMOTHI"] = new SeInfo(120, 176, false, true, 0.438f, id: 0x1972u),
         ["MSD_SE_MA_SLIP"] = new SeInfo(60, 128, true, false, 4.063f, id: 0x1009u),
         ["MSD_SE_MA_SLIP_POLLUT"] = new SeInfo(95, 128, false, false, 6f, id: 0x1001u),

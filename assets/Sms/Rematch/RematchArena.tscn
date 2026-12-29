@@ -47,6 +47,7 @@ albedo_color = Color(1, 0.12, 0.08, 0.3)
 
 [node name="RematchArena" type="Node3D" unique_id=985298349]
 script = ExtResource("1_level")
+PlayerIsThePick = true
 ShowGoText = false
 HasFludd = false
 StageName = "Casino Delfino"

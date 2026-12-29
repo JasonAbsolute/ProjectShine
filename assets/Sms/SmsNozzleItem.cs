@@ -145,6 +145,7 @@ public partial class SmsNozzleItem : Node3D
     {
         _taken = true;
         mario.SmsGetNozzle((int)Nozzle);
+        mario.GetNodeOrNull<SmsMarioSound>("SmsSound")?.OnGetItem();   // 294: emitGetEffect's chime (MA_SHINING_EFF_CALM2) with the sparkle
         if (GetEffect?.Instantiate() is Node3D fx)
         {
             // emitAndBindToPosPtr(MS_ITEMGET1_A, &unk160): bound to his centre joint, it rides along with him; the level keeps it after

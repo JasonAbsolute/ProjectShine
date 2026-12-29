@@ -9,9 +9,13 @@
 // The replica: what Godot's StandardMaterial3D generates for the features Mario's surfaces use (probe97b: albedo colour x texture
 // [x vertex colour], roughness, metallic, specular, shading PER_PIXEL, Burley diffuse, Schlick-GGX specular, uv1 scale / offset,
 // linear + mipmaps filter, repeat or clamp, transparency DISABLED or ALPHA, cull back or none). SmsBodyOverlay copies each surface's values
-// in and leaves a surface alone (with a warning) if it carries a feature this shader has no knob for. The four .gdshader files pick the
-// static part: MARIO_FOG_ALPHA (writes ALPHA) and the cull mode.
+// in and leaves a surface alone (with a warning) if it carries a feature this shader has no knob for. The five .gdshader files pick the
+// static part: MARIO_FOG_ALPHA (writes ALPHA: blended, in the transparent pass), MARIO_FOG_SCISSOR (298: writes ALPHA and its scissor
+// threshold: an opaque draw that discards under the threshold -- the body's open hands, hidden by a zero albedo alpha) and the cull mode.
 uniform vec4 albedo : source_color = vec4(1.0);
+#ifdef MARIO_FOG_SCISSOR
+uniform float alpha_scissor : hint_range(0.0, 1.0, 0.001) = 0.5;   // StandardMaterial3D.alpha_scissor_threshold
+#endif
 uniform sampler2D texture_albedo : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform bool tex_repeat = true;                       // StandardMaterial3D.texture_repeat (off on the body, on on the hands): clamped in the UV
 uniform float roughness : hint_range(0.0, 1.0) = 1.0;
@@ -70,6 +74,12 @@ void fragment() {
 	ROUGHNESS = roughness;
 #ifdef MARIO_FOG_ALPHA
 	ALPHA *= albedo.a * albedo_tex.a;
+#endif
+#ifdef MARIO_FOG_SCISSOR
+	// 298: what StandardMaterial3D writes for transparency ALPHA SCISSOR -- the fragment is drawn whole or not at all, in the opaque pass
+	// with its depth, so a glove hides what is behind it (its own far side, the other glove) whatever order the triangles come in.
+	ALPHA *= albedo.a * albedo_tex.a;
+	ALPHA_SCISSOR_THRESHOLD = alpha_scissor;
 #endif
 	// Pass 113c: FOG is written on EVERY path. Godot 4.4+ (scene_forward_clustered.glsl: fog starts (0,0,0,1); with CUSTOM_FOG_USED the
 	// engine always runs `rgb *= a; a = 1 - a` and blends frag x a + rgb) -- a fragment that leaves FOG unwritten ends with a = 0 and

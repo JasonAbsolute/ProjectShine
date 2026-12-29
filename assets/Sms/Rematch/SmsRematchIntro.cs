@@ -8,8 +8,8 @@ using System;
 /// falling; BooSpawnDelay after he lands (BooSpawnTimeout after the reveal at the latest) King Boo spawns at BooHeight over the floor at the
 /// BooSpawn marker and laughs; the fight may start (FightReady). A (the jump button) skips the card when SkipAllowed (off since 252). No FLUDD here: the Level's HasFludd is
 /// off. After a miss (GameData.CameFromMiss) the card is skipped: he falls straight in and King Boo comes.
-/// Knobs: the lines and their timing, the heights, the fade, SkipAllowed, the card's font (LabelSettings). PlayWithoutGameData: the intro
-/// runs when the scene is opened on its own too (F6), as it does when the casino sends him here.
+/// Knobs: the lines and their timing, the heights, the fade, SkipAllowed, the card's font (LabelSettings). The intro runs when the scene is
+/// opened on its own too (F6), as it does when the casino sends him here.
 /// Pass 174 (Jaysonn: "mario lands then a cutscene starts where mario looks around looking from where the laughing is coming from and the king boo
 /// appears just like the casino fight laughs and then goes underground and the fight starts"): with Cutscene on, CutsceneDelay after Mario lands
 /// his controls lock (CameraLocked) and a cutscene camera takes over -- a LAUGH from nowhere (King Boo's long laugh), Mario LOOKS ABOUT for it
@@ -28,6 +28,20 @@ using System;
 /// onto his back, tugs it off, flies up and away with it under King Boo's short laugh; Mario jolts, looks back after them and pats his bare back, ma_fludd_taken);
 /// the laugh and the look-about above follow it (Phase.Snatch before LookAbout, the music's cue untouched). The pack comes back when the fight is won (the
 /// same node, on King Boo's WinSceneOver: the Boos bring the watergun item down in front of him). After a miss: no prop, no snatch.
+/// Pass 296 (Jaysonn, of 295's snatch: "give that expression to the look around and battle stance animations also"): the look-about and the stance are WHOLE-BODY
+/// clips now, the same names and slots (tools/anim/lookabout_curves.py, tools/anim/stance_curves.py -> the baker): the look-about is still 2.0 s (the music's
+/// cue counts from its first frame) -- the laugh's jolt, the head whipped to his RIGHT with a step out (the snatch's camera glides in round that side: his face
+/// turns to it), a second look, the slower search to his left with the weight rolled across, the front, the feet stepping back in; the drop-in is a JUMP into the lunge (0.9 s) and the stance a fighter's bounce with a little hop
+/// (2.0 s a round). They step and hop, so they own his feet (ClipsOwnFeet) and carry their own sounds (SmsMarioSound.PortClips; StanceVoice: his jump call).
+/// Neither clip's length times anything here: the stand-off's length is King Boo's (his rise, laugh and dive).
+/// Pass 297 (Jaysonn: "instead of the hard cut to king boo and mario lets have the camera be more dynamic like the rest of the cut scene ... when mario is in
+/// his battle stance lets not make him bob up and down so much"): the camera GLIDES from the look-about's shot of his face out to the side stand-off view
+/// (StandoffGlideSeconds, 1.2 s; 0 = the cut as it was) -- it leaves as he jumps into the stance and settles as King Boo bursts out; and the stance's loop is a
+/// light, slow bounce with the feet on the floor (the hop is gone; tools/anim/stance_curves.py, BOB). The beats and the music's cue are untouched.
+/// Pass 308 (Jaysonn: "in the intro we need mario to be set in the same spot. i just dove during the fall and everything was moved forward. we need that to be
+/// a hardset position rather then it playing wehere mario is"): the show was staged on wherever he landed, facing however he landed -- a dive in the fall
+/// moved the snatch, King Boo's rise and every camera with him. It is staged on ONE SPOT now, the floor under the MarioSpawn marker facing the marker's way:
+/// on the frame the show's camera cuts in he is put there standing if he is anywhere else (HardSetSpot). The fall itself is still the player's.
 /// </summary>
 public partial class SmsRematchIntro : Node
 {
@@ -59,7 +73,6 @@ public partial class SmsRematchIntro : Node
     [Export] public float FadeInSeconds = 0.7f;
     /// <summary>King Boo comes this long after Mario lands -- or this long after the reveal if he never lands (a fall off the edge).</summary>
     [Export] public float BooSpawnDelay = 0.5f, BooSpawnTimeout = 5f;
-    [Export] public bool PlayWithoutGameData = true;
     [ExportGroup("The cutscene (174)")]
     /// <summary>The cutscene runs at all; the beat after Mario lands before it starts; how long he looks about before King Boo surfaces (the laugh
     /// comes at its start); where King Boo surfaces (metres in front of Mario toward the BooSpawn marker; 0 = at the marker); the beat on the
@@ -84,6 +97,8 @@ public partial class SmsRematchIntro : Node
     /// fight time from the cue, the trim applied to the look-about (CueTrim) and to the laugh (LaughTrim; 1 = none), the look-about's natural and played lengths;
     /// 207: how far into the look-about we are (seconds, -1 outside it).</summary>
     public float MusicCueAt { get; private set; } = -1f;
+    /// <summary>293, for the drives: how far into the song the look-about began (0 with the LookAbout cue; the landing-to-look-about stretch with Landing / Snatch).</summary>
+    public float MusicLeadSeconds { get; private set; }
     public float FightStartAt { get; private set; } = -1f;
     public float PlannedFightAt { get; private set; } = -1f;
     public float CueTrim { get; private set; } = 1f;
@@ -96,19 +111,48 @@ public partial class SmsRematchIntro : Node
     [Export] public float SurfaceCamSide = 22f, SurfaceCamHeight = 4.6f;
     /// <summary>Where the surface shot's camera looks: 0 = at Mario's head, 1 = at King Boo's body, between for both (the crown needs room above).</summary>
     [Export(PropertyHint.Range, "0,1,0.01")] public float SurfaceCamAim = 0.7f;
+    /// <summary>297 (Jaysonn: "instead of the hard cut to king boo and mario lets have the camera be more dynamic like the rest of the cut scene"): how long the
+    /// camera takes to GLIDE from the look-about's close shot of Mario's face out to the side stand-off view, instead of cutting there. It starts as he
+    /// jumps into his battle stance: it pulls away past his right side while he is in the air, he lands in the lunge with it swinging out and up, the glow
+    /// at King Boo's spot comes into the picture as the rise begins, and it settles as he bursts out of the floor (the same easing as the snatch's handover;
+    /// Mario is in the picture the whole way). Nothing else moves: King Boo's beats, Mario's clips and the music's cue are what they were, and once it has
+    /// arrived the picture is the two-shot's own, frame for frame. 0 = the hard cut, as it was. 1.2 = arrived just before King Boo tops his leap (1.38 s
+    /// in), so the leap is framed exactly as the cut framed it. Shorter whips round. LONGER and the camera is still too near and too low when he leaps, and
+    /// more of his head goes out of the top of the picture than the cut loses (the cut loses his crown for a moment; at 1.5 s the brow goes too, at 1.8 s
+    /// half his head).</summary>
+    [Export(PropertyHint.Range, "0,2.5,0.05")] public float StandoffGlideSeconds = 1.2f;
+    /// <summary>297, for the drives: how far along the glide to the stand-off view the camera is (0..1; 1 once it has arrived, or with the cut), -1 outside the stand-off.</summary>
+    public float StandoffGlideShare => State != Phase.Surfaced ? -1f : _glideLen > 0f ? Mathf.Clamp(_cut / _glideLen, 0f, 1f) : 1f;
+    private Vector3 _glideEye, _glideAim; private float _glideLen;
     /// <summary>176, the look-about: the clip Mario plays while he looks about (his own AnimationPlayer's; the custom ma_lookabout -- edit it in the
     /// Animation panel, or re-bake it from assets/Mario/Anims/ma_lookabout.pose.json, which 207 generates from the curves in tools/anim/lookabout_curves.py:
-    /// a key every frame after the game's idle -- the head leads, the chest follows, the arms swing with it, no shrug, no head cock), at LookClipSpeed; "" or a missing clip = 175's head look-about
+    /// a key every frame after the game's idle -- the head leads, the chest follows, no shrug, no head cock, no whole-body turn; 296: the whole body in it -- a jolt, a
+    /// step out to each side as the weight shifts, the arms up on guard, the feet stepping back in), at LookClipSpeed; "" or a missing clip = 175's head look-about
     /// (a modifier turning his head 60 degrees each way). LookTurnDegPerSec: how quickly his BODY turns to King Boo once he has surfaced.</summary>
     [Export] public string LookClip = "ma_lookabout";
     [Export] public float LookClipSpeed = 1f, LookTurnDegPerSec = 240f;
     /// <summary>176 (Jaysonn: "when it cuts to the side view of the stand off i want mario to do this battle stance"): on the cut to the two-shot
     /// Mario DROPS INTO a battle stance (StanceInClip, one-shot) and HOLDS it (StanceClip, a loop) until the fight starts -- the custom clips
-    /// ma_battle_stance_in / ma_battle_stance (assets/Mario/Anims). "" or a missing clip = his idle.</summary>
+    /// ma_battle_stance_in / ma_battle_stance (assets/Mario/Anims; 296: he JUMPS into it, and the loop is a bounce -- 297: a light, slow one with the feet on
+    /// the floor, 296's hop gone; the pose is still 262's, the top of each bounce; generated by tools/anim/stance_curves.py). "" or a missing clip = his idle.</summary>
     [Export] public string StanceInClip = "ma_battle_stance_in", StanceClip = "ma_battle_stance";
     /// <summary>176b (Jaysonn: "have him hold the fight pose until input from the player happens then he goes back to normal"): when the fight starts
     /// Mario keeps the stance until the player's first input (the stick or a button; a hit ends it too); off = the idle as soon as the fight starts.</summary>
     [Export] public bool StanceHoldUntilInput = true;
+    /// <summary>296 (Jaysonn, of 295's snatch: "give that expression to the look around and battle stance animations also"): the look-about and the stance MOVE
+    /// HIS FEET now -- the look-about's four steps and peeled heels, the stance's jump in and its bounce (the rear heel lifting) -- so those clips OWN his feet while they
+    /// play (Mario.SmsDemoOwnFeet: the idle's foot planting eases out; left on it lays a raised heel flat and holds a jump down on the floor). It stays that way
+    /// through the stance held after the cutscene, until the player's first input. Off = the foot planting stays on over the clips (their feet pinned flat).</summary>
+    [Export] public bool ClipsOwnFeet = true;
+    /// <summary>296: Mario's little JUMP CALL as he hops into the stance (the drop-in clip's sound table, SmsMarioSound.PortClips: the game's own small-jump voice).
+    /// Off = he hops in without a word; his feet still sound (the push-off, the two feet landing, the loop's soft hop).</summary>
+    [Export] public bool StanceVoice = true;
+    /// <summary>296: in the stance his head follows King Boo (175) no LOWER than this many metres over the floor at King Boo's spot. King Boo is under the
+    /// stone through the tell before he rises and again after his dive; following him down there tipped Mario's head forward until the cap's brim came down
+    /// INTO his raised lead fist and hid his face from the camera (measured: the fist 11 to 12 units into the head's proxy against the pose's own 7). 4 = the
+    /// stance pose's own gaze -- the head up on the enemy, the face showing from the landing on; he follows King Boo up from there once he is out. -10 = follow
+    /// him under the floor as before. Only with the stance clips (the idle has no fist at his face).</summary>
+    [Export(PropertyHint.Range, "-10,8,0.1")] public float StanceLookFloor = 4f;
     /// <summary>285b: the game camera's distance as the fight begins -- 1 = the far end of the kind's range (the player's own zoom-out, saved), 0 = the near end (the
     /// game's start), under 0 = left where it is.</summary>
     [Export(PropertyHint.Range, "-1,1,0.05")] public float FightCameraRatio = 1f;
@@ -121,6 +165,23 @@ public partial class SmsRematchIntro : Node
     [Export] public bool Snatch = true;
     [Export] public NodePath SnatchPath = "../FluddSnatch";
     [Export] public float SnatchDelay = 0.8f;
+    [ExportGroup("The hard-set spot (308)")]
+    /// <summary>308 (Jaysonn: "in the intro we need mario to be set in the same spot. i just dove during the fall and everything was moved forward. we need that to
+    /// be a hardset position rather then it playing wehere mario is"): the intro's show -- the snatch, the look-about, King Boo's rise, every camera -- is staged
+    /// on ONE SPOT: the floor under the MarioSpawn marker, facing the way the marker faces, whatever the player did in the fall. As the show begins, on the very
+    /// frame its camera cuts in (the cut hides it), Mario is put there standing if he is anywhere else or doing anything else -- a dive, a belly slide, a jump,
+    /// turned about. A player who touches nothing lands on the spot anyway and is not touched. Off = the show plays where he is, as before 308.</summary>
+    [Export] public bool HardSetSpot = true;
+    /// <summary>308: how far off the spot (metres) he may stand and be left alone. A fall with no input lands him on it to the millimetre.</summary>
+    [Export(PropertyHint.Range, "0,0.5,0.005")] public float HardSetSlack = 0.02f;
+    /// <summary>308, for the drives: the spot (where his node is when he stands on it); how far from it he was as the show began (metres across the floor;
+    /// -1 = no show yet), how far off its facing (degrees) and what he was doing; whether he was PUT on it (false: he stood on it already, untouched).</summary>
+    public Vector3 HardSetAt { get; private set; }
+    public float HardSetMoved { get; private set; } = -1f;
+    public float HardSetTurned { get; private set; }
+    public string HardSetFound { get; private set; } = "";
+    public bool HardSetPlaced { get; private set; }
+    private Vector3 _spot, _spotFace = Vector3.Forward; private bool _spotKnown; private float _standOver = float.NaN;
     [ExportGroup("")]
     [Export] public bool DebugPrint;
 
@@ -141,7 +202,7 @@ public partial class SmsRematchIntro : Node
     public SmsRematchCard Card { get; private set; }
 
     private Mario _mario; private Node3D _marioSpawn, _booSpawn; private SmsKingBooRematch _boo; private SmsArenaFloor _floor;
-    private float _t, _sinceReveal, _landedAt = -1f; private bool _booSpawned;
+    private float _t, _sinceReveal, _landedAt = -1f, _earlyCueAt = -1f; private bool _booSpawned;   // 293: _earlyCueAt -- _t when a Landing / Snatch cue started the music (_sinceReveal stands still through the snatch)
     // 174: the cutscene
     private Camera3D _cam, _gameCam; private float _cut, _sunkAt = -1f, _faceYaw, _lookLen; private Vector3 _surfaceSpot, _camFrom, _camAt, _camTo; private bool _cutsceneRan, _cutsceneSkipped, _lookClipUsed, _stanceUsed; private int _looks;
     /// <summary>176, for the drives: the look-about ran on the LookClip (else the head modifier), how long it runs; the stance clips played on the cut.</summary>
@@ -204,7 +265,14 @@ public partial class SmsRematchIntro : Node
         if (State == Phase.Falling || State == Phase.Spawned)
         {
             _sinceReveal += dt;
-            if (_landedAt < 0f && _mario != null && IsInstanceValid(_mario) && _mario.IsOnFloor()) _landedAt = _sinceReveal;
+            if (_landedAt < 0f && _mario != null && IsInstanceValid(_mario) && _mario.IsOnFloor())
+            {
+                _landedAt = _sinceReveal;
+                Vector3 lp = _mario.GlobalPosition;                                                                   // 308: how high his node rides over the floor he stands on (for the spot)
+                float? under = _floor?.FloorYUnder(lp.X, lp.Z, lp.Y + 100f, 400f, Exclude());
+                if (under.HasValue && Mathf.Abs(lp.Y - under.Value) < 3f) _standOver = lp.Y - under.Value;
+                if (_boo != null && !_boo.BossMusicStarted) { _boo.MusicCue(SmsKingBooRematch.BossMusicCues.Landing, "the landing"); if (_boo.BossMusicStarted) _earlyCueAt = _t; }   // 293: an early cue
+            }
             // 292: the snatch comes first -- SnatchDelay after the landing; a fall off the edge is the 157 timeout as before (the prop goes down with him)
             if (State == Phase.Falling && Snatch && !CameFromMiss && _snatch != null && PropShown && !_snatchRan)
             {
@@ -225,8 +293,10 @@ public partial class SmsRematchIntro : Node
     private void BeginSnatch()
     {
         _snatchRan = true; State = Phase.Snatch;
+        PutOnSpot();                                                                                              // 308: the show's spot, on the frame its camera cuts in
         _snatch.Finished += OnSnatchFinished;
         _snatch.Begin(_mario, _prop, Flat(_mario.SmsFacingDir()));
+        if (_boo != null && !_boo.BossMusicStarted) { _boo.MusicCue(SmsKingBooRematch.BossMusicCues.Snatch, "the Boos appear"); if (_boo.BossMusicStarted) _earlyCueAt = _t; }   // 293: an early cue
         if (DebugPrint) GD.Print($"[SMS rematch intro] SNATCH: Mario landed at {_mario.GlobalPosition}; the Boos come for the pack ({_snatch.Name})");
     }
     private void OnSnatchFinished()
@@ -238,6 +308,32 @@ public partial class SmsRematchIntro : Node
         SpawnBoo();
     }
 
+    // ---- 308: the hard-set spot ----------------------------------------------------------------------------------------------------------------
+    /// <summary>The show begins (its camera cuts in on this frame): Mario ON THE SPOT -- put there, stood up and squared to the marker's facing if he is anywhere
+    /// else or doing anything else; left alone, untouched, if he already stands on it (a fall with no input lands him there).</summary>
+    private void PutOnSpot()
+    {
+        if (!HardSetSpot || !_spotKnown || _mario == null || !IsInstanceValid(_mario)) return;
+        Vector3 mp = _mario.GlobalPosition, vel = _mario.Velocity, facing = Flat(_mario.SmsFacingDir());
+        float? fy = _floor?.FloorYUnder(_spot.X, _spot.Z, _spot.Y + 100f, 400f, Exclude()) ?? FloorY;
+        float y = fy.HasValue && !float.IsNaN(_standOver) ? fy.Value + _standOver : mp.Y;                    // (no floor read under the marker: his own height)
+        Vector3 at = new Vector3(_spot.X, y, _spot.Z);
+        HardSetAt = at;
+        HardSetMoved = new Vector2(mp.X - at.X, mp.Z - at.Z).Length();
+        HardSetTurned = Mathf.RadToDeg(MathF.Acos(Mathf.Clamp(facing.Dot(_spotFace), -1f, 1f)));
+        bool onFloor = _mario.IsOnFloor();
+        HardSetFound = $"{_mario.stateOfMario}{(onFloor ? "" : ", in the air")}";
+        bool stands = onFloor && _mario.stateOfMario == Mario.MarioState.idle && new Vector2(vel.X, vel.Z).Length() < 0.2f && Mathf.Abs(mp.Y - at.Y) < 0.05f;
+        if (stands && HardSetMoved <= HardSetSlack && HardSetTurned <= 1f)
+        {
+            if (DebugPrint) GD.Print($"[SMS rematch intro] the spot {at}: he stands on it already ({HardSetMoved:F3} m off, {HardSetTurned:F1} degrees) -- not touched");
+            return;
+        }
+        _mario.SmsPutOnMark(at, _spotFace);
+        HardSetPlaced = true;
+        if (DebugPrint) GD.Print($"[SMS rematch intro] HARD-SET: he was {HardSetMoved:F2} m off the spot, turned {HardSetTurned:F0} degrees from its facing, {HardSetFound} -- put on {at} standing, on the show's cut");
+    }
+
     // ---- 174: the cutscene ---------------------------------------------------------------------------------------------------------------------
     private static Vector3 Flat(Vector3 v) { v.Y = 0f; return v.LengthSquared() > 1e-6f ? v.Normalized() : Vector3.Forward; }
     private static float Yaw(Vector3 dir) => MathF.Atan2(dir.X, dir.Z);
@@ -246,6 +342,7 @@ public partial class SmsRematchIntro : Node
     private void BeginCutscene()
     {
         _cutsceneRan = true; State = Phase.LookAbout; _cut = 0f; _looks = 0;
+        if (!_snatchRan) PutOnSpot();                                                                        // 308: no snatch before it -- this is the show's first cut
         _mario.CameraLocked = true;
         Vector3 mp = _mario.GlobalPosition, landed = Flat(_mario.SmsFacingDir());
         // where he will surface: toward the BooSpawn marker, SurfaceDistance out (or at the marker), over the floor there
@@ -265,7 +362,9 @@ public partial class SmsRematchIntro : Node
         _camFrom = mp + face * 3.6f + side * 0.4f + Vector3.Up * 1.45f; _camAt = mp + Vector3.Up * 1.15f;
         _camTo = mp + face * 4.1f + side * 0.5f + Vector3.Up * 1.55f;
         PlaceCam(0f); _cam.Current = true;
-        MusicCueAt = 0f; _sinceCue = 0f; _boo.MusicCue(SmsKingBooRematch.BossMusicCues.LookAbout, "the look-about's first frame");   // 197: the music's cue; its own clock runs from here
+        float lead = _earlyCueAt >= 0f ? Mathf.Max(0f, _t - _earlyCueAt) : 0f;                               // 293: the song already this far in (a Landing / Snatch cue)
+        MusicCueAt = 0f; _sinceCue = lead; _boo.MusicCue(SmsKingBooRematch.BossMusicCues.LookAbout, "the look-about's first frame");   // 197: the music's cue; its own clock runs from here
+        MusicLeadSeconds = lead;
         _boo.PlayVoice(_boo.LaughSe, _boo.LaughDb);                                                        // the laugh, from nowhere
         // 176: the look-about is a CLIP of his (the custom ma_lookabout; 207: a glance left, a sweep right and back, after the game's own idle, in 2.0 s), played
         // outside the tree for its length, his body standing where he landed; no such clip = 175's head look-about (a modifier turning his head: a beat, left, right, ahead)
@@ -278,7 +377,7 @@ public partial class SmsRematchIntro : Node
         float laughNatural = _boo.IntroLaughSeconds, trim = 1f, laughTrim = 1f; _afterSink = AfterSinkSeconds; _boo.IntroLaughOverride = float.NaN;
         if (FightCueSeconds > 0f)
         {
-            float fixedT = _boo.IntroFixedSeconds + AfterSinkSeconds, left = FightCueSeconds - fixedT, want = lookNatural + laughNatural;
+            float fixedT = _boo.IntroFixedSeconds + AfterSinkSeconds, left = FightCueSeconds - lead - fixedT, want = lookNatural + laughNatural;   // 293: less what an early cue has played
             if (left < want)
             {
                 if (LookKeepsPace)
@@ -292,12 +391,13 @@ public partial class SmsRematchIntro : Node
             }
             else _afterSink = AfterSinkSeconds + Mathf.Min(left - want, CueSlackMax);
             _boo.IntroLaughOverride = laughNatural * laughTrim;
-            PlannedFightAt = fixedT - AfterSinkSeconds + _afterSink + lookNatural * trim + laughNatural * laughTrim;
+            PlannedFightAt = lead + fixedT - AfterSinkSeconds + _afterSink + lookNatural * trim + laughNatural * laughTrim;
         }
         else PlannedFightAt = -1f;
         CueTrim = trim; LaughTrim = laughTrim;
         float lookSpeed = LookClipSpeed / trim;
         _lookClipUsed = clipLenRaw > 0f && _mario.SmsPlayDemoClip(LookClip, lookSpeed);
+        if (_lookClipUsed) _mario.SmsDemoOwnFeet = ClipsOwnFeet;                                              // 296: the look-about steps: its feet are its own (set AFTER the play: a new clip clears it)
         _lookLen = lookNatural * trim;
         var look = _mario.SmsHeadLook;
         if (!_lookClipUsed && look != null && look.HasBones)
@@ -316,9 +416,18 @@ public partial class SmsRematchIntro : Node
     private void PlaceCam(float k)
     {
         if (_cam == null) return;
-        _cam.GlobalPosition = _camFrom.Lerp(_camTo, k);
-        _cam.LookAt(_camAt, Vector3.Up);
-        if (!_cam.Current) _cam.Current = true;
+        Vector3 eye = _camFrom.Lerp(_camTo, k), aim = _camAt;
+        if (State == Phase.Surfaced && _glideLen > 0f && _cut < _glideLen)
+        {
+            // 297: the glide out to the stand-off view -- from where the look-about's camera stood and looked, onto the two-shot's LIVE place and aim (it is
+            // already pushing in and following King Boo), the eye and the aim on the same eased share: the view turns one way only, Mario slides from the
+            // middle of the picture to his side of it and King Boo's spot comes in from the other edge about half-way
+            float s = Mathf.SmoothStep(0f, 1f, Mathf.Clamp(_cut / _glideLen, 0f, 1f));
+            eye = _glideEye.Lerp(eye, s); aim = _glideAim.Lerp(aim, s);
+        }
+        _cam.GlobalPosition = eye;
+        _cam.LookAt(aim, Vector3.Up);
+        if (!_cam.Current && !(_snatch != null && IsInstanceValid(_snatch) && _snatch.State == SmsFluddSnatch.Phase.Handover)) _cam.Current = true;   // 293: the snatch's camera glides onto this one first
     }
     private void CutsceneTick(float dt)
     {
@@ -336,7 +445,9 @@ public partial class SmsRematchIntro : Node
         else if (State == Phase.Surfaced)
         {
             TurnMario(Yaw(Flat(_boo.GlobalPosition - _mario.GlobalPosition)), dt);
-            _mario.SmsHeadLook?.Track(_boo.BodyPoint, Dir(_faceYaw));                                      // 175: his head on King Boo as he rises and laughs
+            Vector3 eyeOn = _boo.BodyPoint;
+            if (_stanceUsed) eyeOn.Y = Mathf.Max(eyeOn.Y, _boo.IntroFloorY + StanceLookFloor);              // 296: not down through the floor after him (the cap's brim met the raised fist)
+            _mario.SmsHeadLook?.Track(eyeOn, Dir(_faceYaw));                                               // 175: his head on King Boo as he rises and laughs
             float total = _boo.IntroRiseSeconds + _boo.IntroLaughSeconds + _boo.IntroSinkSeconds;
             // the side two-shot's aim: between Mario's head and King Boo's body, following the body (eased)
             Vector3 body = _boo.BodyPoint; body.Y = Mathf.Max(body.Y, _boo.IntroFloorY + 1.5f);   // not under the floor while he is
@@ -359,9 +470,15 @@ public partial class SmsRematchIntro : Node
         State = Phase.Surfaced; _cut = 0f; _sunkAt = -1f;
         // 176: the look-about clip is over; under the camera cut he drops into the BATTLE STANCE and holds it (the drop-in, then the loop) -- or the tree's idle
         _mario.SmsEndDemoClip();
+        var voice = _mario.GetNodeOrNull<SmsMarioSound>("SmsSound");
+        if (voice != null) voice.ClipVoices = StanceVoice;                                                // 296: his jump call into the stance, or not (set back as the cutscene ends)
         _stanceUsed = _mario.SmsPlayDemoClip(StanceInClip, 1f, StanceClip) || _mario.SmsPlayDemoClip(StanceClip);
+        if (_stanceUsed) _mario.SmsDemoOwnFeet = ClipsOwnFeet;                                            // 296: he jumps into it and bounces, the rear heel lifting: its feet are its own (it carries over to the loop, and through the hold until the first input)
         if (_mario.SmsHeadLook != null) _mario.SmsHeadLook.ChestShare = _stanceUsed ? 0f : 0.3f;        // 176b: the stance owns the chest; the head alone finds King Boo
         Vector3 mp = _mario.GlobalPosition, toSpot = Flat(_surfaceSpot - mp), side = new Vector3(-toSpot.Z, 0f, toSpot.X);
+        // 297: where the look-about's camera stands and looks as it ends -- the glide to the two-shot starts from there (StandoffGlideSeconds; 0 = the cut)
+        bool camLive = _cam != null && IsInstanceValid(_cam) && _cam.IsInsideTree();
+        _glideEye = camLive ? _cam.GlobalPosition : _camTo; _glideAim = _camAt; _glideLen = camLive ? Mathf.Max(0f, StandoffGlideSeconds) : 0f;
         // a side two-shot (he is far too big to frame from behind Mario 7 m away): from SurfaceCamSide metres off the line between them, a little behind
         // Mario, SurfaceCamHeight up, looking between Mario's head and King Boo's body; pushing in a little through the laugh
         Vector3 mid = (mp + _surfaceSpot) * 0.5f; mid.Y = mp.Y;
@@ -370,7 +487,7 @@ public partial class SmsRematchIntro : Node
         PlaceCam(0f);
         _boo.IntroSunk += OnIntroSunk;
         _boo.IntroSurface(_surfaceSpot, Yaw(Flat(mp - _surfaceSpot)));
-        if (DebugPrint) GD.Print($"[SMS rematch intro] CUTSCENE: King Boo surfaces at {_surfaceSpot}, facing Mario; Mario {(_stanceUsed ? $"drops into the stance ({StanceInClip} -> {StanceClip})" : "stands (no stance clip)")}");
+        if (DebugPrint) GD.Print($"[SMS rematch intro] CUTSCENE: King Boo surfaces at {_surfaceSpot}, facing Mario; Mario {(_stanceUsed ? $"drops into the stance ({StanceInClip} -> {StanceClip})" : "stands (no stance clip)")}; the camera {(_glideLen > 0f ? $"GLIDES from {_glideEye} out to the two-shot at {_camFrom} over {_glideLen:F2} s" : $"CUTS to the two-shot at {_camFrom}")}");
     }
     private void OnIntroSunk() { _sunkAt = _cut; if (_boo != null) _boo.IntroSunk -= OnIntroSunk; if (DebugPrint) GD.Print($"[SMS rematch intro] CUTSCENE: he has sunk; the fight in {AfterSinkSeconds:F1} s"); }
     /// <summary>A skips the cutscene: King Boo under the floor at once, the fight starts.</summary>
@@ -391,6 +508,8 @@ public partial class SmsRematchIntro : Node
         _mario.CameraLocked = false;
         if (_stanceUsed && StanceHoldUntilInput && !_cutsceneSkipped) _mario.SmsHoldDemoClipUntilInput();   // 176b: the stance held until the player moves
         else _mario.SmsEndDemoClip();                                                                      // 176: the stance (or a skipped look-about) ends; the tree's idle as the fight starts
+        var voice = _mario.GetNodeOrNull<SmsMarioSound>("SmsSound");
+        if (voice != null) voice.ClipVoices = true;                                                        // 296: his clips' voices are the game's again (StanceVoice held them for the drop-in)
         _mario.SmsHeadLook?.Stop();                                                                        // 175: his head back to the clip
         SpawnBoo();
     }
@@ -412,6 +531,7 @@ public partial class SmsRematchIntro : Node
     {
         if (State == Phase.Falling || State == Phase.Spawned || State == Phase.Done) return;
         Transform3D spawn = _marioSpawn != null ? _marioSpawn.GlobalTransform : _mario.GlobalTransform;
+        _spot = spawn.Origin; _spotFace = Flat(-spawn.Basis.Z); _spotKnown = true;                              // 308: the show's spot -- the floor under the marker, the way it faces (what the reveal faces him)
         FloorY = _floor?.FloorYUnder(spawn.Origin.X, spawn.Origin.Z, spawn.Origin.Y + 100f, 400f, Exclude());   // not Mario himself (he waits at his marker)
         if (!FloorY.HasValue && _floor != null && !float.IsNaN(_floor.TopY)) FloorY = _floor.TopY;
         if (FloorY.HasValue) spawn.Origin = new Vector3(spawn.Origin.X, FloorY.Value + FallHeight, spawn.Origin.Z);

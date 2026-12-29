@@ -23,11 +23,13 @@ public partial class SmsBodyOverlay : Node
     [Export] public ShaderMaterial Overlay;
 
     /// <summary>The fog shaders (pass 97) -- MarioFog.gdshaderinc with the static part each surface's StandardMaterial3D needs: transparency
-    /// DISABLED or ALPHA, cull back or none. A surface whose material wants anything else keeps its own material, unfogged, with a warning.</summary>
+    /// DISABLED, ALPHA or (298) ALPHA SCISSOR, cull back or none. A surface whose material wants anything else keeps its own material,
+    /// unfogged, with a warning.</summary>
     [Export] public Shader FogShader;                 // opaque, cull back: the body
-    [Export] public Shader FogShaderTwoSided;         // opaque, cull disabled: the hands
+    [Export] public Shader FogShaderTwoSided;         // opaque, cull disabled: the hand models on the hand bones
     [Export] public Shader FogShaderAlpha;            // transparency ALPHA, cull back
     [Export] public Shader FogShaderAlphaTwoSided;    // transparency ALPHA, cull disabled
+    [Export] public Shader FogShaderScissor;          // 298: transparency ALPHA SCISSOR, cull back: the body's open hands (Mario.cs setupHandSwaping)
 
     /// <summary>Node names under the Armature whose subtrees are not the body model (TWaterGun draws its own model, untouched).</summary>
     [Export] public string[] ExcludedSubtrees = { "SmsFluddAttach" };
@@ -58,7 +60,9 @@ public partial class SmsBodyOverlay : Node
     private int _polUv;
 
     /// <summary>One body surface: its mesh, surface index, the fog copy of its material, the override it had before the fog, and the albedo
-    /// texture the copy carries now (171: followed from the base material while installed -- the eye textures change under the fog).</summary>
+    /// texture and colour the copy carries now (171: the texture followed from the base material while installed -- the eye textures change
+    /// under the fog; 298: the colour too, from the material the copy was made of -- Mario hides the body's open hands by zeroing their
+    /// albedo's alpha).</summary>
     private sealed class FogSlot
     {
         public MeshInstance3D Mesh;
@@ -66,6 +70,8 @@ public partial class SmsBodyOverlay : Node
         public ShaderMaterial Material;
         public Material Restore;
         public Texture2D Albedo;
+        public ulong SourceId;              // 298: the material this copy restates (the surface's at Bind), by instance id
+        public Color Color;                 // 298: its albedo colour as the copy carries it
     }
 
     private readonly List<MeshInstance3D> _meshes = new();
@@ -98,7 +104,7 @@ public partial class SmsBodyOverlay : Node
         _polUv = PollutionUv >= 0 ? PollutionUv : (MeshHasUv2(_meshes) ? 1 : 0);
         if (Overlay == null)
             GD.PushWarning($"[SMS fx] {GetPath()}: the scene's Overlay export is not set (see assets/Sms/Fx/BodyOverlay.tscn)");
-        if (FogShader == null || FogShaderTwoSided == null || FogShaderAlpha == null || FogShaderAlphaTwoSided == null)
+        if (FogShader == null || FogShaderTwoSided == null || FogShaderAlpha == null || FogShaderAlphaTwoSided == null || FogShaderScissor == null)
             GD.PushWarning($"[SMS fx] {GetPath()}: a FogShader export is not set (see assets/Sms/Fx/BodyOverlay.tscn) -- the surfaces needing it stay unfogged");
         foreach (MeshInstance3D mesh in _meshes)
         {
@@ -115,7 +121,8 @@ public partial class SmsBodyOverlay : Node
                     continue;
                 }
                 fogMat.ResourceName = $"damage fog: {label}";
-                _fogSlots.Add(new FogSlot { Mesh = mesh, Surface = s, Material = fogMat, Albedo = (active as StandardMaterial3D)?.AlbedoTexture });
+                var source = active as StandardMaterial3D;
+                _fogSlots.Add(new FogSlot { Mesh = mesh, Surface = s, Material = fogMat, Albedo = source?.AlbedoTexture, SourceId = source?.GetInstanceId() ?? 0UL, Color = source?.AlbedoColor ?? Colors.White });
             }
         }
     }
@@ -155,20 +162,25 @@ public partial class SmsBodyOverlay : Node
     {
         why = null;
         Shader shader = null;
-        bool alpha;
+        bool alpha = false, scissor = false;
         switch (b.Transparency)
         {
-            case BaseMaterial3D.TransparencyEnum.Disabled: alpha = false; break;
+            case BaseMaterial3D.TransparencyEnum.Disabled: break;
             case BaseMaterial3D.TransparencyEnum.Alpha: alpha = true; break;
+            case BaseMaterial3D.TransparencyEnum.AlphaScissor: scissor = true; break;   // 298: the body's open hands
             default: why = $"transparency {b.Transparency}"; return null;
         }
         switch (b.CullMode)
         {
-            case BaseMaterial3D.CullModeEnum.Back: shader = alpha ? FogShaderAlpha : FogShader; break;
-            case BaseMaterial3D.CullModeEnum.Disabled: shader = alpha ? FogShaderAlphaTwoSided : FogShaderTwoSided; break;
+            case BaseMaterial3D.CullModeEnum.Back: shader = scissor ? FogShaderScissor : alpha ? FogShaderAlpha : FogShader; break;
+            case BaseMaterial3D.CullModeEnum.Disabled:
+                if (scissor) { why = "alpha scissor with no culling (MarioFog has no such variant)"; return null; }
+                shader = alpha ? FogShaderAlphaTwoSided : FogShaderTwoSided;
+                break;
             default: why = $"cull mode {b.CullMode}"; return null;
         }
         if (shader == null) { why = "its fog shader export is not set"; return null; }
+        if (scissor && b.AlphaAntialiasingMode != BaseMaterial3D.AlphaAntiAliasing.Off) { why = $"alpha antialiasing {b.AlphaAntialiasingMode}"; return null; }
         if (b.ShadingMode != BaseMaterial3D.ShadingModeEnum.PerPixel) { why = $"shading mode {b.ShadingMode}"; return null; }
         if (b.DiffuseMode != BaseMaterial3D.DiffuseModeEnum.Burley) { why = $"diffuse mode {b.DiffuseMode}"; return null; }
         if (b.SpecularMode != BaseMaterial3D.SpecularModeEnum.SchlickGgx) { why = $"specular mode {b.SpecularMode}"; return null; }
@@ -186,6 +198,7 @@ public partial class SmsBodyOverlay : Node
 
         var m = new ShaderMaterial { Shader = shader, RenderPriority = b.RenderPriority };
         m.SetShaderParameter("albedo", b.AlbedoColor);
+        if (scissor) m.SetShaderParameter("alpha_scissor", b.AlphaScissorThreshold);
         if (b.AlbedoTexture != null) m.SetShaderParameter("texture_albedo", b.AlbedoTexture);
         m.SetShaderParameter("tex_repeat", b.TextureRepeat);
         m.SetShaderParameter("roughness", b.Roughness);
@@ -395,17 +408,30 @@ public partial class SmsBodyOverlay : Node
     /// <summary>171: the fog copy was made with the texture its surface had at Bind, but the EYE materials change under the fog -- Mario's
     /// SetEyeTexture / SleepStatus write the base StandardMaterial3D's albedo_texture (the knockdown's eyes squeezed shut, the frost's shock
     /// frame, the eyes opening at the thaw) and the swapped-in copy kept showing the open eye. While the copies are installed each one follows
-    /// its base material's albedo texture (the override it replaced, else the mesh's own material), every frame.</summary>
+    /// its base material's albedo texture (the override it replaced, else the mesh's own material), every frame.
+    /// 298: and its albedo COLOUR, while the base is still the material the copy was made of. Mario hides the body's open hands by zeroing
+    /// that colour's alpha while a fist or grip model is on the hand bone (Mario.cs ApplyHandPose); the copy kept the alpha of 1 it was made
+    /// with, so under the fog -- the pink pulse after a hit, the frost, the goop skin -- the open hand was drawn on top of whichever hand
+    /// was selected (a run's fists with open fingers through them). A surface some other code has swapped to another material (the cap off
+    /// his head) is left as it was: only the copy's own source is followed.</summary>
     private void SyncAlbedo()
     {
         foreach (FogSlot slot in _fogSlots)
         {
             Material baseMat = slot.Restore ?? slot.Mesh.Mesh?.SurfaceGetMaterial(slot.Surface);
-            if (baseMat is not StandardMaterial3D std || std.AlbedoTexture == slot.Albedo)
+            if (baseMat is not StandardMaterial3D std)
                 continue;
-            slot.Albedo = std.AlbedoTexture;
-            if (slot.Albedo != null)
-                slot.Material.SetShaderParameter("texture_albedo", slot.Albedo);
+            if (std.AlbedoTexture != slot.Albedo)
+            {
+                slot.Albedo = std.AlbedoTexture;
+                if (slot.Albedo != null)
+                    slot.Material.SetShaderParameter("texture_albedo", slot.Albedo);
+            }
+            if (std.GetInstanceId() == slot.SourceId && std.AlbedoColor != slot.Color)
+            {
+                slot.Color = std.AlbedoColor;
+                slot.Material.SetShaderParameter("albedo", slot.Color);
+            }
         }
     }
 

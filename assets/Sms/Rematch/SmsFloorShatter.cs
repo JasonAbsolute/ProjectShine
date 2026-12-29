@@ -258,13 +258,13 @@ public partial class SmsFloorShatter : Node3D
         {
             int n = tris.Count * 3;
             var pv = new Vector3[n]; var pn = new Vector3[n]; var puv = new Vector2[n]; var pc = new Color[n]; var custom = new float[n * 4];
-            bool anyN = false, anyUv = false, anyC = false;
+            bool anyUv = false, anyC = false;
             for (int t = 0; t < tris.Count; t++)
             {
                 var tri = tris[t]; int b = t * 3;
                 pv[b] = tri.A; pv[b + 1] = tri.B; pv[b + 2] = tri.C;
                 Vector3 fn = (tri.B - tri.A).Cross(tri.C - tri.A); fn = fn.LengthSquared() > 1e-12f ? fn.Normalized() : Vector3.Up;
-                if (tri.HasN) { anyN = true; pn[b] = tri.Na; pn[b + 1] = tri.Nb; pn[b + 2] = tri.Nc; } else { pn[b] = pn[b + 1] = pn[b + 2] = fn; }
+                if (tri.HasN) { pn[b] = tri.Na; pn[b + 1] = tri.Nb; pn[b + 2] = tri.Nc; } else { pn[b] = pn[b + 1] = pn[b + 2] = fn; }
                 if (tri.HasUv) { anyUv = true; puv[b] = tri.Ua; puv[b + 1] = tri.Ub; puv[b + 2] = tri.Uc; }
                 if (tri.HasC) { anyC = true; pc[b] = tri.Ca; pc[b + 1] = tri.Cb; pc[b + 2] = tri.Cc; } else { pc[b] = pc[b + 1] = pc[b + 2] = Colors.White; }
                 Vector3 pivot = seeds[tri.Cell];

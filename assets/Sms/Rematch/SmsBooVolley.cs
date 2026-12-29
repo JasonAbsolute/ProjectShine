@@ -11,6 +11,8 @@ using System.Collections.Generic;
 /// his to grab -- its fuse still burning: DudSeconds later it blasts where it floats (0 = never). The Boos are the supply's own scene (SmsBombBoo.Lob);
 /// King Boo's hit clears them with the rest of the field. Signals Spat(count) as the last leaves the mouth, Landed(dud) per landing, Blasted(hitMario) per
 /// blast, Finished when every Boo has come down (the dud floats on; its blast is its own).
+/// 311 (Jaysonn, of the volley: "too easy to dodge" ... "king boo teleports to the middle that spits 6 of them out around him to give an AOE type feel"):
+/// Ring -- the Boos land in a RING about a centre (King Boo, over the arena's middle) instead of about Mario, a turn's share apart, with no dud.
 /// </summary>
 public partial class SmsBooVolley : Node3D
 {
@@ -28,6 +30,14 @@ public partial class SmsBooVolley : Node3D
     /// far from Mario at least it comes down (it must not land on him).</summary>
     [Export] public bool Dud = true;
     [Export] public float DudSeconds = 6f, DudMinFromMario = 2.5f;
+    [ExportGroup("The ring (311)")]
+    /// <summary>311 (Jaysonn: "king boo teleports to the middle that spits 6 of them out around him to give an AOE type feel"): the Boos land in a RING
+    /// instead of about Mario -- RingRadius metres from RingCentre, the first at RingYaw (radians about the centre; 0 = +Z, as King Boo's own yaw is), each
+    /// next one a turn's share on to the LEFT (the way he turns as he spits), every one inside the arena's wall. A ring has no dud. BlastFxScale and
+    /// BlastShakeScale size each Boo's explosion and its camera shake (a ring's blasts reach further than the volley's: the picture has to as well).</summary>
+    [Export] public bool Ring;
+    [Export] public float RingRadius = 12f, RingYaw, BlastFxScale = 1f, BlastShakeScale = 1f;
+    public Vector3 RingCentre;
     [ExportGroup("The sounds")]
     [Export] public string VolleySe = "MSD_SE_BS_TELESA_FIRE", SpitSe = "MSD_SE_EN_TELESA_APPEAR";
     [ExportGroup("")]
@@ -71,7 +81,7 @@ public partial class SmsBooVolley : Node3D
         GlobalPosition = spout();
         State = Phase.Spitting; _t = 0f; _nextAt = 0f; Volleys++;
         if (_sound != null && !string.IsNullOrEmpty(VolleySe)) _sound.Play(VolleySe);
-        if (DebugPrint) GD.Print($"[SMS boo volley] {Name}: the SPIT -- {Count} Bomb Boos {Spacing:F2} s apart out of the mouth at {GlobalPosition}, lobbed {LobHeight} m up to come down within {Scatter} m of Mario (the first within {AimedWithin} m), the blast {BlastRadius} m{(Dud ? $", the last a DUD ({DudSeconds} s fuse, {DudMinFromMario} m+ from him)" : "")}; the wall at {_radius - WallInset:F1} m about {_centre}");
+        if (DebugPrint) GD.Print($"[SMS boo volley] {Name}: the SPIT -- {Count} Bomb Boos {Spacing:F2} s apart out of the mouth at {GlobalPosition}, lobbed {LobHeight} m up to come down {(Ring ? $"in a RING {RingRadius:F1} m about {RingCentre} (the first at {Mathf.RadToDeg(RingYaw):F0} degrees)" : $"within {Scatter} m of Mario (the first within {AimedWithin} m)")}, the blast {BlastRadius} m{(Dud && !Ring ? $", the last a DUD ({DudSeconds} s fuse, {DudMinFromMario} m+ from him)" : "")}; the wall at {_radius - WallInset:F1} m about {_centre}");
     }
 
     /// <summary>One Boo out of the mouth, lobbed to its own spot about Mario.</summary>
@@ -80,9 +90,16 @@ public partial class SmsBooVolley : Node3D
         if (_scene == null) { GD.PushWarning($"[SMS boo volley] {Name}: no Bomb Boo scene -- nothing to spit"); Finish(); return; }
         Vector3 from = SpoutPoint;
         Vector3 m = _mario != null && GodotObject.IsInstanceValid(_mario) ? _mario.GlobalPosition : _centre;
-        int i = SpatCount; bool dud = Dud && i == Count - 1 && Count > 0;
+        int i = SpatCount; bool dud = !Ring && Dud && i == Count - 1 && Count > 0;
         Vector3 target = Vector3.Zero;
-        for (int draw = 0; draw < 12; draw++)
+        if (Ring)                                                                                                                        // 311: its place on the ring
+        {
+            float ang = RingYaw + i * MathF.Tau / Mathf.Max(1, Count);
+            target = new Vector3(RingCentre.X + MathF.Sin(ang) * RingRadius, FloorY, RingCentre.Z + MathF.Cos(ang) * RingRadius);
+            Vector3 cd = new Vector3(target.X - _centre.X, 0f, target.Z - _centre.Z); float cl = cd.Length(), wallR = _radius - WallInset;
+            if (cl > wallR && cl > 1e-3f) target = new Vector3(_centre.X + cd.X / cl * wallR, FloorY, _centre.Z + cd.Z / cl * wallR);   // inside the wall
+        }
+        else for (int draw = 0; draw < 12; draw++)
         {
             float ang = (float)(_rng.NextDouble() * Math.Tau);
             float dist = i == 0 && !dud ? AimedWithin * (float)Math.Sqrt(_rng.NextDouble()) : Mathf.Lerp(dud ? Mathf.Max(AimedWithin, DudMinFromMario) : AimedWithin, Scatter, (float)Math.Sqrt(_rng.NextDouble()));
@@ -96,6 +113,8 @@ public partial class SmsBooVolley : Node3D
         if (_debugBoos) boo.DebugPrint = true;
         (_booParent ?? GetParent()).AddChild(boo);
         boo.GlobalPosition = from;
+        if (BlastFxScale > 0f && BlastFxScale != 1f) boo.ExplosionScale *= BlastFxScale;                                                 // 311: a bigger blast is drawn bigger
+        if (BlastShakeScale >= 0f && BlastShakeScale != 1f) boo.ExplosionShake *= BlastShakeScale;
         boo.Lob(from, target, LobHeight, dud, BlastRadius, BlastHeight, DudSeconds);
         // 222: a Boo outlives its volley (under the supply's parent: the volley is freed once every Boo is down, or with King Boo's hit and the split's
         // field clear) -- its dud floats on, its fuse burning; when it lands or blasts after that, the volley's counts and signals are gone with it

@@ -2135,7 +2135,7 @@ scene and shader loaded and drawn once at boot under a "Loading..." cover, the c
   hit on the Rematch boss no longer freeze (the PC: 1.4 s and 1.9 s before, under 50 ms now). Knobs on the SmsWarmup autoload (Enabled, LoadingText,
   the lists). Skipped in headless runs. The PC (192.168.1.222) is on this branch, built.
 
-### #21 -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST, 290 added 2026-11-30, 290b + 291 added 2026-12-03, 292 added 2026-12-04 (Kiro; pushed by Kiro 2026-12-04 at his word "push to pc") -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-292) -- Petey Piranha, passes one to nine; the plaza lit; the hour, on T; King Boo's two rooms lit; the casino's blue silhouette bug; the slot machine throw; the HD textures; the video's menus; Mario's colours on the HD atlas; FLUDD's tank water (in the posed pot); the casino sweeps' dark bands; the Boos take the FLUDD in the rematch
+### #21 -- DONE 2026-12-04 -- https://github.com/JasonAbsolute/ProjectShine/pull/19 (SQUASH-merged by Jaysonn as bac45fe on main) -- queued 2026-11-29 16:20 PST, 269 added 2026-11-29 17:54 PST, 290 added 2026-11-30, 290b + 291 added 2026-12-03, 292 added 2026-12-04 (Kiro; pushed by Kiro 2026-12-04 at his word "push to pc") -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/19 (SMS 268-292) -- Petey Piranha, passes one to nine; the plaza lit; the hour, on T; King Boo's two rooms lit; the casino's blue silhouette bug; the slot machine throw; the HD textures; the video's menus; Mario's colours on the HD atlas; FLUDD's tank water (in the posed pot); the casino sweeps' dark bands; the Boos take the FLUDD in the rematch
 SMS 268: Jaysonn: "lets start the next boss battle of petey piranha". His room (the game's biancoBoss: the inside of the big windmill -- map, collision,
 sky) and Petey in it, ripped from the disc with MeltyTool on the PC: the fall-in, the wait with his head homing on Mario, the pivot, the bite (Mario
 thrown), the vomit's clips with the mouth weak point read out. A sixth Level Select poster, "Petey Piranha". New: assets/Sms/Enemy/SmsBossPakkun.cs,
@@ -2294,3 +2294,587 @@ tools/anim/fluddtaken_curves.py. Still open: the seagulls (not yet, per Jaysonn)
   the camera group CamSide / CamHeight / CamFov / CamFollow / CamFovMax, the sounds, the return group) and RematchIntro's Snatch tick box and
   SnatchDelay; Mario's clip is ma_fludd_taken in his AnimationPlayer (scrub it in the Animation panel).
   The PC (192.168.1.222) is on feature/petey-268 (last pulled at `685f079`; pull to `8e16abe` + this file's commit): F6 the four scenes above, then the rematch for 285 / 285b / 285c / 285d / 287 and its intro + win for 292, then either casino for 286 and 291, then CharacterSelect.tscn for 288 and the colours for 289, and FLUDD's pot for 290 / 290b.
+
+### #22 -- queued 2026-12-04 17:05 PST, 294 added 2026-12-04 18:20 PST, 295 added 2026-12-04 22:30 PST, 296 added 2026-12-05 01:30 PST, 297 added 2026-12-05 03:50 PST, 298 added 2026-12-05 05:25 PST, 299 added 2026-12-06 02:55 PST, 300 to 306 added 2026-12-06 12:55 PST, 307 and 308 added 2026-12-06 21:45 PST, 309 added 2026-12-06 22:30 PST, 310 added 2026-12-06 23:45 PST, 311 added 2026-12-07 02:55 PST, 312 added 2026-12-07 19:40 PST, 312b (312 taken out again) added 2026-12-07 20:35 PST, 313 added 2026-12-08 00:15 PST, 314 added 2026-12-08 01:30 PST, 315 added 2026-12-08 12:10 PST, 316 added 2026-12-08 14:50 PST, 317 added 2026-12-08 18:25 PST, 318 added 2026-12-08 19:40 PST, 314b added 2026-12-08 20:45 PST, 315b, 319, 317b, 314c and 320 to 327 added 2026-12-09 21:40 PST in one go (these notes had fallen behind; each pass's own date is on its entry below), 327b added 2026-12-09 22:35 PST (Kiro; pushed by Kiro 2026-12-04 at his word "pc is on you can push it to the pc", 296 on 2026-12-05 at "can you push it to the pc?", 297 and 298 the same day as this branch's routine, 299 on 2026-12-06 after he played it on the Mac: "ok amazing attack looks great", 300 to 306 the same day at "do them all and then i can judge theme", 307 and 308 that evening as he played them on the PC, 309 the same evening at "lets see the chomp", 310 that night at "lets try the jolt one", 311 after it at "king boo teleports to the middle that spits 6 of them out around him", 312 that night at "i llike the inhale but i think it shouldnt hurt him but lead into the lasso attack", 312b later that night at "not the biggest fan of the lasso attack. and inhale. lets remove it", 313 right after at "can you make all three?", 314 and 315 after it at "lets make the other ones in one go. just finish them!", 316 at "Go with feed it", 317 with it at "we should also make attacks like this for phase 2 that invloce just the 2. the real and the fake", 318 that evening at "can you go and modify the water tank on fludd? i think its alittle too shiny water", 314b after it at "for the ultimates can we have the slide attack telligrpah only be a few short burst? its kinda easy to dodge and should be more sudden", 315b to 326 over 2026-12-08 and 2026-12-09 as he asked for each (his words are on the entries below), 327 at "Ok so any clean up you think you gotta do", 327b after it at "Delete the old capture frames,, Remove the dash's clip too") -- PUSH + PR https://github.com/JasonAbsolute/ProjectShine/pull/20, opened by Kiro 2026-12-28 at his word "we can basically close the chapter of the king boo fight for now" (SMS 293 + 294 + 295 + 296 + 297 + 298 + 299 + 300 to 306 + 307 + 308 + 309 + 310 + 311 + 312 + 312b, which takes 312 out again, + 313 + 314 + 315 + 316 + 317 + 318 + 314b + 315b + 319 + 317b + 314c + 320 + 321 + 322 + 323 + 324 + 325 + 326 + 327 + 327b, which take 314's dash out again, + 328 + 329 + 330 + 331 + 331b + 332 + 334 + 335 + 336 + 337 + 338 + 339 + 339b + 340 + 340b + 342 + 343 + 344, each with its entry below) -- the Boos HOLD the FLUDD; Mario's arm; the glide; the early music cues; the snatch's beats and sounds, the thrown landing's thud, the pickup chime; Mario ACTS the snatch (the whole body, in his clip); the look-about and the battle stance as whole-body clips, King Boo up out of the floor on one smooth path; his hands reach for FLUDD, the stance's light bounce, the camera glides to the stand-off; his open hands drawn solid; King Boo swings the slot machine round himself and hurls it; his whole body does each of his other seven attacks; the intro plays on one spot whatever the player does in the fall; the thunder walls as a chomp, the walls his jaws, then as a jolt with his tongue out; his Bomb Boo attack redone as a ring of six, spat all round him from over the arena's middle; in the final phase an ULTIMATE all three do together (the big one, fed a Boo by each of them; the painting trap, with gilded frames; the giant); in phase 2 a DUO the two of him do together (the double stomp with its ring of Boos; the wall of Boos; the bolts); a SHOWCASE switch that shows every attack once for a video; the water in FLUDD's tank less shiny; a glowing edge on every special's floor light. The dash (314's star, with 314b and 314c) was built on this branch and taken out again by 327 and 327b
+SMS 293 (branch feature/snatch-293, off main at bac45fe): Jaysonn, after playing 292: "the boos flying away with fludd are not looking ike they are
+carryinging him very good or aligned. same with the outro. and marios left arm looks like hes bending it the wrong way. and we need to transition
+alittle better from that scene to the next. since its a bit hard cut? it just seems eraly silent." The pack now HANGS UNDER the Boos from its top:
+three sit on it (one on the nozzle bell, two on the tank's shoulders), the rest fly escort; it swings to hang straight down as it comes away, leans
+into the flight and sways. The return at the win is hung the same way, the three in a row across the flight. Mario's reaching arm (his RIGHT -- the
+one that pats; the left only swings) rebuilt on joint-own axes: twisted in, the elbow hinged the natural way, the glove on his back surface instead
+of 3 cm inside his shirt. The snatch camera GLIDES onto the look-about camera over 0.9 s instead of cutting. Two earlier music cues (Landing, Snatch)
+on KingBoo's BossMusicCue, the look-about counting the lead so the fight still lands on its beat; the default is still LookAbout. The tear plays the
+hat-stolen sound. Changed: assets/Sms/Rematch/SmsFluddSnatch.cs, SmsRematchIntro.cs, SmsKingBooRematch.cs, tools/anim/bake_anim.gd,
+tools/anim/fluddtaken_curves.py, assets/Mario/Anims/ma_fludd_taken.pose.json + .tres.
+  Commits: `104a030` SMS 293 (code), then this file's commit.
+  To try: PRESS BUILD first (C# changed). F6 assets/Sms/Rematch/RematchArenaLights.tscn (or RematchArena.tscn) and watch the intro: the Boos settle
+  onto the pack's top, it comes away hanging under them and swings straight down, the others fly alongside; Mario reaches round with his right arm
+  (the elbow bends the natural way now) and pats his back; the camera slides from the side view onto the look-about instead of cutting. Win the fight:
+  the three Boos bring the item back hanging under them the same way. Knobs: the FluddSnatch node's group "The carry (293)" (HolderCount, GripUp /
+  GripSide / GripBack, HolderPitch, NozzleTop, HangSettleSeconds, EscortOut / EscortUp / EscortAhead, LeanDeg, SwayDeg, SwayHz), HandoverSeconds (0 =
+  the old cut), TearSe. The silence: pick the KingBoo node and set BossMusicCue to Landing (the song starts under the landing; the fight still hits its
+  beat) or Snatch (under the Boos' entrance); or keep LookAbout and find a song with a ~12.5 s rise (Antasma's is 7.5 s).
+  The PC (192.168.1.222) was on main at `bac45fe`; Kiro moved it onto feature/snatch-293 at `92851c1` (built, 0 errors).
+SMS 294 (same branch; added 2026-12-04, pushed by Kiro at Jaysonn's word): Jaysonn: "when mario is thrown from the wind attack he makes no sound when landing ...
+like when a pianta throws him"; "better sounds of the boos taking fludd away"; "when the boos take fludd he turns to them reaching out for fludd and then hears
+king boo and turns around to him ... so when king boo laughs mario turns back around"; "fludd needs his pick up sound at the end of the fight". As the pack lifts
+off Mario spins round to his right to face the Boos and reaches out after it (the left arm, his face up), King Boo's short laugh comes 1.0 s into the flight and
+he turns on round to King Boo's spot before they fade; the music's cue is untouched. The Boos whoop in and out as a chorus, FLUDD's clasps rattle under the tug,
+the tear has FLUDD's nozzle-off hiss with the hat-stolen sound, King Boo's escape sweep as they lift (the snatch node was never registered with the actor sound
+system: 292 / 293's Boo sounds had not played at all). A thrown Mario thuds at each bounce and the landing with a grunt (the game's FALL_AFTER / MV03) -- the
+wind's fling, a Pianta's throw, the Cataquack's. Touching a nozzle item chimes (the game's get-item chime, baked). Changed: assets/Mario.cs,
+assets/Sms/Rematch/SmsFluddSnatch.cs, assets/Sms/SmsNozzleItem.cs, assets/Sms/Sound/SmsActorSound.cs, SmsMarioSound.cs, SmsMarioSoundTable.cs,
+assets/Sms/Sound/Mario/MSD_SE_MA_SHINING_EFF_CALM2.wav (+ .import), tools/anim/fluddtaken_curves.py, assets/Mario/Anims/ma_fludd_taken.pose.json + .tres.
+  Commits: `40c08b4` SMS 294 (code), then this file's commit.
+  To try: PRESS BUILD first (C# changed). F6 RematchArenaLights.tscn and watch the intro: as the Boos lift the pack Mario spins round after them and reaches out,
+  King Boo laughs, he spins on round to face where the laugh came from, then the look-about as before -- and listen: the Boos' whoops coming in, the clasps
+  rattling as they tug, the tear's hiss, the escape sweep, the laugh, the whoops fading out. In the fight, get flung by the wind: a thud at each bounce and the
+  landing (the same for a Pianta's throw). Win and touch the FLUDD the Boos bring back: the get-item chime. Knobs: the FluddSnatch node's group "Mario (294)"
+  (TurnToBoos, TurnAt, TurnSeconds, TurnBackDelay, TurnBackSeconds -- the clip's reach is timed to the defaults) and "The sounds" (AppearSe / GoneSe /
+  AppearStagger / ChorusPitchSpread, TugSes / TugRattleSeconds, TearSe / PackOffSe, FlySe, LaughSe / LaughAt; "" = none).
+SMS 295 (same branch; added 2026-12-04, pushed by Kiro): Jaysonn: "no marios looks so robotic. its the right idea but we need mario to move more naturally
+please do it to give mario more charecter". Mario's part of the snatch is re-made as a whole-body performance, all in his clip (ma_fludd_taken, 3.75 s):
+yanked back, he runs on the spot against the Boos; the pack tears off and he stumbles forward; he looks back over his shoulder, hops round to face them and
+jumps after the pack twice (one arm stretched up, then both), stretches up on his toes and sags; King Boo laughs: he flinches, jumps and spins on round to
+King Boo's spot, lands in a guard and eases into his idle. Nothing turns him by code any more (TurnToBoos off: that was the turntable). The Boos whip the
+pack up clear of his head, dangle it just over his jumps, then make off with it. His footsteps and his voice (a surprise, two jump calls, a fright) play
+through the clip. The intro is 0.9 s longer (FlyOffSeconds 2.4 -> 3.3, LaughAt 1.0 -> 2.25); the music's cue is untouched. Changed: assets/Mario.cs,
+assets/Sms/Rematch/SmsFluddSnatch.cs, assets/Sms/Sound/SmsMarioSound.cs, tools/anim/bake_anim.gd, tools/anim/fluddtaken_curves.py,
+assets/Mario/Anims/ma_fludd_taken.pose.json + .tres.
+  Commits: `fa973a0` SMS 295 (code), then this file's commit.
+  To try: PRESS BUILD first (C# changed). F6 RematchArenaLights.tscn and watch the intro: the Boos tug and he runs against them; it tears off and he
+  stumbles, looks back, hops round, jumps up after the pack twice while they dangle it over him, sags as they carry it off; King Boo laughs and he jumps
+  out of his skin, spinning round to face him; then the look-about as before -- and listen for his feet and his voice. Knobs on the FluddSnatch node:
+  FlyOffSeconds (how long the Boos take to fly off; shorter and they are gone sooner, the shot still waits for Mario's clip to end), LaughAt (when King Boo
+  laughs, seconds into the flight; the clip's flinch is timed to 2.25), SnatchSeconds / SnatchShare (how fast and how far they whip the pack up at the
+  start), DangleSeconds / DangleShare (until when they dangle it over him and how far along it has drifted by then; DangleSeconds 0 = 293's plain flight),
+  MarioVoices (off = he says nothing, his feet still sound), TurnToBoos (off; on only for a clip that stands square), TakenClip (his clip; "" = he just
+  stands). The performance itself: edit the numbers in tools/anim/fluddtaken_curves.py (the beats' times, the jumps' heights, each arm's keys), run it and
+  re-bake (the two commands are in its header), or key ma_fludd_taken in the Animation panel; if a beat's time moves, FlyOffSeconds / LaughAt and the
+  clip's sounds (SmsMarioSound.PortClips) move with it.
+SMS 296 (same branch; added 2026-12-05, pushed by Kiro): Jaysonn: "that looks so good. im amazed by it. i would like you to give that expession to the look
+around and battle stance animations also. and since you did a good job with that can you make king boo  appearing from the ground look a bit more smooth?".
+The look-about (ma_lookabout, still 2.0 s) is a whole-body performance now: the laugh's jolt, the head whipped to his RIGHT with a step out (the camera
+comes in round that side, so his face turns to it), a second look, the slower search round to his left with the weight rolled across onto another step,
+back to the front, the feet stepping in. The body's heading never turns and the head does not roll. He JUMPS into the battle stance (0.9 s) and the stance
+is a fighter's bounce with a small hop (2.0 s a round); the pose itself is the one from his sprite sheets. His steps and a jump call sound. King Boo now
+comes up OUT OF THE FLOOR on one smooth climb -- before, he showed whole in mid-air, dipped and leapt -- in the intro, at the fight's start and after an
+ambush; the rise is as long as it was and the music's cue is untouched. In the stance Mario's head no longer follows King Boo down through the floor (the
+cap's brim was dropping into his raised fist and hiding his face). Changed: assets/Mario.cs, assets/Sms/Rematch/SmsKingBooRematch.cs,
+assets/Sms/Rematch/SmsRematchIntro.cs, assets/Sms/Sound/SmsMarioSound.cs, tools/anim/lookabout_curves.py, tools/anim/stance_curves.py (new),
+assets/Mario/Anims/ma_lookabout + ma_battle_stance + ma_battle_stance_in (.pose.json + .tres), assets/Mario/Anims/README.md.
+  Commits: `2f91a1e` SMS 296 (code), then this file's commit.
+  To try: PRESS BUILD first (C# changed). F6 RematchArenaLights.tscn and watch the intro after the Boos take the pack: King Boo laughs and Mario jolts,
+  whips round to his right, looks again, searches round to his left, comes back to the front; on the cut he jumps into the stance and keeps bouncing,
+  with a little hop, while King Boo pushes up out of the glowing floor, climbs, floats back down and settles. Leave the stick alone when the fight starts:
+  he keeps bouncing until the first input. Knobs on the RematchIntro node: ClipsOwnFeet (on: these clips move his feet themselves; off pins them flat),
+  StanceVoice (his jump call into the stance), StanceLookFloor (4: how low, in metres over the floor at King Boo's spot, his head follows King Boo; -10 =
+  down through the floor as before). On the KingBoo node: RiseSmooth (off = the old leap), RiseStartDepth (5: how far under the floor his body starts;
+  deeper = he takes longer to show), RiseSettleDip (0.5: the soft dip under his hover height at the end; 0 = none). The performances themselves: edit the
+  numbers in tools/anim/lookabout_curves.py / stance_curves.py, run the file and re-bake (the commands are in each header), or key the clips in the
+  Animation panel; if a step's time moves, its sound in SmsMarioSound.PortClips moves with it. The look-about must stay 2.0 s (the music's cue counts from
+  its first frame); the stance clips can be any length.
+SMS 297 (same branch; added 2026-12-05, pushed by Kiro): Jaysonn: "ok few fine touch ups: when mario is jumping for floor lets have his hands positioned
+alittle better like more liek hes reaching for flood they look kinda flat right now. when mario is in his battle stance lets not make him bob up and down
+so much. and instead of the hard cut to king boo and mario lets have the camera be more dynamic like the rest of the cut scene? what do you think?". His
+HANDS in the snatch: the clip never moved his wrists, so the big gloves lay flat with the fingers out to the side; now each hand trails the arm up, is
+thrown open with the fingers UP at the pack at each reach, closes a little on the miss, and goes limp at the end. The left arm reaches from under his chin
+and the right is the higher one in the second reach, so his face stays in view. The battle STANCE: the bounce is light now -- two slow sinks a round with
+both feet on the floor (the hips move 3.4 units; before 14.5 with a hop) -- and the jump into it lands softer; the hop's step sounds went with the hop.
+The CAMERA no longer cuts to the stand-off: it glides from Mario's face round to the side view over 1.2 s as he jumps into the stance, and is there before
+King Boo leaps out, so his leap is framed as before. King Boo's timing and the music's cue are untouched. Changed: tools/anim/bake_anim.gd (a "hand" turn
+for the wrists), tools/anim/fluddtaken_curves.py, tools/anim/stance_curves.py, assets/Mario/Anims/ma_fludd_taken + ma_battle_stance + ma_battle_stance_in
+(.pose.json + .tres), assets/Sms/Rematch/SmsRematchIntro.cs, assets/Sms/Sound/SmsMarioSound.cs, assets/Mario/Anims/README.md.
+  Commits: `f71ef55` SMS 297 (code), then this file's commit.
+  To try: PRESS BUILD first (C# changed). F6 RematchArenaLights.tscn. Watch his hands as he jumps for the pack (twice), then the camera when King Boo
+  laughs: after the look-about it swings out from his face to the side while he jumps into the stance, and King Boo comes up in the same move. In the
+  stand-off and at the fight's start (leave the stick alone) he holds the stance with a light bounce. Knobs: on the RematchIntro node,
+  StandoffGlideSeconds (1.2: how long the camera takes to glide to the side view; 0 = the hard cut as before; longer than 1.2 and more of King Boo's head
+  leaves the top of the picture at his leap). In tools/anim/stance_curves.py, BOB (1.0: how much the stance moves; 0 = perfectly still, 2 = twice as
+  much). In tools/anim/fluddtaken_curves.py, the HAND_L / HAND_R tables (where each hand's fingers and palm point at each moment) and HAND_MAX (55: the
+  most a wrist may bend, in degrees). After changing a number in a tools/anim file, run the file and re-bake (the commands are in each header).
+SMS 298 (same branch; added 2026-12-05, pushed by Kiro): Jaysonn: "can you fix marios hands? it seems like there is wierd overlap? or masking? idk". His
+OPEN hands (the two gloves that are part of his body model) were drawn the see-through way, which has no notion of what is in front: a glove's far fingers
+showed across the back of the hand and one glove showed through the other. It was always so; 297's open, turned hands in the reaches and the look-about
+made it plain. They are drawn as solid surfaces now, like the rest of him, and they are still hidden when a fist or grip hand takes their place. Found on
+the way: while he flashes pink after a hit (and when frozen or covered in goop) the hidden open hand was drawn on top of his fists -- a run's fists with
+open fingers through them; fixed. One side effect: in the levels where his own model casts his shadow, his open hands cast a shadow now, as his fists
+do. Changed: assets/Mario.cs, assets/Sms/Fx/SmsBodyOverlay.cs, assets/Sms/Fx/BodyOverlay.tscn, assets/Sms/Fx/MarioFog.gdshaderinc,
+assets/Sms/Fx/MarioFogScissor.gdshader (new, with its .uid), assets/Sms/Fx/MarioFogAlpha.gdshader (a comment).
+  Commits: `ac1d9b9` SMS 298 (code), then this file's commit.
+  To try: PRESS BUILD first (C# changed). F6 RematchArenaLights.tscn. Watch his gloves as he jumps for the pack and as he looks around: each is one solid
+  glove, the near one in front of the far one. Then let King Boo hit him and run while he flashes pink: plain fists. Anywhere else his hands are open
+  they should look as they did, only solid. Knobs: none new.
+SMS 299 (same branch; added 2026-12-06, pushed by Kiro): Jaysonn: "can we improve the attack where he throws the slot machine? ... make it seem like king
+boo is throwing it rather than it just being launched ... hurl it around himself and making an animation of king boo swinging it around himself throwing
+it at mario". Before, the machine lifted over his head by itself while he laughed, then launched. Now HE throws it: a new 3 second animation of his whole
+body (`btelesa_slot_swing`). The machine comes round to his right hand, he winds back, heaves it once all the way round himself and lets go when it lines
+up with Mario; his arm whips through, he lunges, then swings back to face Mario. The machine sits on his hand through the swing, so it goes where the
+hand goes, and it leaves with the swing's speed and spin. He leans away from the weight, squashes when he catches it, his arm stretches, and his tail and
+tongue stream behind the turn. Where it lands and how long it flies are unchanged, so the dodge is the same. The wind-up is longer: about 2.1 s from the
+start of the swing to the release (the lift took 0.55 s), and he finishes the follow-through (about 0.9 s) before his next move. His copies still use
+the old throw. Changed: assets/Sms/Rematch/SmsKingBooRematch.cs, assets/Sms/Rematch/SmsSlotThrow.cs, assets/Sms/Rematch/KingBooRematch.tscn (a `Clips`
+AnimationPlayer holding the clip), assets/Sms/Rematch/Anims/ (new: the clip, its pose script, a README), tools/anim/slotswing_curves.py (new: the clip's
+numbers), tools/anim/bake_anim.gd (the baker works on King Boo's rig, with squash / stretch and timeline markers), assets/Mario/Anims/README.md (a note).
+  Commits: `bf0ce9e` SMS 299 (code), then this file's commit.
+  To try: PRESS BUILD first (C# changed). F6 RematchArenaLights.tscn: the slot machine is his first attack. To edit the animation: open
+  assets/Sms/Rematch/KingBooRematch.tscn, select the `Clips` node and pick `btelesa_slot_swing` in the Animation panel; the four flags on its timeline
+  (take, caught, release, release_by) are the beats the game reads, and dragging one re-times it.
+  Knobs (King Boo, "The fight (299): the slot machine SWUNG and hurled"): `SlotSwingOn` (off = the old throw), `SlotSwingSpeed` (the whole swing faster or
+  slower), `SlotSwingGap` / `SlotSwingLift` / `SlotSwingTiltDeg` (how the machine sits on his hand), `SlotSwingSpinCarry` / `SlotSwingSpeedCarry` (how much
+  of the swing's spin and speed it keeps in flight), `SlotSwingSwishSe` / `SlotSwingSwishDb` (the swish and its volume).
+SMS 300 to 306 (same branch; added 2026-12-06, pushed by Kiro): Jaysonn, after 299: "can you look at the other attacks and tell me what you think should
+be improved to better match the attacks?" then "do them all and then i can judge theme". Four of his attacks looped his laugh while the attack happened
+somewhere else, and three froze him on one frame of the spit. Now each of the seven has an animation of his whole body doing it, one commit an attack:
+the thunder walls (300, `btelesa_walls_clap`: he swells wide as the walls stand and claps himself shut as they close); the Sleepy Boo smash (301,
+`btelesa_smash_call`: he rears up calling them and casts each one down as it comes); the tornados (302, `btelesa_wind_whirl`: he coils and spins two
+turns like a top, at full spin as they break the floor); the fireballs (303, `btelesa_fire_pop`: he swells tall, and each ball leaving his crown kicks
+him down); the Bomb Boo volley (304, `btelesa_boo_spit`: he rears back blown up full and spits each one, the thrust landing as the Boo leaves); the Boo
+circle (305, `btelesa_ring_stir`: he stirs the ring up with his whole body, gathers small and bursts open as it appears); the freeze breath (306,
+`btelesa_breath_blow`: he sucks his tongue in, shuts his mouth blown up full, lunges, and blows himself empty, trembling). The attacks themselves are
+untouched: the same tells, effects and lengths, so the dodges are the same. The game plays each animation by the flags on its timeline (the stretch
+between two flags for as long as that beat of the attack lasts), so his body stays on the attack whatever the attack's knobs say. The lick and the
+ambush were body-driven already and are as they were. Changed: assets/Sms/Rematch/SmsKingBooRematch.cs, assets/Sms/Rematch/KingBooRematch.tscn (the
+seven clips in the `Clips` player), assets/Sms/Rematch/Anims/ (new: each clip and its pose script; the README's table of them),
+tools/anim/kbattack_curves.py (new: the seven clips' numbers).
+  Commits: `40dad44` SMS 300, `50e326c` SMS 301, `f5e5758` SMS 302, `292f1c4` SMS 303, `7f7cd69` SMS 304, `3847b22` SMS 305, `ffd74b2` SMS 306 (code;
+  each followed by its log commit), then this file's commit.
+  To try: PRESS BUILD first (C# changed). F6 RematchArenaLights.tscn and fight him: every attack but the lick and the ambush has its new animation. To
+  see one attack over and over, set the other attacks' weights to 0 on King Boo (`LickWeight`, `SmashWeight`, `LightningWeight`, `BreathWeight`,
+  `FireballWeight`, `WindWeight`, `VolleyWeight`, `AmbushWeight`, `CircleWeight`) and turn `SlotThrowOn` off. To edit an animation: open
+  assets/Sms/Rematch/KingBooRematch.tscn, select the `Clips` node and pick the clip in the Animation panel; the flags on its timeline are the beats the
+  game reads, and dragging one moves that beat's pose (assets/Sms/Rematch/Anims/README.md lists each clip's flags).
+  Knobs (King Boo, one in each attack's own group; each is that attack's OFF SWITCH -- empty it and the attack plays as it did before):
+  `LightningOwnClip`, `SmashOwnClip`, `WindOwnClip`, `FireballOwnClip`, `VolleyOwnClip`, `CircleOwnClip`, `BreathOwnClip`.
+SMS 307 and 308 (same branch; added 2026-12-06, pushed by Kiro): Jaysonn, having played the seven: "the thunder clap one and boolousses attack i think
+should be redone. otherwsie the ohters look good! for boolousses attack i dont think we need his arms getting so big. otherwise its fine. then for thunder
+wall we need to work shop it", then: "one other bug is in the intro we need mario to be set in the same spot. i just dove during the fall and everything
+was moved forward. we need that to be a hardset position rather then it playing wehere mario is". 307: in the Sleepy Boo smash King Boo's arms keep their
+own size (they grew to nearly twice their length as he called the Boos down); nothing else in that animation changed. 308: the intro's cutscene (the Boos
+taking the FLUDD, the look-about, King Boo's rise, the cameras) always plays on the same spot -- the floor under the MarioSpawn marker, facing the marker's
+way. The player can still move Mario in the fall, but on the frame the cutscene's camera cuts in he is put back on the spot, standing. A player who touches
+nothing lands there anyway and nothing is changed for them. Before, a dive in the fall carried him to the far side of the arena and the whole cutscene went
+with him: King Boo rose on top of him and the fight began with the camera in King Boo's face. The thunder walls are still to be worked out with him: not
+changed. Changed: assets/Sms/Rematch/Anims/btelesa_smash_call.tres and .pose.json, tools/anim/kbattack_curves.py (307);
+assets/Sms/Rematch/SmsRematchIntro.cs, assets/Mario.cs (308).
+  Commits: `05d2ae8` SMS 307, `6727d29` SMS 308 (code; each followed by its log commit), then this file's commit.
+  To try: PRESS BUILD first (C# changed in 308). F6 RematchArenaLights.tscn: dive (or run about) during the fall, and the cutscene still plays in its
+  place. Fight on to the Sleepy Boo smash for the arms.
+  Knobs (the `RematchIntro` node, "The hard-set spot (308)"): `HardSetSpot` (off = the cutscene plays wherever Mario is, as before), `HardSetSlack` (how
+  far off the spot he may stand and be left alone; 2 cm). To move the spot itself, move the `MarioSpawn` marker in RematchArena.tscn.
+SMS 309 (same branch; added 2026-12-06, pushed by Kiro): Jaysonn, of the three ideas put to him for the thunder walls (a chomp, a whip-crack of his
+tongue, a jolt): "lets see the chomp". The walls are King Boo's jaws now: his tongue is drawn up into his mouth and his jaws gape as the walls stand;
+as they close the jaws come down with them, shaking, and snap shut as the walls meet, all of him thrown forward into the bite; three bites, then his
+tongue lolls back out. His arms keep their own size. It is a new animation, `btelesa_walls_chomp`, beside 300's clap (`btelesa_walls_clap`, kept to
+compare), with the same five flags, so the walls themselves and their timing are not changed. Changed: assets/Sms/Rematch/SmsKingBooRematch.cs (the
+knob's default and description), assets/Sms/Rematch/KingBooRematch.tscn (the clip in the rematch's library), tools/anim/kbattack_curves.py,
+assets/Sms/Rematch/Anims/README.md; new: assets/Sms/Rematch/Anims/btelesa_walls_chomp.tres and .pose.json.
+  Commits: `ca02fa0` SMS 309 (code), then its log commit with this file.
+  To try: PRESS BUILD first (C# changed: the knob's default). F6 RematchArenaLights.tscn and fight on to the thunder walls.
+  Knob (King Boo, "The fight (166): Ghost Lightning"): `LightningOwnClip` -- `btelesa_walls_chomp` (the chomp, the default as of 309; 310 names
+  the jolt instead), `btelesa_walls_clap` (300's clap, to compare), empty (the old laugh, as before 300).
+SMS 310 (same branch; added 2026-12-06, pushed by Kiro): Jaysonn, having played the chomp: "hmmm not having the tounge looks off. lets try the jolt
+one". The thunder walls now play the jolt: King Boo is the lightning rod, and his tongue hangs out all through. He goes stiff for the tell, sinks
+into a crouch as the walls stand and trembles harder and faster as they close; as they meet the strike snaps him tall and thin, arms flung up,
+mouth torn open, the crown thrown off his head, with a hard shake that dies away as he comes down for the next. Three strikes. He grows downward
+in the strike, so his head stays in the picture. His arms keep their own size. It is a new animation, `btelesa_walls_jolt`, beside the chomp and
+the clap (both kept), with the same five flags, so the walls themselves and their timing are not changed. Changed:
+assets/Sms/Rematch/SmsKingBooRematch.cs (the knob's default and description), assets/Sms/Rematch/KingBooRematch.tscn (the clip in the rematch's
+library), tools/anim/kbattack_curves.py, assets/Sms/Rematch/Anims/README.md; new: assets/Sms/Rematch/Anims/btelesa_walls_jolt.tres and .pose.json.
+  Commits: `bc7e25c` SMS 310 (code), then its log commit with this file.
+  To try: PRESS BUILD first (C# changed: the knob's default). F6 RematchArenaLights.tscn and fight on to the thunder walls.
+  Knob (King Boo, "The fight (166): Ghost Lightning"): `LightningOwnClip` -- `btelesa_walls_jolt` (the jolt, now the default),
+  `btelesa_walls_chomp` (309's chomp), `btelesa_walls_clap` (300's clap), empty (the old laugh, as before 300).
+SMS 311 (same branch; added 2026-12-07, pushed by Kiro): Jaysonn, of the Bomb Boo volley: "its too easy to dodge", then his own idea: "king boo
+teleports to the middle that spits 6 of them out around him to give an AOE type feel". His Bomb Boo attack is now a RING. He teleports to the
+middle of the arena, rears back, and turns one whole circle spitting six lit Bomb Boos; they land in a ring around him and blast in the order he
+spat them. The ring lands at Mario's distance from him, its first Boo on Mario, so standing still is always a hit: run in under King Boo or out
+away from him. Harder than the volley on every count: six Boos for three, 1.4 s in the air for 2.25, each blast 5.5 m wide for 3.5 and too high
+to jump (4 m; Mario's full jump tops out near 3.5). The marks on the floor now show the blast's true edge (they were drawn a fifth short of it).
+A fake King Boo never makes the ring, and one standing on the middle is sent off as he comes. No new animation: the spit's own clip, its thrust
+held through the turn. Changed: assets/Sms/Rematch/SmsKingBooRematch.cs, assets/Sms/Rematch/SmsBooVolley.cs, assets/Sms/Rematch/SmsBombBoo.cs
+(the mark's size), assets/Sms/Rematch/Anims/README.md.
+  Commits: `6463d23` SMS 311 (code), then its log commit with this file.
+  To try: PRESS BUILD first (C# changed). F6 RematchArenaLights.tscn and fight on until he vanishes to the middle and rears back.
+  Knobs (King Boo, "The fight (311): the Bomb Boo RING"): `VolleyRing` (off = the old volley, as before 311), `RingCount` 6, `RingSpacing`
+  0.18 s (the time between Boos: the turn's pace), `RingLobHeight` 2 m (lower = down sooner), `RingBlastRadius` 5.5 m, `RingBlastHeight` 4 m
+  (2.5 = a full jump clears it; 1.6 = a hop does, as the old volley's), `RingAtMario` (off = always `RingRadius` 12 m from him),
+  `RingMinRadius` 5 m, `RingMaxRadius` 19.5 m.
+SMS 312 and 312b (same branch; 2026-12-07, pushed by Kiro): NOTHING NEW TO TRY -- built and taken out again the same day. 312 gave him a tenth
+attack, an inhale into a Bomb Boo lasso (he pulled Mario and a Bomb Boo to a spot before him, struck it with his tongue, whirled the Boo round
+himself on it and flung it at Mario). Jaysonn, having seen it: "yeah not the biggest fan of the lasso attack. and inhale. lets remove it". 312b
+reverts 312 whole: his attacks are the nine they were after 311, and the game's code, scene and clips are byte for byte what they were then
+(nothing of 312 is left in the tree; it is in the history at `07bf849` should a part of it ever be wanted).
+  Commits: `07bf849` SMS 312 (code) and its log commit, then `179c52b` SMS 312b (the revert) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed back). He no longer gasps and rears back to inhale; the "INHALE into the LASSO" knob group is gone.
+SMS 313 (same branch; 2026-12-08, pushed by Kiro): the final phase's ULTIMATE -- one big attack all three King Boos do together, rarely, and always
+once before the last hit. Jaysonn: "can you make all three?" (the giant, the big one, the star); 313 is the shared part and the BIG ONE, 314 the star
+and 315 the giant follow.
+  Changed: in the final phase (3 hit points or fewer) each move of his has a one in ten chance of being the ultimate, and if it has not come by the
+  hit that leaves him 1 hit point it starts straight out of that hit's tumble. Once a fight. THE BIG ONE: all three vanish and come in round the arena's
+  middle, a Bomb Boo rises out of the floor between them and they blow it up in three puffs (it grows, its fuse blinks faster), it flashes red, drops
+  and blasts the whole floor but the last 5 m of rim. A red disc on the floor shows the reach from the start. Beat it by running to the rim, or by
+  swinging a Bomb Boo into the REAL one while they blow (it fizzles and he takes the hit); a fake hit just makes it laugh and go on blowing.
+  Also fixed: a crash on quitting the game right after the final blow struck in the ultimate.
+  Commits: `ca4d559` SMS 313 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). King Boo's new knob group "The ULTIMATE (313)": tick `UltimateTest` to start the fight in the final phase with
+  the ultimate as his first move (a Bomb Boo is there to swing). `UltimateChance`, `UltimateForceAtHp`, `UltimateFromHp`, `UltimateOn` rule when it comes;
+  "The ULTIMATE (313): the BIG ONE" holds the gather, the puffs and their sizes, the hang height, the safe rim, the blast and the mark colour.
+SMS 314 (same branch; 2026-12-08, pushed by Kiro): the ultimate's second kind, THE STAR. Jaysonn: "lets make the other ones in one go. just finish
+them!" (the star and the giant).
+  Changed: `UltimateKind` has a third value, Star, and Random now draws from the big one and the star. THE STAR: all three laugh and vanish. Three
+  times a lane lights on the floor through the spot Mario stands on and one of them (the real one first) comes in beyond the rim, sinks to the floor
+  and rams down it, faster each time. Then three lanes light at once through the arena's middle and all three ram a quarter second apart. Step out
+  of the light and he misses; there is no jumping him. In the last run the dark wedges between the lanes are safe from about 7 m out. A swung Bomb
+  Boo held beside the REAL one's lane can stop it (he flies into it), but only if it is on his side of its swing as he passes: 3 runs of 5.
+  Commits: `d266490` SMS 314 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed, a new clip `btelesa_ram`). On King Boo set `UltimateKind` to Star and tick `UltimateTest`. The knobs are in
+  "The ULTIMATE (314): the STAR": `StarRuns`, `StarTells` and `StarSpeeds` (a number a run), `StarSideAngle`, `StarFinalTell`, `StarFinalSpeed`,
+  `StarFinalStagger`, `StarLaneWidth`, `StarHitRadius`, `StarRamHeight`.
+SMS 315 (same branch; 2026-12-08, pushed by Kiro): the ultimate's third kind, THE GIANT. Jaysonn: "lets make the other ones in one go. just finish them!"
+(the star and the giant).
+  Changed: `UltimateKind` has a fourth value, Giant, and Random now draws from all three. THE GIANT: the two fakes fly into the real one and he swells
+  to three times his size, hanging low beside the rock beyond the rim, his face over its edge. Three times a strip lights on the floor through Mario
+  and his tongue slams down along it, lies there a moment and lifts. Then a band of light wipes the floor, the tongue comes down at one side and
+  SWEEPS round the arena at 75 degrees a second: step off the strips, and JUMP the sweep (the tongue stands 1.5 m, Mario jumps 3.4 m). Then he bursts
+  apart into the three again. A Bomb Boo the tongue lands on or sweeps through bursts where it is (no blast), and a new one comes soon after so there
+  is one to swing. New clip `btelesa_giant_tongue`; the tongue's outer part can now be drawn out across the arena on its own (`OuterStretch`).
+  Commits: `1a96bf8` SMS 315 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed, a new clip). On King Boo set `UltimateKind` to Giant and tick `UltimateTest`. The knobs are in
+  "The ULTIMATE (315): the GIANT": `GiantSize`, `GiantSlams`, `GiantTells` (a number a slam), `GiantSweep` (off = no sweep), `GiantSweepDegPerSec`,
+  `GiantSweepHalfAngle`, `GiantLieSeconds`, `GiantBurstSeconds`.
+SMS 316 (same branch; 2026-12-08, pushed by Kiro): THE BIG ONE is fed, not blown up. Jaysonn: "for the bomb one we need to make it much faster and we
+need to use a different effect rather then the blowing attack"; of the forms put to him, "Go with feed it".
+  Changed: the three breath puffs are gone. Each King Boo spits a Bomb Boo into the one in the middle, one after another (the real one first), and it
+  swells a size with each: a puff of black smoke, then x2.8, x4.8, x7. Then it flashes red, drops and blasts the whole floor but the rim, as before.
+  From its start to the blast it takes 3.7 seconds where it took 10. They now come in side by side across the middle from Mario, all facing him.
+  To dodge: run for the rim at once. From 10 m off the middle, setting off 0.9 s in, there was 1.8 s to spare.
+  Commits: `e845b9d` SMS 316 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). On King Boo set `UltimateKind` to BigOne and tick `UltimateTest`. The knobs are in
+  "The ULTIMATE (313, 316): the BIG ONE": `BigOneFeeds`, `BigOneFeedGap` (seconds between spits), `BigOneFeedFlight`, `BigOneHoldSeconds`,
+  `BigOneSafeRim` (smaller = harder), `BigOneSpread` (120 = the old ring about the middle), `BigOneSizes`.
+SMS 317 (same branch; 2026-12-08, pushed by Kiro): THE DUO, phase 2's attack for the two of him. Jaysonn: "we should also make attacks like this for
+phase 2 that invloce just the 2. the real and the fake ... mind you i still want these to be hard to dodge".
+  Changed: in phase 2 (6 to 4 hit points, the real one and his first fake) the two do one of the ultimate's three kinds together, once a fight: rarely
+  (`DuoChance` 0.1 a move), and forced straight out of the hit that leaves him 4 if it has not happened yet -- so it is seen before the hit that ends
+  the phase. The big one for two: side by side they spit four Bomb Boos into it turn and turn about; the blast 3.8 s in, over at 4.6 s. The star for
+  two: the real one rams, then the fake, then both at once on two lanes that CROSS WHERE MARIO STANDS, half a second apart; 10.6 s. The giant for
+  two: the fake flies into him, he swells to x2.5, two slams and the sweep; 10.1 s. The gathering before each and the coming back after it are
+  brisker than the ultimate's (`DuoPace` 0.6). The giant's tongue (the ultimate's too) now bursts a Bomb Boo over its strip at any height as it lands.
+  To dodge: the big one, run for the rim at once (2.1 s to spare from 10 m off the middle). The star, step out of each lane; at the cross a step to
+  the side leaves him in the other lane, so run out to a corner between the two. The giant, step off each strip and jump the sweep.
+  Commits: `5bc1ee9` SMS 317 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). On King Boo set `DuoKind` (BigOne, Star or Giant) and tick `DuoTest`: the fight starts in phase 2 and the
+  duo is his first move. The knobs are in "The DUO (317): phase 2's attack for the two of him": `DuoOn`, `DuoChance`, `DuoForceAtHp`,
+  `DuoBigOneFeeds`, `DuoStarRuns` (single runs before the cross), `DuoStarGap` (seconds between the two at the cross), `DuoGiantSize`,
+  `DuoGiantSlams`, `DuoPace` (1 = as long as the ultimate's).
+SMS 318 (same branch; 2026-12-08, pushed by Kiro): the water in FLUDD's tank is less shiny. Jaysonn: "can you go and modify the water tank on fludd?
+i think its alittle too shiny water. i want it to lookalittle more noramlish".
+  Changed: the water's white highlights -- the web of light and the foam on its surface, the glint on the bubbles, the pale band under the surface
+  and the pale edge of the body -- hang on one dial, `Shine`, now 0.15: plain blue water with a calm lighter top, a faint web and soft bubbles. The
+  colours, the ripples, the slosh and the glass are as they were.
+  Commits: `79f9a84` SMS 318 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed: the new knob). Look at the tank on Mario's back in any level. The knob is `Shine` on `TankWater` in
+  `assets/Sms/Fludd.tscn` (Look group): 1 = the sparkly water it was, 0 = flat water with no web; 0.3 or 0.5 for some of the sparkle back.
+SMS 314b (same branch; 2026-12-08, pushed by Kiro): the STAR's warning is three short flashes. Jaysonn: "for the ultimates can we have the slide
+attack telligrpah only be a few short burst? its kinda easy to dodge and should be more sudden like "oh hes coming at me!" just needs to e slighlty
+harder".
+  Changed: a ram's lane no longer lights and stays lit. It flashes three times at an even beat, each flash brighter, the floor dark between them;
+  he sets off on the beat after the last and the floor stays dark as he rams. The tells are shorter too (0.6 / 0.5 / 0.4 s, were 0.8 / 0.65 /
+  0.5; the star's 0.9 s, was 1.2). Speeds and the hit are as they were. The duo's star flashes the same way.
+  Commits: `30f1f45` SMS 314b (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). On King Boo set `UltimateKind` Star and tick `UltimateTest`. The knobs are in "The ULTIMATE (314): the
+  STAR": `StarTellBursts` (flashes, 3; keep it at 3 or fewer), `StarTellBurstSeconds` (how long each lasts), `StarLaneInRam` (the lane's light
+  while he rams: 0 dark, 1 lit as before, about 0.3 for a faint one), `StarTells` and `StarFinalTell` (how long the warning lasts). The old look
+  is `StarTellBursts` 0 with `StarLaneInRam` 1.
+SMS 315b (same branch; 2026-12-08, pushed by Kiro): the GIANT's tongue comes forward out of his mouth. Jaysonn: "can we make the tounge animation
+look a bit better from it comeing out of his mouth?"
+  Changed: as he rears his tongue up it now leaves his mouth going forward. Before, it stood up across his face and eye. Only the clip
+  `btelesa_giant_tongue` changed (made again from `tools/anim/kbattack_curves.py`); the timing and where the tongue hits are as they were.
+  Commits: `169cbca` SMS 315b (code) and its log commit `8e99d4b`.
+  To try: on King Boo set `UltimateKind` Giant and tick `UltimateTest`.
+SMS 319 (same branch; 2026-12-08, pushed by Kiro): the SHOWCASE, every attack once for a video. Jaysonn: "for the youtube video lets have king boo do
+at least every attack once, so in phase one go thru the normal attacks, phase 2 after every hit do one of the speical attacks and same for phase 3
+so we can see them all".
+  Changed: a switch, `ShowcaseFight`, off by default: with it off the fight is as it was. On, phase 1 runs the slot machine and then each of his
+  attacks once in `ShowcaseOrder`'s order. In phase 2 every hit is followed by one of the duo's attacks, and in the final phase by one of the
+  ultimate's, in `ShowcaseSpecials`' order. An attack that a hit cuts short comes again next.
+  Commits: `96d6c3c` SMS 319 (code) and its log commit `dd6548f`.
+  To try: tick `ShowcaseFight` on King Boo (group "The SHOWCASE (319): every attack once, for a video"). `ShowcaseSpecials` is now
+  "Stomp, Wall, Bolts, BigOne, Painting, Giant".
+SMS 317b (same branch; 2026-12-08, pushed by Kiro): phase 2 no longer does the tongue attack. Jaysonn: "ok lets remove the tounge attack from the
+2nd phase. since adding one boo to king wouldnt make much sense."
+  Changed: the GIANT is the final phase's alone. The knobs `DuoGiantSize` and `DuoGiantSlams` are gone.
+  Commits: `5a854b6` SMS 317b (code); logged with 320 in `48806c2`.
+  To try: nothing to set. Phase 2 never picks the giant.
+SMS 314c (same branch; 2026-12-08, pushed by Kiro): the dash's warning is his slide path shown once, for half a second at most. Jaysonn: "lets make
+the slide attack not flash but just show his slide path for a breif half second at most to make it more reactionarry."
+  Changed: no flashes. His path lit once, steady, for the last half second of the warning, and was dark again as he set off.
+  Commits: `10f997f` SMS 314c (code); logged with 320 in `48806c2`.
+  To try: nothing. The dash was taken out of the fight by 321 and 322, and its code was removed by 327.
+SMS 320 (same branch; 2026-12-09, pushed by Kiro): the BOLTS, phase 2's own attack. Jaysonn: "we need a attack for phase two that only happens in
+phase two instead of the lick attack" and "for the other duo attack we can have one where they charge up lighting bolts and pick 8 rnadom spots on
+the battled field and then strike in those spots. like the lighting attack in luigis mansion 3".
+  Changed: the two come in side by side and charge a ball of lightning between them, then call bolts down in three volleys. Rings light on the
+  floor (the first on the spot Mario stands on, some near him, the rest anywhere) and each is struck a moment after it lit, in the order they
+  lit. A bolt shocks Mario inside its ring. Hitting the real one during the charge calls it off. 323 raised the rings from 8 to 20 a volley.
+  Commits: `7d72a21` SMS 320 (code) and the log commit `48806c2`.
+  To try: on King Boo set `DuoKind` Bolts and tick `DuoTest`. The knobs are in "The DUO (320): the BOLTS -- phase 2's own attack":
+  `BoltsVolleys`, `BoltsCount`, `BoltsTells` (seconds from a ring lighting to its bolt), `BoltsRadius`, `BoltsOnMario`, `BoltsNear`.
+SMS 321 (same branch; 2026-12-09, pushed by Kiro): the WALL OF BOOS, phase 2's attack in the dash's place. Jaysonn: "ok i feel the dash attack is
+not vey good do we have any other ideas?" then "ok i do like wall of boos lets do that for the slide duo attack. since we only need two boos for
+that. and lets do painting trap for the 3rd phase".
+  Changed: the two hold the ends of a wall of small Boos that spans the stone and drive it across the floor at Mario. It stands 6.4 m, so there
+  is no jumping it: each pass has one gap, and Mario runs to it. Three passes, each faster (26, 31, 36 m/s), the gap in a new place each time
+  and always in reach. As a wall forms, the floor it will sweep lights red, all but the lane the gap runs down. 323 made that light brief. The
+  duo no longer does the dash.
+  Commits: `16a6630` SMS 321 (code); logged with 322 in `98976c0`.
+  To try: on King Boo set `DuoKind` Wall and tick `DuoTest`. The knobs are in "The DUO (321): the WALL OF BOOS": `WallPasses`, `WallSpeeds`,
+  `WallGapWidth`, `WallGapReach`, `WallSpareSeconds`, `WallMarkSeconds` (how long the floor stays lit), `WallRows`, `WallBooScale`.
+SMS 322 (same branch; 2026-12-09, pushed by Kiro): the PAINTING TRAP, the final phase's attack in the dash's place. Jaysonn: "and lets do painting
+trap for the 3rd phase".
+  Changed: the three come back in a row beyond the arena's far edge, each with a gold picture frame beside him. In two rounds each in turn throws
+  his frame at Mario, 0.55 s apart. A gold rectangle lights on the floor where the frame will land (10 x 7 m), and the frame drops flat on it
+  about a second later. Mario inside the rectangle as it lands is caught and hurt, at most once a round. The aim leads his run, so he has to
+  turn. The final phase no longer does the dash. 326 rebuilt the frame as a gilded one.
+  Commits: `87b4bd8` SMS 322 (code) and the log commit `98976c0`.
+  To try: on King Boo set `UltimateKind` Painting and tick `UltimateTest`. The knobs are in "The ULTIMATE (322): the PAINTING TRAP":
+  `PaintingRounds`, `PaintingFallSeconds`, `PaintingChainGap`, `PaintingLead`, `PaintingLong`, `PaintingShort`.
+SMS 323 (same branch; 2026-12-09, pushed by Kiro): the wall's lit floor shows only briefly; the bolts come down on 20 rings. Jaysonn: "one thing i
+saw on the demo while you were working is for the wall attack you have the ground in red i think we can have that for a shorter duration since we
+still want it to be hard and should only brefily show. and for the thunder instead of 8 lets do like 20 since 8 doesnt cover much ground".
+  Changed: the wall's lit floor is up as a wall begins to form and gone 0.9 s later. After that the gap in the wall itself is all there is to
+  read. The bolts: 20 rings a volley, was 8. The rings may sit closer and light quicker, so a volley takes about the time it did.
+  Commits: `974ccad` SMS 323 (code) and its log commit `88c7c1b`.
+  To try: as 320 and 321. `WallMarkSeconds` (0 = never lit, 4 or more = lit till the wall is through), `BoltsCount`, `BoltsApart`,
+  `BoltsMarkStagger`.
+SMS 324 (same branch; 2026-12-09, pushed by Kiro): the DOUBLE STOMP, a phase-2 attack in the Big One's place. Jaysonn: "i think we can think of one
+new one for the second phase the bomb one is kinda lame in the 2 boo phase" then "Build the Double Stomp for phase 2".
+  Changed: the two take turns slamming down onto a lit circle on Mario's spot, and the finale has both come down into one big circle. Each slam
+  sends a ring out across the floor to jump (ghost fire here, Boos from 325). The Big One is the final phase's alone now.
+  Commits: `c742ef6` SMS 324 (code) and its log commit `04a69ed`.
+  To try: on King Boo set `DuoKind` Stomp and tick `DuoTest`. The knobs are in "The DUO (324): the DOUBLE STOMP".
+SMS 325 (same branch; 2026-12-09, pushed by Kiro): the Double Stomp's ring is Boos that rush out. Jaysonn: "do you think instead of ring of fire we
+use the boos like the boolouses attack?" then "yeah make the ring boos that go out."
+  Changed: each slam sends a ring of small Boos bursting out from under King Boo, 24 a slam and 32 for the finale. They keep going and pop away
+  at the arena's edge. A Boo hits where it is drawn, and a jump clears it. The ghost-fire ring and its shader are gone.
+  Commits: `81e1e3e` SMS 325 (code) and its log commit `9973167`.
+  To try: as 324. `StompBoos`, `StompFinaleBoos`, `StompRingSpeed` (16), `StompBooScale`, `StompBooFloorGap`, `StompBooLean`, `StompBooHitK`,
+  `StompBoosSe`.
+SMS 326 (same branch; 2026-12-09, pushed by Kiro): a gilded frame for the painting trap, and a glowing edge on every special's floor light.
+Jaysonn: "Also can you make sure all the graphics your making with the attacks look good? Like making sure the painting frame has nice graphics on
+it? Like the oriole graphics giving a little glow maybe?"
+  Changed: the painting trap's frame is a gilded picture frame (a rope edge, eggs and darts, pearls, a rosette and leaves at each corner, a
+  crest on each bar, a moulded outer side), with a glint that crosses it and a soft glow that lies on the floor under a landed frame. It is
+  still 10 x 7 m. The light on the floor for all six specials has a thin hot line on its edge with the glow fading inward, where it had a flat
+  band. Shape, place, timing and hit areas are as they were. The painting's rectangle is drawn as the frame's own outline.
+  Commits: `444bc7a` SMS 326 (code) and its log commit `a70ecd3`.
+  To try: as 322. `PaintingCarving`, `PaintingSheen`, `PaintingFrameGlow`, `PaintingGlowReach` in the painting's group, and `UltimateMarkGlow`
+  (0 = the flat band it was) for every special's floor light.
+SMS 327 (same branch; 2026-12-09, pushed by Kiro): CLEAN-UP before the pull request. Jaysonn: "Ok so any clean up you think you gotta do".
+  Changed: nothing in how the fight plays or looks. Taken out: the dash's code (`SmsUltimateStar.cs`, built in 314 and out of the fight since
+  321 and 322), its group of 24 knobs marked RETIRED, the three boss hooks only it used, and the three retired duo knobs (`DuoBigOneFeeds`,
+  `DuoStarRuns`, `DuoStarGap`). Also two older knobs that nothing read (`BurstColor` on the Bomb Boo, `PlayWithoutGameData` on the intro) and
+  an unused variable. The dash's clip `btelesa_ram` is kept in the library as a spare. These notes were brought up to date (315b to 327).
+  Commits: `ca4eb1e` SMS 327 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). Nothing new to see in the fight. In the inspector King Boo no longer shows the RETIRED group.
+  Still to do before the pull request: `regress306` and the other regressions (the log marks them not run from 320 on).
+SMS 327b (same branch; 2026-12-09, pushed by Kiro): the dash's clip is out too. Jaysonn: "Delete the old capture frames,, Remove the dash's clip
+too".
+  Changed: the clip `btelesa_ram` (the dash's coil and ram), kept as a spare in 327, is removed: its two files, its entry in King Boo's clip
+  library (`KingBooRematch.tscn`), its part of `tools/anim/kbattack_curves.py` and its row in the clips' README. Nothing played it. The
+  capture frames were pictures outside the repository.
+  Commits: `6ca8357` SMS 327b and its log commit with this file.
+  To try: no Build needed for this one (no C# changed). If the editor asks to reload King Boo's scene, reload it. His clip list no longer has
+  `btelesa_ram`.
+SMS 328 (same branch; 2026-12-09, pushed by Kiro): the Bomb Boo supply, one at a time, none during a special, a pause after one. Jaysonn, after
+playing 326 and 327: "lets make it so the bomb boos dont spawn in during the ultimate attacks" / "lets only allow one bomb boo to be spawned in" /
+"the bomb boos should delay alittle bit after the ult for spawning just so king boo and fakes have a chance to get some attacks off."
+  Changed: one Bomb Boo of the supply out at a time (was two). While phase 2's duo or the final phase's ultimate runs, no spot forms and no
+  Boo comes up; a spot forming as one begins is called off; a Boo already out stays. After it is over the supply waits 8 s before the next spot.
+  The Big One no longer asks for a Boo as it begins, so it is stopped only by one already out; with none, run for the rim.
+  Commits: `a9254ca` SMS 328 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). The knobs are on `BombBooSpawner` in `RematchArena.tscn`: `MaxOut`, `HoldInSpecials`,
+  `AfterSpecialDelay`; and `BigOneAskForBoo` on King Boo (on = the one exception, one Boo in the big one).
+
+SMS 329 (same branch; 2026-12-09, pushed by Kiro): the giant's tongue, longer, hangs normally, winds up, then slams; its sounds heard.
+Jaysonn: "the tounge on the tounge attack should be alittle longer..." / "...he should have it normal and wind it upthen it slams down
+for the slam ones" / "also the tounge attack needs sounds"
+  Changed: the lying tongue reaches 5 m past the far rim (was 2.5) and hangs longer. It hangs as in his wait, winds up for the last 0.8 s
+  of each tell, slams at the same moment as before, then is reeled in along the floor and dropped to hang. Its sounds were faded to
+  near silence by distance (he is ~80 m from the camera); they now play at their own level, with a new wind-up swing and landing slap.
+  Commits: `11e3321` SMS 329 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). Knobs on King Boo: `GiantReach`, `GiantTongueLong`, `GiantWindSeconds`, `GiantLiftSeconds`,
+  `GiantSoundWide`, `GiantWindSe`, `GiantSlapSe`, `GiantWindDb`, `GiantSlapDb`.
+
+SMS 330 (same branch; 2026-12-09, pushed by Kiro): the painting trap, Mario stuck in the picture, then shattered. Jaysonn: "also the
+tounge attack needs sounds same with the painting. and also lets make the painting one alittle more fun where if you get hit mario get
+stuck in the painting the boos laugh and throw it at the ground shattering it and then mario takes damage"
+  Changed: a frame landing on Mario holds him in the picture; it stands up facing the camera, they laugh, its King Boo throws it down
+  and it shatters, and only then is he hurt, once. The painting's sounds now play at their own level (distance had faded them out).
+  Commits: `66e0966` SMS 330 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). Knobs on King Boo: `PaintingTrap`, `PaintingTrapSize`, `PaintingTrapRiseSeconds`,
+  `PaintingTrapHoldSeconds`, `PaintingTrapThrowSeconds`, `PaintingShards`, `PaintingShatterSe`, `PaintingShatterDb`, `PaintingSoundWide`.
+
+SMS 331 (same branch; 2026-12-10, pushed by Kiro): the Boo Snake, phase 1's own special. Jaysonn: "ok just to shoot me ideas what about
+an ult for just the solo phase? after the seocnd hit he does an ultimate attack. any ideas?" then "i kinda like the boo snake lets make
+it and see how it feels"
+  Changed: once a fight, straight out of the tumble of his second hit (7 hit points), King Boo goes beyond the far edge and a line of 40
+  Boos pours from his mouth onto the spot Mario stood on, then follows the exact path Mario ran, 1.4 s behind (0.9 by the end), for 12 s.
+  Keep moving and do not cross your own trail, or jump it. Every 2.6 s a fence of 5 Boos drops across his way on a lit strip (this
+  replaced the card's single lobbed Boo: one big lap beat the snake). A hit ends it. He glides round to stay on the far side as the
+  camera turns, and a Boo in the air is a see-through ghost till it lands. The showcase now shows the snake at 7 hit points.
+  Commits: `0ca2cb7` SMS 331 (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). Tick `SoloTest` on King Boo to get the snake as his first move. Knobs on King Boo: `SoloOn`,
+  `SoloAtHp`, `SnakeSeconds`, `SnakeDelay`, `SnakeDelayEnd`, `SnakeBoos`, `SnakeSpacing`, `SnakeEndsOnHit`, `SnakeFences`,
+  `SnakeFenceBoos`, `SnakeFenceEvery`, `SnakeFenceTell`, `SnakeFenceAhead`, `SnakeFenceSit`, `SnakeTrail`, `SnakeFarSide`,
+  `SnakeFarSideRate`, `SnakeAirOpacity`, `SnakeArcHeight`, `SnakeBeyondEdge`, `SnakeHangHeight`, `SnakeSoundWide`.
+
+SMS 331b (same branch; 2026-12-14, pushed by Kiro): the Boo Snake's dotted trail is off. Jaysonn: "for the snake attack lets not have the
+dotted trail line. since i feel like its taking awway from figuring out the attack"
+  Changed: no glowing dots on the floor between Mario and the line's head any more, so the player works out for himself that the line
+  runs where he ran. The circle where the line first lands and the fences' lit strips are unchanged.
+  Commits: `93daff3` SMS 331b (code) and its log commit with this file.
+  To try: PRESS BUILD first (C# changed). Tick `SnakeTrail` on King Boo to get the dots back.
+
+SMS 332 (same branch; 2026-12-14, pushed by Kiro): the menus lead into the lit King Boo fights. Jaysonn: "ok i will test the new level with the
+attack. can you do me a favor and make sure the flow is correct char -> level -> kingboo noraml with imporved lights -> new king boo fight with lights"
+  Changed: the Level Select's King Boo poster now loads the lit casino (KingBooFightLights) and its way out the lit rematch (RematchArenaLights);
+  the Rematch poster on the full list loads the lit rematch. Before, both posters loaded the unlit scenes. Data only, no C#.
+  Commits: `SMS 332` (the two .tres files) and its log commit with this file.
+  To try: no Build needed. Player Select, pick, Level Select, King Boo, beat him, fall through the table: lit rematch.
+
+SMS 334 (same branch; 2026-12-14, pushed by Kiro): the Bomb Boo ultimate in THREE STAGES. Jaysonn: "can we make it a 3 stage attack that does
+all three of these?" then "yes do it, Go, build it at about 18 seconds i think thats good we can chnage thigns when done. go go go"
+  Changed: the big one is the last of three stages, about 18.9 s in all, each lighting its own dodge on the floor.
+  1 THE SPIRAL: the three turn once over the middle, 18 lit Bomb Boos in three arms winding outward, each on its own lit ring.
+  2 THE PACK: they come in at three sides; nine lit Bomb Boos chase Mario, a red disc under each, and go off one after another.
+  3 THE BIG ONE: fed as before, then it hops after Mario twice (each landing on a lit disc) and blasts 14 m about where it stops.
+  One hit a stage at the most (three in all). The King Boos are out of the picture while the pack chases and while the big one hops; the
+  big one on its hops is see-through while it is between the camera and Mario, solid otherwise.
+  Knobs (King Boo, "The ULTIMATE (334)"): BigOneSpiral, BigOnePack, BigOneHops switch the stages (all off = 316's big one); Spiral*, Pack*,
+  Hop*; BigOneOneHitAStage; BigOneKingsLeave; BigOneSeeThrough (1 = always solid).
+  Commits: `SMS 334` (SmsUltimateBigOne.cs, SmsKingBooRematch.cs, SmsBombBoo.cs, the two Bomb Boo shaders) and its log commit with this file.
+  To try: PRESS BUILD. On King Boo tick UltimateTest and set UltimateKind to BigOne: the fight opens in the final phase with it first.
+
+SMS 335 (same branch; 2026-12-14, pushed by Kiro): the Giant is harder. Jaysonn: "make the giant tounge attack harder"
+  Changed: FOUR slams (three), their tells 0.8, 0.7, 0.6, 0.5 s (0.9, 0.8, 0.7). The sweep COMES BACK: at the far edge the tongue rests off the
+  stone while a band of light wipes back, then it sweeps back at 90 degrees a second (it goes over at 75): a second jump. The whole of it is
+  19.6 s (about 15.6). The wind-up is never played quicker than 0.6 s: on the fourth slam the tongue starts up 0.1 s before its strip lights.
+  Knobs (King Boo, "The ULTIMATE (315): the GIANT"): GiantSlams, GiantTells; GiantSweepBack (off = once over, as before),
+  GiantSweepBackDegPerSec, GiantSweepBackTell.
+  Commits: `SMS 335` (SmsUltimateGiant.cs, SmsKingBooRematch.cs) and its log commit with this file.
+  To try: PRESS BUILD. On King Boo tick UltimateTest and set UltimateKind to Giant.
+
+SMS 336 (same branch; 2026-12-14, pushed by Kiro): the Bolts fire more, and a little quicker. Jaysonn: "for the lightnintg we can make it
+fire more and alittle bit more qucikly"
+  Changed (knobs only): FOUR volleys (three) of 24 bolts (20); their tells 1.0, 0.85, 0.75, 0.65 s (1.1, 0.95, 0.85); the pause between two
+  volleys 0.6 s (0.8); three rings about Mario's own (two). The whole of it is 11.5 s (9.6).
+  Measured: a Mario who stands and waits a quarter second each volley clears the fourth by 0.02 s; one already running clears it easily.
+  Knobs (King Boo, "The DUO (320): the BOLTS"): BoltsVolleys, BoltsCount, BoltsTells, BoltsGapSeconds, BoltsNear.
+  Commits: `SMS 336` (SmsKingBooRematch.cs) and its log commit with this file.
+  To try: PRESS BUILD. On King Boo tick DuoTest and set DuoKind to Bolts.
+
+SMS 337 (same branch; 2026-12-15, pushed by Kiro): the Wall of Boos' gap is a tad smaller. Jaysonn: "lets make the wall attack a bit harder to
+dodge while were at it. smaller window to get thru just a tad smaller"
+  Changed (one knob): WallGapWidth 5.2 m (6). Mario is safe within 2.2 m of the gap's middle (2.6 before). How far off the gap is, the time he
+  has to reach it and the passes' speeds are as they were.
+  Knob (King Boo, "The DUO (321): the WALL OF BOOS"): WallGapWidth.
+  Commits: `SMS 337` (SmsKingBooRematch.cs) and its log commit with this file.
+  To try: PRESS BUILD. On King Boo tick DuoTest and set DuoKind to Wall.
+
+SMS 338 (same branch; 2026-12-15, pushed by Kiro): the ending. Jaysonn: "alright what is your opionon on the ending?" then "yes do all of that"
+  Changed: (1) the LAST HIT has weight: the picture holds a moment (the game's clock x0.05 for 0.28 s, back by 0.7 s), a white flash, a kick, a thud.
+  (2) The two fakes no longer laugh as he dies: they panic (the casino boss's pepper clip, a yelp), tremble, swell and POP one after the other.
+  (3) His CROWN is left behind: it is cut from his model, tossed up at his burst, falls on the stone ringing (the game's own bell, pitched down),
+  bounces twice, rocks and stands; the Shine comes OUT OF IT. It stays on the stone, solid. The ending is 9.9 s to the Shine (6.3).
+  Knobs (King Boo, "The end (338)"): FinalBlow*, CopiesPanic / CopyPanic* / CopyPop*, CrownLeft / Crown*; all off = the old ending.
+  Commits: `SMS 338` (SmsCrownDrop.cs, SmsKingBooRematch.cs, SmsActorSound.cs, CROWN_RING.wav + .import) and its log commit with this file.
+  To try: PRESS BUILD. Beat him (or tick UltimateTest and hit him three times): the first time the editor opens CROWN_RING.wav it imports it.
+
+SMS 339 (same branch; 2026-12-16, pushed by Kiro): the ending again. Jaysonn: "the impact frame feels more like lag"; "yeah lets try all of that"
+  Why: 338 slowed the whole game's clock, and its flash, kick and blast froze with it. Its white flash also never showed (it drew 1 m across).
+  Changed: (1) a FREEZE-FRAME on the last hit: the game stops 0.45 s and the picture cuts to a close shot of his face -- the world behind him
+  dimmed, a white burst and a ring, he shuddering -- then cuts back, and the hit's flash and kick land. With FinalBlowCloseUp off there is no
+  freeze: he alone sticks 0.2 s. (2) The boss music stops dead on the last hit. (3) His tumble is cut to his down 1.2 s in, the fakes pop
+  inside it, the down's spiral is x1.35. (4) He SWELLS to x1.5 before he bursts, and the burst is bigger; the crown falls from 11 m (under 5).
+  The Shine comes 8.8 s after the last hit (about 10.4); he bursts 4.4 s after it (6.8).
+  Knobs (King Boo, "The end, second go (339)"): FinalBlowCloseUp / FinalBlowHold / FinalBlowCam* / FinalBlowDim / FinalBlowBurst* /
+  FinalBlowRing* / FinalBlowShudder / FinalBlowStick, MusicCutOnLastHit, LastHurtSeconds, LastPopFirst / LastPopGap, LastDownSpeed,
+  LastSwell / LastSwell* / LastBurst*. Gone: FinalBlowFreeze, FinalBlowSlowSeconds, FinalBlowTimeScale.
+  Commits: `SMS 339` (SmsKingBooRematch.cs) and its log commit with this file.
+  To try: PRESS BUILD. Beat him (or tick UltimateTest and hit him three times).
+
+SMS 339b (same branch; 2026-12-16, pushed by Kiro): the fakes stay longer. Jaysonn: "i feel like the other boos disappear too fast"
+  Why: 339 popped them inside his tumble, 0.75 and 1.35 s after the last hit: straight after the freeze-frame, while the eye is on him.
+  Changed: they stay in their panic through his tumble and pop in his spiral, 2.0 and 2.95 s after the hit: a pop, a pop, then his own
+  burst (3.94 s), about a second apart. The ending is no longer for it (the Shine still comes 8.8 s after the hit).
+  Knobs (King Boo, "The end, second go (339)"): LastPopFirst 1.75 (was 0.5), LastPopGap 0.95 (was 0.6). The pop itself: CopyPopSwell.
+  Commits: `SMS 339b` (SmsKingBooRematch.cs) and its log commit with this file.
+  To try: PRESS BUILD. Beat him (or tick UltimateTest and hit him three times).
+
+SMS 340 (same branch; 2026-12-16, pushed by Kiro): the Painting Trap -- a third round, a very big last frame, the real one grows it.
+  Jaysonn: "the frame attack needs one more cycle to it and having the last frame being very big" and "when the 3rd cycle starts the
+  real king boo is in the background making it bigger slowly untill he thorws it."
+  Changed: (1) Three rounds (2): the third lands 0.9 s after its rectangle lights. (2) The last frame of all is the real one's and is
+  25 x 17.5 m: it waits until the round's others are down, its rectangle lights round Mario, and it lands 1.5 s later. It flies up out
+  of the top of the picture and drops in (hung lower it hid Mario). (3) From the moment round 2 is down the real one, in the middle of
+  the row, grows the frame beside him to twice its size until he throws it. Dodged, the attack runs 13.8 s (9.0).
+  Knobs (King Boo, "The ULTIMATE (322): the PAINTING TRAP"): PaintingRounds 3, PaintingFallSeconds {1.1, 1.0, 0.9}, PaintingBigSize 2.5
+  (1 = no big frame), PaintingBigFallSeconds 1.5, PaintingBigPause 0.4, PaintingBigLead 0.3, PaintingBigHeldSize 1.4,
+  PaintingBigDropHeight 16.
+  Commits: `SMS 340` (SmsUltimatePainting.cs, SmsKingBooRematch.cs) and its log commit with this file.
+  To try: PRESS BUILD. On King Boo tick UltimateTest and set UltimateKind to Painting.
+
+SMS 340b (same branch; 2026-12-16, pushed by Kiro): the big frame never comes down through the camera.
+  Why: if Mario ran out of the big rectangle's far side the camera followed him in and the frame fell through the lens (a tenth of a second
+  of all gold, then all canvas). Changed: it hangs aside of the camera, dives past it and slides back in over its rectangle; it lands where
+  it always did. The three that form again for the build now come in out of nothing instead of popping in whole. No new knobs.
+  Commits: `SMS 340b` (SmsUltimatePainting.cs, SmsKingBooRematch.cs comment) and its log commit with this file.
+  To try: PRESS BUILD. On King Boo tick UltimateTest and set UltimateKind to Painting; run away from the camera inside the big rectangle.
+
+SMS 342 (same branch; 2026-12-16, pushed by Kiro): a lava ball landing plays FireStart.
+  Jaysonn: "lets replace the fire ball landing sound with FireStart.wav thats in the ref folder under fireSounds".
+  Changed: a lava ball coming down on the floor plays FireStart (the pop's sound; the same file as Ref/fireSounds/FireStart.wav) where it
+  played the game's BOUND. Its first landing is at the pop's level, its second small hop 6 dB under; the three balls of a pop land together
+  and play one: five in a volley. The bounce off the arena's wall still plays the old sound.
+  Knob (King Boo, with his Fireball knobs): FireballLandSeDb 0 (0 = as loud as the pop; under 0 = quieter).
+  (341, four additions to the tongue attack, was withdrawn before it was committed.)
+  Commits: `SMS 342` (SmsFireballs.cs, SmsKingBooRematch.cs) and its log commit with this file.
+  To try: PRESS BUILD. Any fight: his fireballs.
+
+SMS 343 (same branch; 2026-12-17, pushed by Kiro): King Boo's Level Select poster has a new level picture.
+  Jaysonn: "lets redo the art on the wanted poster. i like the drawing bit we made but we need the level image preveiw to look vetter";
+  of the three shown: "lets use pop=out that ones look clean however lets move it up a bit so it more centered on the poster".
+  Changed: the picture on King Boo's poster is the lit casino -- him out over his slot machine on the gold dais, the starry sky -- as a
+  pop-out sticker (a card with the Player Select heads' outline and shadow, his head and crown over its top edge). It sits 7 poster pixels
+  higher than the scene puts a picture (12 px on his window), even between the name and the panel's bottom edge.
+  The Boo stamp and the name are untouched; the other posters and the Player Select do not move.
+  Knob (assets/levels/KingBooEntry.tres, in the inspector): Art Offset (0, -7) -- x right, y down, poster pixels; (0, 0) = the scene's place.
+  Commits: `SMS 343` (art_king_boo.png, CharacterEntry.cs, LevelEntry.cs, CharacterPoster.cs, KingBooEntry.tres) and its log commit with this file.
+  To try: PRESS BUILD. Start the game and pick a player: the Level Select shows King Boo's poster.
+
+SMS 344 (same branch; 2026-12-18, pushed by Kiro): the rematch loads the character you picked.
+  Jaysonn: "when i select luigi it plays the first fight noraml but then when i load the rematch it loads with mario instead of luigi".
+  Changed: the rematch arena had a Mario of its own in its scene, so it was Mario whatever the Player Select's pick. The arena now
+  exchanges that node for the picked character as it loads (Luigi, Piantissimo; with Mario picked nothing changes). The intro, the Boos
+  taking the FLUDD, the fight and the ending all run with the pick.
+  Knob (the arena's root node, RematchArena.tscn): Player Is The Pick, on. Off = the arena's own Mario, as before.
+  Commits: `SMS 344` (Level.cs, RematchArena.tscn) and its log commit with this file.
+  To try: PRESS BUILD. Pick Luigi on the Player Select and play through the casino into the rematch.
+
+SMS 293 to 344 (same branch; 2026-12-28, pushed by Kiro): the PULL REQUEST, and the regression before it. NOTHING NEW TO TRY.
+  Jaysonn, with the fight's video out: "we can basically close the chapter of the king boo fight for now".
+  PR: https://github.com/JasonAbsolute/ProjectShine/pull/20 -> main (117 commits, 105 files; GitHub reads it mergeable, clean).
+  Squash-merge it as the others were. Its body is PROJECT_LOG's 293 to 344 by theme, and the regression's result.
+  The regression on the tip (`2f13846`), four lanes on the Mac, 67 runs: 66 clean (930 checks, no fail, no script error).
+  - The freeze breath, as Mario and as Luigi, failed "no pop in it" with the four lanes side by side (the tongue tip's pull read 3748 and
+    3351 m/s2, limit 1500, on the frame the cold is built) and passes run alone, 5 of 5 each (1108 and 1142). A reading of the load's.
+  - The Bomb Boo supply through the duo's stomp is cut short in five runs of six: its Mario only stands, 16 m from the middle, and a
+    tornado of the wind after the stomp throws him off the arena into the pit; the stage reloads under the reading. Rules 1 and 5 hold
+    before that; the run in which he lands inside is 6 of 6. Not this branch's: the wind and the thrown Mario's bounces are main's
+    (294 only gave the bounces their sound), and he is thrown off with 344's knob on and with it off.
+  A thing to know about the GAME, as it is on main: hit by a tornado some 16 m or more from the middle, Mario can be thrown over the
+  rim and lose a life. Nothing was changed for it.
+  After the merge: `git checkout main && git pull` on the PC and the Mac, press Build, mark this entry DONE with the squash's sha.
+  Still open from #17: close PR #16 (do not resolve it).

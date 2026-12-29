@@ -37,7 +37,7 @@ using System.Collections.Generic;
 /// </summary>
 public partial class SmsBombBoo : Node3D
 {
-    public enum Phase { Rising, Drifting, Carried, Gone, Lobbed }   // 200: Lobbed -- spat by King Boo, in the air
+    public enum Phase { Rising, Drifting, Carried, Gone, Lobbed, Big }   // 200: Lobbed -- spat by King Boo, in the air; 313: Big -- the ultimate's big one (it places and sizes it; the drop and the fizzle are its own)
     /// <summary>The tongue glb's length along its +Z (its root at the origin), metres at scale 1 (76.6 cm in the .dae).</summary>
     public const float TongueModelLength = 0.766f;
     private const float U = SmsUnits.UnitsPerMetre;
@@ -231,9 +231,6 @@ public partial class SmsBombBoo : Node3D
     [Export] public string AppearSe = "MSD_SE_EN_TELESA_APPEAR", GrabSe = "MSD_SE_EN_TELESA_FIX", BurstSe = "MSD_SE_EN_TELESA_CRUSH", GoneSe = "MSD_SE_EN_TELESA_DISAPPEAR";
     [ExportGroup("")]
     [Export] public PackedScene BurstFxScene;
-    /// <summary>The burst puff's colour: 179 a dark smoke grey (Jaysonn: "keep it black not purple"; 158-178's was violet, (0.55, 0.2, 0.85)). 202: the glow's tint only
-    /// (PuffFlashColor); the smoke is the Boo's own black (The puff group).</summary>
-    [Export] public Color BurstColor = new Color(0.25f, 0.25f, 0.28f);
     [ExportGroup("The puff (202: black smoke)")]
     /// <summary>202 (Jaysonn: "the bomb boos puffs are white when going away from getting hit, like when mario gets hit while swinging him around"): a burst or a vanish
     /// puffs BLACK -- the Boo's own smoke (PuffSmokePuffs puffs, PuffSmokeScale x the rise's size, blown out every way; both x the burst's scale) under a brief
@@ -305,6 +302,8 @@ public partial class SmsBombBoo : Node3D
     public float BlastRadius => _lobBlastR;
     public float DudFuseLeft => _dudFuse;
     public float LobMarkRadius { get; private set; }
+    /// <summary>311: how far out in the mark's picture (hamonring3_flat) its ring is brightest, as a share of the way from the middle to the picture's edge.</summary>
+    public const float LobMarkRingAt = 0.8f;
     public Vector3 LobVelocity => _lobVel;
     public static int FloorBlasts, FloorBlastHits, Lobs, Duds;
     private Vector3 _lobVel; private float _lobT, _lobTumble, _lobBlastR, _lobBlastH, _dudFuse; private bool _lobDud; private MeshInstance3D _lobMark; private StandardMaterial3D _lobMarkMat; private GpuParticles3D _lobTrail;
@@ -771,10 +770,49 @@ public partial class SmsBombBoo : Node3D
         if (_grace > 0f) _grace -= dt;
         SunshineTick();                                                                                  // 206: the clip chain, the two tongues
         var mario = MarioNow();
-        _drool?.Tick(dt, MouthPoint, GlobalTransform.Basis.Orthonormalized(), FacesPlusZ, _floorY);   // 179: the drops out there fall on, shocked or not, to the floor
-        _sweat?.Tick(dt, MouthPoint, GlobalTransform.Basis.Orthonormalized(), FacesPlusZ, _floorY);   // 180: the sweat beads too
+        if (State != Phase.Big)                                                                          // (313: the big one drools and sweats nothing -- its mouth is not where a Boo's is)
+        {
+            _drool?.Tick(dt, MouthPoint, GlobalTransform.Basis.Orthonormalized(), FacesPlusZ, _floorY);   // 179: the drops out there fall on, shocked or not, to the floor
+            _sweat?.Tick(dt, MouthPoint, GlobalTransform.Basis.Orthonormalized(), FacesPlusZ, _floorY);   // 180: the sweat beads too
+        }
         switch (State)
         {
+            case Phase.Big:                                                                                        // 313: the ultimate's big one -- placed and sized by it (BigPlace); the fizzle and the drop run here
+            {
+                if (_bigFizzleT >= 0f)                                                                             // the air let out of it: it wobbles, sags and shrinks away
+                {
+                    _bigFizzleT += dt;
+                    float k = Mathf.Clamp(_bigFizzleT / Mathf.Max(0.05f, _bigFizzleLen), 0f, 1f);
+                    SetScaleK(Mathf.Max(0.02f, _bigK * (1f - Mathf.SmoothStep(0f, 1f, k))), 1f); SetFlash(0f);
+                    GlobalTransform = new Transform3D(FaceBasis(_yaw + MathF.Sin(_bigFizzleT * 31f) * 0.35f * (1f - k), 20f * k), _bigAt + Vector3.Down * (2.5f * k * k));
+                    if (k >= 1f) { State = Phase.Gone; if (DebugPrint) GD.Print($"[SMS bomb boo] {Name}: the big one has fizzled away"); Gone(); }
+                    break;
+                }
+                if (_bigDrop)                                                                                      // let go: it falls, solid red, and blasts as its underside meets the floor
+                {
+                    _bigVy -= SmsFireballs.G * dt;
+                    Vector3 p = GlobalPosition + Vector3.Up * (_bigVy * dt);
+                    float rest = _floorY + BodyReach * _bigK * 0.6f;
+                    SetFlash(FuseFlashMax);
+                    if (p.Y <= rest && _bigVy < 0f)
+                    {
+                        p.Y = rest; GlobalPosition = p; HasLanded = true; LandedAt = p;
+                        if (DebugPrint) GD.Print($"[SMS bomb boo] {Name}: the big one comes down at {p} -- the BLAST ({_lobBlastR:F1} m)");
+                        EmitSignal(SignalName.Landed, false);
+                        Detonate(); return;
+                    }
+                    GlobalTransform = new Transform3D(FaceBasis(_yaw, 0f), p);
+                    break;
+                }
+                if (!_bigFlies && mario != null) { Vector3 d = mario.GlobalPosition - _bigAt; d.Y = 0f; if (d.LengthSquared() > 1e-4f) _yaw = Mathf.LerpAngle(_yaw, MathF.Atan2(d.X, d.Z), Mathf.Clamp(4f * dt, 0f, 1f)); }   // it stares at Mario (316: one the big one is fed faces the way it flies)
+                Vector3 at = _bigAt;
+                if (_bigShake > 0f) at += new Vector3(MathF.Sin(Age * 97f), MathF.Sin(Age * 131f) * 0.6f, MathF.Sin(Age * 113f)) * _bigShake;
+                GlobalTransform = new Transform3D(FaceBasis(_yaw, _bigFlies ? _bigTumble % 360f : 0f), at);
+                SetScaleK(_bigK, 1f);
+                TongueSway(dt, 0f); TongueRest(_bigK);
+                SetFlash(_bigFuse > 0.001f ? FuseBlink(dt, _bigFuse) : 0f);
+                break;
+            }
             case Phase.Rising:
             {
                 float k = RiseSeconds > 0f ? Mathf.Clamp(_t / RiseSeconds, 0f, 1f) : 1f;
@@ -1047,7 +1085,9 @@ public partial class SmsBombBoo : Node3D
         LobMarkRadius = dud ? BodyReach * 1.3f : _lobBlastR;
         var tex = SmsFireballs.Tex("hamonring3_flat");
         _lobMarkMat = new StandardMaterial3D { Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BlendMode = BaseMaterial3D.BlendModeEnum.Add, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled, DisableReceiveShadows = true, AlbedoTexture = tex, AlbedoColor = LobMarkColor };
-        _lobMark = new MeshInstance3D { Name = "LobMark", TopLevel = true, Mesh = new QuadMesh { Size = Vector2.One * (LobMarkRadius * 2f) }, MaterialOverride = _lobMarkMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        // 311: the ring in the mark's picture is brightest LobMarkRingAt of the way out to the picture's edge, so the quad is that much wider than the mark:
+        // the bright line lies ON the blast's edge (it lay 0.8 of the way out to it before -- the blast reached a fifth past its own mark)
+        _lobMark = new MeshInstance3D { Name = "LobMark", TopLevel = true, Mesh = new QuadMesh { Size = Vector2.One * (LobMarkRadius * 2f / LobMarkRingAt) }, MaterialOverride = _lobMarkMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_lobMark); _lobMark.GlobalPosition = new Vector3(target.X, target.Y + 0.08f, target.Z); _lobMark.Rotation = new Vector3(-MathF.PI / 2f, 0f, 0f);
         if (LobTrail)
         {
@@ -1057,6 +1097,9 @@ public partial class SmsBombBoo : Node3D
         Lobs++; if (dud) Duds++;
         if (DebugPrint) GD.Print($"[SMS bomb boo] {Name}: SPAT from {from} toward {target} ({Flat2(from, target):F1} m), the apex {apexY - from.Y:F1} m up, {LobFlightSeconds:F2} s in the air{(dud ? $", a DUD (fuse {_dudFuse:F1} s)" : $", the blast {_lobBlastR:F1} m")}");
     }
+    /// <summary>334: its blast on the floor hurts no one -- the puff, the explosion and the ring all the same (the Bomb Boo ultimate: a stage of it
+    /// that has hurt Mario once leaves what is still in the air to come down for show).</summary>
+    public bool Harmless { get; set; }
     /// <summary>200: the blast on the floor -- the puff and the Bob-omb explosion where it is, a ring of light out to the blast radius, Mario within that radius whose
     /// feet are under the blast height hit (the common enemy damage); then gone. A dud's fuse ends here too.</summary>
     public void Detonate()
@@ -1070,7 +1113,7 @@ public partial class SmsBombBoo : Node3D
         Blast();
         if (GetParent() != null) SmsSmashFx.Ring(GetParent(), new Vector3(at.X, fy, at.Z), 0.4f, _lobBlastR, 0.35f, LobBlastColor);
         var mario = MarioNow();
-        if (mario != null && IsInstanceValid(mario))
+        if (!Harmless && mario != null && IsInstanceValid(mario))
         {
             Vector3 feet = mario.GlobalPosition; float mr = SmsParams.Mario.DamageRadius / U;
             if (feet.Y - fy < _lobBlastH && Flat2(feet, at) <= _lobBlastR + mr && mario.stateOfMario != Mario.MarioState.hurt && mario.stateOfMario != Mario.MarioState.dead)
@@ -1083,6 +1126,94 @@ public partial class SmsBombBoo : Node3D
         if (DebugPrint) GD.Print($"[SMS bomb boo] {Name}: BLASTS on the floor at {at} ({_lobBlastR:F1} m) -- {(BlastHitMario ? "Mario HIT" : "Mario clear")}");
         EmitSignal(SignalName.Blasted, BlastHitMario);
         EmitSignal(SignalName.Burst, false);
+        Gone();
+    }
+    // ---- 313: THE BIG ONE -- the ultimate's Bomb Boo (SmsUltimateBigOne): blown up by the three King Boos, then dropped on the arena's middle -------------
+    private float _bigK = 1f, _bigFuse, _bigShake, _bigVy, _bigFizzleT = -1f, _bigFizzleLen = 0.7f; private bool _bigDrop; private Vector3 _bigAt;
+    /// <summary>313, for the drives: it is the ultimate's big one; its size now (x a Boo's own); it has been let go; the air is going out of it.</summary>
+    public bool IsBig => State == Phase.Big;
+    public float BigSize => _bigK;
+    public bool BigDropping => State == Phase.Big && _bigDrop;
+    public bool BigFizzling => _bigFizzleT >= 0f;
+    /// <summary>334: how much of it is DRAWN -- 1 all of it; under 1 a screen-door of that share of its pixels (the shader's `see`), so what is
+    /// behind it is seen THROUGH it. The ultimate's big one, thirteen metres across, hops after Mario and comes down between the fight's camera
+    /// and him: the ultimate thins it while it is in the way (SmsUltimateBigOne.SeeTick). Its opacity would not do -- the body writes depth, and
+    /// the floor's marks behind it, drawn after it, would be cut out of the picture.</summary>
+    public float BigSee
+    {
+        get => _bigSee;
+        set
+        {
+            float v = Mathf.Clamp(value, 0.02f, 1f);
+            if (Mathf.Abs(v - _bigSee) < 0.002f) return;
+            _bigSee = v;
+            foreach (var m in _mats) m.SetShaderParameter("see", v);
+            foreach (var m in _faceMats) m.SetShaderParameter("see", v);
+        }
+    }
+    private float _bigSee = 1f;
+    /// <summary>313: the ultimate takes it (as it is made): from here it does nothing of its own -- no rise, no drift, no grab, no touch -- and is not one of the
+    /// supply's (not counted among them, not cleared with them). The ultimate places and sizes it each frame (BigPlace). False = it is not free.</summary>
+    public bool BigBegin(Vector3 at)
+    {
+        if (State != Phase.Rising && State != Phase.Drifting) return false;
+        All.Remove(this);
+        SetShock(false); SetFlash(0f);
+        State = Phase.Big; _t = 0f; _bigK = 1f; _bigFuse = 0f; _bigShake = 0f; _bigDrop = false; _bigFizzleT = -1f; _bigAt = at;
+        GlobalTransform = new Transform3D(FaceBasis(_yaw, 0f), at); SetScaleK(1f, 1f);
+        if (DebugPrint) GD.Print($"[SMS bomb boo] {Name}: the ultimate's BIG ONE");
+        return true;
+    }
+    /// <summary>313: where the ultimate has it: its middle, its size (x a Boo's own), its fuse (0 = unlit .. 1 = about to blow: the red blink, quicker and
+    /// brighter), and a shake (metres either way).</summary>
+    public void BigPlace(Vector3 at, float size, float fuse, float shake = 0f)
+    {
+        if (State != Phase.Big || _bigDrop || _bigFizzleT >= 0f) return;
+        _bigAt = at; _bigK = Mathf.Max(0.05f, size); _bigFuse = Mathf.Clamp(fuse, 0f, 1f); _bigShake = Mathf.Max(0f, shake);
+    }
+    /// <summary>313: let go -- it drops from where it hangs onto the floor (at floorY) and BLASTS there as a spat Boo does (Detonate), with this reach on the
+    /// floor and this height; its explosion is fxScale times a Bomb Boo's own.</summary>
+    public void BigDrop(float floorY, float blastRadius, float blastHeight, float fxScale)
+    {
+        if (State != Phase.Big || _bigDrop || _bigFizzleT >= 0f) return;
+        _bigDrop = true; _bigVy = 0f; _floorY = floorY; _lobBlastR = Mathf.Max(0.5f, blastRadius); _lobBlastH = Mathf.Max(0.2f, blastHeight);
+        ExplosionScale *= Mathf.Max(1f, fxScale); ExplosionShake *= Mathf.Clamp(fxScale, 1f, 3f);
+        HasLanded = false; HasBlasted = false; BlastHitMario = false;
+        if (DebugPrint) GD.Print($"[SMS bomb boo] {Name}: the big one is LET GO from {GlobalPosition} ({_bigK:F1} x a Boo's size), the blast {_lobBlastR:F1} m");
+    }
+    /// <summary>313: the air let out of it -- it wobbles, sags and shrinks away to nothing in its black smoke over `seconds`. It hurts no one.</summary>
+    public void BigFizzle(float seconds = 0.7f)
+    {
+        if (State != Phase.Big || _bigFizzleT >= 0f) return;
+        _bigDrop = false; _bigFizzleT = 0f; _bigFizzleLen = Mathf.Max(0.1f, seconds); _bigAt = GlobalPosition;
+        if (PuffSmoke) FireSmokeAt(GlobalPosition, PuffSmokeScale * Mathf.Sqrt(_bigK), Mathf.Max(8, Mathf.RoundToInt(PuffSmokePuffs * Mathf.Min(4f, _bigK))), false, "FizzleSmoke");
+        if (!string.IsNullOrEmpty(GoneSe)) _sound?.Play(GoneSe);
+        if (DebugPrint) GD.Print($"[SMS bomb boo] {Name}: the big one FIZZLES ({_bigK:F1} x a Boo's size)");
+    }
+    /// <summary>313: a Boo's rise smoke on the floor at a point (the big one comes up out of the arena's middle), `scale` times as wide.</summary>
+    public void BigRiseSmoke(Vector3 floorPoint, float scale = 1f) { if (RiseSmoke) FireSmokeAt(floorPoint, Mathf.Max(0.2f, scale), RiseSmokePuffs, true, "RiseSmoke"); }
+    // ---- 316: the Boos the big one is FED -- the ultimate's own too (BigBegin), spat into the big one by the King Boos -------------------------------------
+    private bool _bigFlies; private float _bigTumble;
+    /// <summary>316, for the drives: it is one the big one is fed, in the air (spat, not yet swallowed).</summary>
+    public bool BigFed => State == Phase.Big && _bigFlies;
+    /// <summary>316: one the big one is FED, in the air -- where the ultimate has it this frame, the way it flies (its facing), its tumble (degrees, head
+    /// over heels, as a spat Boo's), its size (x a Boo's own) and its fuse. It does not stare at Mario as the big one does. It is put there AT ONCE:
+    /// the ultimate moves it every drawn frame, and at the speed it flies a step of the Boo's own tick (the physics') is most of a metre.</summary>
+    public void BigFly(Vector3 at, float yaw, float tumbleDeg, float size = 1f, float fuse = 0f)
+    {
+        if (State != Phase.Big || _bigDrop || _bigFizzleT >= 0f) return;
+        _bigFlies = true; _bigAt = at; _yaw = yaw; _bigTumble = tumbleDeg; _bigK = Mathf.Max(0.05f, size); _bigFuse = Mathf.Clamp(fuse, 0f, 1f); _bigShake = 0f;
+        GlobalTransform = new Transform3D(FaceBasis(_yaw, _bigTumble % 360f), at); SetScaleK(_bigK, 1f);
+    }
+    /// <summary>316: it has gone INTO the big one -- its puff of black smoke (`puff` times a burst's), its burst's sound, and it is gone. No blast: it
+    /// hurts no one.</summary>
+    public void BigSwallowed(float puff = 1f)
+    {
+        if (State != Phase.Big) return;
+        State = Phase.Gone;
+        Puff(Mathf.Max(0.2f, puff));
+        if (!string.IsNullOrEmpty(BurstSe)) _sound?.Play(BurstSe);
+        if (DebugPrint) GD.Print($"[SMS bomb boo] {Name}: swallowed by the big one at {GlobalPosition}");
         Gone();
     }
     private static float Flat2(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
@@ -1257,7 +1388,7 @@ public partial class SmsBombBoo : Node3D
     public static int Blasts;
     /// <summary>The puff of a burst or a vanish. 202 (Jaysonn: "the bomb boos puffs are white when going away from getting hit"): BLACK -- the Boo's own smoke (the rise's,
     /// PuffSmokePuffs x scale puffs, PuffSmokeScale x scale across, blown out every way) under a brief dark-violet flash (the port's burst with its white smoke turned
-    /// off: its tint only ever reached the glow -- the smoke is a plain material, so 158-201's puffs stayed white whatever BurstColor said).</summary>
+    /// off: its tint only ever reached the glow -- the smoke is a plain material, so 158-201's puffs stayed white whatever colour was asked for).</summary>
     private void Puff(float scale)
     {
         if (!IsInsideTree()) return;

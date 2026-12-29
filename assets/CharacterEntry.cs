@@ -19,6 +19,10 @@ public partial class CharacterEntry : Resource
     /// <summary>The character's head shot, dropped into the poster's photo panel.</summary>
     [Export] public Texture2D HeadArt;
 
+    /// <summary>343: nudges this entry's head shot (a level's picture) from where the poster scene puts it, in the poster's own pixels (x right,
+    /// y down; the poster is 220 x 320). (0, 0) = the scene's placement, so every other poster stays put. A level's ArtOffset arrives here.</summary>
+    [Export] public Vector2 HeadArtOffset = Vector2.Zero;
+
     /// <summary>The stylised, arched name art that sits above the head.</summary>
     [Export] public Texture2D NameArt;
 

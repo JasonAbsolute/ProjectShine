@@ -147,6 +147,7 @@ public partial class SmsActorSound : Node3D
         ["Nail"] = "nail",                                                   // 248: the ground-poundable nail -- Play(se) by name (MSD_SE_OBJ_KUGI_IMPACT at each hit); no slot table
         ["SmsBossPakkun"] = "bosspakkun",                                     // 271: Petey Piranha -- his bas tables (bosspaku_*) and the script's slots
         ["SmsStayPakkun"] = "pakkun",                                         // 271: the fixed piranha -- pakkun's bas tables (pakun_*) and the script's slots
+        ["SmsFluddSnatch"] = "snatch",                                        // 294: the rematch's FLUDD snatch -- Play(se) by name (the Boos' whoops, FLUDD's clasps and hiss, the escape). 292 / 293 had called Attach and got null: the Boos were silent until now
     };
     /// <summary>The script's sound slots and the game sound each stands for (the slot names are the species' own exports).</summary>
     private static readonly Dictionary<string, (string slot, string se)[]> Fill = new()
@@ -329,6 +330,7 @@ public partial class SmsActorSound : Node3D
         ["BREATH_BLOW"] = 0f, ["ICE_FREEZE"] = 5f, ["ICE_UNFREEZE"] = 4f,                    // Ocarina of Time's Freezzard blow, Link frozen / thawed (quiet files)
         ["ELECTRIC_ZAP"] = -4f, ["ELECTRIC_CRACKLE"] = -2f, ["ELECTRIC_CRACKLE_SHORT"] = -5f,  // the three electric: the big discharge, a crackle, a short one
         ["THUNDER"] = -6f, ["WIND_GUST"] = -1f,
+        ["CROWN_RING"] = 0f,                                                                 // 338: his crown ringing on the stone -- ONE strike of the game's own bell (Bianco's, MSD_SE_OBJ_BIA_BELL_SINGLE's first note: tools/projectshine/sound154/crown338.py), played pitched down
     };
     /// <summary>The level a name plays at (the game's table or RematchLevels), for players outside this class.</summary>
     public static float LevelDb(string se) => SeDb(se);

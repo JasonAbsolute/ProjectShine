@@ -247,6 +247,23 @@ public partial class SmsMarioSound : Node3D
     public override void _ExitTree() { _nodes.Remove(this); }
     /// <summary>The TAKE (Mario.SmsCarryTo with a facing: King Boo's ride, the gates): MARIO_STATUS_TAKEN's voice, MV06_DAMAGE_WATER (soundMovement).</summary>
     public void OnTaken() { if (JumpVoices) PlayVoice(Pick("MSD_SE_MV06_DAMAGE_WATER_0", 3)); }
+    /// <summary>294 (Jaysonn: "when mario is thrown from the wind attack he makes no sound when landing. it should use the sound when mario is thrown landing sound.
+    /// like when a pianta throws him"): a THROWN Mario meets the floor -- each of his two bounces and the last landing (Mario.SmsTickThrown / SmsThrownEndEnter).
+    /// soundMovement (MarioSound.cpp 218): the status was THROWN_DOWN and the floor flag flipped -> MA_FALL_AFTER, the body's thud, and the little damage grunt
+    /// (MV03_DAMAGE_LITLE) at most once in 180 game ticks (6 s; its unk24). Every thrower's -- a Pianta's, the Cataquack's, the rematch's Ghost Wind.</summary>
+    public void OnThrownTouchdown()
+    {
+        if (!ActionSounds) return;
+        PlaySe("MSD_SE_MA_FALL_AFTER");
+        if (JumpVoices && _tick >= _thrownGruntAt) { PlayVoice(Pick("MSD_SE_MV03_DAMAGE_LITLE_0", 4)); _thrownGruntAt = _tick + 6 * Mathf.Max(1, Engine.PhysicsTicksPerSecond); }
+    }
+    private int _thrownGruntAt;
+    /// <summary>294 (Jaysonn: "fludd needs his pick up sound at the end of the fight"): TMario::emitGetEffect's chime (MarioParticle.cpp 115: startSoundActor(0x1989)
+    /// = MA_SHINING_EFF_CALM2, baked for this) -- the game plays it with the get sparkle whenever a nozzle item is taken (getNozzle), the helmet and the glasses
+    /// too. SmsNozzleItem.Take calls it: the plaza's nozzle items and the rematch's returned FLUDD alike (the sparkle scene's own Sound slot stays empty).</summary>
+    public void OnGetItem() { if (ActionSounds) PlaySe("MSD_SE_MA_SHINING_EFF_CALM2"); }
+    /// <summary>For the drives (GDScript cannot read the List): the last n lines of PlayLog.</summary>
+    public string[] RecentPlays(int n = 12) { int c = Math.Min(n, PlayLog.Count); return PlayLog.GetRange(PlayLog.Count - c, c).ToArray(); }
 
     /// <summary>JAISound::setDistanceVolumeCommon, curve 0 for the effects and 2 for the voices (the fade's range x 4): the volume factor at
     /// the camera's distance from Mario, as dB. Only when Positional; 0 otherwise.</summary>
@@ -388,6 +405,65 @@ public partial class SmsMarioSound : Node3D
     /// <summary>Clips the port plays in another clip's role: their sound tables. The port's triple jump is the gate-out somersault (no table of
     /// its own); the game's ULTRA_JUMP is ANIM_ROLL (jumpingBasic(ULTRA_JUMP_SLIP, ANIM_ROLL)): its ROLL_C whoosh.</summary>
     private static readonly Dictionary<string, string> ClipAlias = new() { ["ma_demo_gate_out_rolling_get"] = "ma_roll" };
+    /// <summary>295: the PORT'S OWN clips' sound tables (the game's are SmsMarioSoundTable.Clips, generated) -- the same entries: the bck frame (60 a second
+    /// of the clip), the sound, its volume, its pitch. ma_fludd_taken (the rematch intro's snatch, tools/anim/fluddtaken_curves.py -- its beats' times
+    /// x 60; move a beat there, move its entry here): his feet scrabbling against the tug (ma_push's own steps at the pace the clip plays its legs), the
+    /// stumble's two steps, each jump's push-off step and its landing on both feet (as ma_jump / ma_jmped have them), the guard's feet stepping in; and his
+    /// VOICE -- the surprise at the yank, his jump calls on the two reaches, the fright at King Boo's laugh (ClipVoices). 296: the intro's other three clips move
+    /// his feet now -- the look-about's four steps (ma_lookabout), the stance's jump in with his jump call and its two feet landing (ma_battle_stance_in);
+    /// their generators (tools/anim/lookabout_curves.py, stance_curves.py) name the times. 297: the stance's loop (ma_battle_stance) has no entries any more
+    /// -- its little hop is gone (Jaysonn: "lets not make him bob up and down so much"), its feet stay on the floor.</summary>
+    private static readonly Dictionary<string, SmsMarioSoundTable.Ev[]> PortClips = new()
+    {
+        ["ma_fludd_taken"] = new[]
+        {
+            new SmsMarioSoundTable.Ev(2.4f, 0f, "MSD_SE_MV27_SPRISE_01", 127, 0x0u),                    // 0.04 s: the yank -- his surprise
+            new SmsMarioSoundTable.Ev(6.0f, 0f, "MSD_SE_MA_WALK_STONE_L_HEEL", 110, 0x0u, 1.1f),        // 0.10: the strain -- running on the spot against them
+            new SmsMarioSoundTable.Ev(9.9f, 0f, "MSD_SE_MA_WALK_STONE_L_TIP", 90, 0x0u, 1.1f),
+            new SmsMarioSoundTable.Ev(16.4f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 110, 0x0u, 1.1f),
+            new SmsMarioSoundTable.Ev(19.3f, 0f, "MSD_SE_MA_WALK_STONE_R_TIP", 90, 0x0u, 1.1f),
+            new SmsMarioSoundTable.Ev(34.2f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 127, 0x0u, 0.95f),      // 0.57: the stumble's catch-step
+            new SmsMarioSoundTable.Ev(44.4f, 0f, "MSD_SE_MA_WALK_STONE_L_HEEL", 115, 0x0u),             // 0.74: ...and the left after it
+            new SmsMarioSoundTable.Ev(55.2f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 110, 0x0u, 1.11f),      // 0.92: the hop-turn -- off
+            new SmsMarioSoundTable.Ev(70.8f, 0f, "MSD_SE_MA_WALK_STONE_L_HEEL", 127, 0x0u),             // 1.18: ...and down on both feet
+            new SmsMarioSoundTable.Ev(72.3f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 120, 0x0u),
+            new SmsMarioSoundTable.Ev(79.2f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 127, 0x0u, 1.11f),      // 1.32: the first reach -- the push-off step (ma_jump's)
+            new SmsMarioSoundTable.Ev(79.8f, 0f, "MSD_SE_MV21_JUMP_SMALL_01", 127, 0x0u),               //   his jump call
+            new SmsMarioSoundTable.Ev(100.8f, 0f, "MSD_SE_MA_WALK_STONE_L_HEEL", 127, 0x0u, 0.9973f),   // 1.68: the landing (ma_jmped's two steps)
+            new SmsMarioSoundTable.Ev(102.6f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 127, 0x0u),
+            new SmsMarioSoundTable.Ev(108.0f, 0f, "MSD_SE_MA_WALK_STONE_L_HEEL", 127, 0x0u, 1.201f),    // 1.80: the second, bigger
+            new SmsMarioSoundTable.Ev(108.6f, 0f, "MSD_SE_MV22_JUMP_MID_01", 127, 0x0u),
+            new SmsMarioSoundTable.Ev(133.2f, 0f, "MSD_SE_MA_WALK_STONE_L_HEEL", 127, 0x0u, 0.95f),     // 2.22: its landing
+            new SmsMarioSoundTable.Ev(135.0f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 127, 0x0u, 0.95f),
+            new SmsMarioSoundTable.Ev(166.2f, 0f, "MSD_SE_MV30_FRIGHT_01", 127, 0x0u),                  // 2.77: King Boo's laugh (2.70) -- his fright
+            new SmsMarioSoundTable.Ev(171.6f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 115, 0x0u, 1.11f),     // 2.86: the scared hop -- off
+            new SmsMarioSoundTable.Ev(188.4f, 0f, "MSD_SE_MA_WALK_STONE_L_HEEL", 127, 0x0u),            // 3.14: ...and down, wide
+            new SmsMarioSoundTable.Ev(189.9f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 127, 0x0u),
+            new SmsMarioSoundTable.Ev(215.4f, 0f, "MSD_SE_MA_WALK_STONE_L_TIP", 80, 0x0u),              // 3.59: the guard's feet stepping back in
+            new SmsMarioSoundTable.Ev(220.8f, 0f, "MSD_SE_MA_WALK_STONE_R_TIP", 80, 0x0u),
+        },
+        // 296: the rematch intro's look-about steps now (tools/anim/lookabout_curves.py: each step's landing x 60)
+        ["ma_lookabout"] = new[]
+        {
+            new SmsMarioSoundTable.Ev(24.0f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 105, 0x0u),             // 0.40 s: the right foot out and back, onto it
+            new SmsMarioSoundTable.Ev(67.8f, 0f, "MSD_SE_MA_WALK_STONE_L_HEEL", 100, 0x0u, 0.95f),      // 1.13: the left foot out as the weight comes across
+            new SmsMarioSoundTable.Ev(100.8f, 0f, "MSD_SE_MA_WALK_STONE_L_TIP", 85, 0x0u),              // 1.68: ...and back in under him
+            new SmsMarioSoundTable.Ev(110.4f, 0f, "MSD_SE_MA_WALK_STONE_R_TIP", 85, 0x0u),              // 1.84: the right after it
+        },
+        // 296: the battle stance's drop-in is a jump (tools/anim/stance_curves.py: off the floor at 0.15 s, down in the lunge at 0.44)
+        ["ma_battle_stance_in"] = new[]
+        {
+            new SmsMarioSoundTable.Ev(9.0f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 115, 0x0u, 1.11f),       // 0.15 s: the push-off (ma_jump's step)
+            new SmsMarioSoundTable.Ev(9.6f, 0f, "MSD_SE_MV21_JUMP_SMALL_01", 127, 0x0u),                //   his jump call (SmsRematchIntro.StanceVoice)
+            new SmsMarioSoundTable.Ev(26.4f, 0f, "MSD_SE_MA_WALK_STONE_R_HEEL", 127, 0x0u),             // 0.44: down in the lunge -- the lead heel
+            new SmsMarioSoundTable.Ev(27.9f, 0f, "MSD_SE_MA_WALK_STONE_L_TIP", 120, 0x0u, 0.95f),       //   ...and the ball of the rear foot
+        },
+    };
+    /// <summary>295: a clip's sound table -- the game's, else the port's own.</summary>
+    private static bool ClipEvents(string clip, out SmsMarioSoundTable.Ev[] evs) => SmsMarioSoundTable.Clips.TryGetValue(clip, out evs) || PortClips.TryGetValue(clip, out evs);
+    /// <summary>295: the VOICE entries of clips' tables play (a cutscene with a "his voice off" knob clears it for its clip and sets it back: SmsFluddSnatch.MarioVoices).
+    /// His steps and the rest are not touched.</summary>
+    public bool ClipVoices { get; set; } = true;
     private void AnimTick()
     {
         var (clip, pos) = Current();
@@ -401,13 +477,13 @@ public partial class SmsMarioSound : Node3D
             // slide's "little flip" was silent). Now a clip evidently just begun (within ClipStartFrames) fires its entries up to here; a clip
             // joined mid-way (the gait blend's run1 <-> run2 swap, a resumed one) still skips its past.
             _clip = clip; _frame = frame;
-            if (frame <= ClipStartFrames && clip != "" && SmsMarioSoundTable.Clips.TryGetValue(clip, out var start))
+            if (frame <= ClipStartFrames && clip != "" && ClipEvents(clip, out var start))
                 foreach (var e in start) if (e.Frame <= frame) Fire(e);
             _lastFrame = frame;
             return;
         }
         _frame = frame;
-        if (clip == "" || !SmsMarioSoundTable.Clips.TryGetValue(clip, out var evs)) { _lastFrame = frame; return; }
+        if (clip == "" || !ClipEvents(clip, out var evs)) { _lastFrame = frame; return; }
         if (frame < _lastFrame - 0.5f)
         {
             // the clip wrapped: the entries after the last frame, then the ones up to here
@@ -435,7 +511,7 @@ public partial class SmsMarioSound : Node3D
             bool fruit = _mario.SmsHoldsFruit;
             se = _clip == "ma_put" ? (fruit ? "MSD_SE_MA_PUT_DRIAN" : "MSD_SE_MA_PUT_BARREL") : (fruit ? "MSD_SE_MA_TAKE_DRIAN" : "MSD_SE_MA_TAKE_BARREL");
         }
-        if (se.StartsWith("MSD_SE_MV") || se.StartsWith("MSD_SE_MA_VO_")) { if (JumpVoices) PlayVoice(se); return; }
+        if (se.StartsWith("MSD_SE_MV") || se.StartsWith("MSD_SE_MA_VO_")) { if (JumpVoices && ClipVoices) PlayVoice(se); return; }
         if (!RollWhoosh && se.StartsWith("MSD_SE_MA_ROLL") && _clip == "ma_roll_jump") return;
         float db = Mathf.LinearToDb(Mathf.Max(0.05f, e.Volume / 127f));
         if (se.Contains("_WALK_")) db += StepDb;

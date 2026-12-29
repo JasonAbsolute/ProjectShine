@@ -26,6 +26,15 @@ public partial class Level : Node3D
     [Export] public EntranceType Entrance = EntranceType.DirectSpawn;
 
     [Export] public NodePath MarioPath = "Mario";
+
+    /// <summary>344 (Jaysonn: "when i select luigi it plays the first fight normal but then when i load the rematch it loads with mario
+    /// instead of luigi"): for a level that keeps its player as a node of its OWN scene (MarioPath, a child of this node) where the others
+    /// have a PlayerSpawner -- the rematch arena, whose scripts, lights and drives all reach him as "Mario". On, that node is exchanged
+    /// for the character picked on the Player Select as the level is added to the tree: the pick's scene under the same name, at the same
+    /// place among the children, with the same transform (nothing else set on the node in the level's scene is carried over). Off, or
+    /// with no pick (the level run straight from the editor), or when the pick IS that node's scene, the node stays as it is.</summary>
+    [Export] public bool PlayerIsThePick = false;
+
     [Export] public NodePath IntroCameraPath;
     [Export] public NodePath IntroAnimationPlayerPath;
     [Export] public string IntroAnimationName = "intro_pan";
@@ -98,6 +107,53 @@ public partial class Level : Node3D
     private ColorRect _irisRect;
     private ColorRect _barnDoorVerticalRect;
     private ColorRect _barnDoorHorizontalRect;
+
+    public override void _Notification(int what)
+    {
+        // 344: the level is given its parent -- every node of its scene is made, none of them is inside the tree yet
+        if (what == NotificationParented && PlayerIsThePick && !Engine.IsEditorHint()) SwapPlayerForPick();
+    }
+
+    /// <summary>344: the level's own player node exchanged for the Player Select's pick (PlayerIsThePick). When and how it is done are the
+    /// engine's doing. Godot (4.7) readies a node's children in the order they were ADDED, not in their order among the children: a
+    /// child added later is readied LAST, wherever MoveChild puts it (measured: tools/projectshine/rematch157/pick344/ready_order.gd). The
+    /// nodes after the player count on his _Ready having run -- the rematch's intro holds him and blacks his fader from its own -- so the
+    /// new player is added and then every node that came after the old one is taken off and added again behind him, in order. It is done
+    /// here, before the level is inside the tree: out of the tree, taking a node off and adding it again enters and leaves nothing and
+    /// what is under it keeps its owner (inside the tree it would lose it). The node's own owner is put by while it is added, because
+    /// Godot warns of an owner that is not an ancestor at that moment.</summary>
+    private void SwapPlayerForPick()
+    {
+        PackedScene pick = GameData.Instance?.SelectedCharacterScene;
+        Node3D placed = GetNodeOrNull<Node3D>(MarioPath);
+        if (pick == null || placed == null || placed.GetParent() != this) return;
+        if (placed.SceneFilePath == pick.ResourcePath) return;                               // the pick is the level's own player
+        Node made = pick.Instantiate();
+        if (made is not Mario player)
+        {
+            made?.QueueFree();
+            GD.PushWarning($"Level '{Name}': the pick {pick.ResourcePath} is not a player's scene -- '{MarioPath}' stays as the scene has it");
+            return;
+        }
+        var children = GetChildren();
+        int at = placed.GetIndex();
+        string was = placed.SceneFilePath;
+        player.Name = placed.Name;
+        player.Transform = placed.Transform;
+        RemoveChild(placed);
+        placed.QueueFree();
+        AddChild(player);
+        for (int i = at + 1; i < children.Count; i++)
+        {
+            Node after = children[i], owner = after.Owner;
+            after.Owner = null;
+            RemoveChild(after);
+            AddChild(after);
+            after.Owner = owner;
+        }
+        GD.Print($"[SMS 344] {Name}: the player '{MarioPath}' is the pick, {pick.ResourcePath.GetFile()} (the scene has {was.GetFile()}); "
+            + $"the {children.Count - at - 1} node(s) after him added again behind him");
+    }
 
     public override void _Ready()
     {

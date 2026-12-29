@@ -72,11 +72,16 @@ public partial class SmsFireballs : Node3D
     [Export(PropertyHint.Range, "0.2,2,0.05")] public float EndPuffScale = 0.9f;
     public int EndPuffsMade { get; set; }
     [ExportGroup("The sounds")]
-    /// <summary>The volley's start (the game's TELESA_FIRE), each pop out of the crown (211: Jaysonn's FireStart, assets/Sms/Sound/Rematch/FIREBALL_START.wav; the game's WANWAN_REBURN1 before), a bounce (the game's BOUND),
-    /// and 211: a ball disappearing -- going out at the end of its roll, bursting on Mario, or cut off (Jaysonn's FireEnd, FIREBALL_END.wav). The Db knobs are each one's level over SmsActorSound.RematchLevels' (0 = that table's).
-    /// SeMinGap: the same sound is not started twice within this (several balls going out in one tick play one FireEnd, not a stutter of them).</summary>
-    [Export] public string VolleySe = "MSD_SE_BS_TELESA_FIRE", SpitSe = "FIREBALL_START", BounceSe = "MSD_SE_MA_BOUND", EndSe = "FIREBALL_END";
-    [Export(PropertyHint.Range, "-30,12,0.5")] public float SpitSeDb = 0f, EndSeDb = 0f;
+    /// <summary>The volley's start (the game's TELESA_FIRE), each pop out of the crown (211: Jaysonn's FireStart, assets/Sms/Sound/Rematch/FIREBALL_START.wav; the game's WANWAN_REBURN1 before), a bounce off the arena's
+    /// wall (the game's BOUND), and 211: a ball disappearing -- going out at the end of its roll, bursting on Mario, or cut off (Jaysonn's FireEnd, FIREBALL_END.wav). The Db knobs are each one's level over
+    /// SmsActorSound.RematchLevels' (0 = that table's). SeMinGap: the same sound is not started twice within this (several balls going out in one tick play one FireEnd, not a stutter of them).
+    /// 342 (Jaysonn: "lets replace the fire ball landing sound with FireStart.wav thats in the ref folder under fireSounds"): a ball coming DOWN ON THE FLOOR plays LandSe -- FireStart again
+    /// (Ref/fireSounds/FireStart.wav is FIREBALL_START.wav, the same file: the pop's) -- where it played the game's BOUND, Mario's own bounce, at -6 dB. A ball comes down twice before it rolls: its
+    /// first landing at LandSeDb over the table's level (0 = the pop's own, -14 dB), its second, smaller hop 6 dB under that; a little deeper than the pop (x0.8 to x0.95; the pop x0.85 to x1.05), and
+    /// through SeMinGap: the balls of one pop land together and play one, not three on top of each other (a hop's is dropped where a landing's has just started; a landing's never is, by a hop's).
+    /// That is five in a volley of three pops: three landings 0.45 s apart, as the pops were, and two hops. The wall's bounce is BounceSe as it was. LandSe empty = no sound.</summary>
+    [Export] public string VolleySe = "MSD_SE_BS_TELESA_FIRE", SpitSe = "FIREBALL_START", LandSe = "FIREBALL_START", BounceSe = "MSD_SE_MA_BOUND", EndSe = "FIREBALL_END";
+    [Export(PropertyHint.Range, "-30,12,0.5")] public float SpitSeDb = 0f, LandSeDb = 0f, EndSeDb = 0f;
     [Export(PropertyHint.Range, "0,1,0.01")] public float SeMinGap = 0.12f;
     [ExportGroup("")]
     [Export] public bool DebugPrint;
@@ -92,6 +97,13 @@ public partial class SmsFireballs : Node3D
     public int Burns { get; private set; }
     public int BouncesMade { get; private set; }
     public int Landings { get; private set; }
+    /// <summary>342, for the drives: how many of the bounces were off the FLOOR (a ball coming down) and how many off the wall; how many times the
+    /// landing's sound and the wall's were started (the landing's goes through SeMinGap); and the tail of the sound node's own log.</summary>
+    public int FloorBounces { get; private set; }
+    public int WallBounces { get; private set; }
+    public int LandSounds { get; private set; }
+    public int WallSounds { get; private set; }
+    public string SoundLogTail => _sound != null ? _sound.PlayLogTail : "";
     public int Alive => _balls.Count;
     public IReadOnlyList<SmsFireball> Balls => _balls;
     public float FloorY { get; private set; }
@@ -149,14 +161,18 @@ public partial class SmsFireballs : Node3D
         if (_sound != null && !string.IsNullOrEmpty(SpitSe)) _sound.Play(SpitSe, SpitSeDb, 0.85f + 0.2f * (float)_rng.NextDouble());
     }
     /// <summary>211: a one-shot on this node's players, for the balls (the end sound) -- nothing if the name is empty, the file missing, or the same name started less than SeMinGap ago.</summary>
-    public void PlaySe(string se, float db = 0f, float pitch = 1f)
+    public bool PlaySe(string se, float db = 0f, float pitch = 1f, string key = null)
     {
-        if (_sound == null || string.IsNullOrEmpty(se)) return;
-        ulong now = Time.GetTicksMsec();
-        if (_seLast.TryGetValue(se, out ulong last) && now - last < (ulong)(SeMinGap * 1000f)) return;
-        _seLast[se] = now; _sound.Play(se, db, pitch);
+        if (_sound == null || string.IsNullOrEmpty(se)) return false;
+        key ??= se;                                                              // (342: what it is kept apart from -- its own name as a rule; the landing's and the hop's are counted apart)
+        if (SeJustStarted(key)) return false;
+        _seLast[key] = Time.GetTicksMsec(); _sound.Play(se, db, pitch);
+        return true;
     }
+    /// <summary>Whether a sound counted under `key` was started less than SeMinGap ago.</summary>
+    private bool SeJustStarted(string key) => _seLast.TryGetValue(key, out ulong last) && Time.GetTicksMsec() - last < (ulong)(SeMinGap * 1000f);
     private readonly Dictionary<string, ulong> _seLast = new();
+    private readonly Random _seRng = new(342);                                 // (the sounds' own: the landing's pitch takes nothing from the balls' scatter)
     public Random Rng => _rng;
 
     public override void _Process(double delta)
@@ -179,7 +195,21 @@ public partial class SmsFireballs : Node3D
         {
             if (!IsInstanceValid(b)) { _dead.Add(b); continue; }
             b.Tick(dt, _mario, _centre, _radius - WallInset, out bool bounced, out bool burned, out bool landed);
-            if (bounced) { BouncesMade++; if (_sound != null && !string.IsNullOrEmpty(BounceSe)) _sound.Play(BounceSe, -6f, 0.8f); EmitSignal(SignalName.Bounced); }
+            if (bounced)
+            {
+                BouncesMade++;
+                // (342: a ball coming down on the FLOOR plays the landing's sound -- FireStart, its second hop quieter; the wall's bounce is the game's BOUND as it was.
+                // A first landing's is kept only from other first landings' -- the balls of one pop land together -- and never by a hop's; a hop's is dropped where
+                // a landing's has just started: the third pop's balls land as the first's come down again)
+                if (b.FloorHit)
+                {
+                    FloorBounces++;
+                    float pitch = 0.8f + 0.15f * (float)_seRng.NextDouble();
+                    if (b.FloorBounces <= 1 ? PlaySe(LandSe, LandSeDb, pitch, "land") : !SeJustStarted("land") && PlaySe(LandSe, LandSeDb - 6f, pitch, "hop")) LandSounds++;
+                }
+                else { WallBounces++; if (_sound != null && !string.IsNullOrEmpty(BounceSe)) { _sound.Play(BounceSe, -6f, 0.8f); WallSounds++; } }
+                EmitSignal(SignalName.Bounced);
+            }
             if (landed) { Landings++; if (DebugPrint) GD.Print($"[SMS fireballs] {Name}: {b.Name} LANDS at {b.GlobalPosition} after {b.Bounces} bounce{(b.Bounces == 1 ? "" : "s")}, rolling at {b.Vel.Length():F1} m/s"); }
             if (burned) { Burns++; BurnCount++; if (DebugPrint) GD.Print($"[SMS fireballs] {Name}: {b.Name} BURNS Mario at {b.GlobalPosition} (r {b.R:F2}, age {b.Age:F2}, {(b.OnFloor ? "rolling" : "in the air")}); hp {_mario?.SmsHP}"); EmitSignal(SignalName.Burned); }
             if (b.Dead) _dead.Add(b);
@@ -244,6 +274,9 @@ public partial class SmsFireball : Node3D
     public bool Fizzling { get; private set; }
     public bool OnFloor { get; private set; }
     public int Bounces { get; private set; }
+    /// <summary>342: this frame's bounce was off the FLOOR (it came down: the landing's sound), and how many times it has come down so.</summary>
+    public bool FloorHit { get; private set; }
+    public int FloorBounces { get; private set; }
     public bool HitMario { get; private set; }
     public float FloorY { get; private set; }
     public Vector3 Target { get; private set; }
@@ -376,7 +409,7 @@ public partial class SmsFireball : Node3D
     /// <summary>A frame: the flight (the lob, the bounces, the roll, the wall), the shrink and the cooling, the burn on Mario.</summary>
     public void Tick(float dt, Mario mario, Vector3 centre, float wallR, out bool bounced, out bool burned, out bool landed)
     {
-        bounced = false; burned = false; landed = false;
+        bounced = false; burned = false; landed = false; FloorHit = false;
         if (Dead) return;
         Age += dt;
         Vector3 p = GlobalPosition;
@@ -399,7 +432,7 @@ public partial class SmsFireball : Node3D
             {
                 p.Y = FloorY + R;
                 float bounce = _owner != null ? _owner.Bounce : 0.35f;
-                if (bounce > 0f && -_vy > 3f && Bounces < 2) { _vy = -_vy * bounce; Bounces++; bounced = true; _flare = 0.1f; Splat(p, 0.6f); }
+                if (bounce > 0f && -_vy > 3f && Bounces < 2) { _vy = -_vy * bounce; Bounces++; bounced = true; FloorHit = true; FloorBounces++; _flare = 0.1f; Splat(p, 0.6f); }
                 else
                 {
                     _vy = 0f; _inAir = false; OnFloor = true; landed = true; _flare = 0.12f; Splat(p, 1f);
