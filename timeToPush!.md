@@ -2878,3 +2878,19 @@ SMS 293 to 344 (same branch; 2026-12-28, pushed by Kiro): the PULL REQUEST, and 
   rim and lose a life. Nothing was changed for it.
   After the merge: `git checkout main && git pull` on the PC and the Mac, press Build, mark this entry DONE with the squash's sha.
   Still open from #17: close PR #16 (do not resolve it).
+
+SMS 345 (NEW BRANCH feature/petey-cave-345; 2026-12-29, pushed by Kiro): Petey's cave -- an arena and a level to run about in.
+  Jaysonn: "yeah lets do the cave from parthners in time. can you make it?"; then "Make the cave brighter, like the DS game ... it looks
+  very n64 esc"; "Fix the walls and trunks, then show me"; "Looks good, add collision and build the level".
+  New: the sand cave of the remade Petey fight -- the Gritzy Caves of Mario & Luigi: Partners in Time in 3D. Cyan sand with pale yellow
+  pools of light, a ledge with a stone curb, draped green walls with blue openings, eight green trunks wound with thorny vines, a
+  canopy, spikes, crystals and three stone Piranha heads. You can run about in it as the picked character, with the BOSS theme on.
+  Solid: the sand, the ledge, the curb, the wall and the roof (no opening: nothing leaves the cave), the trunks, the stone on the ledge.
+  Not there yet: Petey, the Shine, the way in (346: his melt swallows Mario), the fight (347 on). It is not on the Level Select.
+  To change the cave: its numbers and colours are in tools/cave/gen_petey_cave.gd; run it and every file under Cave/ and
+  PeteyCaveArena.tscn is written again. PeteyCave.tscn (the level) is by hand and is never overwritten.
+  Commits: `SMS 345` (all new files: the generator, Cave/, PeteyCaveArena.tscn, PeteyCave.tscn) and its log commit with this file.
+  To try: no build needed. In the editor open assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6).
+  THE BRANCH is cut from feature/snatch-293's tip (ac21506) because PR #20 is still open, so it holds #20's commits under its own. Once
+  #20 is squash-merged: cut a new branch from main, cherry-pick this branch's commits after ac21506 onto it, and open Petey's pull
+  request from that one. Nothing has to be force-pushed.

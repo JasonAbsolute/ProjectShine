@@ -19131,3 +19131,49 @@ rim, and he loses a life. Told to Jaysonn; nothing changed for it.
 **The drives**: `supply_try.sh <tag>` (new) runs `supply328.gd` bounded -- stopped at the first lost life or after LIMIT seconds, by
 its pid. `supply328.gd` itself is as it was: it still does not quit when the stage reloads under it. The results are kept in
 `petey268/regress_pr_results/`.
+
+### 345 -- Petey's cave: the sand cave of the remade fight, as an arena and as a level to run about in (new branch, 2026-12-29 PST)
+
+**Jaysonn**: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time"; "yeah lets do the cave from
+parthners in time. can you make it?". On the first build: "Make the cave brighter, like the DS game, but keep the lights still distinct?
+and also it looks very n64 esc ... i want it to make it seem we being the 2d picture pixils to 3d". On build f: "Fix the walls and
+trunks, then show me". On build h: "Looks good, add collision and build the level".
+
+**What**: all new files; nothing that exists is changed. The arena `PeteyCaveArena.tscn` is written by a generator,
+`tools/cave/gen_petey_cave.gd` (headless; seeded, so the same numbers write the same cave): the meshes, two relief pictures and two
+collision shapes (`Cave/cave_*.res`), the materials and the air (`Cave/Cave*.tres`) and the scene. Built from 15 pictures of the
+Gritzy Caves and the DS game's palette: a round floor of cyan sand 30 m in radius with pale yellow pools of light under five holes in
+the roof; a ledge 1.6 m up with a curb of stone slabs; walls of draped folds in two layers, parting round five blue openings; eight
+tree trunks wound with thorny vines; a canopy; spikes, crystals, boulders and three stone Piranha heads on the ledge; glowing bulbs;
+a beam and dust under each hole. 401,426 triangles. The shaders are by hand (`Cave/*.gdshader`): `CaveRock` (flat tones, a pale
+stripe, the cave's own light from its middle, a dark outline for the trunks), `CaveSand` (streaks, dimples, the pools), `CaveShaft`
+(a beam), `CaveCrystal`, `CaveGlow`, `CaveMote`.
+
+**The look** (builds a to h; `tools/projectshine/petey_remake/ideas.md` in the Crew workspace has each): build d was simple shapes in
+flat shading; e rebuilt it from the enlarged DS pictures but came out washed (ACES and too much light); f took the DS colours with no
+tone curve, and its walls were still grey. Hiding one thing at a time found why: the beams, added over the picture in near-white,
+greyed every dark wall behind them (#4A7B73; the DS has #085242); the glow and the dust change nothing. g and h: the beams a faint band
+in the DS beam's cyan that fades out near the eye; the walls' own light lowered; the trunks in the DS picture's LIT trunks' greens with
+a dark outline (they had the walls' colours and could not be told from them). Measured on h, the DS in brackets: walls #005242 /
+#086352 / #005A4A [#085242, #085A42, #004A39], trunks #088C4A / #007B42 / #08844A [#108C52, #087B42, #088442], sand #10CEDE
+[#10C6DE], pools #FFFFAD [#FFFF9C], openings #088CA5 [#088CA5]. The cost: the beams no longer stand out by themselves.
+
+**Solid**: two bodies in the arena. `Ground`: the sand and the ledge as drawn (37,120 triangles). `Walls` (36,672): the wall and roof
+as one smooth skin 35.4 m out with no opening, so nothing leaves the cave; the curb as a low ring; each trunk 0.3 m fatter than drawn;
+the heads, teeth, boulders, spikes and crystals as drawn. The folds, vines, canopy, bulbs and beams are not solid.
+
+**The level**: `PeteyCave.tscn`, by hand, the way Petey's room is (268): `Level.cs`, the arena, the generator's air, the BOSS theme, a
+`PlayerSpawner` on the sand 20 m south of the middle facing it, a death plane 30 m under. No boss. Not on the Level Select.
+
+**Left alone**: Petey, his room, the Level Select. No character light (`SmsCharacterLight`) in the cave: under its soft top light and
+strong fill Mario's face reads clean from the front (`cave345c_5_front_pool.png`); it can be added if he looks wrong in play.
+
+**Verified**: no C#, nothing to build. `cave345` loads the level as the Level Select does and plays it with the stick and the buttons
+through Godot's Input, steered by the game's camera: 13 checks, 0 fails, headless and windowed on the Mac. He spawns standing on the
+sand facing the middle, the camera 10.1 m behind him inside the cave; the ledge's face stops him 29.81 m out; a running jump (his feet
+4.76 m up) puts him on the ledge; the wall stops him in three places (35.05 m out at the most); a trunk stops him 3.45 m from its
+middle, the big stone head 3.43 m from its; rays on his layer stop at the roof and at the wall across all five openings; he never
+left the cave or died. No script, shader or engine error.
+
+**The branch**: `feature/petey-cave-345`, cut from `feature/snatch-293`'s tip (`ac21506`) because PR #20 is still open; it holds #20's
+commits under its own.
