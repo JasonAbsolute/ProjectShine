@@ -2934,3 +2934,20 @@ SMS 346 (same branch; 2026-12-29, pushed by Kiro): the swallow -- Petey's melt c
   To try: C# changed, so press Build (the hammer, top right of the editor) first. Then open
   assets/Sms/Enemy/BossPakkun/PeteyFight.tscn (or PeteyFightLights.tscn, the lit room), press Run Current Scene (F6) and beat him.
   Try running away from the puddle, and try standing on it.
+
+SMS 347 (same branch; 2026-12-29, pushed by Kiro): the cave is in play and alive.
+  Jaysonn: "the fight is like a tube so yeah i want everything to be in play that way the player can use the objects. also make it
+  feel more alive. so yeah we can start the fight".
+  New: in Petey's cave every spike, crystal, boulder and stone head on the ledge is solid (a plain hull a piece, the body "Stones"):
+  you run into them, rub along them and stand on the boulders and the stone heads. The sand is sand: your steps raise the puffs and
+  leave prints, and sound of sand (knob SandFootsteps on the node CaveIntro). And it moves: the canopy's vines and leaves sway, the
+  beams of light and their pools breathe, wisps drift over the sand, the crystals twinkle, the bulbs pulse, the openings' light
+  wavers; the node "Life" holds three trickles of sand from the roof's holes, fireflies and leaves that fall, land and lie on the sand.
+  To turn one down or off: the knobs on the cave's materials (assets/Sms/Enemy/BossPakkun/Cave/): CaveVine and CaveLeaf sway and
+  flutter, CaveShaft breathe (and CaveSand pool_breathe with it), CaveSand wisp, CaveCrystal twinkle, CaveGlow pulse, CaveShell
+  glow_shimmer; or hide a child of the node "Life".
+  Not there yet: Petey in the cave and a way out of it (348 on).
+  Commits: `SMS 347` (the generator, the cave's shaders, materials and meshes, PeteyCaveArena.tscn, SmsPeteyCaveIntro.cs) and the log
+  commit with this file.
+  To try: C# changed (one line), so press Build (the hammer, top right of the editor) first. Then reload the project (the cave's
+  files changed on disk), open assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6).

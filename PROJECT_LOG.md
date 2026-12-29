@@ -19291,3 +19291,46 @@ looked at.
 
 **Left.** The cave still has no Petey and no way out: after the fall there is nothing to do there until the fight (347 on). With the
 knob on, the room gives no Shine.
+
+### 347 -- the cave is in play and alive: every stone on the ledge stops him, carries him and rubs him aside; the cave moves on its own (2026-12-29 PST)
+
+**Jaysonn**, after the quicksand: "the fight is like a tube so yeah i want everything to be in play that way the player can use the
+objects. also make it feel more alive. so yeah we can start the fight". The cave arena (`PeteyCaveArena.tscn`, built by
+`tools/cave/gen_petey_cave.gd`) now has all of its stone solid and a set of things that move. The fight itself (348 on) is next.
+
+**In play.** Every spike (44), crystal (50), boulder (30) and stone head (3, with their stalks) on the ledge is a plain convex hull
+on a new body `Stones` (136 hulls). In 345 they were solid as drawn (27,252 small triangles, 666 slivers), which is rough to rub
+along; a plain hull turns him aside. A boulder's hull is a little rounder than the drawn block. `Stones` is on the walls' own
+collision layer, so what meets a wall meets the stone: his body, the camera, FLUDD's water. The sand (`Ground`) is in the group
+`sms_sand`: his steps raise the sand puffs and leave prints. `SmsPeteyCaveIntro` gets the knob `SandFootsteps` (on): it sets his steps
+to the sand's sound in this level. One root no longer comes out through the ledge's face (a flat green patch and a bump).
+
+**Alive.** Each thing below is the generator's or a shader's own, with a knob on its material to turn it down or off.
+- The canopy's vines swing in a slow draught and their leaves with them, each leaf shivering at its tip (`CaveVine` and `CaveLeaf`:
+  `sway` 0.32, `sway_rate` 0.16, `flutter` 0.14 on the leaf; the vines on the trunks and down the walls stay still).
+- Each beam of light and its pool on the sand brighten and dim together (`CaveShaft` `breathe` 0.3 / `breathe_rate` 0.5, `CaveSand`
+  `pool_breathe` / `pool_rate`; keep each pair equal). Pale wisps drift over the sand (`CaveSand` `wisp` 0.22, `wisp_speed` 0.9).
+- The crystals' light runs up them (`CaveCrystal` `twinkle` 0.7), the bulbs pulse (`CaveGlow` `pulse` 0.22), the light of the
+  openings and the roof's holes wavers as daylight does through leaves (`CaveShell` `glow_shimmer` 0.14, `CaveChimney` 0.10).
+- A node `Life` holds what is made of particles (hide a child to be rid of it): sand running down from three holes in the roof (a
+  stream, loose grains, a haze where it lands and a low heap), 64 fireflies over the ledge and floor's edge, and 14 leaves that let
+  go of the canopy, come down rocking, turning and swinging, land on the fight's sand and lie there a while before they shrink away.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), through the player's own input where he is involved.
+- `inplay347` (new, headless, the stick and A): 42 checks, 0 fails. He runs at 6 spikes, 4 crystals, 6 boulders and the 3 stone heads
+  and each stops him (the nearest he gets to a piece's middle is 0.9 to 4.2 m, by its size). He rubs along 7 pieces with his body
+  0.18 m into their sides and is turned aside, 0.0 to 0.8 s slower than a free run (a round piece shows the game's own wall response,
+  wallPush, for a few ticks, as any wall does). He stands on the big boulders and on all three stone heads and jumps from them with
+  A; set on a spike's point or a crystal's he gets off with the stick. 13 sand puffs in 2.5 s on the floor and 2 on the ledge; his
+  steps are the sand's. He never leaves the cave. (The drive's physics runs on the wall clock: one piece was run at twice when the first
+  try did not hold, and said so.)
+- `cave345` 15 checks, 0 fails; `floor345b` 28 checks, 0 fails (its ledge laps now switch off the 136 hulls with the walls);
+  `swallow346` (headless, the cave arrival after the quicksand): 39 checks, 0 fails.
+- `life347` (GPU, pictures some seconds apart): every living part changes clearly more than before 347 (the canopy 10.1 against 0.29,
+  the floor 2.0 against 0.03, the falling sand 4.2 against 0.01 -- the mean change of a pixel in 3 s); the approved look is kept.
+- `leaf347` (GPU, read off pictures of the leaves alone): the leaves fall at 1.06 to 1.46 m a second, spread over the whole fall; 4
+  lie on the sand with their middles within 1.1 cm of the floor they land on, flat.
+No script, shader or engine error in the logs. The pictures were looked at.
+
+**Left.** No Petey in the cave and no way out: the fight is 348 on. The windowed `swallow346` drive failed once at its fight part
+(the mouth window did not open) when the Mac's window was covered; the headless run of the same drive passed.
