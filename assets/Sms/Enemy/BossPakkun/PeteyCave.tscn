@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://d345peteycave"]
+
+[ext_resource type="Script" uid="uid://3aw1w481iqnu" path="res://assets/Level.cs" id="1_level"]
+[ext_resource type="Script" uid="uid://bgx50vgdilhgc" path="res://assets/PlayerSpawner.cs" id="2_spawner"]
+[ext_resource type="PackedScene" uid="uid://d332ak3mwu1a1" path="res://assets/Mario.tscn" id="3_mario"]
+[ext_resource type="PackedScene" path="res://assets/Sms/Enemy/BossPakkun/PeteyCaveArena.tscn" id="4_arena"]
+[ext_resource type="Environment" path="res://assets/Sms/Enemy/BossPakkun/Cave/CaveEnvironment.tres" id="5_env"]
+[ext_resource type="Script" uid="uid://7apae2q1c8iq" path="res://assets/Sms/SmsDeathPlane.cs" id="6_death"]
+[ext_resource type="AudioStreamWAV" path="res://assets/Sms/Sound/Music/MSD_BGM_BOSS.wav" id="7_bgm_boss"]
+[ext_resource type="Script" path="res://assets/Sms/Sound/SmsStageMusic.cs" id="8_stagemusic"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_death345"]
+size = Vector2(120, 120)
+
+[sub_resource type="StandardMaterial3D" id="Mat_death345"]
+resource_name = "345: the death plane's sheet -- the editor's only (hidden in play)"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.12, 0.08, 0.3)
+
+[node name="PeteyCave" type="Node3D"]
+script = ExtResource("1_level")
+MarioPath = NodePath("PlayerSpawner/Mario")
+ShowGoText = false
+StageName = "Bianco Hills"
+ScenarioName = "Petey Piranha's Cave"
+metadata/_sms_note = "Pass 345: PETEY'S CAVE AS A LEVEL -- the sand cave of the remade fight (the Gritzy Caves of Mario & Luigi: Partners in Time carried into 3D), built the way Petey's room is (PeteyFight.tscn, 268): this scene is the level, PeteyCaveArena is the place. The arena is WRITTEN BY A GENERATOR (tools/cave/gen_petey_cave.gd: its meshes, materials, lights, air and its two collision bodies -- Ground, the sand and the ledge; Walls, the wall and roof, the curb, the trunks and the stone on the ledge), so change the cave THERE and run it again; everything in THIS scene is by hand and is never overwritten. No boss yet: the fight is 347 on, the way in (Petey's melt swallows Mario) is 346."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("5_env")
+metadata/_sms_note = "345: the cave's air is the generator's file (Cave/CaveEnvironment.tres: no tone curve, so the DS game's colours come out as given; a little glow, a faint teal fog). It is shared with the arena's pictures, so a change to the cave's look reaches the level with no edit here."
+
+[node name="PeteyCaveArena" parent="." instance=ExtResource("4_arena")]
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_bgm_boss")
+script = ExtResource("8_stagemusic")
+metadata/_sms_note = "345: the BOSS theme from the load, as in Petey's room (274: MSD_BGM_BOSS through SmsStageMusic). Until the fight is here it plays over an empty cave; 346 / 347 decide when it really starts."
+
+[node name="PlayerSpawner" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 20)
+script = ExtResource("2_spawner")
+FallbackCharacter = ExtResource("3_mario")
+metadata/_sms_note = "345: he starts on the sand 20 m south of the middle, facing it (the generator prints the sand's height there: 0.002 m). 346 replaces this with the drop through the roof."
+
+[node name="DeathPlane" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -30, 0)
+script = ExtResource("6_death")
+MarioPath = NodePath("../PlayerSpawner/Mario")
+metadata/_sms_note = "345: a safety net under the cave, as under Petey's room (268). The cave is sealed -- the sand, the wall and the roof are solid with no opening -- so nothing should ever reach it."
+
+[node name="Preview" type="MeshInstance3D" parent="DeathPlane"]
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_death345")
+surface_material_override/0 = SubResource("Mat_death345")

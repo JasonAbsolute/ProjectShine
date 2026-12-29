@@ -1,0 +1,1389 @@
+extends SceneTree
+# gen_petey_cave.gd -- BUILDS Petey's cave arena: the Gritzy Caves of Mario & Luigi: Partners in Time carried into 3D.
+# What the DS pictures show, each piece built here as real shapes: bright cyan sand with paler streaks and dimples; a raised ledge
+# round the floor edged by a curb of upright stone slabs; walls of tall draped folds; tree trunks wound with thorny vines; bright
+# openings in the wall behind them; a canopy of vines overhead; striped spikes, pale crystals and stone Piranha heads on the ledge;
+# glowing bulbs among the vines; holes in the roof with beams of light and pale yellow pools on the sand.
+# Everything is saved as ordinary resources, so the editor shows the cave as it is:
+#   res://assets/Sms/Enemy/BossPakkun/Cave/cave_*.res        the meshes, the two relief pictures, the two collision shapes
+#                                                            (cave_ground_shape: the sand and the ledge; cave_walls_shape: build_solid)
+#   res://assets/Sms/Enemy/BossPakkun/Cave/Cave*.tres        the materials and the environment
+#   res://assets/Sms/Enemy/BossPakkun/PeteyCaveArena.tscn    the arena
+# Run it from the project's root, headless; every file above is written again from the numbers below:
+#   <Godot> --headless --path . --script tools/cave/gen_petey_cave.gd
+# Nothing here runs in the game. The .gdshader files in Cave/ are written by hand and are not touched.
+
+const DIR := "res://assets/Sms/Enemy/BossPakkun/Cave/"
+const SCENE := "res://assets/Sms/Enemy/BossPakkun/PeteyCaveArena.tscn"
+
+# ---- the shape, in metres (Petey stands 12.9 m tall, Mario 2.15) ----
+const RF := 30.0          # the fight's sand floor: its radius
+const STEP_H := 1.6       # the ledge round it: how high over the floor
+const RW := 37.0          # the wall's radius
+const HW := 24.0          # the wall's height before the roof closes in
+const HD := 15.0          # the roof's rise over that
+const SKY_R := 4.5        # the middle skylight's radius
+const LOBES := 60.0       # the ledge's face: half the number of its rounded posts (120)
+const SEG_STEP := 480     # steps round the ledge's edge (4 a post)
+# the roof's other holes: [angle in degrees, distance from the middle, radius]
+const HOLES := [[40.0, 19.0, 2.8], [128.0, 16.5, 3.4], [205.0, 20.0, 2.5], [300.0, 17.5, 3.1]]
+const SUN := Vector3(-0.10, -1.0, 0.06)      # the way the light falls through the holes
+const KEY := Vector3(0.30, -1.0, -0.45)      # the way the cave's soft top light falls
+const TRUNKS := 8
+const TRUNK_D := 33.6     # the trunks' distance from the middle
+# the bright openings in the wall: [angle in degrees, half their width in degrees]
+const WINDOWS := [[225.0, 7.5], [315.0, 7.5], [180.0, 6.5], [0.0, 6.5], [90.0, 7.0]]
+const WIN_SILL := 6.0     # an opening's foot
+const WIN_TOP := 17.5     # the top of its arch
+const WIN_DEPTH := 7.0    # how far the wall falls back behind it
+# the stone Piranha heads at the wall's foot: [angle in degrees, radius]
+const HEADS := [[270.0, 3.4], [135.0, 2.4], [45.0, 2.5]]
+# the glowing bulbs on the wall: [angle in degrees, height]
+const BULBS := [[257.0, 9.5], [283.0, 10.5], [168.0, 8.5], [12.0, 9.0], [108.0, 8.0], [72.0, 9.5]]
+# the crystal clusters on the ledge: angles in degrees
+const CRYSTALS := [236.0, 304.0, 191.0, 349.0, 101.0, 79.0, 152.0, 28.0, 120.0, 60.0]
+
+var n1 := FastNoiseLite.new()
+var n2 := FastNoiseLite.new()
+var rng := RandomNumberGenerator.new()
+var trunk_ph := []        # a trunk's own numbers: lobes' turn, roots' turn, the way it leans, its waver, its twist, its tone
+
+
+# A mesh being built: rows of points joined into a skin. With flip off the skin faces (the way round the row) x (the way up the rows):
+# up for a floor laid ring by ring outward, INWARD for a wall built upward round the middle, outward for a tube.
+class MB:
+	var st := SurfaceTool.new()
+	var base := 0
+	var flat := false
+
+	func _init(flat_faces: bool = false) -> void:
+		flat = flat_faces
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	func grid(pts: Array, cols: Array, wrap: bool, flip: bool, skip: Callable = Callable()) -> void:
+		var rows := pts.size()
+		var n: int = (pts[0] as PackedVector3Array).size()
+		st.set_smooth_group(-1 if flat else 0)
+		for i in rows:
+			var row: PackedVector3Array = pts[i]
+			var crow: PackedColorArray = cols[i]
+			for j in n:
+				st.set_color(crow[j])
+				st.add_vertex(row[j])
+		var jmax := n if wrap else n - 1
+		for i in rows - 1:
+			for j in jmax:
+				if skip.is_valid() and skip.call(i, j):
+					continue
+				var j1 := (j + 1) % n
+				var a := base + i * n + j
+				var b := base + i * n + j1
+				var c := base + (i + 1) * n + j1
+				var d := base + (i + 1) * n + j
+				if not flip:
+					st.add_index(a); st.add_index(c); st.add_index(b)
+					st.add_index(a); st.add_index(d); st.add_index(c)
+				else:
+					st.add_index(a); st.add_index(b); st.add_index(c)
+					st.add_index(a); st.add_index(c); st.add_index(d)
+		base += rows * n
+
+	# a tube along a path, its radius given point by point; its colour runs from c0 to c1, or is given ring by ring
+	func tube(path: PackedVector3Array, radii: PackedFloat32Array, sides: int, c0: Color, c1: Color, ref_up: Vector3 = Vector3.UP, ring_cols: PackedColorArray = PackedColorArray()) -> void:
+		var pts := []
+		var cols := []
+		var m := path.size()
+		for i in m:
+			var t: Vector3
+			if i == 0:
+				t = path[1] - path[0]
+			elif i == m - 1:
+				t = path[m - 1] - path[m - 2]
+			else:
+				t = path[i + 1] - path[i - 1]
+			t = t.normalized()
+			var up := ref_up
+			if absf(t.dot(up)) > 0.95:
+				up = Vector3.RIGHT if absf(ref_up.dot(Vector3.RIGHT)) < 0.5 else Vector3.UP
+			var nrm := (up - t * up.dot(t)).normalized()
+			var bin := t.cross(nrm)
+			var row := PackedVector3Array()
+			var crow := PackedColorArray()
+			var cc := c0.lerp(c1, float(i) / float(m - 1))
+			if ring_cols.size() == m:
+				cc = ring_cols[i]
+			for j in sides:
+				var a := TAU * float(j) / float(sides)
+				row.append(path[i] + (nrm * cos(a) + bin * sin(a)) * radii[i])
+				crow.append(cc)
+			pts.append(row)
+			cols.append(crow)
+		grid(pts, cols, true, false)
+
+	static func sp(x: float, e: float) -> float:
+		return signf(x) * pow(absf(x), e)
+
+	# a rounded block: n = 2 is a ball, higher is boxier; bx, by, bz are its half-sizes along its own three axes
+	func blob(c: Vector3, bx: Vector3, by: Vector3, bz: Vector3, n: float, nu: int, nv: int, c0: Color, c1: Color, noise: FastNoiseLite = null, wob: float = 0.0) -> void:
+		var e := 2.0 / n
+		var pts := []
+		var cols := []
+		for i in nv + 1:
+			var v := -PI * 0.5 + PI * float(i) / float(nv)
+			var cv := pow(maxf(cos(v), 0.0), e)
+			var sv := sp(sin(v), e)
+			var row := PackedVector3Array()
+			var crow := PackedColorArray()
+			for j in nu:
+				var u := TAU * float(j) / float(nu)
+				var p := bx * (cv * sp(cos(u), e)) + by * sv + bz * (cv * sp(sin(u), e))
+				if noise != null:
+					p *= 1.0 + wob * noise.get_noise_3dv((c + p) * 1.7)
+				row.append(c + p)
+				crow.append(c0.lerp(c1, sv * 0.5 + 0.5))
+			pts.append(row)
+			cols.append(crow)
+		grid(pts, cols, true, bx.dot(bz.cross(by)) < 0.0)
+
+	# half a ball, from its rim (the circle square to the pole) up to the pole; ridge = bands round it like a melon's
+	func hemi(c: Vector3, r: float, pole: Vector3, front: Vector3, col_rim: Color, col_top: Color, ridge: float = 0.0, ridges: float = 5.0) -> void:
+		var nrm := (front - pole * front.dot(pole)).normalized()
+		var bin := pole.cross(nrm)
+		var pts := []
+		var cols := []
+		var rows := 16
+		var sides := 32
+		for i in rows:
+			var f := float(i) / float(rows - 1)
+			var lat := PI * 0.5 * f
+			var wave := cos(lat * ridges * 2.0)
+			var rr := r * (1.0 + ridge * wave)
+			var cc := col_rim.lerp(col_top, f)
+			cc.r *= 0.72 + 0.28 * (wave * 0.5 + 0.5) if ridge > 0.0 else 1.0
+			var row := PackedVector3Array()
+			var crow := PackedColorArray()
+			for j in sides:
+				var a := TAU * float(j) / float(sides)
+				row.append(c + pole * (rr * sin(lat)) + (nrm * cos(a) + bin * sin(a)) * (rr * cos(lat)))
+				crow.append(cc)
+			pts.append(row)
+			cols.append(crow)
+		grid(pts, cols, true, false)
+
+	# the flat face that closes half a ball, looking away from its pole
+	func cap(c: Vector3, r: float, pole: Vector3, front: Vector3, col: Color) -> void:
+		var nrm := (front - pole * front.dot(pole)).normalized()
+		var bin := pole.cross(nrm)
+		var ring := PackedVector3Array()
+		var mid := PackedVector3Array()
+		var cr := PackedColorArray()
+		var sides := 32
+		for j in sides:
+			var a := TAU * float(j) / float(sides)
+			ring.append(c + (nrm * cos(a) + bin * sin(a)) * r)
+			mid.append(c)
+			cr.append(col)
+		grid([ring, mid], [cr, cr], true, true)
+
+	func mesh(path: String) -> ArrayMesh:
+		st.generate_normals()
+		var m := st.commit()
+		ResourceSaver.save(m, path, ResourceSaver.FLAG_COMPRESS)
+		m.take_over_path(path)        # so the arena's scene points at the saved file instead of holding a copy of the mesh
+		return m
+
+
+# ---- the cave's own measures ----
+func floor_y(x: float, z: float) -> float:                   # the fight floor: low dunes, and sand banked up against the ledge
+	var bank := smoothstep(RF - 2.6, RF + 0.2, sqrt(x * x + z * z))
+	return 0.20 * n1.get_noise_2d(x, z) + 0.05 * n2.get_noise_2d(x, z) + 0.38 * bank * bank
+
+func top_y(x: float, z: float) -> float:                     # the ledge's sand: heaped a little against the wall
+	var r := sqrt(x * x + z * z)
+	return STEP_H + 0.16 * n1.get_noise_2d(x, z) + 0.04 * n2.get_noise_2d(x, z) + pow(smoothstep(RF + 3.0, RW + 0.5, r), 2.0) * 1.1
+
+func step_top_r(a: float) -> float:                          # the ledge's face: rounded posts side by side, a crease between each
+	return RF + 0.34 - 0.26 * pow(absf(sin(a * LOBES)), 0.6)
+
+func dome_y(r: float) -> float:                              # the roof's height over a spot that far from the middle
+	var k := minf(r / RW, 1.0)
+	return HW + HD * sqrt(1.0 - k * k)
+
+func high(y: float) -> float:                                # 0 at the floor .. 1 at the roof's top
+	return clampf(y / (HW + HD), 0.0, 1.0)
+
+func ang_dist(a: float, deg: float) -> float:
+	return absf(angle_difference(a, deg_to_rad(deg)))
+
+func near_trunk(a: float, margin_deg: float) -> bool:
+	for k in TRUNKS:
+		if absf(angle_difference(a, TAU * (float(k) + 0.5) / float(TRUNKS))) < deg_to_rad(margin_deg):
+			return true
+	return false
+
+func near_head(a: float, extra_deg: float) -> bool:
+	for h in HEADS:
+		var hr: float = h[1]
+		if ang_dist(a, h[0]) < deg_to_rad(extra_deg) + hr / (RW - 3.0):
+			return true
+	return false
+
+func in_window(a: float, extra_deg: float) -> bool:
+	for w in WINDOWS:
+		var hw: float = w[1]
+		if ang_dist(a, w[0]) < deg_to_rad(hw + extra_deg):
+			return true
+	return false
+
+func win_mask(a: float, y: float) -> float:                  # 0 .. 1: how far inside an opening's arch a spot of the wall is
+	var best := 0.0
+	for w in WINDOWS:
+		var hw: float = deg_to_rad(w[1])
+		var u := ang_dist(a, w[0]) / hw
+		if u < 1.6:
+			var arch := WIN_SILL + (WIN_TOP - WIN_SILL) * sqrt(maxf(0.0, 1.0 - minf(u, 1.0) * minf(u, 1.0)))
+			var across := 1.0 - smoothstep(0.75, 1.25, u)
+			var along := smoothstep(WIN_SILL - 1.5, WIN_SILL + 0.5, y) * (1.0 - smoothstep(arch - 0.5, arch + 2.0, y))
+			best = maxf(best, across * along)
+	return best
+
+func window_open(a: float) -> Vector2:                       # for a fold at this angle: (the opening's foot, its top); below 0 = no opening
+	for w in WINDOWS:
+		var hw: float = deg_to_rad(w[1])
+		var u := ang_dist(a, w[0]) / hw
+		if u < 1.0:
+			return Vector2(WIN_SILL, WIN_SILL + (WIN_TOP - WIN_SILL) * sqrt(1.0 - u * u))
+	return Vector2(-1.0, -1.0)
+
+func trunk_center(k: int, y: float) -> Vector3:
+	var a0 := TAU * (float(k) + 0.5) / float(TRUNKS)
+	var p: Array = trunk_ph[k]
+	var lean: float = p[2]
+	var t := clampf((y - STEP_H) / 30.0, 0.0, 1.0)
+	return Vector3(cos(a0) * TRUNK_D, y, sin(a0) * TRUNK_D) + Vector3(cos(lean), 0.0, sin(lean)) * (0.7 * sin(t * PI))
+
+func trunk_r(k: int, th: float, y: float) -> float:
+	var p: Array = trunk_ph[k]
+	var ph_lobes: float = p[0]
+	var ph_roots: float = p[1]
+	var ph_wave: float = p[3]
+	var twist: float = p[4]
+	var body := (2.15 + 0.22 * sin(y * 0.21 + ph_wave)) * (1.0 + 0.07 * sin(3.0 * th + ph_lobes + y * twist))
+	var roots := 1.5 * exp(-maxf(y - STEP_H + 0.4, 0.0) / 1.1) * (0.45 + 0.55 * pow(absf(sin(2.5 * th + ph_roots)), 1.2))
+	return body + roots + 1.6 * smoothstep(27.0, 35.0, y)
+
+func trunk_point(k: int, th: float, y: float, out: float) -> Vector3:
+	return trunk_center(k, y) + Vector3(cos(th), 0.0, sin(th)) * (trunk_r(k, th, y) + out)
+
+
+# ---- small helpers ----
+func shader_mat(shader_file: String, params: Dictionary, save_as: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load(DIR + shader_file)
+	for k in params:
+		m.set_shader_parameter(k, params[k])
+	ResourceSaver.save(m, DIR + save_as)
+	m.take_over_path(DIR + save_as)
+	return m
+
+func mi(parent: Node, node_name: String, mesh: Mesh, mat: Material, shadows: bool = true) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	n.name = node_name
+	n.mesh = mesh
+	n.material_override = mat
+	if not shadows:
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(n)
+	return n
+
+func own(n: Node, o: Node) -> void:
+	for c in n.get_children():
+		c.owner = o
+		own(c, o)
+
+func omni(parent: Node, node_name: String, at: Vector3, col: Color, energy: float, reach: float) -> void:
+	var l := OmniLight3D.new()
+	l.name = node_name
+	l.position = at
+	l.light_color = col
+	l.light_energy = energy
+	l.omni_range = reach
+	l.omni_attenuation = 1.3
+	parent.add_child(l)
+
+func thorn(mb: MB, at: Vector3, dir: Vector3, length: float, radius: float) -> void:
+	var c := Color(1.0, high(at.y), 0.0, 1.0)
+	mb.tube(PackedVector3Array([at, at + dir * (length * 0.55), at + dir * length]), PackedFloat32Array([radius, radius * 0.5, 0.012]), 6, c, c, Vector3.UP if absf(dir.y) < 0.9 else Vector3.RIGHT)
+
+
+# ---- the two relief pictures: red and green hold the slope, alpha the height ----
+func field(noise_seed: int, freq: float, size: int) -> PackedByteArray:
+	var n := FastNoiseLite.new()
+	n.seed = noise_seed
+	n.frequency = freq
+	var img := n.get_seamless_image(size, size, false, false, 0.3)
+	img.convert(Image.FORMAT_L8)
+	return img.get_data()
+
+func rock_heights(size: int) -> PackedFloat32Array:          # streaks that run up and down, wandering a little
+	var w1 := field(11, 0.006, size)
+	var w2 := field(12, 0.013, size)
+	var g := field(13, 0.09, size)
+	var h := PackedFloat32Array()
+	h.resize(size * size)
+	for y in size:
+		for x in size:
+			var i := y * size + x
+			var u := float(x) / float(size)
+			var s1 := pow(absf(sin(PI * 6.0 * u + 1.7 * (float(w1[i]) / 127.5 - 1.0))), 0.8)
+			var s2 := pow(absf(sin(PI * 15.0 * u + 2.6 * (float(w2[i]) / 127.5 - 1.0) + 1.0)), 0.8)
+			h[i] = 0.60 * s1 + 0.38 * s2 + 0.02 * float(g[i]) / 255.0
+	return h
+
+func sand_heights(size: int) -> PackedFloat32Array:          # broad ripples, finer ones across them, grain, and the dimples
+	var w1 := field(21, 0.005, size)
+	var w2 := field(22, 0.012, size)
+	var g := field(23, 0.11, size)
+	var h := PackedFloat32Array()
+	h.resize(size * size)
+	for y in size:
+		for x in size:
+			var i := y * size + x
+			var u := float(x) / float(size)
+			var v := float(y) / float(size)
+			h[i] = 0.5 + 0.13 * sin(TAU * (2.0 * u + 3.0 * v) + 2.2 * (float(w1[i]) / 127.5 - 1.0)) + 0.045 * sin(TAU * (9.0 * u + 13.0 * v) + 3.0 * (float(w2[i]) / 127.5 - 1.0)) + 0.04 * (float(g[i]) / 127.5 - 1.0)
+	var r2 := RandomNumberGenerator.new()
+	r2.seed = 77
+	var px0 := 0
+	var py0 := 0
+	for q in 22:
+		var cx := int(r2.randf() * size)
+		var cy := int(r2.randf() * size)
+		var rx := r2.randf_range(0.014, 0.024) * size
+		if q % 2 == 1:        # every second one sits beside the one before it, smaller: the DS sand's dimples come in pairs
+			rx *= 0.65
+			cx = px0 + int(rx * 3.4)
+			cy = py0 + int(rx * r2.randf_range(-1.2, 1.2))
+		px0 = cx
+		py0 = cy
+		var ry := rx * r2.randf_range(0.55, 0.8)
+		var tilt := r2.randf_range(-0.5, 0.5)
+		var reach := int(rx) + 2
+		for dy in range(-reach, reach + 1):
+			for dx in range(-reach, reach + 1):
+				var px := float(dx) * cos(tilt) + float(dy) * sin(tilt)
+				var py := -float(dx) * sin(tilt) + float(dy) * cos(tilt)
+				var dd := sqrt(px * px / (rx * rx) + py * py / (ry * ry))
+				if dd < 1.0:        # a shallow dish with a flat floor: its rim catches the light on one side
+					h[posmod(cy + dy, size) * size + posmod(cx + dx, size)] -= 0.5 * (1.0 - smoothstep(0.45, 1.0, dd))
+	return h
+
+func to_texture(h: PackedFloat32Array, size: int, slope: float, path: String) -> ImageTexture:
+	var bytes := PackedByteArray()
+	bytes.resize(size * size * 4)
+	for y in size:
+		var yc := y * size
+		var yu := posmod(y - 1, size) * size
+		var yd := posmod(y + 1, size) * size
+		for x in size:
+			var dx := (h[yc + posmod(x + 1, size)] - h[yc + posmod(x - 1, size)]) * slope
+			var dy := (h[yd + x] - h[yu + x]) * slope
+			var inv := 1.0 / sqrt(dx * dx + dy * dy + 1.0)
+			var o := (yc + x) * 4
+			bytes[o] = int(clampf((-dx * inv * 0.5 + 0.5) * 255.0, 0.0, 255.0))
+			bytes[o + 1] = int(clampf((-dy * inv * 0.5 + 0.5) * 255.0, 0.0, 255.0))
+			bytes[o + 2] = int(clampf((inv * 0.5 + 0.5) * 255.0, 0.0, 255.0))
+			bytes[o + 3] = int(clampf(h[yc + x] * 255.0, 0.0, 255.0))
+	var img := Image.create_from_data(size, size, false, Image.FORMAT_RGBA8, bytes)
+	img.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(img)
+	ResourceSaver.save(tex, path, ResourceSaver.FLAG_COMPRESS)
+	tex.take_over_path(path)
+	return tex
+
+
+# ---- the sand, the ledge's face, the curb ----
+func build_ground(root: Node3D, sand_mat: Material, stone_mat: Material) -> PackedVector3Array:
+	var sand := MB.new()
+	var pts := []
+	var cols := []
+	var rings := 52
+	var fsegs := 200
+	for i in rings + 1:
+		var r := (RF + 0.5) * float(i) / float(rings)
+		var row := PackedVector3Array()
+		var crow := PackedColorArray()
+		for j in fsegs:
+			var a := TAU * float(j) / float(fsegs)
+			var x := cos(a) * r
+			var z := sin(a) * r
+			row.append(Vector3(x, floor_y(x, z), z))
+			crow.append(Color(1.0 - 0.5 * smoothstep(RF - 2.4, RF + 0.2, r), 0.0, 0.0, 1.0))
+		pts.append(row)
+		cols.append(crow)
+	sand.grid(pts, cols, true, false)
+	pts = []
+	cols = []
+	var trings := 12
+	for i in trings + 1:
+		var f := float(i) / float(trings)
+		var row := PackedVector3Array()
+		var crow := PackedColorArray()
+		for j in SEG_STEP:
+			var a := TAU * float(j) / float(SEG_STEP)
+			var r := lerpf(step_top_r(a) - 0.14, RW + 3.0, f)
+			var x := cos(a) * r
+			var z := sin(a) * r
+			row.append(Vector3(x, top_y(x, z), z))
+			crow.append(Color(1.0 - 0.5 * smoothstep(RW - 3.4, RW - 0.8, r), 0.0, 1.0, 1.0))
+		pts.append(row)
+		cols.append(crow)
+	sand.grid(pts, cols, true, false)
+	var sand_mesh := sand.mesh(DIR + "cave_sand.res")
+	mi(root, "Sand", sand_mesh, sand_mat, false)
+
+	# the ledge's face: rounded posts side by side under a rounded lip
+	var face := MB.new()
+	pts = []
+	cols = []
+	var outs := PackedFloat32Array([0.0, 0.0, 0.0, 0.17, 0.22, 0.14])
+	var opens := PackedFloat32Array([0.4, 0.62, 0.85, 0.95, 1.0, 1.0])
+	for i in 6:
+		var row := PackedVector3Array()
+		var crow := PackedColorArray()
+		for j in SEG_STEP:
+			var a := TAU * float(j) / float(SEG_STEP)
+			var fr := step_top_r(a)
+			var top := top_y(cos(a) * (fr - 0.14), sin(a) * (fr - 0.14))
+			var y := -0.5
+			if i == 1:
+				y = top * 0.45
+			elif i == 2:
+				y = top - 0.42
+			elif i == 3:
+				y = top - 0.30
+			elif i == 4:
+				y = top - 0.12
+			elif i == 5:
+				y = top
+			var r := fr - outs[i]
+			row.append(Vector3(cos(a) * r, y, sin(a) * r))
+			crow.append(Color(opens[i] * (0.4 + 0.6 * pow(absf(sin(a * LOBES)), 0.5)), high(y), 0.0, 0.25 if i < 3 else 0.9))
+		pts.append(row)
+		cols.append(crow)
+	face.grid(pts, cols, true, false)
+	var face_mesh := face.mesh(DIR + "cave_step.res")
+	mi(root, "Step", face_mesh, stone_mat, false)
+
+	# the curb: upright rounded slabs of uneven widths, a thin gap between each
+	var curb := MB.new()
+	var radius := RF + 0.62
+	var round_to := 0.0
+	while round_to < TAU - 0.006:
+		var w := rng.randf_range(0.55, 1.45)
+		var h := rng.randf_range(0.72, 1.0)
+		var gap := rng.randf_range(0.07, 0.16)
+		var room := (TAU - round_to) * radius
+		if room < w + gap + 0.5:
+			w = room - gap
+		var am := round_to + 0.5 * w / radius
+		var cx := cos(am) * radius
+		var cz := sin(am) * radius
+		var c := Vector3(cx, top_y(cx, cz) + h * 0.5 - 0.12, cz)
+		var tone := rng.randf_range(0.2, 0.8)
+		curb.blob(c, Vector3(cos(am), 0.0, sin(am)) * 0.24, Vector3.UP * (h * 0.5), Vector3(-sin(am), 0.0, cos(am)) * (w * 0.5), 5.0, 14, 8, Color(0.5, high(c.y), 0.0, tone), Color(1.0, high(c.y), 0.0, tone))
+		round_to += (w + gap) / radius
+	mi(root, "Curb", curb.mesh(DIR + "cave_curb.res"), stone_mat)
+
+	var faces := PackedVector3Array()
+	faces.append_array(sand_mesh.get_faces())
+	faces.append_array(face_mesh.get_faces())
+	return faces
+
+
+# ---- the wall behind everything and the roof, one skin; it falls back and glows behind each opening ----
+func build_shell(root: Node3D, mat: Material) -> void:
+	var mb := MB.new()
+	var seg := 240
+	var wall_rows := 26
+	var dome_rows := 32
+	var y0 := STEP_H - 0.8
+	var phi_max := acos(SKY_R / RW)
+	var pts := []
+	var cols := []
+	for i in wall_rows + dome_rows + 1:
+		var row := PackedVector3Array()
+		var crow := PackedColorArray()
+		for j in seg:
+			var a := TAU * float(j) / float(seg)
+			var p := Vector3.ZERO
+			var lit := 0.0
+			if i <= wall_rows:
+				var y := lerpf(y0, HW, float(i) / float(wall_rows))
+				var hole := win_mask(a, y)
+				lit = hole * (0.6 + 0.4 * win_core(a, y))
+				var r := RW + 1.7 + WIN_DEPTH * hole + 0.4 * n1.get_noise_3d(cos(a) * 30.0, y * 0.4, sin(a) * 30.0)
+				p = Vector3(cos(a) * r, y, sin(a) * r)
+			else:
+				var phi := phi_max * float(i - wall_rows) / float(dome_rows)
+				p = Vector3(cos(a) * RW * cos(phi), HW + HD * sin(phi), sin(a) * RW * cos(phi))
+			row.append(p)
+			crow.append(Color(0.45, high(p.y), lit, 0.0))
+		pts.append(row)
+		cols.append(crow)
+	var hole_xz := []
+	for h in HOLES:
+		var ha := deg_to_rad(h[0])
+		var hd: float = h[1]
+		var hr: float = h[2]
+		hole_xz.append(Vector3(cos(ha) * hd, hr + 1.0, sin(ha) * hd))      # x, the radius cut away, z
+	var skip := func(i: int, j: int) -> bool:
+		if i < wall_rows:
+			return false
+		var pa: Vector3 = pts[i][j]
+		var pb: Vector3 = pts[i + 1][(j + 1) % seg]
+		for h in hole_xz:
+			var hv: Vector3 = h
+			if Vector2((pa.x + pb.x) * 0.5 - hv.x, (pa.z + pb.z) * 0.5 - hv.z).length() < hv.y:
+				return true
+		return false
+	mb.grid(pts, cols, true, false, skip)
+	mi(root, "Shell", mb.mesh(DIR + "cave_shell.res"), mat, false)
+
+
+# ---- each hole in the roof: a lip of rock under it and a chimney up to the sky, lit from above ----
+func build_chimneys(root: Node3D, mat: Material) -> void:
+	var mb := MB.new()
+	var all := [[0.0, 0.0, SKY_R]] + HOLES
+	for h in all:
+		var a := deg_to_rad(h[0])
+		var d: float = h[1]
+		var hr: float = h[2]
+		var cx := cos(a) * d
+		var cz := sin(a) * d
+		var ytop := dome_y(d) + 7.0
+		# [radius, height against the roof's skin, how much sky light]
+		var prof := [Vector3(hr + 2.6, -0.05, 0.0), Vector3(hr + 1.5, -0.6, 0.0), Vector3(hr + 0.5, -0.9, 0.0), Vector3(hr + 0.05, -0.55, 0.05), Vector3(hr * 0.97, 0.7, 0.2)]
+		var pts := []
+		var cols := []
+		var sides := 40
+		for pr in prof:
+			var pv: Vector3 = pr
+			var row := PackedVector3Array()
+			var crow := PackedColorArray()
+			for j in sides:
+				var b := TAU * float(j) / float(sides)
+				var x := cx + cos(b) * pv.x
+				var z := cz + sin(b) * pv.x
+				var y := dome_y(minf(sqrt(x * x + z * z), RW - 0.2)) + pv.y
+				row.append(Vector3(x, y, z))
+				crow.append(Color(0.85, high(y), pv.z, 0.0))
+			pts.append(row)
+			cols.append(crow)
+		for up in [Vector3(0.93, ytop - 3.0, 0.6), Vector3(0.9, ytop, 1.0)]:
+			var uv: Vector3 = up
+			var row := PackedVector3Array()
+			var crow := PackedColorArray()
+			for j in sides:
+				var b := TAU * float(j) / float(sides)
+				row.append(Vector3(cx + cos(b) * hr * uv.x, uv.y, cz + sin(b) * hr * uv.x))
+				crow.append(Color(0.9, 0.0, uv.z, 0.0))
+			pts.append(row)
+			cols.append(crow)
+		mb.grid(pts, cols, true, false)
+	mi(root, "Chimneys", mb.mesh(DIR + "cave_chimneys.res"), mat, false)
+
+
+# ---- the walls: tall folds side by side, in two layers; they part round each opening ----
+func drape(mb: MB, a: float, radius: float, w: float, d: float, y0: float, y1: float, tip0: bool, tip1: bool, tone: float, shade: float) -> void:
+	if y1 - y0 < 0.6:
+		return
+	var radial := Vector3(-cos(a), 0.0, -sin(a))
+	var tang := Vector3(-sin(a), 0.0, cos(a))
+	var c0 := Vector3(cos(a) * radius, 0.0, sin(a) * radius)
+	var ph1 := rng.randf() * TAU
+	var ph2 := rng.randf() * TAU
+	var rings := []        # each: (height, how wide a share of the fold)
+	if tip0:
+		for th in [88.0, 66.0, 44.0, 22.0]:
+			rings.append(Vector2(y0 - 0.9 * d * sin(deg_to_rad(th)), maxf(cos(deg_to_rad(th)), 0.04)))
+	var n := maxi(2, int(ceil((y1 - y0) / 1.4)))
+	for i in n + 1:
+		rings.append(Vector2(lerpf(y0, y1, float(i) / float(n)), 1.0))
+	if tip1:
+		for th in [22.0, 44.0, 66.0, 88.0]:
+			rings.append(Vector2(y1 + 0.9 * d * sin(deg_to_rad(th)), maxf(cos(deg_to_rad(th)), 0.04)))
+	var pts := []
+	var cols := []
+	var m := 8
+	for ring in rings:
+		var rg: Vector2 = ring
+		var y := rg.x
+		var wf := 0.86 + 0.20 * sin(y * 0.47 + ph2) + 0.09 * sin(y * 1.13 + ph1)
+		var c := c0 + Vector3(0.0, y, 0.0) + tang * (0.30 * sin(y * 0.33 + ph1))
+		var foot := 1.0
+		if not tip0:
+			foot = 0.72 + 0.28 * smoothstep(0.0, 2.6, y - STEP_H)
+		var row := PackedVector3Array()
+		var crow := PackedColorArray()
+		for j in m + 1:
+			var ang := deg_to_rad(lerpf(-105.0, 105.0, float(j) / float(m)))
+			row.append(c + radial * (d * wf * rg.y * cos(ang)) + tang * (0.5 * w * wf * rg.y * sin(ang)))
+			crow.append(Color((0.2 + 0.8 * pow(maxf(cos(ang), 0.0), 0.55)) * shade * foot, high(y), 0.0, tone))
+		pts.append(row)
+		cols.append(crow)
+	mb.grid(pts, cols, false, false)
+
+func build_drapes(root: Node3D, mat: Material) -> void:
+	var mb := MB.new()
+	for layer in 2:
+		var back := layer == 0
+		var radius := RW + 0.55 if back else RW - 0.45
+		var shade := 0.55 if back else 1.0
+		var a := rng.randf() * 0.03
+		var prev_w := 2.0
+		while true:
+			var w := rng.randf_range(1.5, 2.8)
+			a += 0.5 * (prev_w + w) * 0.80 / radius
+			prev_w = w
+			if a >= TAU:
+				break
+			var d := rng.randf_range(0.75, 1.05)
+			var tone := rng.randf()
+			var ground := top_y(cos(a) * radius, sin(a) * radius) - 0.5
+			var top := dome_y(radius - 0.8) + 1.2
+			var op := window_open(a)
+			if op.x > 0.0:
+				var lift := 1.6 if back else 0.0
+				drape(mb, a, radius, w, d, op.y + rng.randf_range(0.0, 1.0) + lift, top, true, false, tone, shade)
+				drape(mb, a, radius, w, d, ground, op.x - rng.randf_range(0.2, 1.2) - lift * 0.6, false, true, tone, shade)
+			elif not back and rng.randf() < 0.14:
+				drape(mb, a, radius, w, d, rng.randf_range(3.5, 7.5), top, true, false, tone, shade)
+			else:
+				drape(mb, a, radius, w, d, ground, top, false, false, tone, shade)
+	mi(root, "Drapes", mb.mesh(DIR + "cave_drapes.res"), mat, false)
+
+
+# ---- the roof's stalactites ----
+func build_stalactites(root: Node3D, mat: Material) -> void:
+	var mb := MB.new()
+	var made := 0
+	var tries := 0
+	while made < 120 and tries < 3000:
+		tries += 1
+		var a := rng.randf() * TAU
+		var r := sqrt(rng.randf()) * (RW - 3.5)
+		if r < SKY_R + 3.2:
+			continue
+		var x := cos(a) * r
+		var z := sin(a) * r
+		var blocked := false
+		for h in HOLES:
+			var ha := deg_to_rad(h[0])
+			var hd: float = h[1]
+			var hr: float = h[2]
+			if Vector2(x - cos(ha) * hd, z - sin(ha) * hd).length() < hr + 2.9:
+				blocked = true
+		if blocked:
+			continue
+		var length := rng.randf_range(1.0, 2.6) + 2.4 * smoothstep(18.0, 33.0, r) * rng.randf()
+		var rb := 0.28 + length * 0.11
+		var top := Vector3(x, dome_y(r) + 0.5, z)
+		var bend := Vector3(rng.randf_range(-0.2, 0.2), 0.0, rng.randf_range(-0.2, 0.2))
+		var path := PackedVector3Array()
+		var rad := PackedFloat32Array()
+		var rc := PackedColorArray()
+		var n := 6
+		for i in n:
+			var t := float(i) / float(n - 1)
+			var p := top + Vector3(0.0, -(length + 0.5) * t, 0.0) + bend * (t * t)
+			path.append(p)
+			rad.append(maxf(rb * pow(1.0 - t, 0.75), 0.02))
+			rc.append(Color(0.7 + 0.3 * t, high(p.y), 0.0, 0.3))
+		mb.tube(path, rad, 7, Color.WHITE, Color.WHITE, Vector3.RIGHT, rc)
+		made += 1
+	mi(root, "Stalactites", mb.mesh(DIR + "cave_stalactites.res"), mat, false)
+
+
+# ---- the trunks: smooth, a little lobed, roots spreading at the foot, widening into the roof ----
+func build_trunks(root: Node3D, mat: Material) -> void:
+	var mb := MB.new()
+	var ys := PackedFloat32Array()
+	var y := STEP_H - 1.0
+	while y < 34.2:
+		ys.append(y)
+		y += 0.35 if y < 3.0 else (0.7 if y < 6.0 else 1.5)
+	for k in TRUNKS:
+		var p: Array = trunk_ph[k]
+		var ph_lobes: float = p[0]
+		var twist: float = p[4]
+		var tone: float = p[5]
+		var pts := []
+		var cols := []
+		var sides := 40
+		for yy in ys:
+			var row := PackedVector3Array()
+			var crow := PackedColorArray()
+			var c := trunk_center(k, yy)
+			for j in sides:
+				var th := TAU * float(j) / float(sides)
+				var r := trunk_r(k, th, yy)
+				row.append(c + Vector3(cos(th) * r, 0.0, sin(th) * r))
+				var lobe := 0.5 + 0.5 * sin(3.0 * th + ph_lobes + yy * twist)
+				crow.append(Color((0.5 + 0.5 * smoothstep(0.0, 3.2, yy - STEP_H)) * (0.82 + 0.18 * lobe), high(yy), 0.0, tone))
+			pts.append(row)
+			cols.append(crow)
+		mb.grid(pts, cols, true, true)
+	mi(root, "Trunks", mb.mesh(DIR + "cave_trunks.res"), mat, false)
+
+
+# ---- the vines: two wound round each trunk, thin ones with round buds down the walls, the bulbs' stalks ----
+func build_vines(root: Node3D, mat: Material) -> Array:
+	var mb := MB.new()
+	for k in TRUNKS:
+		var first := rng.randf() * TAU
+		for s in 2:
+			var sgn := 1.0 if s == 0 else -1.0
+			var phase := first + PI * float(s) + rng.randf_range(-0.4, 0.4)
+			var turns := rng.randf_range(2.1, 2.9)
+			var reach := rng.randf_range(15.0, 21.0)
+			var path := PackedVector3Array()
+			var rad := PackedFloat32Array()
+			var rc := PackedColorArray()
+			var m := 130
+			for i in m:
+				var t := float(i) / float(m - 1)
+				var y := STEP_H + 0.3 + t * reach
+				var rr := lerpf(0.52, 0.2, t)
+				path.append(trunk_point(k, phase + sgn * t * turns * TAU, y, rr * 0.5))
+				rad.append(rr)
+				rc.append(Color(0.9, high(y), 0.0, 0.5))
+			mb.tube(path, rad, 8, Color.WHITE, Color.WHITE, Vector3.UP, rc)
+			for i in range(3, m - 2, 3):
+				var t := float(i) / float(m - 1)
+				var th := phase + sgn * t * turns * TAU
+				var lean := 0.4 if (i / 3) % 2 == 0 else -0.4
+				var out := (Vector3(cos(th), 0.3, sin(th)) + Vector3(-sin(th), 0.0, cos(th)) * lean).normalized()
+				thorn(mb, path[i] + out * (rad[i] * 0.5), out, lerpf(0.85, 0.45, t), lerpf(0.2, 0.12, t))
+	# down the walls, with round buds
+	var made := 0
+	var tries := 0
+	while made < 16 and tries < 600:
+		tries += 1
+		var a := rng.randf() * TAU
+		if in_window(a, 2.0) or near_trunk(a, 6.5) or near_head(a, 2.0):
+			continue
+		var ytop := rng.randf_range(14.0, 21.0)
+		var ybot := rng.randf_range(3.2, 6.5)
+		var ph := rng.randf() * TAU
+		var path := PackedVector3Array()
+		var rad := PackedFloat32Array()
+		var rc := PackedColorArray()
+		var m := 46
+		for i in m:
+			var t := float(i) / float(m - 1)
+			var y := lerpf(ytop, ybot, t)
+			var aa := a + 0.028 * sin(y * 0.55 + ph) + 0.011 * sin(y * 1.7 + ph * 2.0)
+			var r := RW - 1.75 - 0.2 * sin(t * PI)
+			path.append(Vector3(cos(aa) * r, y, sin(aa) * r))
+			rad.append(lerpf(0.2, 0.11, t))
+			rc.append(Color(0.85, high(y), 0.0, 0.45))
+		mb.tube(path, rad, 6, Color.WHITE, Color.WHITE, Vector3.RIGHT, rc)
+		for i in range(2, m - 1, 3):
+			var side := 1.0 if (i / 3) % 2 == 0 else -1.0
+			var c := path[i] + Vector3(-sin(a), 0.0, cos(a)) * (0.26 * side) + Vector3(-cos(a), 0.0, -sin(a)) * 0.05
+			mb.blob(c, Vector3.RIGHT * 0.19, Vector3.UP * 0.19, Vector3.BACK * 0.19, 2.0, 8, 6, Color(0.8, high(c.y), 0.0, 0.9), Color(1.0, high(c.y), 0.0, 0.9))
+		made += 1
+	# the bulbs' stalks: out of the wall, over, and down to a cup
+	var spots := []
+	for b in BULBS:
+		var a := deg_to_rad(b[0])
+		var y: float = b[1]
+		var out := Vector3(cos(a), 0.0, sin(a))
+		var wall := out * (RW - 1.3) + Vector3(0.0, y + 1.5, 0.0)
+		var over := out * (RW - 2.9) + Vector3(0.0, y + 1.9, 0.0)
+		var bulb := out * (RW - 2.9) + Vector3(0.0, y, 0.0)
+		var path := PackedVector3Array()
+		var rad := PackedFloat32Array()
+		for i in 12:
+			var t := float(i) / 11.0
+			path.append(wall * ((1.0 - t) * (1.0 - t)) + over * (2.0 * t * (1.0 - t)) + (bulb + Vector3(0.0, 0.45, 0.0)) * (t * t))
+			rad.append(0.14)
+		mb.tube(path, rad, 6, Color(0.9, high(y), 0.0, 0.5), Color(0.9, high(y), 0.0, 0.5), Vector3.RIGHT)
+		mb.blob(bulb + Vector3(0.0, 0.34, 0.0), Vector3.RIGHT * 0.44, Vector3.UP * 0.3, Vector3.BACK * 0.44, 2.0, 10, 6, Color(0.8, high(y), 0.0, 0.8), Color(1.0, high(y), 0.0, 0.8))
+		spots.append(bulb)
+	mi(root, "Vines", mb.mesh(DIR + "cave_vines.res"), mat, false)
+	return spots
+
+
+# ---- on the ledge: striped spikes, crystal clusters, boulders ----
+func build_spikes(root: Node3D, mat: Material) -> void:
+	var mb := MB.new()
+	var made := 0
+	var tries := 0
+	while made < 44 and tries < 1500:
+		tries += 1
+		var a := rng.randf() * TAU
+		if near_trunk(a, 7.5) or near_head(a, 1.0):
+			continue
+		var r := rng.randf_range(RF + 1.7, RW - 1.6)
+		var h := rng.randf_range(1.3, 4.2)
+		var rb := 0.32 + h * 0.17
+		var base := Vector3(cos(a) * r, top_y(cos(a) * r, sin(a) * r) - 0.3, sin(a) * r)
+		var lean := Vector3(rng.randf_range(-0.12, 0.12), 1.0, rng.randf_range(-0.12, 0.12)).normalized()
+		var path := PackedVector3Array()
+		var rad := PackedFloat32Array()
+		var rc := PackedColorArray()
+		var n := 10
+		for i in n:
+			var t := float(i) / float(n - 1)
+			path.append(base + lean * (h * t))
+			rad.append(maxf(rb * pow(1.0 - t, 0.85) * (1.0 + 0.10 * sin(t * h * 6.0)), 0.015))
+			rc.append(Color(0.55 + 0.45 * smoothstep(0.0, 0.35, t), high(base.y + h * t), 0.0, 0.2 + 0.7 * float(i % 2)))
+		mb.tube(path, rad, 10, Color.WHITE, Color.WHITE, Vector3.RIGHT, rc)
+		made += 1
+	mi(root, "Spikes", mb.mesh(DIR + "cave_spikes.res"), mat)
+
+func build_crystals(root: Node3D, mat: Material) -> Array:
+	var mb := MB.new(true)
+	var spots := []
+	for deg in CRYSTALS:
+		var a: float = deg_to_rad(deg)
+		var r := rng.randf_range(RF + 2.4, RW - 2.8)
+		var base := Vector3(cos(a) * r, top_y(cos(a) * r, sin(a) * r), sin(a) * r)
+		spots.append(base + Vector3(0.0, 1.3, 0.0))
+		var count := rng.randi_range(4, 6)
+		for i in count:
+			var spread := 0.12 if i == 0 else 0.55
+			var dir := Vector3(rng.randf_range(-spread, spread), 1.0, rng.randf_range(-spread, spread)).normalized()
+			var rr := rng.randf_range(0.5, 0.65) if i == 0 else rng.randf_range(0.22, 0.48)
+			var hh := rng.randf_range(2.6, 3.6) if i == 0 else rng.randf_range(1.0, 2.4)
+			var b := base + Vector3(rng.randf_range(-0.6, 0.6), -0.3, rng.randf_range(-0.6, 0.6))
+			if i == 0:
+				b = base + Vector3(0.0, -0.3, 0.0)
+			var nrm := dir.cross(Vector3.RIGHT).normalized()
+			var bin := dir.cross(nrm)
+			var turn := rng.randf() * TAU
+			var pts := []
+			var cols := []
+			for rw in [Vector2(0.0, 1.0), Vector2(0.78, 1.0), Vector2(1.0, 0.0)]:
+				var rv: Vector2 = rw
+				var row := PackedVector3Array()
+				var crow := PackedColorArray()
+				for j in 6:
+					var ang := turn + TAU * float(j) / 6.0
+					row.append(b + dir * (hh * rv.x) + (nrm * cos(ang) + bin * sin(ang)) * (rr * rv.y))
+					crow.append(Color(1.0, rv.x, 0.0, 1.0))
+				pts.append(row)
+				cols.append(crow)
+			mb.grid(pts, cols, true, false)
+	mi(root, "Crystals", mb.mesh(DIR + "cave_crystals.res"), mat)
+	return spots
+
+func build_boulders(root: Node3D, mat: Material) -> void:
+	var mb := MB.new()
+	var made := 0
+	var tries := 0
+	while made < 30 and tries < 900:
+		tries += 1
+		var a := rng.randf() * TAU
+		if near_head(a, 1.0):
+			continue
+		var r := RW - rng.randf_range(1.5, 3.0)
+		var s := rng.randf_range(0.45, 1.25)
+		var c := Vector3(cos(a) * r, top_y(cos(a) * r, sin(a) * r) + s * 0.3, sin(a) * r)
+		var turn := rng.randf() * TAU
+		var tone := rng.randf_range(0.1, 0.6)
+		mb.blob(c, Vector3(cos(turn), 0.0, sin(turn)) * s, Vector3.UP * (s * 0.7), Vector3(-sin(turn), 0.0, cos(turn)) * (s * rng.randf_range(0.7, 1.0)), 2.6, 14, 9, Color(0.45, high(c.y), 0.0, tone), Color(1.0, high(c.y), 0.0, tone), n2, 0.22)
+		made += 1
+	mi(root, "Boulders", mb.mesh(DIR + "cave_boulders.res"), mat)
+
+
+# ---- the stone Piranha heads: banded like a melon, two jaws, lips, teeth, on a thick stalk out of the wall's foot ----
+func build_heads(root: Node3D, head_mat: Material, teeth_mat: Material) -> void:
+	var heads := MB.new()
+	var teeth := MB.new()
+	for h in HEADS:
+		var a := deg_to_rad(h[0])
+		var hr: float = h[1]
+		var d := RW - 0.7 - hr * 0.95
+		var c := Vector3(cos(a) * d, top_y(cos(a) * d, sin(a) * d) + hr * 0.80, sin(a) * d)
+		var f := Vector3(-cos(a), 0.30, -sin(a)).normalized()
+		var right := Vector3.UP.cross(f).normalized()
+		var up := f.cross(right).normalized()
+		var pu := up.rotated(right, -deg_to_rad(26.0))
+		var pl := (-up).rotated(right, deg_to_rad(14.0))
+		var g := high(c.y)
+		heads.hemi(c, hr, pu, f, Color(0.55, g, 0.0, 0.2), Color(1.0, g, 0.0, 0.5), 0.045, 5.0)
+		heads.hemi(c, hr * 0.97, pl, f, Color(0.5, g, 0.0, 0.2), Color(0.75, g, 0.0, 0.3), 0.045, 5.0)
+		heads.cap(c, hr * 0.99, pu, f, Color(0.0, g, 0.0, 0.0))
+		heads.cap(c, hr * 0.96, pl, f, Color(0.0, g, 0.0, 0.0))
+		var w := Vector3(cos(a) * (RW + 0.5), STEP_H, sin(a) * (RW + 0.5))
+		var p1 := w + Vector3(0.0, hr * 1.0, 0.0)
+		var p2 := c - f * (hr * 0.8) - up * (hr * 0.35)
+		var path := PackedVector3Array()
+		var rad := PackedFloat32Array()
+		var rc := PackedColorArray()
+		for i in 16:
+			var t := float(i) / 15.0
+			path.append(w * ((1.0 - t) * (1.0 - t)) + p1 * (2.0 * t * (1.0 - t)) + p2 * (t * t))
+			rad.append(hr * lerpf(0.44, 0.34, t) * (1.0 + 0.05 * float(i % 2)))
+			rc.append(Color(0.55 + 0.25 * float(i % 2), g, 0.0, 0.15 + 0.3 * float(i % 2)))
+		heads.tube(path, rad, 14, Color.WHITE, Color.WHITE, Vector3.UP, rc)
+		for jaw in 2:
+			var pole := pu if jaw == 0 else pl
+			var rr := hr if jaw == 0 else hr * 0.97
+			var nrm := (f - pole * f.dot(pole)).normalized()
+			var bin := pole.cross(nrm)
+			var lip := PackedVector3Array()
+			var lip_r := PackedFloat32Array()
+			for q in 27:
+				var la := deg_to_rad(-117.0 + 9.0 * float(q))
+				lip.append(c + (nrm * cos(la) + bin * sin(la)) * rr + pole * (rr * 0.03))
+				lip_r.append(rr * 0.12 * (0.4 + 0.6 * cos(la * 0.7)))
+			heads.tube(lip, lip_r, 8, Color(0.9, g, 0.0, 1.0), Color(0.9, g, 0.0, 1.0), pole)
+			for q in 7:
+				var ta := deg_to_rad(-54.0 + 18.0 * float(q) + (9.0 if jaw == 1 else 0.0))
+				var on := nrm * cos(ta) + bin * sin(ta)
+				var b := c + on * (rr * 0.90)
+				var dir := (-pole + on * 0.2).normalized()
+				teeth.tube(PackedVector3Array([b - dir * 0.15, b + dir * (rr * 0.36)]), PackedFloat32Array([rr * 0.12, 0.02]), 8, Color(1.0, g, 0.0, 0.5), Color(1.0, g, 0.0, 1.0))
+	mi(root, "PiranhaRocks", heads.mesh(DIR + "cave_heads.res"), head_mat)
+	mi(root, "Teeth", teeth.mesh(DIR + "cave_teeth.res"), teeth_mat)
+
+
+# ---- a beam of light: a cone from a hole in the roof to its pool on the sand ----
+func beam(mb: MB, top: Vector3, bot: Vector3, r0: float, r1: float, power: float) -> void:
+	var axis := (bot - top).normalized()
+	var nrm := (Vector3.RIGHT - axis * axis.dot(Vector3.RIGHT)).normalized()
+	var bin := axis.cross(nrm)
+	var sides := 40
+	var pts := []
+	var cols := []
+	for i in 2:
+		var c := top if i == 0 else bot
+		var r := r0 if i == 0 else r1
+		var row := PackedVector3Array()
+		var crow := PackedColorArray()
+		for j in sides + 1:
+			var b := TAU * float(j) / float(sides)
+			row.append(c + (nrm * cos(b) + bin * sin(b)) * r)
+			crow.append(Color(power, float(i), float(j) / float(sides), 1.0))
+		pts.append(row)
+		cols.append(crow)
+	mb.grid(pts, cols, false, false)
+
+func motes(parent: Node3D, node_name: String, top: Vector3, bot: Vector3, radius: float, mat: Material) -> void:
+	var span := (top - bot).length()
+	var up := (top - bot) / span
+	var x := (Vector3.RIGHT - up * up.dot(Vector3.RIGHT)).normalized()
+	var p := GPUParticles3D.new()
+	p.name = node_name
+	p.transform = Transform3D(Basis(x, up, x.cross(up)), (top + bot) * 0.5)
+	p.amount = 90
+	p.lifetime = 16.0
+	p.preprocess = 16.0
+	p.randomness = 1.0
+	p.local_coords = true
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.visibility_aabb = AABB(Vector3(-radius - 1.0, -span * 0.5 - 1.0, -radius - 1.0), Vector3(2.0 * radius + 2.0, span + 2.0, 2.0 * radius + 2.0))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(radius * 0.62, span * 0.5, radius * 0.62)
+	pm.direction = Vector3(0.0, -1.0, 0.0)
+	pm.spread = 180.0
+	pm.initial_velocity_min = 0.03
+	pm.initial_velocity_max = 0.14
+	pm.gravity = Vector3(0.0, -0.015, 0.0)
+	pm.scale_min = 0.03
+	pm.scale_max = 0.085
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.2, 0.8, 1.0])
+	grad.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = grad
+	pm.color_ramp = ramp
+	p.process_material = pm
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.0, 1.0)
+	quad.material = mat
+	p.draw_pass_1 = quad
+	parent.add_child(p)
+
+
+func win_core(a: float, y: float) -> float:                  # 0 .. 1: how near the low middle of an opening, where its light is palest
+	for w in WINDOWS:
+		var hw: float = deg_to_rad(w[1])
+		var u := ang_dist(a, w[0]) / hw
+		if u < 1.0:
+			var v := clampf((y - WIN_SILL) / (WIN_TOP - WIN_SILL), 0.0, 1.0)
+			return (1.0 - u * u) * pow(1.0 - v, 1.5)
+	return 0.0
+
+
+# a CaveRock material in four of the DS game's colours (hex), with any other settings in extra
+func rock_mat(save_as: String, tex: Texture2D, dark: String, mid: String, pale: String, shine: String, extra: Dictionary = {}) -> ShaderMaterial:
+	var params := {"detail": tex, "dark": Color.html(dark), "mid": Color.html(mid), "pale": Color.html(pale), "shine": Color.html(shine)}
+	params.merge(extra, true)
+	return shader_mat("CaveRock.gdshader", params, save_as)
+
+
+# ---- a jagged leaf: a blade along a drooping midrib, its edge in teeth, drawn on both faces ----
+func leaf(mb: MB, base: Vector3, dir: Vector3, length: float, width: float, tone: float) -> void:
+	var side := dir.cross(Vector3.UP)
+	if side.length() < 0.05:
+		side = Vector3.RIGHT
+	side = side.normalized()
+	var up := side.cross(dir).normalized()
+	var pts := []
+	var cols := []
+	var n := 11
+	for i in n:
+		var t := float(i) / float(n - 1)
+		var mid := base + dir * (length * t) + Vector3.DOWN * (length * 0.45 * t * t)
+		var w := width * pow(maxf(sin(PI * pow(t, 0.75)), 0.0), 0.8) * (1.0 if i % 2 == 0 else 0.55)
+		var lift := up * (w * 0.25)
+		var g := high(mid.y)
+		pts.append(PackedVector3Array([mid - side * w + lift, mid, mid + side * w + lift]))
+		cols.append(PackedColorArray([Color(1.0, g, 0.0, tone), Color(0.45, g, 0.0, tone), Color(1.0, g, 0.0, tone)]))
+	mb.grid(pts, cols, false, false)
+	mb.grid(pts, cols, false, true)
+
+
+# ---- the canopy: thorny vines slung from trunk to trunk under the roof, jagged leaves hanging from them ----
+func build_canopy(root: Node3D, vine_mat: Material, leaf_mat: Material) -> void:
+	var vines := MB.new()
+	var leaves := MB.new()
+	for q in 16:
+		var i0 := q % TRUNKS
+		var i1 := (i0 + 2 + q % 3) % TRUNKS
+		var thick := 0.5 if q < 3 else rng.randf_range(0.2, 0.34)
+		var pa := trunk_point(i0, TAU * (float(i0) + 0.5) / float(TRUNKS) + PI, rng.randf_range(21.0, 27.0), 0.0)
+		var pb := trunk_point(i1, TAU * (float(i1) + 0.5) / float(TRUNKS) + PI, rng.randf_range(21.0, 27.0), 0.0)
+		var sag := rng.randf_range(0.8, 3.0)
+		var across := pb - pa
+		var side_dir := Vector3(-across.z, 0.0, across.x).normalized()
+		var ph := rng.randf() * TAU
+		var path := PackedVector3Array()
+		var rad := PackedFloat32Array()
+		var rc := PackedColorArray()
+		var m := 64
+		for i in m:
+			var t := float(i) / float(m - 1)
+			var p := pa.lerp(pb, t) + Vector3(0.0, -sag * 4.0 * t * (1.0 - t), 0.0) + side_dir * (1.6 * sin(t * TAU * 1.5 + ph) * sin(t * PI))
+			path.append(p)
+			rad.append(thick * (1.0 + 0.5 * absf(2.0 * t - 1.0)))
+			rc.append(Color(0.9, high(p.y), 0.0, 0.3))
+		vines.tube(path, rad, 8, Color.WHITE, Color.WHITE, Vector3.UP, rc)
+		for i in range(2, m - 2, 2):
+			var dir := Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 0.5), rng.randf_range(-1.0, 1.0)).normalized()
+			thorn(vines, path[i] + dir * (rad[i] * 0.6), dir, thick * 2.4, thick * 0.5)
+		for i in range(4, m - 4, 5):
+			for j in 3:
+				var b := rng.randf() * TAU
+				var dir := Vector3(cos(b) * 0.9, -rng.randf_range(0.1, 0.8), sin(b) * 0.9).normalized()
+				var length := rng.randf_range(1.8, 3.4)
+				leaf(leaves, path[i], dir, length, length * 0.3, rng.randf())
+	mi(root, "Canopy", vines.mesh(DIR + "cave_canopy.res"), vine_mat, false)
+	mi(root, "Leaves", leaves.mesh(DIR + "cave_leaves.res"), leaf_mat, false)
+
+
+# ---- what stops Mario besides the ground (the body "Walls"): the wall and the roof as one smooth skin with no openings, so nothing
+# leaves the cave; the curb as a low ring; each trunk, a little fatter than it is drawn (its vines); and the stone on the ledge exactly
+# as it is drawn (the heads and their teeth, the boulders, the spikes, the crystals). The folds, the vines, the canopy, the bulbs and
+# the beams are not solid. ----
+const SOLID_R := 35.4     # the wall he meets: the folds' fronts stand 35.3 to 36.1 m out
+const SOLID_PAD := 0.3    # how much fatter than drawn a trunk is to him
+
+func build_solid(root: Node3D) -> void:
+	var seg := 96
+	var white := PackedColorArray()
+	white.resize(seg)
+	white.fill(Color.WHITE)
+	# the wall, from under the ledge's sand to where the roof starts, then the roof, closed over the middle
+	var shell := MB.new()
+	var pts := []
+	var cols := []
+	for i in 9:
+		var wy := lerpf(STEP_H - 0.6, HW, float(i) / 8.0)
+		var row := PackedVector3Array()
+		for j in seg:
+			var a := TAU * float(j) / float(seg)
+			row.append(Vector3(cos(a) * SOLID_R, wy, sin(a) * SOLID_R))
+		pts.append(row)
+		cols.append(white)
+	for i in range(1, 13):
+		var phi := PI * 0.5 * float(i) / 12.0
+		var row := PackedVector3Array()
+		for j in seg:
+			var a := TAU * float(j) / float(seg)
+			row.append(Vector3(cos(a) * SOLID_R * cos(phi), HW + (HD - 0.6) * sin(phi), sin(a) * SOLID_R * cos(phi)))
+		pts.append(row)
+		cols.append(white)
+	shell.grid(pts, cols, true, false)
+	var all := PackedVector3Array()
+	all.append_array(shell.st.commit().get_faces())
+	var n_shell := all.size() / 3
+	# the curb: a ring as wide as its slabs and as high as most of them, standing on the ledge's edge
+	var curb := MB.new()
+	var cseg := 240
+	var cwhite := PackedColorArray()
+	cwhite.resize(cseg)
+	cwhite.fill(Color.WHITE)
+	var mid_r := RF + 0.62
+	pts = []
+	cols = []
+	for i in 4:
+		var cr := (mid_r - 0.24) if i < 2 else (mid_r + 0.24)
+		var row := PackedVector3Array()
+		for j in cseg:
+			var a := TAU * float(j) / float(cseg)
+			var top := top_y(cos(a) * mid_r, sin(a) * mid_r)
+			var cy := (top + 0.74) if (i == 1 or i == 2) else (top - 0.4)
+			row.append(Vector3(cos(a) * cr, cy, sin(a) * cr))
+		pts.append(row)
+		cols.append(cwhite)
+	curb.grid(pts, cols, true, false)
+	all.append_array(curb.st.commit().get_faces())
+	var n_curb := all.size() / 3 - n_shell
+	# the trunks, with their roots
+	var trunks := MB.new()
+	var sides := 20
+	var twhite := PackedColorArray()
+	twhite.resize(sides)
+	twhite.fill(Color.WHITE)
+	var heights := PackedFloat32Array()
+	var ty := STEP_H - 1.0
+	while ty < 30.5:
+		heights.append(ty)
+		ty += 0.5 if ty < 3.2 else (1.0 if ty < 6.0 else 2.5)
+	for k in TRUNKS:
+		pts = []
+		cols = []
+		for hy in heights:
+			var row := PackedVector3Array()
+			var c := trunk_center(k, hy)
+			for j in sides:
+				var th := TAU * float(j) / float(sides)
+				var tr := trunk_r(k, th, hy) + SOLID_PAD
+				row.append(c + Vector3(cos(th) * tr, 0.0, sin(th) * tr))
+			pts.append(row)
+			cols.append(twhite)
+		trunks.grid(pts, cols, true, true)
+	all.append_array(trunks.st.commit().get_faces())
+	var n_trunks := all.size() / 3 - n_shell - n_curb
+	# the stone on the ledge, as it is drawn
+	for piece in ["PiranhaRocks", "Teeth", "Boulders", "Spikes", "Crystals"]:
+		var piece_name: String = piece
+		var node := root.get_node_or_null(NodePath(piece_name)) as MeshInstance3D
+		if node == null or node.mesh == null:
+			push_error("[CAVE] solid: the arena has no piece named " + piece_name)
+			continue
+		all.append_array(node.mesh.get_faces())
+	var n_drawn := all.size() / 3 - n_shell - n_curb - n_trunks
+	# triangles with no area (a ball's pole, a crystal's tip, the roof's top) are left out: a collision shape wants none
+	var kept := PackedVector3Array()
+	for i in range(0, all.size(), 3):
+		if (all[i + 1] - all[i]).cross(all[i + 2] - all[i]).length_squared() > 1e-10:
+			kept.append(all[i])
+			kept.append(all[i + 1])
+			kept.append(all[i + 2])
+	var shape := ConcavePolygonShape3D.new()
+	shape.set_faces(kept)
+	ResourceSaver.save(shape, DIR + "cave_walls_shape.res", ResourceSaver.FLAG_COMPRESS)
+	shape.take_over_path(DIR + "cave_walls_shape.res")
+	var body := StaticBody3D.new()
+	body.name = "Walls"
+	root.add_child(body)
+	var cs := CollisionShape3D.new()
+	cs.name = "Shape"
+	cs.shape = shape
+	body.add_child(cs)
+	print("[CAVE] solid: ", kept.size() / 3, " triangles (the wall and roof ", n_shell, ", the curb ", n_curb, ", the trunks ", n_trunks, ", the stone as drawn ", n_drawn, "; ", (all.size() - kept.size()) / 3, " with no area left out)")
+
+
+func _initialize() -> void:
+	n1.seed = 345
+	n1.frequency = 0.07
+	n2.seed = 346
+	n2.frequency = 0.35
+	rng.seed = 345
+	for k in TRUNKS:
+		trunk_ph.append([rng.randf() * TAU, rng.randf() * TAU, rng.randf() * TAU, rng.randf() * TAU, rng.randf_range(-0.04, 0.04), rng.randf_range(0.2, 0.8)])
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
+
+	# ---- the relief pictures ----
+	var t0 := Time.get_ticks_msec()
+	var rock_tex := to_texture(rock_heights(512), 512, 3.0, DIR + "cave_rock_detail.res")
+	var sand_tex := to_texture(sand_heights(512), 512, 5.0, DIR + "cave_sand_detail.res")
+	print("[CAVE] relief pictures made in ", Time.get_ticks_msec() - t0, " ms")
+
+	# ---- materials. Every colour is one the DS game uses, measured on its screenshots: dark, the surface, the paler pieces, the stripe ----
+	# the walls: little of the cave's own light and a faint stripe, so a fold's front stays the DS wall's dark green (#085242) and
+	# only its edge reaches the paler tones (#10634A, #187352); with the shader's defaults (0.5, 0.25) the fronts came out #087B63
+	var drape_mat := rock_mat("CaveDrape.tres", rock_tex, "#002118", "#085242", "#006B5A", "#189478", {"wash": 0.1, "stripe": 0.15, "rim": 0.15})
+	var shell_mat := rock_mat("CaveShell.tres", rock_tex, "#001810", "#003129", "#003931", "#085242", {"rim": 0.0, "wash": 0.25, "stripe": 0.0, "bump": 0.3, "top_shade": 0.8, "glow_color": Color.html("#088CA5"), "glow_core": Color.html("#63DEF7"), "glow": 1.0})
+	var chimney_mat := rock_mat("CaveChimney.tres", rock_tex, "#002118", "#085242", "#006B5A", "#189478", {"wash": 0.2, "top_shade": 0.2, "glow_color": Color(1.0, 0.96, 0.70), "glow_core": Color(1.0, 1.0, 0.92), "glow": 1.2})
+	# the trunks wear the DS picture's LIT trunks' greens (#087B42, #088442, stripe #189452), not the walls' dark teal, and its dark
+	# outline. The DS trunks are nearly flat (body 0.48, stripe 0.58, shade 0.45 of green), so the wash and the stripe are kept low.
+	var trunk_mat := rock_mat("CaveTrunk.tres", rock_tex, "#003931", "#087B42", "#088442", "#189452", {"bump": 0.2, "rim": 0.0, "wash": 0.15, "stripe": 0.25, "top_shade": 0.7, "outline": 1.0, "line_width": 0.11})
+	var vine_mat := rock_mat("CaveVine.tres", rock_tex, "#082929", "#105A5A", "#187B73", "#5AB5AD", {"bump": 0.1, "gloss": 0.5, "rim": 0.4, "stripe": 0.3, "top_shade": 0.75})
+	var leaf_mat := rock_mat("CaveLeaf.tres", rock_tex, "#001810", "#003929", "#004A39", "#086B52", {"bump": 0.0, "rim": 0.1, "stripe": 0.1, "wash": 0.3, "top_shade": 0.5})
+	var stone_mat := rock_mat("CaveStone.tres", rock_tex, "#00423A", "#007363", "#087B6B", "#21AD94", {"detail_scale": 0.25, "bump": 0.4, "top_shade": 0.0})
+	var spike_mat := rock_mat("CaveSpike.tres", rock_tex, "#085A6B", "#10ADB5", "#39D6DE", "#A5F7F7", {"detail_scale": 0.25, "bump": 0.3, "top_shade": 0.0})
+	var head_mat := rock_mat("CaveHead.tres", rock_tex, "#002118", "#085A52", "#107B6B", "#18BDAD", {"detail_scale": 0.2, "bump": 0.4, "stripe": 0.45, "top_shade": 0.0})
+	var teeth_mat := rock_mat("CaveTeeth.tres", rock_tex, "#317B73", "#9CDED6", "#E7FFF7", "#FFFFFF", {"bump": 0.1, "paint": 0.4, "top_shade": 0.0})
+	var sand_mat := shader_mat("CaveSand.gdshader", {"detail": sand_tex}, "CaveSand.tres")
+	var crystal_mat := shader_mat("CaveCrystal.gdshader", {}, "CaveCrystal.tres")
+	var bulb_mat := shader_mat("CaveGlow.gdshader", {}, "CaveBulb.tres")
+	var shaft_mat := shader_mat("CaveShaft.gdshader", {}, "CaveShaft.tres")
+	var mote_mat := shader_mat("CaveMote.gdshader", {}, "CaveMote.tres")
+
+	var root := Node3D.new()
+	root.name = "PeteyCaveArena"
+	var faces := build_ground(root, sand_mat, stone_mat)
+	build_shell(root, shell_mat)
+	build_chimneys(root, chimney_mat)
+	build_drapes(root, drape_mat)
+	build_stalactites(root, drape_mat)
+	build_trunks(root, trunk_mat)
+	var bulb_spots := build_vines(root, vine_mat)
+	build_canopy(root, vine_mat, leaf_mat)
+	var bulbs := MB.new()
+	for s in bulb_spots:
+		var at: Vector3 = s
+		bulbs.blob(at, Vector3.RIGHT * 0.5, Vector3.UP * 0.5, Vector3.BACK * 0.5, 2.0, 16, 12, Color.WHITE, Color.WHITE)
+	mi(root, "Bulbs", bulbs.mesh(DIR + "cave_bulbs.res"), bulb_mat, false)
+	build_spikes(root, spike_mat)
+	var crystal_spots := build_crystals(root, crystal_mat)
+	build_boulders(root, stone_mat)
+	build_heads(root, head_mat, teeth_mat)
+
+	# ---- the ground Mario stands on ----
+	var shape := ConcavePolygonShape3D.new()
+	shape.set_faces(faces)
+	ResourceSaver.save(shape, DIR + "cave_ground_shape.res", ResourceSaver.FLAG_COMPRESS)
+	shape.take_over_path(DIR + "cave_ground_shape.res")
+	var body := StaticBody3D.new()
+	body.name = "Ground"
+	root.add_child(body)
+	var cs := CollisionShape3D.new()
+	cs.name = "Shape"
+	cs.shape = shape
+	body.add_child(cs)
+
+	# ---- what stops him besides the ground; and where the level may stand him (its PlayerSpawner is placed by hand from this) ----
+	build_solid(root)
+	print("[CAVE] the sand at (0, 20) lies at y ", snappedf(floor_y(0.0, 20.0), 0.001), "; at (0, 0) at y ", snappedf(floor_y(0.0, 0.0), 0.001))
+
+	# ---- the light ----
+	var lights := Node3D.new()
+	lights.name = "Light"
+	root.add_child(lights)
+	# the cave's top light: it lights the sand evenly and draws everyone's shadow on it. With the fill below it comes to about 1.0,
+	# so the sand shows in the DS game's own colour. (The rock is lit from the cave's middle as well, by its own shader: CaveRock's wash.)
+	var key := DirectionalLight3D.new()
+	key.name = "Key"
+	key.transform = Transform3D(Basis.looking_at(KEY.normalized(), Vector3.UP), Vector3(0.0, 30.0, 0.0))
+	key.light_color = Color(1.0, 0.97, 0.88)
+	key.light_energy = 0.5
+	key.light_angular_distance = 2.0
+	key.shadow_enabled = true
+	key.shadow_normal_bias = 1.5
+	key.shadow_opacity = 0.85
+	key.directional_shadow_max_distance = 110.0
+	key.directional_shadow_blend_splits = true
+	lights.add_child(key)
+	# each hole in the roof: a beam, a pool on the sand (drawn by the sand itself), a spot light for whoever stands in it, dust in the beam
+	var sun := SUN.normalized()
+	var all := [[0.0, 0.0, SKY_R]] + HOLES
+	var pools := PackedVector4Array()
+	var idx := 0
+	for h in all:
+		var a := deg_to_rad(h[0])
+		var d: float = h[1]
+		var hr: float = h[2]
+		var top := Vector3(cos(a) * d, dome_y(d), sin(a) * d)
+		var fall := top.y / -sun.y
+		var bot := top + sun * fall
+		bot.y = floor_y(bot.x, bot.z)
+		var sh := MB.new()
+		beam(sh, top, bot, hr * 0.85, hr * 1.05, 0.6)
+		beam(sh, top, bot, hr * 0.5, hr * 0.62, 1.0)
+		mi(lights, "Shaft%d" % idx, sh.mesh(DIR + "cave_shaft%d.res" % idx), shaft_mat, false)
+		motes(lights, "Motes%d" % idx, top, bot + Vector3(0.0, 0.5, 0.0), hr, mote_mat)
+		pools.append(Vector4(bot.x, bot.z, hr * 1.5, 1.0))
+		var sl := SpotLight3D.new()
+		sl.name = "Sun%d" % idx
+		sl.transform = Transform3D(Basis.looking_at(sun, Vector3.RIGHT), top - sun * 1.5)
+		sl.spot_range = fall + 8.0
+		sl.spot_angle = rad_to_deg(atan(hr * 1.6 / fall))
+		sl.spot_angle_attenuation = 0.6
+		sl.spot_attenuation = 0.15
+		sl.light_energy = 3.0
+		sl.light_color = Color(1.0, 0.95, 0.55)
+		sl.shadow_enabled = true
+		sl.shadow_bias = 0.3
+		sl.shadow_normal_bias = 2.0
+		lights.add_child(sl)
+		idx += 1
+	while pools.size() < 8:
+		pools.append(Vector4(0.0, 0.0, 1.0, 0.0))
+	sand_mat.set_shader_parameter("pools", pools)
+	ResourceSaver.save(sand_mat, DIR + "CaveSand.tres")
+	# the openings: blue light spilling in past the trunks
+	idx = 0
+	for w in WINDOWS:
+		var a := deg_to_rad(w[0])
+		omni(lights, "Opening%d" % idx, Vector3(cos(a) * (RW - 2.5), 11.0, sin(a) * (RW - 2.5)), Color(0.25, 0.80, 1.0), 1.6, 18.0)
+		idx += 1
+	idx = 0
+	for s in bulb_spots:
+		var at: Vector3 = s
+		omni(lights, "Bulb%d" % idx, at - Vector3(at.x, 0.0, at.z).normalized() * 0.9, Color(1.0, 0.90, 0.40), 1.4, 9.0)
+		idx += 1
+	idx = 0
+	for s in crystal_spots:
+		if idx < 6:
+			var at: Vector3 = s
+			omni(lights, "Crystal%d" % idx, at, Color(0.50, 0.95, 1.0), 0.6, 6.0)
+		idx += 1
+
+	# ---- the air. No tone curve: a colour comes out as it is given, so the cave shows the DS game's colours; bright things bloom ----
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.85, 1.0, 0.92)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.85, 0.95, 0.96)
+	env.ambient_light_energy = 0.7
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.ssao_enabled = true
+	env.ssao_radius = 2.0
+	env.ssao_intensity = 2.0
+	env.ssao_power = 1.5
+	env.glow_enabled = true
+	env.glow_intensity = 0.45
+	env.glow_bloom = 0.02
+	env.glow_hdr_threshold = 1.0
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.02, 0.30, 0.36)
+	env.fog_density = 0.0012
+	env.fog_sky_affect = 0.0
+	print("[CAVE] environment saved: ", ResourceSaver.save(env, DIR + "CaveEnvironment.tres"))
+
+	own(root, root)
+	var ps := PackedScene.new()
+	var packed := ps.pack(root)
+	print("[CAVE] packed ", packed, ", saved ", ResourceSaver.save(ps, SCENE), ": ", SCENE)
+	var total := 0
+	for c in root.get_children():
+		if c is MeshInstance3D:
+			var m: ArrayMesh = (c as MeshInstance3D).mesh
+			var tris := m.surface_get_array_index_len(0) / 3
+			total += tris
+			print("[CAVE]   ", c.name, ": ", m.surface_get_array_len(0), " points, ", tris, " triangles")
+	print("[CAVE] ", total, " triangles in the cave; ground ", faces.size() / 3, " triangles; ", lights.get_child_count(), " nodes under Light")
+	print("[CAVE] DONE in ", Time.get_ticks_msec() - t0, " ms")
+	root.free()
+	quit()

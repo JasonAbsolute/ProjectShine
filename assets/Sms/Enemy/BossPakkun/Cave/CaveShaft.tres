@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/Sms/Enemy/BossPakkun/Cave/CaveShaft.gdshader" id="1_trqxu"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_trqxu")
+shader_parameter/tint = null
+shader_parameter/strength = null
+shader_parameter/crisp = null
+shader_parameter/edge = null
+shader_parameter/streak = null
+shader_parameter/turn = null
+shader_parameter/fade_from = null
+shader_parameter/fade_to = null

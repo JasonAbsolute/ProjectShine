@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/Sms/Enemy/BossPakkun/Cave/CaveGlow.gdshader" id="1_tkm85"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_tkm85")
+shader_parameter/core = null
+shader_parameter/rim = null
+shader_parameter/energy = null

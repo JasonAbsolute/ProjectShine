@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/Sms/Enemy/BossPakkun/Cave/CaveCrystal.gdshader" id="1_n7e6o"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_n7e6o")
+shader_parameter/deep = null
+shader_parameter/pale = null
+shader_parameter/glow = null

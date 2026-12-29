@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/Sms/Enemy/BossPakkun/Cave/CaveRock.gdshader" id="1_6p1lw"]
+[ext_resource type="Texture2D" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_rock_detail.res" id="2_mjcmc"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_6p1lw")
+shader_parameter/dark = Color(0, 0.09411765, 0.0627451, 1)
+shader_parameter/mid = Color(0, 0.22352941, 0.16078432, 1)
+shader_parameter/pale = Color(0, 0.2901961, 0.22352941, 1)
+shader_parameter/shine = Color(0.03137255, 0.41960785, 0.32156864, 1)
+shader_parameter/paint = null
+shader_parameter/wash = 0.3
+shader_parameter/wash_height = null
+shader_parameter/stripe = 0.1
+shader_parameter/rim = 0.1
+shader_parameter/outline = null
+shader_parameter/line_width = null
+shader_parameter/ink = null
+shader_parameter/gloss = null
+shader_parameter/top_shade = 0.5
+shader_parameter/bump = 0.0
+shader_parameter/detail = ExtResource("2_mjcmc")
+shader_parameter/detail_scale = null
+shader_parameter/glow_color = null
+shader_parameter/glow_core = null
+shader_parameter/glow = null

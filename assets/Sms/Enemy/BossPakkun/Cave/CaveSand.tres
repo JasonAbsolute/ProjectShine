@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=4]
+
+[ext_resource type="Shader" path="res://assets/Sms/Enemy/BossPakkun/Cave/CaveSand.gdshader" id="1_m2vgt"]
+[ext_resource type="Texture2D" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_sand_detail.res" id="2_ln8gj"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_m2vgt")
+shader_parameter/sand = null
+shader_parameter/streak = null
+shader_parameter/streaks = null
+shader_parameter/dimple = null
+shader_parameter/ledge = null
+shader_parameter/ledge_mix = null
+shader_parameter/glow = null
+shader_parameter/bump = null
+shader_parameter/detail = ExtResource("2_ln8gj")
+shader_parameter/detail_scale = null
+shader_parameter/pools = PackedVector4Array(-3.9, 2.34, 6.75, 1, 10.8677225, 14.425239, 4.2, 1, -13.901004, 15.247731, 5.1, 1, -21.788134, -6.2551785, 3.75, 1, 5.0283847, -12.922475, 4.65, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0)
+shader_parameter/pool_tint = null
+shader_parameter/pool_glow = null
+shader_parameter/pool_core = null
