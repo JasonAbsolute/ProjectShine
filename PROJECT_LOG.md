@@ -19224,3 +19224,67 @@ no touch that is not ground, 12.8 or 12.9 m/s on every run, his feet never under
 ledge; the wall stops him in three places (42.13 m out at the most; it is at 42.48); a trunk stops him 3.95 m from its middle, the
 big stone head 3.94 m from its; rays stop at the roof (46.08 m) and at the wall across all five openings; he never left the cave or
 died. No script, shader or engine error in the generator's log or the drives'.
+
+### 346 -- the swallow: Petey's melt reaches for Mario, swallows him, and he drops through the cave's roof (2026-12-29 PST)
+
+**Jaysonn**, on the remade fight: "we can have it when petey melts when he goes flat instead of it dissapearing it can reach out to
+mario/enitre floor and swallows mario. (this would play a cutscene of him getting swollowed)"; and now: "Start the swallow (346)".
+
+**What happens** in Petey's room (`PeteyFight.tscn`, and `PeteyFightLights.tscn`, which inherits it). The fight is the game's up to
+the third ground pound. The melt then does not dry up into the Shine. At the end clip's frame 330, where the puddle lies at its
+widest, Petey holds the clip and hands the room to a new node, `Swallow` (`SmsPeteySwallow`), which runs these beats:
+- **Stir** (0.9 s): goop wells up over the puddle, with the voice of his vomit.
+- **Reach**: the sheet runs out over the floor at 3 m/s and gains 9 m/s every second, a lobe of it (5 m) leading toward Mario. He is
+  still the player's and can run; the rim passes his sprint (12.9 m/s) after 1.1 s and the room is closed. It has him when he stands
+  on the floor inside the rim. A jump or a hover only puts it off; 8 s into the reach it takes him wherever he stands.
+- **Struggle** (1.3 s): his controls are held, nothing can hurt him, the show's camera cuts in. He yelps, is stuck to the ankles and
+  flails (the game's `ma_sinking`). Caught near the wall he is dragged in to where the mouth has room (3.4 m from the wall).
+- **Open** (0.6 s), **Hang** (0.4 s): the goop opens under him as Petey's mouth: his striped lips, 14 teeth, his throat.
+- **Drop** (0.75 s): he drops down the throat, arms up (`ma_sink_down`), with his long fall's cry.
+- **Shut** (0.16 s), **Gulp** (1.0 s): the lips snap shut and swell twice (his gulp, then his belch); the camera shakes.
+- **Sink** (0.7 s): the shut mouth sinks into the goop, the screen and the music fade out (0.7 s), and `PeteyCave.tscn` loads.
+
+From the stir to the black: about 7.7 s when he is caught running (2.5 s to the catch), about 6.1 s when he stands on the puddle.
+
+**How it is made.** No new model and no new texture. The goop is one flat square over the floor drawn by a new shader
+(`PeteySwallowGoop.gdshader`) on the melt's own texture (`B_RAK_choco2.png`), shaded as the melt's splats are (metallic 1, roughness
+1, specular 0.5): the rim, its lobe, the hole for the mouth, and two turned layers of the texture pushed about by noise. The sheet
+makes mipmaps of its own for that texture, so its far part does not glitter whatever the texture's import is on a computer. The mouth
+is built in code each frame: a ring of lips (a tube, 48 by 12), cone teeth and a throat disc, all mapped into Petey's texture
+`pakkun_3.png`. Lips and teeth wear his own body material, so they are lit as he is (their sun dimmed to 0.75, because they lie face
+up); the throat is drawn unlit and darkens to its middle. The room's radius is measured when the swallow begins (16 rays, the middle
+one: 25.5 m in the windmill), so the node works in another room. The room's fixed piranhas are ducked under the floor for the show.
+
+**The arrival** in the cave (`PeteyCave.tscn`, a new node `CaveIntro`, `SmsPeteyCaveIntro`). After a swallow the level starts black
+for 0.9 s with the music held. Mario is then put under the roof's middle hole (found by a ray up: the roof at 46.07 m, he starts at
+42.87 m) and TUMBLES down: his controls are held, he flails in the long fall's clip (`ma_thrown`) with its cry, a camera of the
+intro's own on the sand follows him down, he lands under the hole, gets up (`ma_lost`), the BOSS theme starts with the landing, and
+he is the player's with the game's camera behind him. On any other start of the cave (F6, a miss in it) there is no black and the
+fall from the roof is the player's own.
+
+**The knobs.** On `BossPakkun`: `SwallowEnding` (off, or no swallow node in the room: the game's own ending, the puddle dries and the
+Shine appears); it is on in `PeteyFight.tscn`. On `Swallow`: the reach's speed, the lobe, the mouth's size, each beat's seconds, the
+clips and sounds, `CaveScene`. On `CaveIntro`: `DropIn` (off: he starts at the spawner as in 345), `OnlyWhenSwallowed`, `Tumble`,
+`MusicWaitsForLanding`, the black's seconds, the camera's place.
+
+**Mario** (`Mario.cs`), two small changes. `SmsDemoUntouchable`: a held demo that sets it makes him untouchable (only this one does;
+the older cutscenes are as they were). And the water gauge now leaves the screen during every demo that holds him; it used to stay
+there, because the pack's own tick is skipped under the lock. `GameData.SwallowedFrom` keeps the room he was swallowed in.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors). The drive `swallow346` (Crew workspace) plays it through the player's own
+input, windowed in the lit room: 55 checks, 0 fails.
+- The fight for real, three rounds: R sprays his open mouth until he tumbles (40 or 41 drops), A jumps, L pounds his navel.
+- He runs from the melt with the stick: 12.4 m before it has him, 2.50 s after it began, 25.0 m from the room's middle with the rim
+  25.6 m out there; dragged 2.91 m in from the wall. The stick hard over and A then move him 0.000 m. The lips' ring is 2.34 m out,
+  the teeth full, his feet 7.3 m under the floor; he is hidden while the mouth shuts; no Shine is made; the cave loads.
+- In the cave: black, him held, the music held; then under the hole at (0.18, 42.87, -0.11); the tumble lands him 0.00 m off the
+  hole after 3.35 s with 8 of 8 HP; 0.88 s getting up; the music starts; 2.5 s of the stick then run him 32.0 m.
+- The knob off: the same three rounds give the Shine, 11.4 s after the death began, and the swallow never begins.
+- Standing on the melt (2.4 m from its middle): caught 0.93 s after it began, the mouth opens where he stands (0.00 m dragged).
+
+Run again because the cave's start changed: `cave345` 14 checks, 0 fails (the player's own fall from the roof takes 1.76 s);
+`floor345b` 28 checks, 0 fails. No script, shader or engine error in the logs. The pictures of every beat were looked at, and the
+lips were held against Petey himself in the same room's light: the same green and the same stripes.
+
+**Left.** The cave still has no Petey and no way out: after the swallow there is nothing to do there until the fight (347 on). With
+the knob on, the room gives no Shine. The mouth is plain shapes; a modelled one can replace `BuildMouth` later.

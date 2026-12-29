@@ -2911,3 +2911,24 @@ SMS 345b (same branch; 2026-12-29, pushed by Kiro): the cave is 1.2 times the si
   To try: no build needed. If the editor is open, reload the project (Project > Reload Current Project) so it reads the new files,
   open assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6). Run across the pools, round the floor, and jump
   up onto the ledge.
+
+SMS 346 (same branch; 2026-12-29, pushed by Kiro): the swallow -- Petey's melt swallows Mario and he drops into the cave.
+  Jaysonn: "when petey melts when he goes flat instead of it dissapearing it can reach out to mario/enitre floor and swallows mario.
+  (this would play a cutscene of him getting swollowed)"; then "Start the swallow (346)".
+  New: beat Petey as before (three ground pounds). His melt no longer dries up into the Shine: goop wells up over the puddle, runs
+  out over the floor after Mario (you can run; it is faster, and the room is closed), catches him, and opens under him as Petey's
+  mouth -- his green lips, teeth and throat. Mario struggles, drops down the throat, the mouth snaps shut, gulps and sinks, and the
+  screen goes black. Then the cave: he tumbles down through the hole in its roof, lands on the sand, gets up, the BOSS theme starts
+  and he is yours. About 8 seconds in the room and 5 in the cave.
+  The game's own ending is still there: BossPakkun's SwallowEnding knob (in PeteyFight.tscn) off gives the puddle that dries and the
+  Shine. With it on, Petey's room gives no Shine.
+  In the cave, the CaveIntro node: Tumble off makes the fall the player's own; DropIn off starts him at the spawner as before;
+  OnlyWhenSwallowed on keeps the drop for the swallow only. Opened on its own (F6) the cave now starts with the player's own fall.
+  Also changed, for every cutscene that holds Mario: the water gauge leaves the screen for it (it used to stay).
+  Not there yet: Petey in the cave and a way out of it (347 on). After the swallow there is nothing to do in the cave.
+  No new model or texture: the goop is a shader on the melt's own texture; the mouth is built in code out of Petey's own skin.
+  Commits: `SMS 346` (new: SmsPeteySwallow.cs, SmsPeteyCaveIntro.cs, PeteySwallowGoop.gdshader and their .uid files; changed:
+  SmsBossPakkun.cs, Mario.cs, GameData.cs, PeteyFight.tscn, PeteyCave.tscn) and its log commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first. Then open
+  assets/Sms/Enemy/BossPakkun/PeteyFight.tscn (or PeteyFightLights.tscn, the lit room), press Run Current Scene (F6) and beat him.
+  Try running away from the puddle, and try standing on it.
