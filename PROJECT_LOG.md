@@ -19097,3 +19097,37 @@ Not run: `regress306` and the other regressions.
 **Left alone**: `RematchArenaLights.tscn`; the casino; the Test level (`Level.tscn` has a Mario of its own as well: its knob is off). Seen and not touched, the same in the casino where the pick is spawned: Piantissimo logs one engine error at his setup (`Index p_surface = 0 is out of bounds`, from `Mario.setupHandSwaping`: a hand mesh his scene empties), and the HUD's lives icon reads MARIO for every character.
 
 **Verified**: 0 build errors. `flow332` now steps the Player Select's hand (`FLOW_PLAYER`) and reads the player at every stop. The real menus -- Player Select, Level Select, the lit casino, through the table, the lit rematch -- with the hand on Mario, on Luigi and on Piantissimo, 27/0 each headless, and 27/0 windowed on the GPU as Luigi with 0 BUG / SCRIPT ERROR / crash lines: the casino's player and the rematch's are the pick's scene; one player in the tree; the level's children all there, the player seventh, and READIED seventh (each child's `ready` signal, taken as it enters the tree); still owned by the level; the lit scene's character light on his 20 meshes; the intro through and the fight begun, alive. The same against Jaysonn's own copy of the lit scene, fetched from his PC (`ShowcaseFight` on, its own `index` numbers: there the DeathPlane stands after the three lights): 27/0 as Mario and as Luigi. The snatch's drive windowed at 1920 x 1080 (the card, the fall, the Boos taking the FLUDD, his `ma_fludd_taken`, the look-about, the fight's start, King Boo downed, the Shine, the return of the FLUDD, the pick-up, the reload after a miss): 124/0 as Mario, as Luigi and as Piantissimo, the exchange made on each of its four loads. Fourteen headless drives of the fight with the pick handed to `GameData` (the intro twice, a whole fight, the Painting caught and dodged, the Giant's jumps, the Bolts' shock, the ending with a real swung Bomb Boo and quiet, the Bomb Boo ultimate, the breath's freeze, the volley, the Boo Snake, the showcase fight): the same counts for all three, 0 fails. `kingboo264` 27/0, `menu288` 27/0. Pictures on the GPU judged: Luigi with the pack on his back as the Boos come, the pack torn off, his look-about lit the stylised way, his stance, the fight. Not seen on his PC.
+
+### 293 to 344 -- the branch's end: the full regression on its tip, and the pull request (no code, 2026-12-28 PST)
+
+**Jaysonn**, with the fight's video out (https://youtu.be/_2EtU7sZSXY, 2026-12-27): "we can basically close the chapter of the king boo fight
+for now". The branch goes up as one pull request, https://github.com/JasonAbsolute/ProjectShine/pull/20, for him to squash-merge.
+
+**What**: nothing new in the game. `timeToPush!.md` #22 is PUSH + PR.
+
+**Verified**: the Mac build 0 warnings, 0 errors; the regression on the tip (`2f13846`), 13:08 to 13:36 PST, four lanes side by side
+(`regress306.sh`, `regress343.sh b`, `regress343.sh c`, `pick344.sh Luigi`), 67 runs. 64 came back clean; the three that did not:
+- **The freeze breath, as Mario (lane a) and as Luigi: 4 pass, 1 fail each**, "no pop in it": the tongue tip's pull 3748 and 3351 m/s2
+  against 1500, 0.71 and 0.70 s in -- the frame the cold is built, the headless run's long frame (343's regression, the fireballs: the
+  same reading). Four lanes are one more than 343's three; with that load fewer frames were left unread round the long one (4 of 439
+  and 7 of 437, where a run alone leaves 9 of 437 and 13 of 433) and one of them carried the reading. Run alone: 5 of 5 as Mario and
+  as Luigi, the tip's hardest pull 1108 and 1142, 0.46 s in. Run the breath alone, or three lanes, not four.
+- **The Bomb Boo supply through the duo's stomp (`supply328.sh`, SUP_CASE=duo): 5 pass, 1 fail, a script error, then the run hung.**
+  Its Mario only stands. After the stomp King Boo's fourth move is the wind, and its second tornado throws him (85, along +x) from
+  about (2.1, 15.95): one bounce on and he is over the rim, the death plane, a life lost, the stage reloaded -- King Boo and the supply
+  the drive holds are freed, its guard fails ("the stage was reloaded under the run"), line 204 reads a freed node and the script stops
+  WITHOUT quitting: the game plays on to `--quit-after 300000`, 83 minutes (it was killed by its pid; on SIGTERM this Godot hangs in
+  its teardown, SIGKILL ends it). Five runs of six go this way, from x 2.03 to 2.11, z 15.81 to 15.97. In the sixth he stands at
+  (1.44, 15.08) as the tornado comes, lands inside, and the run is 6 of 6 (rules 1, 5 and 2). It is not 344's: with `PlayerIsThePick`
+  put off on the arena before it is added (`supply328off.gd`) he is thrown off as well (one run of two; the other is the sixth), and
+  with it on by the same way of loading (`supply328on.gd`). It is not this branch's: `SmsGhostWind.cs` is untouched on it, Mario's
+  thrown bounces only gained their sound (294), the arena only 344's knob. On 2026-12-17 the same run was 6 of 6 once. Which of the two
+  places he stands in after the stomp's hits seems to turn on the frames' timing; that is not pinned down.
+66 of 67 clean, 930 checks, no fail, no script error; the 67th read as far as the fall, rules 1 and 5 holding.
+
+**About the game, as it is on `main`**: a tornado that catches Mario some 16 m or more from the arena's middle can throw him over the
+rim, and he loses a life. Told to Jaysonn; nothing changed for it.
+
+**The drives**: `supply_try.sh <tag>` (new) runs `supply328.gd` bounded -- stopped at the first lost life or after LIMIT seconds, by
+its pid. `supply328.gd` itself is as it was: it still does not quit when the stage reloads under it. The results are kept in
+`petey268/regress_pr_results/`.
