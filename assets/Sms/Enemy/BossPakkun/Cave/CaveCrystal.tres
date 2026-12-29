@@ -8,3 +8,5 @@ shader = ExtResource("1_n7e6o")
 shader_parameter/deep = null
 shader_parameter/pale = null
 shader_parameter/glow = null
+shader_parameter/twinkle = null
+shader_parameter/twinkle_rate = null

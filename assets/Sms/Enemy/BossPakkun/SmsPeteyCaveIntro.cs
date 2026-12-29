@@ -19,6 +19,9 @@ public partial class SmsPeteyCaveIntro : Node
     [Export] public NodePath MusicPath = "../Music";
     [Export] public bool DropIn = true;
     [Export] public bool OnlyWhenSwallowed = false;
+    /// <summary>347: the cave's floor is sand, so his steps SOUND like sand here (the game's WALK_SAND pair; SmsMarioSound has one floor knob for a
+    /// level, Stone unless told). The puffs and the prints at his feet come from the floor itself (the arena's Ground is in the sms_sand group).</summary>
+    [Export] public bool SandFootsteps = true;
     /// <summary>The point of the floor he drops over: the roof's middle hole is over the cave's middle (the generator's hole 0; its light falls aslant into
     /// the middle pool, 5.6 m from here, so he comes down inside that pool).</summary>
     [Export] public Vector3 DropOver = new(0.18f, 0f, -0.11f);
@@ -71,6 +74,7 @@ public partial class SmsPeteyCaveIntro : Node
         _mario = GetNodeOrNull<Mario>(MarioPath);
         _music = MusicPath != null && !MusicPath.IsEmpty ? GetNodeOrNull<AudioStreamPlayer>(MusicPath) : null;
         if (_mario == null) { GD.PushError($"[SMS cave intro] {GetPath()}: MarioPath {MarioPath} is not a Mario -- no drop"); return; }
+        if (SandFootsteps && _mario.GetNodeOrNull<SmsMarioSound>("SmsSound") is SmsMarioSound steps) steps.FloorMaterial = SmsMarioSound.FloorKind.Sand;
         Swallowed = GameData.Instance != null && !string.IsNullOrEmpty(GameData.Instance.SwallowedFrom);
         CameFromMiss = GameData.Instance != null && GameData.Instance.CameFromMiss;   // read before the Level clears it (a child's _Ready runs first)
         if (!DropIn || (OnlyWhenSwallowed && !Swallowed))

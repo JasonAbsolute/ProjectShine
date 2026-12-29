@@ -27,6 +27,14 @@ shader_type spatial;
 // | glow_color   | the light of an opening in the wall, or of a hole in the roof, at its edge    |
 // | glow_core    | that light at its middle                                                      |
 // | glow         | how bright that light is                                                      |
+// | glow_shimmer | 347: how much that light wavers, as daylight does through leaves (0 = steady) |
+// | sway         | 347: metres a free end swings in the cave's slow draught (0 = still: the rock)|
+// | sway_rate    | 347: swings a second                                                          |
+// | flutter      | 347: metres a leaf's tip shivers on top of that (0 = none)                    |
+//
+// 347, the sway: on a piece with sway over 0 the mesh's BLUE is not an opening's light but each point's share of the sway -- up to
+// 0.5 the slow swing (0.5 = in full), over 0.5 the quick flutter as well (1 = in full). Give such a piece glow 0. A leaf's foot has
+// its vine's share, so both move as one: the vine and its leaves must wear the same sway and sway_rate.
 //
 // The mesh's vertex colour: red = how open the spot is (0 deep in a crease .. 1 open), green = how high in the cave (0 floor .. 1 roof),
 // blue = an opening's light (0 none, 0.6 its edge colour in full, 1 its middle), alpha = how much of the paler colour the piece takes.
@@ -52,13 +60,29 @@ uniform float detail_scale = 0.125;
 uniform vec3 glow_color : source_color = vec3(0.031, 0.549, 0.647);
 uniform vec3 glow_core : source_color = vec3(0.39, 0.87, 0.97);
 uniform float glow = 1.0;
+uniform float glow_shimmer : hint_range(0.0, 1.0) = 0.0;
+uniform float sway : hint_range(0.0, 2.0) = 0.0;
+uniform float sway_rate : hint_range(0.0, 2.0) = 0.16;
+uniform float flutter : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 wpos;
 varying vec3 wnrm;
 
 void vertex() {
+	// (the grooves and the wash are laid on by where a point RESTS, so they do not swim over a piece that sways)
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	if (sway > 0.0) {
+		float t = TIME * sway_rate * TAU;
+		float slow = min(COLOR.b, 0.5) * 2.0;
+		float quick = max(COLOR.b - 0.5, 0.0) * 2.0;
+		// the draught: two swings of different pace, their phase running across the cave so that neighbours do not move as one
+		vec3 d = vec3(sin(t + wpos.x * 0.11 + wpos.z * 0.07) + 0.5 * sin(t * 1.7 + wpos.z * 0.19),
+			0.3 * sin(t * 1.3 + wpos.x * 0.13),
+			cos(t * 0.8 + wpos.z * 0.09 - wpos.x * 0.05) + 0.5 * sin(t * 2.1 + wpos.x * 0.17));
+		vec3 f = vec3(sin(t * 9.0 + wpos.x * 1.9 + wpos.y * 1.3), 0.6 * sin(t * 11.0 + wpos.z * 2.3), cos(t * 8.0 + wpos.y * 1.7 + wpos.z * 1.1));
+		VERTEX += d * (sway * slow) + f * (flutter * quick);
+	}
 }
 
 void fragment() {
@@ -106,7 +130,8 @@ void fragment() {
 	float w2 = smoothstep(0.80, 0.92, wl);
 	float wlit = mix(clamp(wl, 0.0, 1.0), w1 * 0.6 + w2 * 0.4, paint);
 	float side = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	vec3 opening = mix(glow_color, glow_core, smoothstep(0.6, 1.0, COLOR.b)) * (smoothstep(0.0, 0.6, COLOR.b) * glow);
+	float waver = 1.0 + glow_shimmer * (0.6 * sin(TIME * 0.9 + wpos.y * 0.35 + atan(wpos.z, wpos.x) * 5.0) + 0.4 * sin(TIME * 2.3 + wpos.y * 0.9 - atan(wpos.z, wpos.x) * 9.0));
+	vec3 opening = mix(glow_color, glow_core, smoothstep(0.6, 1.0, COLOR.b)) * (smoothstep(0.0, 0.6, COLOR.b) * glow * waver);
 	EMISSION = c * (wash * wlit) + shine * (shade * open * (1.0 - inked) * (w2 * stripe + side * rim)) + opening;
 }
 

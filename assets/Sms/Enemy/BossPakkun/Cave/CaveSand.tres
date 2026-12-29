@@ -20,3 +20,7 @@ shader_parameter/pools = PackedVector4Array(-4.6800003, 2.8079998, 8.1, 1, 13.04
 shader_parameter/pool_tint = null
 shader_parameter/pool_glow = null
 shader_parameter/pool_core = null
+shader_parameter/pool_breathe = null
+shader_parameter/pool_rate = null
+shader_parameter/wisp = null
+shader_parameter/wisp_speed = null

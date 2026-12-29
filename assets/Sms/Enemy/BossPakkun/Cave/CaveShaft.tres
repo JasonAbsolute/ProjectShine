@@ -13,3 +13,5 @@ shader_parameter/streak = null
 shader_parameter/turn = null
 shader_parameter/fade_from = null
 shader_parameter/fade_to = null
+shader_parameter/breathe = null
+shader_parameter/breathe_rate = null

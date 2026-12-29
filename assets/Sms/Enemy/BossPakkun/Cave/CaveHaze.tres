@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/Sms/Enemy/BossPakkun/Cave/CaveMote.gdshader" id="1_1v3de"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_1v3de")
+shader_parameter/tint = Color(0.6, 0.95, 1, 1)
+shader_parameter/strength = 0.16

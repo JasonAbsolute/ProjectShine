@@ -14,6 +14,11 @@ shader_type spatial;
 // | turn      | how fast the streaks turn round it (0 = still)                                 |
 // | fade_from | closer to the eye than this, in metres, the beam is not drawn                  |
 // | fade_to   | from this far, in metres, it is drawn in full                                  |
+// | breathe   | 347: how much the beam brightens and dims on its own, as clouds pass (0 = steady) |
+// | breathe_rate | 347: how fast (radians a second). Its pool on the sand does the same: keep    |
+// |           | CaveSand's pool_breathe and pool_rate equal to these two                       |
+// | phase     | 347: this beam's own place in that swell (set on each beam by the generator:   |
+// |           | its number x 1.7, the same as its pool's)                                      |
 //
 // The mesh's vertex colour: red = its strength there, green = how far down the beam (0 at the roof .. 1 at the sand),
 // blue = how far round the beam (0 .. 1).
@@ -27,8 +32,12 @@ uniform float streak : hint_range(0.0, 1.0) = 0.5;
 uniform float turn : hint_range(0.0, 1.0) = 0.05;
 uniform float fade_from = 5.0;
 uniform float fade_to = 20.0;
+uniform float breathe : hint_range(0.0, 1.0) = 0.3;
+uniform float breathe_rate = 0.5;
+instance uniform float phase = 0.0;
 
 void fragment() {
+	float swell = 1.0 + breathe * (0.6 * sin(TIME * breathe_rate + phase) + 0.4 * sin(TIME * breathe_rate * 0.37 + phase * 2.3));
 	float facing = abs(dot(normalize(NORMAL), normalize(VIEW)));
 	float band = mix(pow(facing, edge), smoothstep(0.05, 0.50, facing), crisp);
 	float down = COLOR.g;
@@ -37,5 +46,5 @@ void fragment() {
 	float fade = smoothstep(0.0, 0.05, down) * (1.0 - 0.5 * down) * (1.0 - smoothstep(0.93, 1.0, down));
 	float away = smoothstep(fade_from, fade_to, length(VERTEX));
 	ALBEDO = tint;
-	ALPHA = strength * band * fade * COLOR.r * mix(1.0, rays, streak) * away;
+	ALPHA = strength * band * fade * COLOR.r * mix(1.0, rays, streak) * away * swell;
 }

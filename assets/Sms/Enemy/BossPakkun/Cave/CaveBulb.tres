@@ -8,3 +8,5 @@ shader = ExtResource("1_tkm85")
 shader_parameter/core = null
 shader_parameter/rim = null
 shader_parameter/energy = null
+shader_parameter/pulse = null
+shader_parameter/pulse_rate = null

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/Sms/Enemy/BossPakkun/Cave/CaveLeafFall.gdshader" id="1_ajj3a"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ajj3a")
+shader_parameter/leaf = null
+shader_parameter/rib = null
+shader_parameter/rock = null
+shader_parameter/rock_rate = null
+shader_parameter/turn = null
+shader_parameter/swing = null
+shader_parameter/swing_rate = null
+shader_parameter/ground = 0.049067206406593324
+shader_parameter/settle = null

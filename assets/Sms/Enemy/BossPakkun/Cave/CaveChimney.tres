@@ -26,3 +26,7 @@ shader_parameter/detail_scale = null
 shader_parameter/glow_color = Color(1, 0.96, 0.7, 1)
 shader_parameter/glow_core = Color(1, 1, 0.92, 1)
 shader_parameter/glow = 1.2
+shader_parameter/glow_shimmer = 0.1
+shader_parameter/sway = null
+shader_parameter/sway_rate = null
+shader_parameter/flutter = null

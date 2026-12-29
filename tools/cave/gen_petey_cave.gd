@@ -9,6 +9,10 @@ extends SceneTree
 #                                                            (cave_ground_shape: the sand and the ledge; cave_walls_shape: build_solid)
 #   res://assets/Sms/Enemy/BossPakkun/Cave/Cave*.tres        the materials and the environment
 #   res://assets/Sms/Enemy/BossPakkun/PeteyCaveArena.tscn    the arena
+# 347: everything is in play and the cave is alive. In play: the stone on the ledge (spikes, crystals, boulders, the stone heads) is
+# solid as plain hulls, a piece each, on the body "Stones" (build_solid); the sand is sand to Mario (the group sms_sand on "Ground").
+# Alive: the node "Life" (sand running down from three holes in the roof, fireflies, falling leaves), and what the shaders move on
+# their own -- the canopy's sway, the beams and pools breathing, wisps over the sand, the crystals' twinkle, the bulbs' pulse.
 # Run it from the project's root, headless; every file above is written again from the numbers below:
 #   <Godot> --headless --path . --script tools/cave/gen_petey_cave.gd
 # Nothing here runs in the game. The .gdshader files in Cave/ are written by hand and are not touched.
@@ -52,6 +56,7 @@ var n1 := FastNoiseLite.new()
 var n2 := FastNoiseLite.new()
 var rng := RandomNumberGenerator.new()
 var trunk_ph := []        # a trunk's own numbers: lobes' turn, roots' turn, the way it leans, its waver, its twist, its tone
+var hulls := []           # 347: what is solid of the stone on the ledge -- [name, points] a piece, a plain rounded hull each (build_solid)
 
 
 # A mesh being built: rows of points joined into a skin. With flip off the skin faces (the way round the row) x (the way up the rows):
@@ -280,7 +285,17 @@ func trunk_r(k: int, th: float, y: float) -> float:
 	var twist: float = p[4]
 	var body := (2.15 + 0.22 * sin(y * 0.21 + ph_wave)) * (1.0 + 0.07 * sin(3.0 * th + ph_lobes + y * twist))
 	var roots := 1.5 * exp(-maxf(y - STEP_H + 0.4, 0.0) / 1.1) * (0.45 + 0.55 * pow(absf(sin(2.5 * th + ph_roots)), 1.2))
-	return body + roots + 1.6 * smoothstep(27.0, 35.0, y)
+	var r := body + roots + 1.6 * smoothstep(27.0, 35.0, y)
+	# 347: below the curb's top no root reaches out through the ledge's face: it stops inside the curb. (A root that pointed at the
+	# middle came out of the face by up to 0.5 m: a flat green patch on the ledge's face, and solid there -- a bump at the floor's edge.)
+	if y < STEP_H + 0.74:
+		var c := trunk_center(k, y)
+		var cd := c.x * cos(th) + c.z * sin(th)
+		var lim := RF + 0.45
+		var disc := cd * cd - (c.x * c.x + c.z * c.z - lim * lim)
+		if cd < 0.0 and disc > 0.0:
+			r = minf(r, -cd - sqrt(disc))
+	return r
 
 func trunk_point(k: int, th: float, y: float, out: float) -> Vector3:
 	return trunk_center(k, y) + Vector3(cos(th), 0.0, sin(th)) * (trunk_r(k, th, y) + out)
@@ -321,8 +336,8 @@ func omni(parent: Node, node_name: String, at: Vector3, col: Color, energy: floa
 	l.omni_attenuation = 1.3
 	parent.add_child(l)
 
-func thorn(mb: MB, at: Vector3, dir: Vector3, length: float, radius: float) -> void:
-	var c := Color(1.0, high(at.y), 0.0, 1.0)
+func thorn(mb: MB, at: Vector3, dir: Vector3, length: float, radius: float, sway_b: float = 0.0) -> void:
+	var c := Color(1.0, high(at.y), sway_b, 1.0)
 	mb.tube(PackedVector3Array([at, at + dir * (length * 0.55), at + dir * length]), PackedFloat32Array([radius, radius * 0.5, 0.012]), 6, c, c, Vector3.UP if absf(dir.y) < 0.9 else Vector3.RIGHT)
 
 
@@ -864,6 +879,17 @@ func build_spikes(root: Node3D, mat: Material) -> void:
 			rad.append(maxf(rb * pow(1.0 - t, 0.85) * (1.0 + 0.10 * sin(t * h * 6.0)), 0.015))
 			rc.append(Color(0.55 + 0.45 * smoothstep(0.0, 0.35, t), high(base.y + h * t), 0.0, 0.2 + 0.7 * float(i % 2)))
 		mb.tube(path, rad, 10, Color.WHITE, Color.WHITE, Vector3.RIGHT, rc)
+		# what is solid of it: a plain cone (its foot, a ring nearly half way up, its tip)
+		var sn := (Vector3.RIGHT - lean * lean.dot(Vector3.RIGHT)).normalized()
+		var sb := lean.cross(sn)
+		var hp := PackedVector3Array()
+		for ring in [Vector2(0.0, 1.05), Vector2(0.45, 0.66)]:
+			var rv: Vector2 = ring
+			for j in 8:
+				var ang := TAU * float(j) / 8.0
+				hp.append(base + lean * (h * rv.x) + (sn * cos(ang) + sb * sin(ang)) * (rb * rv.y))
+		hp.append(base + lean * (h * 0.97))
+		hulls.append(["Spike%02d" % made, hp])
 		made += 1
 	mi(root, "Spikes", mb.mesh(DIR + "cave_spikes.res"), mat)
 
@@ -889,6 +915,7 @@ func build_crystals(root: Node3D, mat: Material) -> Array:
 			var turn := rng.randf() * TAU
 			var pts := []
 			var cols := []
+			var hp := PackedVector3Array()        # what is solid of it: the crystal itself (two rings of six and its tip)
 			for rw in [Vector2(0.0, 1.0), Vector2(0.78, 1.0), Vector2(1.0, 0.0)]:
 				var rv: Vector2 = rw
 				var row := PackedVector3Array()
@@ -897,8 +924,12 @@ func build_crystals(root: Node3D, mat: Material) -> Array:
 					var ang := turn + TAU * float(j) / 6.0
 					row.append(b + dir * (hh * rv.x) + (nrm * cos(ang) + bin * sin(ang)) * (rr * rv.y))
 					crow.append(Color(1.0, rv.x, 0.0, 1.0))
+					if rv.y > 0.0:
+						hp.append(row[j])
 				pts.append(row)
 				cols.append(crow)
+			hp.append(b + dir * hh)
+			hulls.append(["Crystal%02d_%d" % [spots.size() - 1, i], hp])
 			mb.grid(pts, cols, true, false)
 	mi(root, "Crystals", mb.mesh(DIR + "cave_crystals.res"), mat)
 	return spots
@@ -917,7 +948,25 @@ func build_boulders(root: Node3D, mat: Material) -> void:
 		var c := Vector3(cos(a) * r, top_y(cos(a) * r, sin(a) * r) + s * 0.3, sin(a) * r)
 		var turn := rng.randf() * TAU
 		var tone := rng.randf_range(0.1, 0.6)
-		mb.blob(c, Vector3(cos(turn), 0.0, sin(turn)) * s, Vector3.UP * (s * 0.7), Vector3(-sin(turn), 0.0, cos(turn)) * (s * rng.randf_range(0.7, 1.0)), 2.6, 14, 9, Color(0.45, high(c.y), 0.0, tone), Color(1.0, high(c.y), 0.0, tone), n2, 0.22)
+		var bx := Vector3(cos(turn), 0.0, sin(turn)) * s
+		var by := Vector3.UP * (s * 0.7)
+		var bz := Vector3(-sin(turn), 0.0, cos(turn)) * (s * rng.randf_range(0.7, 1.0))
+		mb.blob(c, bx, by, bz, 2.6, 14, 9, Color(0.45, high(c.y), 0.0, tone), Color(1.0, high(c.y), 0.0, tone), n2, 0.22)
+		# what is solid of it: the same rounded block, its lumps and all, on fewer points (the hull round them)
+		var hp := PackedVector3Array()
+		# (rounder than the drawn block, n 2.2 against its 2.6, and on 12 points round: a plain flat face a quarter of the way round
+		# caught him as a wall does, wallPush, on a slanting rub; a rounder hull turns him aside)
+		var e := 2.0 / 2.2
+		for i in 8:
+			var v := -PI * 0.5 + PI * float(i) / 7.0
+			var cv := pow(maxf(cos(v), 0.0), e)
+			var sv := MB.sp(sin(v), e)
+			for j in (1 if (i == 0 or i == 7) else 12):
+				var u := TAU * float(j) / 12.0
+				var p := bx * (cv * MB.sp(cos(u), e)) + by * sv + bz * (cv * MB.sp(sin(u), e))
+				p *= 1.0 + 0.22 * n2.get_noise_3dv((c + p) * 1.7)
+				hp.append(c + p)
+		hulls.append(["Boulder%02d" % made, hp])
 		made += 1
 	mi(root, "Boulders", mb.mesh(DIR + "cave_boulders.res"), mat)
 
@@ -953,6 +1002,30 @@ func build_heads(root: Node3D, head_mat: Material, teeth_mat: Material) -> void:
 			rad.append(hr * lerpf(0.44, 0.34, t) * (1.0 + 0.05 * float(i % 2)))
 			rc.append(Color(0.55 + 0.25 * float(i % 2), g, 0.0, 0.15 + 0.3 * float(i % 2)))
 		heads.tube(path, rad, 14, Color.WHITE, Color.WHITE, Vector3.UP, rc)
+		# what is solid of it: one plain ball round both jaws (the mouth is not a way in), and the stalk in three pieces
+		var hp := PackedVector3Array([c + Vector3.UP * (hr * 1.04), c - Vector3.UP * (hr * 1.04)])
+		for lat in [-60.0, -20.0, 20.0, 60.0]:
+			var la := deg_to_rad(lat)
+			for j in 10:
+				var lo := TAU * float(j) / 10.0
+				hp.append(c + Vector3(cos(la) * cos(lo), sin(la), cos(la) * sin(lo)) * (hr * 1.04))
+		var head_no := 0
+		for done in hulls:
+			if str(done[0]).begins_with("Head") and not str(done[0]).begins_with("HeadStalk"):
+				head_no += 1
+		hulls.append(["Head%d" % head_no, hp])
+		for seg in 3:
+			var sp_pts := PackedVector3Array()
+			for end in 2:
+				var k := seg * 5 + end * 5
+				var along := (path[mini(k + 1, 15)] - path[maxi(k - 1, 0)]).normalized()
+				var sn := (Vector3.UP - along * along.dot(Vector3.UP))
+				sn = sn.normalized() if sn.length() > 0.05 else Vector3.RIGHT
+				var sb := along.cross(sn)
+				for j in 8:
+					var ang := TAU * float(j) / 8.0
+					sp_pts.append(path[k] + (sn * cos(ang) + sb * sin(ang)) * rad[k])
+			hulls.append(["HeadStalk%d_%d" % [head_no, seg], sp_pts])
 		for jaw in 2:
 			var pole := pu if jaw == 0 else pl
 			var rr := hr if jaw == 0 else hr * 0.97
@@ -1037,6 +1110,225 @@ func motes(parent: Node3D, node_name: String, top: Vector3, bot: Vector3, radius
 	parent.add_child(p)
 
 
+# ---- 347: THE CAVE ALIVE. Things that move on their own, all under the node "Life" (hide or delete a child to be rid of it). ----
+# a thin stream of sand running down from the rim of a hole in the roof, loose grains beside it, the haze where it lands, and the low
+# heap it has made there
+func trickle(parent: Node3D, idx: int, rim: Vector3, sand_mat: Material, fall_mat: Material, stream_mat: Material, haze_mat: Material) -> void:
+	var land := Vector3(rim.x, floor_y(rim.x, rim.z), rim.z)
+	var fall := (rim.y - land.y) * SCALE
+	var seconds := sqrt(2.0 * fall / 9.8)                # how long a grain falls from the lip to the sand
+	# the stream itself: one strip from the lip to the floor. Both points of each end lie ON its middle line: CaveSandFall spreads them
+	# to the camera's left and right and runs the sand down it. (A line has no width to be seen by: the mesh is given its room.)
+	var strip := ArrayMesh.new()
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	var s_top := rim * SCALE
+	var s_bot := land * SCALE
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([s_top, s_top, s_bot, s_bot])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(0.0, 1.0), Vector2(1.0, 1.0)])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 2, 1, 3])
+	strip.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	strip.custom_aabb = AABB(s_bot - Vector3(1.0, 0.0, 1.0), Vector3(2.0, fall, 2.0))
+	ResourceSaver.save(strip, DIR + "cave_stream%d.res" % idx, ResourceSaver.FLAG_COMPRESS)
+	strip.take_over_path(DIR + "cave_stream%d.res" % idx)
+	var stream := mi(parent, "TrickleStream%d" % idx, strip, fall_mat, false)
+	stream.set_instance_shader_parameter("fall_seconds", seconds)
+	stream.set_instance_shader_parameter("phase", float(idx) * 1.37)
+	# loose grains falling beside it, catching the light
+	var p := GPUParticles3D.new()
+	p.name = "Trickle%d" % idx
+	p.position = rim * SCALE
+	p.amount = 150
+	p.lifetime = seconds + 0.02                          # a grain is gone as it reaches the sand
+	p.preprocess = p.lifetime
+	p.randomness = 1.0
+	p.local_coords = true
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.visibility_aabb = AABB(Vector3(-2.0, -fall - 2.0, -2.0), Vector3(4.0, fall + 4.0, 4.0))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = 0.16
+	pm.direction = Vector3(0.0, -1.0, 0.0)
+	pm.spread = 3.0
+	pm.initial_velocity_min = 0.0
+	pm.initial_velocity_max = 0.5
+	pm.gravity = Vector3(0.0, -9.8, 0.0)
+	pm.scale_min = 0.05
+	pm.scale_max = 0.11
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.04, 0.85, 1.0])
+	grad.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0.5)])
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = grad
+	pm.color_ramp = ramp
+	p.process_material = pm
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.0, 1.0)
+	quad.material = stream_mat
+	p.draw_pass_1 = quad
+	parent.add_child(p)
+	# where it lands: a low haze of sand thrown up and settling
+	var h := GPUParticles3D.new()
+	h.name = "TrickleHaze%d" % idx
+	h.position = (land + Vector3(0.0, 0.15, 0.0)) * SCALE
+	h.amount = 26
+	h.lifetime = 1.5
+	h.preprocess = 1.5
+	h.randomness = 1.0
+	h.local_coords = true
+	h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	h.visibility_aabb = AABB(Vector3(-4.0, -1.0, -4.0), Vector3(8.0, 5.0, 8.0))
+	var hm := ParticleProcessMaterial.new()
+	hm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	hm.emission_sphere_radius = 0.2
+	hm.direction = Vector3(0.0, 1.0, 0.0)
+	hm.spread = 80.0
+	hm.initial_velocity_min = 0.5
+	hm.initial_velocity_max = 1.3
+	hm.gravity = Vector3(0.0, -0.9, 0.0)
+	hm.damping_min = 0.6
+	hm.damping_max = 0.9
+	hm.scale_min = 0.35
+	hm.scale_max = 0.8
+	var hgrad := Gradient.new()
+	hgrad.offsets = PackedFloat32Array([0.0, 0.15, 1.0])
+	hgrad.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	var hramp := GradientTexture1D.new()
+	hramp.gradient = hgrad
+	hm.color_ramp = hramp
+	h.process_material = hm
+	var hquad := QuadMesh.new()
+	hquad.size = Vector2(1.0, 1.0)
+	hquad.material = haze_mat
+	h.draw_pass_1 = hquad
+	parent.add_child(h)
+	# the heap: drawn only (a hand high; he walks through it)
+	var heap := MB.new()
+	heap.blob(land + Vector3(0.0, -0.05, 0.0), Vector3.RIGHT * 1.15, Vector3.UP * 0.3, Vector3.BACK * 1.15, 2.0, 20, 8, Color(0.85, 0.0, 0.0, 1.0), Color(1.0, 0.0, 0.0, 1.0))
+	mi(parent, "TrickleHeap%d" % idx, heap.mesh(DIR + "cave_heap%d.res" % idx), sand_mat, false)
+
+# glowing specks that wander low over the ledge and the floor's edge, each brightening and dimming as it goes
+func fireflies(parent: Node3D, mat: Material) -> void:
+	var p := GPUParticles3D.new()
+	p.name = "Fireflies"
+	p.position = Vector3(0.0, 4.2, 0.0) * SCALE
+	p.amount = 64
+	p.lifetime = 11.0
+	p.preprocess = 11.0
+	p.randomness = 1.0
+	p.local_coords = true
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var reach := RW * SCALE
+	p.visibility_aabb = AABB(Vector3(-reach, -6.0 * SCALE, -reach), Vector3(2.0 * reach, 14.0 * SCALE, 2.0 * reach))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	pm.emission_ring_axis = Vector3.UP
+	pm.emission_ring_radius = (RW - 2.2) * SCALE
+	pm.emission_ring_inner_radius = (RF - 7.0) * SCALE
+	pm.emission_ring_height = 6.0 * SCALE
+	pm.direction = Vector3(1.0, 0.2, 0.0)
+	pm.spread = 180.0
+	pm.initial_velocity_min = 0.15
+	pm.initial_velocity_max = 0.55
+	pm.gravity = Vector3.ZERO
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 1.6
+	pm.turbulence_noise_scale = 2.4
+	pm.turbulence_noise_speed_random = 0.4
+	pm.turbulence_influence_min = 0.25
+	pm.turbulence_influence_max = 0.55
+	pm.lifetime_randomness = 0.35
+	pm.scale_min = 0.16
+	pm.scale_max = 0.28
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.08, 0.24, 0.40, 0.56, 0.72, 0.88, 1.0])
+	grad.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0.12), Color(1, 1, 1, 1), Color(1, 1, 1, 0.12), Color(1, 1, 1, 1), Color(1, 1, 1, 0.15), Color(1, 1, 1, 0)])
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = grad
+	pm.color_ramp = ramp
+	p.process_material = pm
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.0, 1.0)
+	quad.material = mat
+	p.draw_pass_1 = quad
+	parent.add_child(p)
+
+# now and then a leaf lets go of the canopy and comes down rocking and turning (CaveLeafFall), lands on the fight's sand, lies there a
+# while and is gone. It falls 28.7 m at 1 to 1.5 m a second (19 to 29 s) and lives 34 s, so it lies 5 to 15 s before it shrinks away.
+const LEAF_R := 0.7       # they let go over this share of the floor's radius (21 m): with their drift (3.4 m) and their swing (1.3 m)
+                          # none comes down on the sand banked against the ledge, which begins 27.8 m out
+
+# the height a fallen leaf lies at: just over the highest the sand swells where the leaves land (floor_y), so the sand never hides one
+func leaf_rest() -> float:
+	var top := -1.0
+	var r_max := RF * LEAF_R + 5.0
+	var x := -r_max
+	while x <= r_max:
+		var z := -r_max
+		while z <= r_max:
+			if x * x + z * z <= r_max * r_max:
+				top = maxf(top, floor_y(x, z))
+			z += 0.5
+		x += 0.5
+	return top + 0.012
+
+func leaf_fall(parent: Node3D, mat: Material, rest: float) -> void:
+	var p := GPUParticles3D.new()
+	p.name = "LeafFall"
+	p.position = Vector3(0.0, 24.0, 0.0) * SCALE
+	p.amount = 14
+	p.lifetime = 34.0
+	p.preprocess = 34.0
+	p.randomness = 1.0
+	p.local_coords = true
+	# (a leaf's shadow crosses the sand as it comes down, and sits under it where it lies)
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	var reach := RF * SCALE
+	p.visibility_aabb = AABB(Vector3(-reach, -30.0 * SCALE, -reach), Vector3(2.0 * reach, 34.0 * SCALE, 2.0 * reach))
+	var pm := ParticleProcessMaterial.new()
+	# (they let go over the fight's floor only)
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	pm.emission_ring_axis = Vector3.UP
+	pm.emission_ring_radius = RF * LEAF_R * SCALE
+	pm.emission_ring_inner_radius = 0.0
+	pm.emission_ring_height = 2.0 * SCALE
+	pm.direction = Vector3(0.0, -1.0, 0.0)
+	pm.spread = 8.0
+	pm.initial_velocity_min = 1.0
+	pm.initial_velocity_max = 1.5
+	pm.gravity = Vector3.ZERO
+	# (no turbulence here: the particles' turbulence turns a particle's whole speed its own way, so a leaf wandered about under the
+	# roof and never came down. The leaf's swing from side to side as it falls is CaveLeafFall's, worked out from its height.)
+	pm.scale_min = 0.8
+	pm.scale_max = 1.3
+	# it grows out of the canopy's leaves as it lets go, and shrinks away at the end, lying on the sand
+	var size := Curve.new()
+	size.add_point(Vector2(0.0, 0.0))
+	size.add_point(Vector2(0.04, 1.0))
+	size.add_point(Vector2(0.94, 1.0))
+	size.add_point(Vector2(1.0, 0.0))
+	var size_tex := CurveTexture.new()
+	size_tex.curve = size
+	pm.scale_curve = size_tex
+	# it stops where it meets "LeafFloor" (below)
+	pm.collision_mode = ParticleProcessMaterial.COLLISION_RIGID
+	pm.collision_friction = 1.0
+	pm.collision_bounce = 0.0
+	p.process_material = pm
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.62, 1.6)
+	quad.orientation = PlaneMesh.FACE_Y
+	quad.material = mat
+	p.draw_pass_1 = quad
+	parent.add_child(p)
+	# what the leaves land on: the fight's floor as the particles meet it, a slab with its top at `rest` (nothing else meets it)
+	var lf := GPUParticlesCollisionBox3D.new()
+	lf.name = "LeafFloor"
+	lf.size = Vector3(2.0 * RW, 4.0, 2.0 * RW) * SCALE
+	lf.position = Vector3(0.0, rest - 2.0, 0.0) * SCALE
+	parent.add_child(lf)
+
+
 func win_core(a: float, y: float) -> float:                  # 0 .. 1: how near the low middle of an opening, where its light is palest
 	for w in WINDOWS:
 		var hw: float = deg_to_rad(w[1])
@@ -1055,7 +1347,9 @@ func rock_mat(save_as: String, tex: Texture2D, dark: String, mid: String, pale: 
 
 
 # ---- a jagged leaf: a blade along a drooping midrib, its edge in teeth, drawn on both faces ----
-func leaf(mb: MB, base: Vector3, dir: Vector3, length: float, width: float, tone: float) -> void:
+# 347: hang = how much the vine it hangs from sways at that spot (0 at a trunk .. 1 in the middle of the span). The mesh's blue carries
+# the sway (CaveRock's sway): up to 0.5 it is the slow swing (the leaf's foot moves with its vine), over 0.5 the leaf's own flutter.
+func leaf(mb: MB, base: Vector3, dir: Vector3, length: float, width: float, tone: float, hang: float = 0.0) -> void:
 	var side := dir.cross(Vector3.UP)
 	if side.length() < 0.05:
 		side = Vector3.RIGHT
@@ -1070,8 +1364,9 @@ func leaf(mb: MB, base: Vector3, dir: Vector3, length: float, width: float, tone
 		var w := width * pow(maxf(sin(PI * pow(t, 0.75)), 0.0), 0.8) * (1.0 if i % 2 == 0 else 0.55)
 		var lift := up * (w * 0.25)
 		var g := high(mid.y)
+		var sw := 0.5 * hang + 0.5 * t
 		pts.append(PackedVector3Array([mid - side * w + lift, mid, mid + side * w + lift]))
-		cols.append(PackedColorArray([Color(1.0, g, 0.0, tone), Color(0.45, g, 0.0, tone), Color(1.0, g, 0.0, tone)]))
+		cols.append(PackedColorArray([Color(1.0, g, sw, tone), Color(0.45, g, sw, tone), Color(1.0, g, sw, tone)]))
 	mb.grid(pts, cols, false, false)
 	mb.grid(pts, cols, false, true)
 
@@ -1099,25 +1394,26 @@ func build_canopy(root: Node3D, vine_mat: Material, leaf_mat: Material) -> void:
 			var p := pa.lerp(pb, t) + Vector3(0.0, -sag * 4.0 * t * (1.0 - t), 0.0) + side_dir * (1.6 * sin(t * TAU * 1.5 + ph) * sin(t * PI))
 			path.append(p)
 			rad.append(thick * (1.0 + 0.5 * absf(2.0 * t - 1.0)))
-			rc.append(Color(0.9, high(p.y), 0.0, 0.3))
+			rc.append(Color(0.9, high(p.y), 0.5 * sin(t * PI), 0.3))      # 347: blue = the vine's sway: none at the trunks, most mid-span
 		vines.tube(path, rad, 8, Color.WHITE, Color.WHITE, Vector3.UP, rc)
 		for i in range(2, m - 2, 2):
 			var dir := Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 0.5), rng.randf_range(-1.0, 1.0)).normalized()
-			thorn(vines, path[i] + dir * (rad[i] * 0.6), dir, thick * 2.4, thick * 0.5)
+			thorn(vines, path[i] + dir * (rad[i] * 0.6), dir, thick * 2.4, thick * 0.5, 0.5 * sin(PI * float(i) / float(m - 1)))
 		for i in range(4, m - 4, 5):
 			for j in 3:
 				var b := rng.randf() * TAU
 				var dir := Vector3(cos(b) * 0.9, -rng.randf_range(0.1, 0.8), sin(b) * 0.9).normalized()
 				var length := rng.randf_range(1.8, 3.4)
-				leaf(leaves, path[i], dir, length, length * 0.3, rng.randf())
+				var tone := rng.randf()
+				leaf(leaves, path[i], dir, length, length * 0.3, tone, sin(PI * float(i) / float(m - 1)))
 	mi(root, "Canopy", vines.mesh(DIR + "cave_canopy.res"), vine_mat, false)
 	mi(root, "Leaves", leaves.mesh(DIR + "cave_leaves.res"), leaf_mat, false)
 
 
-# ---- what stops Mario besides the ground (the body "Walls"): the wall and the roof as one smooth skin with no openings, so nothing
-# leaves the cave; the curb as a low ring; each trunk, a little fatter than it is drawn (its vines); and the stone on the ledge exactly
-# as it is drawn (the heads and their teeth, the boulders, the spikes, the crystals). The folds, the vines, the canopy, the bulbs and
-# the beams are not solid. ----
+# ---- what stops Mario besides the ground. The body "Walls": the wall and the roof as one smooth skin with no openings, so nothing
+# leaves the cave; the curb as a low ring; each trunk, a little fatter than it is drawn (its vines). The body "Stones" (347): the stone
+# on the ledge, a plain hull a piece (the heads, the boulders, the spikes, the crystals; the build functions note each one's points in
+# `hulls`). The folds, the vines, the canopy, the bulbs and the beams are not solid. ----
 const SOLID_R := 35.4     # the wall he meets: the folds' fronts stand 35.3 to 36.1 m out
 const SOLID_PAD := 0.3    # how much fatter than drawn a trunk is to him
 const FACE_R := RF + 0.08 # the ledge's face as he meets it: its posts' fronts (they stand RF + 0.08 to RF + 0.34 out)
@@ -1198,15 +1494,6 @@ func build_solid(root: Node3D) -> void:
 		trunks.grid(pts, cols, true, true)
 	all.append_array(trunks.st.commit().get_faces())
 	var n_trunks := all.size() / 3 - n_shell - n_curb
-	# the stone on the ledge, as it is drawn
-	for piece in ["PiranhaRocks", "Teeth", "Boulders", "Spikes", "Crystals"]:
-		var piece_name: String = piece
-		var node := root.get_node_or_null(NodePath(piece_name)) as MeshInstance3D
-		if node == null or node.mesh == null:
-			push_error("[CAVE] solid: the arena has no piece named " + piece_name)
-			continue
-		all.append_array(node.mesh.get_faces())
-	var n_drawn := all.size() / 3 - n_shell - n_curb - n_trunks
 	# triangles with no area (a ball's pole, a crystal's tip, the roof's top) are left out: a collision shape wants none
 	var kept := PackedVector3Array()
 	for i in range(0, all.size(), 3):
@@ -1225,7 +1512,27 @@ func build_solid(root: Node3D) -> void:
 	cs.name = "Shape"
 	cs.shape = shape
 	body.add_child(cs)
-	print("[CAVE] solid: ", kept.size() / 3, " triangles (the wall and roof ", n_shell, ", the curb ", n_curb, ", the trunks ", n_trunks, ", the stone as drawn ", n_drawn, "; ", (all.size() - kept.size()) / 3, " with no area left out)")
+	print("[CAVE] solid: ", kept.size() / 3, " triangles (the wall and roof ", n_shell, ", the curb ", n_curb, ", the trunks ", n_trunks, "; ", (all.size() - kept.size()) / 3, " with no area left out)")
+	# 347: the stone on the ledge -- every spike, crystal, boulder and stone head is its own plain hull (the body "Stones"), so all of
+	# the ledge is in play: he runs against them, round them and along them without catching, and stands on what is flat enough.
+	# (345 had them solid exactly as drawn, 27,252 small triangles with 666 slivers: rough to rub along.)
+	var stones := StaticBody3D.new()
+	stones.name = "Stones"
+	root.add_child(stones)
+	var n_points := 0
+	for hull in hulls:
+		var hull_pts: PackedVector3Array = hull[1]
+		var scaled := PackedVector3Array()
+		for hull_p in hull_pts:
+			scaled.append(hull_p * SCALE)
+		var hs := ConvexPolygonShape3D.new()
+		hs.points = scaled
+		var hc := CollisionShape3D.new()
+		hc.name = str(hull[0])
+		hc.shape = hs
+		stones.add_child(hc)
+		n_points += scaled.size()
+	print("[CAVE] solid: the stone on the ledge is ", hulls.size(), " plain hulls (", n_points, " points) on the body Stones")
 
 
 func _initialize() -> void:
@@ -1249,13 +1556,17 @@ func _initialize() -> void:
 	# the walls: little of the cave's own light and a faint stripe, so a fold's front stays the DS wall's dark green (#085242) and
 	# only its edge reaches the paler tones (#10634A, #187352); with the shader's defaults (0.5, 0.25) the fronts came out #087B63
 	var drape_mat := rock_mat("CaveDrape.tres", rock_tex, "#002118", "#085242", "#006B5A", "#189478", {"wash": 0.1, "stripe": 0.15, "rim": 0.15})
-	var shell_mat := rock_mat("CaveShell.tres", rock_tex, "#001810", "#003129", "#003931", "#085242", {"rim": 0.0, "wash": 0.25, "stripe": 0.0, "bump": 0.3, "top_shade": 0.8, "glow_color": Color.html("#088CA5"), "glow_core": Color.html("#63DEF7"), "glow": 1.0})
-	var chimney_mat := rock_mat("CaveChimney.tres", rock_tex, "#002118", "#085242", "#006B5A", "#189478", {"wash": 0.2, "top_shade": 0.2, "glow_color": Color(1.0, 0.96, 0.70), "glow_core": Color(1.0, 1.0, 0.92), "glow": 1.2})
+	# (347: glow_shimmer -- the openings' and the roof holes' light wavers a little, as daylight does through leaves)
+	var shell_mat := rock_mat("CaveShell.tres", rock_tex, "#001810", "#003129", "#003931", "#085242", {"rim": 0.0, "wash": 0.25, "stripe": 0.0, "bump": 0.3, "top_shade": 0.8, "glow_color": Color.html("#088CA5"), "glow_core": Color.html("#63DEF7"), "glow": 1.0, "glow_shimmer": 0.14})
+	var chimney_mat := rock_mat("CaveChimney.tres", rock_tex, "#002118", "#085242", "#006B5A", "#189478", {"wash": 0.2, "top_shade": 0.2, "glow_color": Color(1.0, 0.96, 0.70), "glow_core": Color(1.0, 1.0, 0.92), "glow": 1.2, "glow_shimmer": 0.10})
 	# the trunks wear the DS picture's LIT trunks' greens (#087B42, #088442, stripe #189452), not the walls' dark teal, and its dark
 	# outline. The DS trunks are nearly flat (body 0.48, stripe 0.58, shade 0.45 of green), so the wash and the stripe are kept low.
 	var trunk_mat := rock_mat("CaveTrunk.tres", rock_tex, "#003931", "#087B42", "#088442", "#189452", {"bump": 0.2, "rim": 0.0, "wash": 0.15, "stripe": 0.25, "top_shade": 0.7, "outline": 1.0, "line_width": 0.11})
-	var vine_mat := rock_mat("CaveVine.tres", rock_tex, "#082929", "#105A5A", "#187B73", "#5AB5AD", {"bump": 0.1, "gloss": 0.5, "rim": 0.4, "stripe": 0.3, "top_shade": 0.75})
-	var leaf_mat := rock_mat("CaveLeaf.tres", rock_tex, "#001810", "#003929", "#004A39", "#086B52", {"bump": 0.0, "rim": 0.1, "stripe": 0.1, "wash": 0.3, "top_shade": 0.5})
+	# (347: sway -- the canopy's vines swing in a slow draught and their leaves with them, each leaf shivering at its tip. The vines and
+	# the leaves must have the SAME sway and sway_rate, or a leaf comes away from its vine. Their meshes' blue is the sway's share, so
+	# their glow is 0. The vines on the trunks and down the walls have no share: they are still.)
+	var vine_mat := rock_mat("CaveVine.tres", rock_tex, "#082929", "#105A5A", "#187B73", "#5AB5AD", {"bump": 0.1, "gloss": 0.5, "rim": 0.4, "stripe": 0.3, "top_shade": 0.75, "sway": 0.32, "sway_rate": 0.16, "glow": 0.0})
+	var leaf_mat := rock_mat("CaveLeaf.tres", rock_tex, "#001810", "#003929", "#004A39", "#086B52", {"bump": 0.0, "rim": 0.1, "stripe": 0.1, "wash": 0.3, "top_shade": 0.5, "sway": 0.32, "sway_rate": 0.16, "flutter": 0.14, "glow": 0.0})
 	var stone_mat := rock_mat("CaveStone.tres", rock_tex, "#00423A", "#007363", "#087B6B", "#21AD94", {"detail_scale": 0.25, "bump": 0.4, "top_shade": 0.0})
 	var spike_mat := rock_mat("CaveSpike.tres", rock_tex, "#085A6B", "#10ADB5", "#39D6DE", "#A5F7F7", {"detail_scale": 0.25, "bump": 0.3, "top_shade": 0.0})
 	var head_mat := rock_mat("CaveHead.tres", rock_tex, "#002118", "#085A52", "#107B6B", "#18BDAD", {"detail_scale": 0.2, "bump": 0.4, "stripe": 0.45, "top_shade": 0.0})
@@ -1265,6 +1576,15 @@ func _initialize() -> void:
 	var bulb_mat := shader_mat("CaveGlow.gdshader", {}, "CaveBulb.tres")
 	var shaft_mat := shader_mat("CaveShaft.gdshader", {}, "CaveShaft.tres")
 	var mote_mat := shader_mat("CaveMote.gdshader", {}, "CaveMote.tres")
+	# 347, the cave alive: the fireflies; the falling sand (its stream, and its loose grains and its haze: the dust's shader in other
+	# colours); the falling leaves
+	var firefly_mat := shader_mat("CaveMote.gdshader", {"tint": Color(0.78, 1.0, 0.36), "strength": 1.7}, "CaveFirefly.tres")
+	var sandfall_mat := shader_mat("CaveSandFall.gdshader", {}, "CaveSandFall.tres")
+	var trickle_mat := shader_mat("CaveMote.gdshader", {"tint": Color(0.72, 1.0, 1.0), "strength": 0.9}, "CaveTrickle.tres")
+	var haze_mat := shader_mat("CaveMote.gdshader", {"tint": Color(0.60, 0.95, 1.0), "strength": 0.16}, "CaveHaze.tres")
+	var rest := leaf_rest()
+	print("[CAVE] a fallen leaf lies ", snappedf(rest * SCALE, 0.001), " m up: just over the sand's highest swell where the leaves land")
+	var leaf_fall_mat := shader_mat("CaveLeafFall.gdshader", {"ground": rest * SCALE}, "CaveLeafFall.tres")
 
 	var root := Node3D.new()
 	root.name = "PeteyCaveArena"
@@ -1293,6 +1613,7 @@ func _initialize() -> void:
 	shape.take_over_path(DIR + "cave_ground_shape.res")
 	var body := StaticBody3D.new()
 	body.name = "Ground"
+	body.add_to_group("sms_sand", true)      # 347: it is sand to Mario (Mario.SmsColliderIsSand): his steps raise puffs and leave prints
 	root.add_child(body)
 	var cs := CollisionShape3D.new()
 	cs.name = "Shape"
@@ -1337,6 +1658,12 @@ func _initialize() -> void:
 	var all := [[0.0, 0.0, SKY_R]] + HOLES
 	var pools := PackedVector4Array()
 	var idx := 0
+	# 347: what moves on its own (see trickle, fireflies, leaf_fall). Beside these: each beam and its pool brighten and dim slowly
+	# together (CaveShaft's breathe with the beam's own phase, CaveSand's pool_breathe), the sand has pale wisps drifting over it
+	# (CaveSand's wisp), the crystals a band of light running up them (CaveCrystal's twinkle), the bulbs a slow pulse (CaveGlow's pulse)
+	var life := Node3D.new()
+	life.name = "Life"
+	root.add_child(life)
 	for h in all:
 		var a := deg_to_rad(h[0])
 		var d: float = h[1]
@@ -1348,8 +1675,14 @@ func _initialize() -> void:
 		var sh := MB.new()
 		beam(sh, top, bot, hr * 0.85, hr * 1.05, 0.6)
 		beam(sh, top, bot, hr * 0.5, hr * 0.62, 1.0)
-		mi(lights, "Shaft%d" % idx, sh.mesh(DIR + "cave_shaft%d.res" % idx), shaft_mat, false)
+		var shaft_node := mi(lights, "Shaft%d" % idx, sh.mesh(DIR + "cave_shaft%d.res" % idx), shaft_mat, false)
+		shaft_node.set_instance_shader_parameter("phase", float(idx) * 1.7)      # 347: the same phase as its pool's (CaveSand: its index x 1.7)
 		motes(lights, "Motes%d" % idx, top, bot + Vector3(0.0, 0.5, 0.0), hr, mote_mat)
+		if idx == 1 or idx == 2 or idx == 4:
+			# 347: sand runs down off this hole's lip (its lowest part: build_chimneys' profile), on the side toward the wall
+			var lip := Vector3(cos(a), 0.0, sin(a)) * (d + hr + 0.3)
+			lip.y = dome_y(d + hr + 0.3) - 0.95
+			trickle(life, idx, lip, sand_mat, sandfall_mat, trickle_mat, haze_mat)
 		pools.append(Vector4(bot.x * SCALE, bot.z * SCALE, hr * 1.5 * SCALE, 1.0))
 		var sl := SpotLight3D.new()
 		sl.name = "Sun%d" % idx
@@ -1369,6 +1702,8 @@ func _initialize() -> void:
 		pools.append(Vector4(0.0, 0.0, 1.0, 0.0))
 	sand_mat.set_shader_parameter("pools", pools)
 	ResourceSaver.save(sand_mat, DIR + "CaveSand.tres")
+	fireflies(life, firefly_mat)
+	leaf_fall(life, leaf_fall_mat, rest)
 	# the openings: blue light spilling in past the trunks
 	idx = 0
 	for w in WINDOWS:

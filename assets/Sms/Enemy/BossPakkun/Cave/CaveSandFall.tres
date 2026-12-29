@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/Sms/Enemy/BossPakkun/Cave/CaveSandFall.gdshader" id="1_0pus3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_0pus3")
+shader_parameter/sand = null
+shader_parameter/pale = null
+shader_parameter/width_top = null
+shader_parameter/width_bottom = null
+shader_parameter/fullness = null
+shader_parameter/surge = null
+shader_parameter/strength = null
+shader_parameter/flow = null
