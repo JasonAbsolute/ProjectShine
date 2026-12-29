@@ -19177,3 +19177,50 @@ left the cave or died. No script, shader or engine error.
 
 **The branch**: `feature/petey-cave-345`, cut from `feature/snatch-293`'s tip (`ac21506`) because PR #20 is still open; it holds #20's
 commits under its own.
+
+### 345b -- Petey's cave: 1.2 times the size, and the sand no longer catches Mario (2026-12-29 PST)
+
+**Jaysonn**, having run about in it: "ok i think we scale it to be slighlty bigger. otherwsie i think we jave an issue where mario is
+getting caught on random things seemigly near the light?"
+
+**The catching, found**: a new drive, `floor345b` (Crew workspace), runs him across the open sand with the player's own stick -- straight
+lines through the middle, through each pool of light and clear of them all, and rings round the middle -- and reads every physics tick:
+his speed over the ground, and what his body touched. On 345's cave, 11 lines: 3 catches, 8 touches that stood in his way where
+nothing is drawn, and two more lines on which he never left the spot he was put on. At (-4.79, -1.03), inside the middle pool, his
+sprint fell from 12.8 to 4.0 m/s for 15 ticks; at (13.60, 15.52), inside the pool at 40 degrees, to 1.2 m/s; at (14.15, 2.06), on
+sand with no pool, he stopped dead for 277 ticks in `wallPush` (state 40). The touches were on `PeteyCaveArena/Ground`, the only body
+there, their normals sideways, such as (-1.00, 0.00, 0.02).
+
+**The cause**: the sand was solid exactly as drawn, 37,120 small triangles rising and falling by 0.25 m. The player's body is a
+flat-footed cylinder (`CylinderShape3D`, `Player.tscn`). Where its rim met a small rise the engine answered with a sideways normal, so
+`IsOnWall` was true and his own code pushed at a wall that is not there. Shown by swapping what he runs on for the run only: the same
+triangles less the 200 with no area and the 400 slivers at the middle, no better (7 runs of 18 clean: 7 catches, and six runs on
+which he never left his spot); one flat slab at the sand's level, under the same pools and beams, 18 of 18 clean. So NOT the lights:
+the pools are drawn by the sand's shader and the beams have no body. Of the first three catches two lay inside a pool and one on
+plain sand.
+
+**The fix** (the generator): what he stands on is no longer the sand as drawn. `Ground` has two shapes: `Floor`, one flat slab
+(`BoxShape3D`, its top at 0) under the whole fight floor; and `Shape`, 384 large flat triangles: the ledge's face as a plain wall at
+its posts' fronts, and the ledge's top as one flat ring. The drawn sand keeps a faint swell within 5 cm of that, a low bank at the
+ledge's foot (0.14 m) and a heap against the wall. The curb's solid ring is level all the way round. `Walls` is as it was.
+
+**The size**: one number at the generator's top, `SCALE := 1.2`, multiplies every length -- each mesh point, what is solid, the lights'
+places and reach, the pools, the dust's room, the walls' wash, the shadows' distance; the fog is thinned by it. Mario, Petey and the
+dust's specks keep their size. The floor is 36.0 m in radius (was 30), the ledge 1.92 m up (1.6), the wall he meets 42.48 m out
+(35.4), the roof's top 46.08 m up (38.4), the trunks 40.32 m out (33.6). 403,282 triangles. The arena's root carries the number as
+`cave_scale` (metadata) for the tools. In the level (`PeteyCave.tscn`, by hand) the `PlayerSpawner` moved from 20 to 24 m south of
+the middle: the same two thirds of the way out.
+
+**Left**: the stone on the ledge (heads, boulders, spikes, crystals) is still solid as drawn, 27,252 small triangles, and may be
+rough to rub along; `Walls/Shape` has 666 slivers, all out at the ledge (35.87 to 42.42 m). Against the ledge's foot his shoes stand
+about 0.13 m into the drawn bank (by its formula, where the face stops him). Whether the ledge is in play at all is the fight's to
+decide (347).
+
+**Verified** on the Mac; no C#, nothing to build. `floor345b` on the new cave: 28 checks, 0 fails -- 16 lines and 6 rings on the sand
+and 3 laps of the ledge's top (the Walls body off for those, so its stones stop nothing and all he can touch is the Ground): no catch,
+no touch that is not ground, 12.8 or 12.9 m/s on every run, his feet never under 1.91 m on the ledge. `cave345` (rewritten to read
+`cave_scale`): 13 checks, 0 fails, headless and windowed. He spawns standing at (0.00, -0.01, 24.00) facing the middle, the camera
+10.1 m behind him; the ledge's face stops him 35.83 m out (it is at 36.10); a running jump (his feet 4.74 m up) puts him on the
+ledge; the wall stops him in three places (42.13 m out at the most; it is at 42.48); a trunk stops him 3.95 m from its middle, the
+big stone head 3.94 m from its; rays stop at the roof (46.08 m) and at the wall across all five openings; he never left the cave or
+died. No script, shader or engine error in the generator's log or the drives'.

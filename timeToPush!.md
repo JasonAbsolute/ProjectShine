@@ -2894,3 +2894,20 @@ SMS 345 (NEW BRANCH feature/petey-cave-345; 2026-12-29, pushed by Kiro): Petey's
   THE BRANCH is cut from feature/snatch-293's tip (ac21506) because PR #20 is still open, so it holds #20's commits under its own. Once
   #20 is squash-merged: cut a new branch from main, cherry-pick this branch's commits after ac21506 onto it, and open Petey's pull
   request from that one. Nothing has to be force-pushed.
+
+SMS 345b (same branch; 2026-12-29, pushed by Kiro): the cave is 1.2 times the size, and the sand no longer catches Mario.
+  Jaysonn: "ok i think we scale it to be slighlty bigger. otherwsie i think we jave an issue where mario is getting caught on random
+  things seemigly near the light?"
+  The catching was the sand, not the lights. The sand was solid exactly as drawn (37,120 small triangles, up and down by 0.25 m) and
+  Mario's body is a flat-footed cylinder: at a small rise the engine told him he had met a wall, and he pushed at it (wallPush). On
+  one flat slab under the same lights nothing catches him. So what he stands on is now flat: a slab under the fight floor, a flat
+  ring for the ledge's top, a plain wall for its face. The sand you SEE still has a faint swell (within 5 cm of what he stands on).
+  The size: SCALE := 1.2 at the top of tools/cave/gen_petey_cave.gd multiplies every length of the cave. The floor is 36 m in radius
+  (was 30), the ledge 1.92 m up (1.6), the wall 42.5 m out (35.4), the roof 46 m up (38.4). Mario starts 24 m south of the middle
+  (was 20). For another size: change that one number, run the generator, and move PeteyCave.tscn's PlayerSpawner to suit.
+  Still rough: the stone on the ledge (heads, boulders, spikes, crystals) is solid as drawn and may catch him if he rubs along it.
+  Commits: `SMS 345b` (gen_petey_cave.gd, the 36 files under Cave/ it writes, PeteyCaveArena.tscn, PeteyCave.tscn) and its log commit
+  with this file.
+  To try: no build needed. If the editor is open, reload the project (Project > Reload Current Project) so it reads the new files,
+  open assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6). Run across the pools, round the floor, and jump
+  up onto the ledge.
