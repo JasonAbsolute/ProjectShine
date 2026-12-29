@@ -1,0 +1,74 @@
+// SMS 346: THE SWALLOW'S GOOP -- the sheet of Petey's goop that wells up over his melt's puddle and runs out over the room's floor to Mario
+// (SmsPeteySwallow). One flat square over the floor; everything is drawn here, by the point's place on it (metres from the sheet's middle):
+//   the RIM   radius metres out, and lobe metres further toward lobe_dir (the reach for Mario), its line wandering in and out (rim_wander) and crawling
+//   the GOOP  the melt's own texture (B_RAK_choco2, the end model's splats), two layers sliding against each other, flowing outward
+//   the EDGE  a dark line at the rim and a pale swell behind it (the puddle's own splats have that dark edge)
+//   the HOLE  inside hole_radius of hole nothing is drawn: the mouth's throat shows there
+// Shaded as the melt's own splats are (see metallic below). Opaque, cut out at the rim.
+shader_type spatial;
+render_mode cull_disabled, depth_draw_opaque, diffuse_lambert, specular_schlick_ggx;
+
+uniform sampler2D goop : source_color, filter_linear_mipmap, repeat_enable;
+uniform float radius = 0.0;                  // the rim, metres from the middle
+uniform vec2 lobe_dir = vec2(0.0, 1.0);      // the way it reaches (x, z), a unit
+uniform float lobe = 0.0;                    // metres further out that way
+uniform float lobe_sharp = 2.5;              // how narrow the reach is
+uniform float rim_wander = 0.55;             // metres the rim's line wanders in and out
+uniform float tile = 4.5;                    // metres across one repeat of the texture
+uniform float time_s = 0.0;
+uniform vec2 hole = vec2(0.0);               // the mouth's middle (x, z)
+uniform float hole_radius = 0.0;             // 0 = no hole
+uniform vec3 rim_color : source_color = vec3(0.13, 0.03, 0.015);
+uniform vec3 swell_color : source_color = vec3(0.16, 0.07, 0.04);
+// the melt's splats (bosspaku_end.glb's _mat1) are a StandardMaterial3D with metallic 1, roughness 1, specular 0.5 on this texture: the same here, so the
+// sheet and the puddle it wells out of are one goop under any light
+uniform float metallic = 1.0;
+uniform float roughness = 1.0;
+uniform float specular = 0.5;
+
+varying vec2 v_xz;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+float vnoise(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+void vertex() {
+	v_xz = VERTEX.xz;
+}
+
+void fragment() {
+	float d = length(v_xz);
+	vec2 dir = d > 1.0e-4 ? v_xz / d : vec2(0.0, 1.0);
+	float toward = max(dot(dir, lobe_dir), 0.0);
+	float rim = radius + lobe * pow(toward, lobe_sharp);
+	// the rim's line: read on a circle (no seam), two sizes of lobe, crawling
+	float w = (vnoise(dir * 2.6 + vec2(time_s * 0.35, 3.1)) - 0.5) * 2.0 + (vnoise(dir * 7.5 + vec2(11.0, -time_s * 0.8)) - 0.5) * 0.9;
+	rim += w * rim_wander * smoothstep(0.3, 2.5, radius);
+	float inside = rim - d;
+	if (inside < 0.0) discard;
+	if (hole_radius > 0.0 && distance(v_xz, hole) < hole_radius) discard;
+	// two layers of the texture, the second turned and larger, each pushed about by a slow swell so no row of the same swirl shows from above;
+	// which of the two is on top wanders over the floor
+	vec2 swell_at = v_xz * 0.11;
+	vec2 push = vec2(vnoise(swell_at + vec2(time_s * 0.05, 7.3)), vnoise(swell_at + vec2(-3.9, time_s * 0.04))) - 0.5;
+	vec2 uv = v_xz / tile + push * 0.55;
+	vec2 flow = dir * time_s * 0.06;
+	vec2 turned = vec2(uv.x * 0.8 - uv.y * 0.6, uv.x * 0.6 + uv.y * 0.8);
+	vec3 a = texture(goop, uv - flow).rgb;
+	vec3 b = texture(goop, turned * 0.57 + vec2(0.37, 0.11) + flow * 0.45).rgb;
+	vec3 col = mix(a, b, smoothstep(0.25, 0.75, vnoise(v_xz * 0.19 + vec2(5.1, 1.7))));
+	float swell = smoothstep(0.18, 0.5, inside) * (1.0 - smoothstep(0.5, 1.4, inside));
+	col += swell_color * swell;
+	col = mix(col, rim_color, (1.0 - smoothstep(0.0, 0.2, inside)) * 0.9);
+	ALBEDO = col;
+	METALLIC = metallic;
+	ROUGHNESS = roughness;
+	SPECULAR = specular;
+}

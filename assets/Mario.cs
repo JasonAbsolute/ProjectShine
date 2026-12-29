@@ -12040,6 +12040,7 @@ public partial class Mario : CharacterBody3D
     /// <summary>damageExec(hittingActor, damage, downType, waterEmit, knockbackSpeed, rumble, pollution, invincibleFrames).</summary>
     private void SmsDamageExec(Vector3 attackerPos, SmsDamageProfile p)
     {
+        if (SmsDemoUntouchable) return;   // 346: a demo that holds him and asked for it (isInvincible() is true in a demo)
         // isInvincible(): mInvincibilityFrames > 0 (also talking / demo); mHealth == 0 and game over return as well
         if (_smsInvincibleTicks > 0 || _health <= 0 || stateOfMario == MarioState.dead || stateOfMario == MarioState.shineGet || stateOfMario == MarioState.talking)   // 127: isInvincible() is also true in a demo / talking
             return;
@@ -13053,6 +13054,7 @@ public partial class Mario : CharacterBody3D
     /// already in the air fall, splash and land through the shine demo and a locked camera. Nothing is emitted (gunExec does not run).</summary>
     private void SmsFluddDropsTickLocked(double delta)
     {
+        SmsFluddHudTick();   // 346: the tank's gauge follows the lock too (it is not Wanted while CameraLocked: it stood on the screen through every held demo, the pack's own tick being skipped)
         if (!_fluddReady || _fluddDrops == null) return;
         int n = SmsUnits.TicksFor(delta, ref _fluddTickAccum);
         _fluddDrops.MarioPos = GlobalPosition;
@@ -18060,6 +18062,10 @@ public partial class Mario : CharacterBody3D
     /// hovers level in the air. The game has no foot control in a demo either. Set it AFTER SmsPlayDemoClip; the next demo clip, or the end of this
     /// one, clears it.</summary>
     public bool SmsDemoOwnFeet { get; set; }
+    /// <summary>346: a demo that HOLDS HIM makes him untouchable while this is on (Petey's swallow, SmsPeteySwallow: the room's piranhas go on shooting their
+    /// seeds through it) -- TMario::isInvincible is true in a demo. Only for the demos that ask: the Y camera and the older cutscenes hold him with
+    /// CameraLocked alone and are as they were. damageExec returns at once: no HP, no knockdown, none of the hurt's red on him. The demo clears it.</summary>
+    public bool SmsDemoUntouchable { get; set; }
     /// <summary>176b: keep the demo clip on after the cutscene hands the controls back, until the player's FIRST input (the stick or a button) --
     /// the rematch intro's battle stance held until he moves. A hit, or anything else that takes the tree back, ends it too.</summary>
     public void SmsHoldDemoClipUntilInput() { _smsDemoHold = _smsDemoClip != ""; }

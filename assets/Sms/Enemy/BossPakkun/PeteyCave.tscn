@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://7apae2q1c8iq" path="res://assets/Sms/SmsDeathPlane.cs" id="6_death"]
 [ext_resource type="AudioStreamWAV" path="res://assets/Sms/Sound/Music/MSD_BGM_BOSS.wav" id="7_bgm_boss"]
 [ext_resource type="Script" path="res://assets/Sms/Sound/SmsStageMusic.cs" id="8_stagemusic"]
+[ext_resource type="Script" path="res://assets/Sms/Enemy/BossPakkun/SmsPeteyCaveIntro.cs" id="9_caveintro"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_death345"]
 size = Vector2(120, 120)
@@ -42,7 +43,11 @@ metadata/_sms_note = "345: the BOSS theme from the load, as in Petey's room (274
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 24)
 script = ExtResource("2_spawner")
 FallbackCharacter = ExtResource("3_mario")
-metadata/_sms_note = "345: he starts on the sand 24 m south of the middle, facing it -- two thirds of the way out to the ledge (the floor is 36 m in radius at the generator's SCALE 1.2; what he stands on is a flat slab at 0). 346 replaces this with the drop through the roof."
+metadata/_sms_note = "345: he starts on the sand 24 m south of the middle, facing it -- two thirds of the way out to the ledge (the floor is 36 m in radius at the generator's SCALE 1.2; what he stands on is a flat slab at 0). 346: CaveIntro takes him from here to the roof for the drop; this is where he starts only with its DropIn off."
+
+[node name="CaveIntro" type="Node" parent="."]
+script = ExtResource("9_caveintro")
+metadata/_sms_note = "346: THE ARRIVAL -- Mario drops through the cave's roof (SmsPeteyCaveIntro). Petey's swallow in his room (PeteyFight.tscn's Swallow) fades to black and loads this level; it starts black, and he is put under the roof's middle hole (found by a ray up from DropOver, so the drop follows the generator's SCALE), falling, as the screen fades in. The fall is the player's; left alone it is the game's long fall, with his cry. The music waits for his landing. It runs when the level is opened on its own too (F6): for the old start at the PlayerSpawner switch DropIn off, or OnlyWhenSwallowed on. It must stay AFTER PlayerSpawner and Music in the scene (it holds what they started)."
 
 [node name="DeathPlane" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -30, 0)

@@ -52,6 +52,8 @@ using System;
 /// the shakes, the sounds (empty = silent), ShowHints / HintSludge / HintPound, Rumble, DebugPrint. Readouts: NerveNameNow / NerveTime / BckName / BckFrameNow / Hp / IsDead (the base),
 /// WeakPointNow (0 none, 1 navel, 2 mouth), HeadYawNow, Landed, Throws, Vomits, WaterHits, WaterMark, BellyNow, HipDrops, SpitDrops, Deflating,
 /// TumbleTimeouts, ShineSpawned, EndClipFrame, NavelPosMetres, BellyTopMetres, HeadHitPosMetres, HintsShown / LastHint, MarioOnBody().
+/// 346, NOT the game's: the SwallowEnding knob (off = everything above). On, Die's end clip is held at SwallowFromFrame (330: the puddle at its widest) and the
+/// room's SmsPeteySwallow takes Mario to Petey's cave instead of the Shine (BeginSwallow; the readout Swallowing).
 /// </summary>
 public partial class SmsBossPakkun : SmsSmallEnemy
 {
@@ -125,6 +127,18 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     public const float DissolveEndFrame = 199f, CutFromFrame = 299f, CutToFrame = 329f;
     public float DissolveNow { get; private set; }
     public float BodyAlphaNow { get; private set; } = 1f;
+    [ExportGroup("The swallow (346)")]
+    /// <summary>346, the REMADE fight's way on (Jaysonn: "when petey melts when he goes flat instead of it dissapearing it can reach out to mario/enitre floor and
+    /// swallows mario"): on, when the melt's puddle lies at its widest (the end clip's SwallowFromFrame) the clip is HELD there and the room's SmsPeteySwallow
+    /// (Swallow, else a sibling, else the sms_petey_swallow group) takes over -- the goop reaches for Mario, opens under him as Petey's mouth, swallows him and
+    /// loads the cave. No Shine in this room then. Off, or no such node in the room: the game's own ending -- the puddle dries, the Shine.</summary>
+    [Export] public bool SwallowEnding = false;
+    [Export] public SmsPeteySwallow Swallow;
+    /// <summary>The end clip's frame the swallow starts at: 330, where the splats stop spreading (the game dries them from there to 540).</summary>
+    [Export(PropertyHint.Range, "200,540,1")] public float SwallowFromFrame = 330f;
+    /// <summary>The swallow has the room (the end clip held, no Shine to come).</summary>
+    public bool Swallowing { get; private set; }
+    private bool _swallowTried;
     [ExportGroup("The goop (270)")]
     /// <summary>TBPVomit: at the end of pollut_start the goop model (bosspakupollut, 106 f) pours from his mouth and the white stamp model's triangles are
     /// stamped on the pollution layer every frame (gpPollution->stampModel). Off = the vomit is a pose only.</summary>
@@ -576,6 +590,8 @@ public partial class SmsBossPakkun : SmsSmallEnemy
                 if (_time == 0) StartEndModel();
                 if (_time == DieShadowOffTick && _endModel != null) foreach (Node g in _endModel.FindChildren("*", "GeometryInstance3D", true, false)) ((GeometryInstance3D)g).CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 if (_time < 4) return false;                     // the clip takes a frame to start
+                if (Swallowing) return false;                    // 346: the swallow has the room -- the puddle is held where it lies, no Shine
+                if (SwallowEnding && !_swallowTried && EndClipFrame >= SwallowFromFrame) { _swallowTried = true; if (BeginSwallow()) return false; }
                 if (_endAnim == null || !_endAnim.IsPlaying())
                 {
                     SpawnShine();
@@ -917,6 +933,46 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         float a = f <= CutFromFrame ? 1f : f >= CutToFrame ? 0f : 1f - (f - CutFromFrame) / (CutToFrame - CutFromFrame);
         SetDissolve(t, a);
     }
+    // ------------------------------------------------------------------------------------------------------------------ the swallow (346)
+    /// <summary>346: the SwallowEnding knob's hand-over, where the puddle lies at its widest: the room's SmsPeteySwallow (the one set on Swallow, else a sibling,
+    /// else the first of the sms_petey_swallow group) begins and the end clip is held on this frame -- the puddle stays. False (the game's ending goes on: the
+    /// puddle dries, the Shine) when there is none or it is switched off.</summary>
+    private bool BeginSwallow()
+    {
+        var sw = Swallow;
+        if (sw == null && GetParent() != null) foreach (Node n in GetParent().GetChildren()) if (n is SmsPeteySwallow s) { sw = s; break; }
+        if (sw == null) foreach (Node n in GetTree().GetNodesInGroup("sms_petey_swallow")) if (n is SmsPeteySwallow s && s.IsInsideTree()) { sw = s; break; }
+        if (sw == null) { GD.PushWarning($"[SMS bosspakkun] {GetPath()}: SwallowEnding is on but the room has no SmsPeteySwallow (PeteyFight.tscn's Swallow) -- the Shine instead"); return false; }
+        float frame = EndClipFrame;
+        if (!sw.Begin(this)) return false;
+        Swallowing = true;
+        if (_endAnim != null) _endAnim.Pause();
+        if (DebugPrint) GD.Print($"[SMS bosspakkun] {Name}: the SWALLOW begins at the end clip's frame {frame:F0} -- the puddle is held, {sw.Name} has the room");
+        return true;
+    }
+    /// <summary>346: the swallow's own goop lies over the melt's puddle now: the end model (its splats) is put away.</summary>
+    public void SwallowTookPuddle() { if (_endModel != null) _endModel.Visible = false; }
+    /// <summary>346: one of the main model's materials as it is drawn, by its bmd name's stem ("_body", "_kuti", "_nuki") -- the swallow's mouth wears his own
+    /// skin, lit as he is. Null when the model has none of that name.</summary>
+    public Material SkinMaterial(string stem)
+    {
+        if (_model == null) return null;
+        foreach (Node n in _model.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            var mi = (MeshInstance3D)n;
+            if (mi.Mesh == null) continue;
+            for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
+            {
+                var active = mi.GetActiveMaterial(s);
+                if (active == null) continue;
+                if (Prefix(active.ResourceName) == stem || Prefix(mi.Mesh.SurfaceGetMaterial(s)?.ResourceName) == stem) return active;
+            }
+        }
+        return null;
+    }
+    /// <summary>346: his sound node (the actors' sound tables), for the swallow's voices.</summary>
+    public SmsActorSound SoundNode => GetNodeOrNull<SmsActorSound>("SmsSound");
+
     /// <summary>"_body1" / "_body2" -> "_body": the bmd material names less their model's digit.</summary>
     private static string Prefix(string name)
     {

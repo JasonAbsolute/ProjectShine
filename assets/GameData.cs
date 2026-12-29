@@ -109,6 +109,9 @@ public partial class GameData : Node
     /// <summary>SMS pass 157: the stage King Boo's rematch was entered from (the casino's scene path, SmsRematchExit) -- for the arena and a way back;
     /// null = the arena was opened on its own. Not saved -- the run's.</summary>
     public string RematchFrom;
+    /// <summary>SMS 346: the stage Petey Piranha SWALLOWED him in (his room's scene path, SmsPeteySwallow) -- his cave reads it (the black before the drop
+    /// through its roof, SmsPeteyCaveIntro) and it is a way back for later; null = the cave was opened on its own. Not saved -- the run's.</summary>
+    public string SwallowedFrom;
     /// <summary>SMS 242: the Level Select screen the current level was picked on (its scene path). Null = the level was run on its own. Not saved -- the run's.
     /// 266: the level's WAY BACK is <see cref="LevelWayBack"/> (this when <see cref="AfterLevelScene"/> is not set).</summary>
     public string LevelSelectScene;

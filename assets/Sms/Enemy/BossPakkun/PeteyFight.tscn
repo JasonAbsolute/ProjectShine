@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://d268peteyfight"]
+[gd_scene load_steps=18 format=3 uid="uid://d268peteyfight"]
 
 [ext_resource type="Script" uid="uid://3aw1w481iqnu" path="res://assets/Level.cs" id="1_level"]
 [ext_resource type="Script" uid="uid://bgx50vgdilhgc" path="res://assets/PlayerSpawner.cs" id="2_spawner"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://assets/Gooble.tscn" id="9_gooble"]
 [ext_resource type="AudioStreamWAV" path="res://assets/Sms/Sound/Music/MSD_BGM_BOSS.wav" id="10_bgm_boss"]
 [ext_resource type="Script" path="res://assets/Sms/Sound/SmsStageMusic.cs" id="11_stagemusic"]
+[ext_resource type="Script" path="res://assets/Sms/Enemy/BossPakkun/SmsPeteySwallow.cs" id="12_swallow"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_fight"]
 sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
@@ -64,6 +65,7 @@ metadata/_sms_note = "274: the room's music -- the game's biancoBoss (stage 55) 
 [node name="BossPakkun" parent="." instance=ExtResource("5_boss")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1209, 26.2359, 0)
 StageMusic = NodePath("../Music")
+SwallowEnding = true
 
 [node name="StayPakkun1" parent="." instance=ExtResource("7_pakkun")]
 transform = Transform3D(-0.7071068, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, -0.7071068, -9.4035, 0, -9.4035)
@@ -101,3 +103,7 @@ metadata/_sms_note = "Pass 268: a safety net under Petey's room -- the game's bi
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_death268")
 surface_material_override/0 = SubResource("Mat_death268")
+
+[node name="Swallow" type="Node3D" parent="."]
+script = ExtResource("12_swallow")
+metadata/_sms_note = "346: THE SWALLOW -- the remade fight's way on (NOT the game's). With BossPakkun's SwallowEnding knob on, the third ground pound's melt does not dry up into the Shine: when the puddle lies at its widest Petey hands the room to this node (SmsPeteySwallow) -- goop wells up over the puddle and runs out over the floor to Mario, catches him, opens under him as Petey's mouth (his own lips, teeth and throat, in his own skin), swallows him, the screen goes black and PeteyCave.tscn is loaded, where he drops through the cave's roof. It sits on the room's floor at its middle (the sheet and the mouth are built by it in play; nothing shows in the editor). For the game's own ending -- the puddle dries, the Shine -- switch SwallowEnding off on BossPakkun (or Enabled off here)."
