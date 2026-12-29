@@ -47,7 +47,7 @@ metadata/_sms_note = "345: he starts on the sand 24 m south of the middle, facin
 
 [node name="CaveIntro" type="Node" parent="."]
 script = ExtResource("9_caveintro")
-metadata/_sms_note = "346: THE ARRIVAL -- Mario drops through the cave's roof (SmsPeteyCaveIntro). Petey's swallow in his room (PeteyFight.tscn's Swallow) fades to black and loads this level; it starts black, and he is put under the roof's middle hole (found by a ray up from DropOver, so the drop follows the generator's SCALE), falling, as the screen fades in. The fall is the player's; left alone it is the game's long fall, with his cry. The music waits for his landing. It runs when the level is opened on its own too (F6): for the old start at the PlayerSpawner switch DropIn off, or OnlyWhenSwallowed on. It must stay AFTER PlayerSpawner and Music in the scene (it holds what they started)."
+metadata/_sms_note = "346: THE ARRIVAL -- Mario drops through the cave's roof (SmsPeteyCaveIntro). Petey's goop in his room (PeteyFight.tscn's Swallow: Mario sinks in it like quicksand) fades to black and loads this level; it starts black, and he is put under the roof's middle hole (found by a ray up from DropOver, so the drop follows the generator's SCALE), falling, as the screen fades in. The fall is the player's; left alone it is the game's long fall, with his cry. The music waits for his landing. It runs when the level is opened on its own too (F6): for the old start at the PlayerSpawner switch DropIn off, or OnlyWhenSwallowed on. It must stay AFTER PlayerSpawner and Music in the scene (it holds what they started)."
 
 [node name="DeathPlane" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -30, 0)

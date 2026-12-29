@@ -130,7 +130,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     [ExportGroup("The swallow (346)")]
     /// <summary>346, the REMADE fight's way on (Jaysonn: "when petey melts when he goes flat instead of it dissapearing it can reach out to mario/enitre floor and
     /// swallows mario"): on, when the melt's puddle lies at its widest (the end clip's SwallowFromFrame) the clip is HELD there and the room's SmsPeteySwallow
-    /// (Swallow, else a sibling, else the sms_petey_swallow group) takes over -- the goop reaches for Mario, opens under him as Petey's mouth, swallows him and
+    /// (Swallow, else a sibling, else the sms_petey_swallow group) takes over -- the goop reaches for Mario, catches him, he sinks in it like quicksand and
     /// loads the cave. No Shine in this room then. Off, or no such node in the room: the game's own ending -- the puddle dries, the Shine.</summary>
     [Export] public bool SwallowEnding = false;
     [Export] public SmsPeteySwallow Swallow;
@@ -952,24 +952,6 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     }
     /// <summary>346: the swallow's own goop lies over the melt's puddle now: the end model (its splats) is put away.</summary>
     public void SwallowTookPuddle() { if (_endModel != null) _endModel.Visible = false; }
-    /// <summary>346: one of the main model's materials as it is drawn, by its bmd name's stem ("_body", "_kuti", "_nuki") -- the swallow's mouth wears his own
-    /// skin, lit as he is. Null when the model has none of that name.</summary>
-    public Material SkinMaterial(string stem)
-    {
-        if (_model == null) return null;
-        foreach (Node n in _model.FindChildren("*", "MeshInstance3D", true, false))
-        {
-            var mi = (MeshInstance3D)n;
-            if (mi.Mesh == null) continue;
-            for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
-            {
-                var active = mi.GetActiveMaterial(s);
-                if (active == null) continue;
-                if (Prefix(active.ResourceName) == stem || Prefix(mi.Mesh.SurfaceGetMaterial(s)?.ResourceName) == stem) return active;
-            }
-        }
-        return null;
-    }
     /// <summary>346: his sound node (the actors' sound tables), for the swallow's voices.</summary>
     public SmsActorSound SoundNode => GetNodeOrNull<SmsActorSound>("SmsSound");
 

@@ -3,29 +3,22 @@ using System;
 
 /// <summary>
 /// SMS 346: THE SWALLOW -- the way out of Petey Piranha's room into his CAVE, the remade fight's second half (Jaysonn: "when petey melts when he goes flat
-/// instead of it dissapearing it can reach out to mario/enitre floor and swallows mario. (this would play a cutscene of him getting swollowed)"). NOT the game's:
-/// the game dries the melt's puddle and makes its Shine. Petey's SwallowEnding knob sends <see cref="Begin"/> here instead, when the puddle lies at its widest
-/// (SmsBossPakkun.BeginSwallow, the end clip held on that frame). Place this node on the room's floor at its middle. What follows, in order:
+/// instead of it dissapearing it can reach out to mario/enitre floor"; and, on the first version, which had a mouth: "no should just be the goop no mouth part
+/// eating him. he would sink in the goop like quick sand and then fall into the cave"). NOT the game's: the game dries the melt's puddle and makes its Shine.
+/// Petey's SwallowEnding knob sends <see cref="Begin"/> here instead, when the puddle lies at its widest (SmsBossPakkun.BeginSwallow, the end clip held on that
+/// frame). Place this node on the room's floor at its middle. What follows, in order:
 ///   STIR      goop wells up out of the puddle's middle and covers it (the sheet: PeteySwallowGoop.gdshader on the melt's own texture); his voice (WellSe).
 ///   REACH     the sheet runs out over the floor (ReachSe), faster and faster, a lobe of it leading toward Mario. He is still the player's: he can run, and it takes
 ///             him anyway -- the rim outruns his sprint and the room is closed. He is CAUGHT when he stands on the floor inside the rim (a jump or a hover
 ///             only puts it off: it waits under him).
 ///   STRUGGLE  his controls are held (CameraLocked) and nothing can hurt him (SmsDemoUntouchable); the show's camera cuts in on the room's side of him; he
-///             yelps (CaughtVoice), is stuck to the ankles and flails (the game's own sinking clip, StruggleClip), sinking a little. Near the wall he is
-///             dragged in to where the mouth has room (WallMargin). The sheet goes on to cover the whole floor meanwhile.
-///   OPEN      the goop under him opens as PETEY'S MOUTH: a ring of his striped lips comes up round him with its teeth, his throat inside it -- built here
-///             out of his own skin (the lips' band, the mouth's inside and the teeth's cream are parts of his texture). The lips and teeth wear his own
-///             material (SmsBossPakkun.SkinMaterial), so they are lit as he was; the throat is drawn unlit, darkening to its middle: a pit in any light.
-///             The camera climbs to look down into it.
-///   HANG      a beat with the mouth open under him.
-///   DROP      he drops down the throat, arms up (DropClip), with his long fall's cry.
-///   SHUT      the lips snap shut over him (SnapSe; a shake, a rumble).
-///   GULP      the shut mouth swells twice (GulpSe, then BelchSe).
-///   SINK      it sinks back into the goop; the screen fades to black (FadeOutSeconds), the room's music with it.
-///   then CaveScene is loaded (GameData.SwallowedFrom keeps this room's scene path): SmsPeteyCaveIntro drops him through the cave's roof.
+///             yelps (CaughtVoice) and is stuck, flailing (the game's own sinking clip, StruggleClip) and QUICKSAND takes him: he goes down slowly to the chest
+///             while the goop round him swirls in (the sheet's sink_at / sink_amt). Near the wall he is dragged in first, to where the camera has room (WallMargin).
+///   SINK      his arms go up (SinkClip) and he goes under, faster, until the goop is smooth over him. The screen and the music fade out as he goes.
+///   then CaveScene is loaded (GameData.SwallowedFrom keeps this room's scene path): SmsPeteyCaveIntro drops him through the cave's roof. NO mouth, no teeth:
+///   the goop is all there is.
 /// The room's fixed piranhas are sent under the floor for the show (their own duck, as when sprayed) so none of them shoots across the picture.
-/// Readouts for the drives: StateNow, Begun, RadiusNow, RimToward(point), CaughtAfter, CaughtAt, MouthAt, MouthRadiusNow, TeethNow, MarioDepth, Dragged, IsLoading,
-/// RoomRadiusNow, GoopMipmaps.
+/// Readouts for the drives: StateNow, Begun, RadiusNow, RimToward(point), CaughtAfter, CaughtAt, SinkAt, MarioDepth, Dragged, IsLoading, RoomRadiusNow, GoopMipmaps.
 /// </summary>
 public partial class SmsPeteySwallow : Node3D
 {
@@ -34,7 +27,7 @@ public partial class SmsPeteySwallow : Node3D
     [Export(PropertyHint.File, "*.tscn")] public string CaveScene = "";
     /// <summary>The room: its floor's radius about this node -- 0 = MEASURED when the swallow begins (16 rays out from this node, 1.2 m up, on Mario's own
     /// mask; the middle one of them, so a thing standing in the room does not shorten it: the windmill's inside is 25.5 m, 1900 u). And how far inside the
-    /// wall the mouth's middle stays.</summary>
+    /// wall the sink point stays (the camera needs the room).</summary>
     [Export] public float RoomRadius = 0f, WallMargin = 3.4f;
     /// <summary>The room's radius in use (RoomRadius, or what was measured).</summary>
     public float RoomRadiusNow => _roomR;
@@ -55,31 +48,27 @@ public partial class SmsPeteySwallow : Node3D
     [Export] public float CatchInside = 0.35f;
     /// <summary>Metres across one repeat of the goop's texture (the sheet lays two turned layers of it, pushed about, so no rows show from above).</summary>
     [Export] public float GoopTile = 4.5f;
+    /// <summary>How hard the goop round him swirls in as he sinks (the sheet's twist, radians at its strongest, near him) and how wide that reaches (metres).</summary>
+    [Export] public float SwirlTwist = 1.5f, SwirlReach = 2.6f;
 
-    [ExportGroup("The mouth")]
-    /// <summary>The lips' ring (its middle line's radius) and the lips' thickness (the tube's radius), metres; the teeth round it.</summary>
-    [Export] public float MouthRadius = 2.15f, LipRadius = 0.5f;
-    /// <summary>The lips lie face up to the room's sun, where his own stand upright under it: their sun is dimmed to this share (on a copy of his material),
-    /// so they come out his green and not a brighter one.</summary>
-    [Export(PropertyHint.Range, "0.3,1,0.05")] public float LipLight = 0.75f;
-    [Export(PropertyHint.Range, "6,30,1")] public int Teeth = 14;
-    [Export] public float ToothLength = 0.62f, ToothWidth = 0.21f;
-    /// <summary>How deep in the goop he stands while he struggles (metres).</summary>
-    [Export] public float StruggleSink = 0.28f;
-    /// <summary>The fall down the throat (m/s2): the game's own is slower than a gulp wants.</summary>
-    [Export] public float DropGravity = 24f;
+    [ExportGroup("The sinking")]
+    /// <summary>How deep he stands in the goop at the end of the struggle (metres under the floor: the chest of a 1.6 m Mario is at about 1.0) and how deep
+    /// he goes at the end (clear under, whatever the goop's thickness).</summary>
+    [Export] public float StruggleSink = 1.0f, SinkDepth = 2.6f;
+    /// <summary>The struggle's own bob: how far he heaves up and down while he flails (metres) and how fast (radians a second).</summary>
+    [Export] public float HeaveHeight = 0.07f, HeaveRate = 8f;
 
     [ExportGroup("The show's timing (seconds)")]
-    [Export] public float StruggleSeconds = 1.3f, OpenSeconds = 0.6f, HangSeconds = 0.4f, DropSeconds = 0.75f, ShutSeconds = 0.16f, GulpSeconds = 1.0f, SinkSeconds = 0.7f, FadeOutSeconds = 0.7f;
+    [Export] public float StruggleSeconds = 1.7f, SinkSeconds = 1.1f, FadeOutSeconds = 0.7f;
     [Export] public float CutsceneFov = 50f;
 
     [ExportGroup("Mario's clips, the voices (empty = none)")]
     /// <summary>The game's own: ma_sinking (he flails, stuck) and ma_sink_down (his arms go up as he goes under).</summary>
-    [Export] public string StruggleClip = "ma_sinking", DropClip = "ma_sink_down";
-    /// <summary>Petey's, through his own sound node: the voice of his vomit welling up; his bite's swing; his gulp and what follows it in the game's tumble.</summary>
-    [Export] public string WellSe = "MSD_SE_BS_BSPAKU_VO_KOMIAGE", SnapSe = "MSD_SE_BS_BSPAKU_SWING", GulpSe = "MSD_SE_BS_BSPAKU_SWALLOW", BelchSe = "MSD_SE_BS_BSPAKU_DRUNK";
-    /// <summary>The surge as the sheet leaves the puddle: his goop landing on the ground.</summary>
-    [Export] public string ReachSe = "MSD_SE_BS_BSPAKU_POLLUT_GND";
+    [Export] public string StruggleClip = "ma_sinking", SinkClip = "ma_sink_down";
+    /// <summary>Petey's, through his own sound node: the voice of his vomit welling up; the surge as the sheet leaves the puddle (his goop landing on the ground).</summary>
+    [Export] public string WellSe = "MSD_SE_BS_BSPAKU_VO_KOMIAGE", ReachSe = "MSD_SE_BS_BSPAKU_POLLUT_GND";
+    /// <summary>Mario's own: the mud's sinking sound (the game's, for the goop he sinks in), through his sound node, from the catch.</summary>
+    [Export] public string SinkSe = "MSD_SE_MA_SINK_IN_MUD";
     /// <summary>Mario's own yelp as it has him (his voice when an enemy takes hold of him), and the pad's shudder with it.</summary>
     [Export] public bool CaughtVoice = true;
     [ExportGroup("")]
@@ -90,32 +79,30 @@ public partial class SmsPeteySwallow : Node3D
     [Signal] public delegate void LoadingEventHandler(string scene);
 
     public const string DefaultCave = "res://assets/Sms/Enemy/BossPakkun/PeteyCave.tscn";
-    public const string BuildMarker = "SMS346_PETEY_SWALLOW";
-    public enum Phase { Idle, Stir, Reach, Struggle, Open, Hang, Drop, Shut, Gulp, Sink, Fade, Loading }
+    public const string BuildMarker = "SMS346_PETEY_SWALLOW_QUICKSAND";
+    public enum Phase { Idle, Stir, Reach, Struggle, Sink, Fade, Loading }
     public Phase State { get; private set; } = Phase.Idle;
     public string StateNow => State.ToString();
     public bool Begun => State != Phase.Idle;
     public bool IsLoading => State == Phase.Loading;
-    /// <summary>The sheet's rim (metres from its middle, the lobe aside); seconds from Begin to the catch (-1 = not yet); where he was caught and where the mouth is.</summary>
+    /// <summary>The sheet's rim (metres from its middle, the lobe aside); seconds from Begin to the catch (-1 = not yet); where he was caught and where he sinks.</summary>
     public float RadiusNow { get; private set; }
     public float CaughtAfter { get; private set; } = -1f;
     public Vector3 CaughtAt { get; private set; }
-    public Vector3 MouthAt { get; private set; }
-    /// <summary>The lips' ring now (0 = no mouth), the teeth's size (0..1), his feet under the floor (metres), how far the goop dragged him to the mouth.</summary>
-    public float MouthRadiusNow { get; private set; }
-    public float TeethNow { get; private set; }
+    public Vector3 SinkAt { get; private set; }
+    /// <summary>His feet under the floor (metres), how far the goop dragged him to the sink point.</summary>
     public float MarioDepth => _mario != null && IsInstanceValid(_mario) ? _floorY - _mario.GlobalPosition.Y : 0f;
     public float Dragged { get; private set; }
     public Camera3D CutsceneCamera => _cam;
 
     private SmsBossPakkun _boss; private Mario _mario; private SmsActorSound _snd;
-    private float _t, _reachT, _sinceBegin, _floorY, _roomR = 12f, _lobeNow, _lipLift, _lipR, _throatR, _shake, _musicDb0; private Vector2 _centre, _lobeDir = new(0f, 1f);
-    private Vector3 _from, _camDir, _side; private bool _belched, _fadeStarted; private float _duckIn;
+    private float _t, _reachT, _sinceBegin, _floorY, _roomR = 12f, _lobeNow, _sinkAmt, _musicDb0; private Vector2 _centre, _lobeDir = new(0f, 1f);
+    private Vector3 _from, _camDir, _side; private bool _fadeStarted; private float _duckIn;
     private readonly System.Collections.Generic.List<SmsStayPakkun> _piranhas = new();
     /// <summary>The fail-safe of the reach: this long into it (the room is covered long before) he is taken wherever he stands -- on something over the floor.</summary>
     private const float LateCatchSeconds = 8f;
     private uint _marioLayer, _marioMask; private bool _marioHeld;
-    private MeshInstance3D _sheet, _lips, _teeth, _throat; private ShaderMaterial _sheetMat; private Node3D _mouth; private ArrayMesh _lipMesh, _toothMesh, _throatMesh;
+    private MeshInstance3D _sheet; private ShaderMaterial _sheetMat;
     private Camera3D _cam, _gameCam; private float _struggleClipT;
     private AudioStreamPlayer _music;
 
@@ -202,78 +189,47 @@ public partial class SmsPeteySwallow : Node3D
             case Phase.Struggle:
             {
                 float k = Smooth(_t / Mathf.Max(0.05f, StruggleSeconds));
-                Vector3 at = _from.Lerp(MouthAt, k); at.Y = _floorY - StruggleSink * k;
+                Vector3 at = _from.Lerp(SinkAt, Smooth(_t / Mathf.Max(0.05f, StruggleSeconds * 0.5f)));          // dragged in over the first half
+                at.Y = _floorY - StruggleSink * k + HeaveHeight * Mathf.Sin(_t * HeaveRate) * (1f - k);
                 _mario.SmsCarryTo(at);
                 StruggleLoop(dt);
-                if (_t >= StruggleSeconds) { Next(Phase.Open); _snd?.Play(SnapSe, -4f, 0.8f); }
-                break;
-            }
-            case Phase.Open:
-            {
-                float k = Mathf.Clamp(_t / Mathf.Max(0.05f, OpenSeconds), 0f, 1f);
-                _lipR = Mathf.Lerp(0.55f, MouthRadius, BackOut(k)); _lipLift = Mathf.Lerp(-LipRadius * 1.2f, LipRadius * 0.3f, Smooth(k * 2.2f)); TeethNow = Smooth((k - 0.35f) / 0.55f);
-                Hold(); StruggleLoop(dt);
-                if (_t >= OpenSeconds) Next(Phase.Hang);
-                break;
-            }
-            case Phase.Hang:
-                _lipR = MouthRadius * (1f + 0.025f * Mathf.Sin(_t * 14f)); _lipLift = LipRadius * 0.3f; TeethNow = 1f;
-                Hold(); StruggleLoop(dt);
-                if (_t >= HangSeconds)
+                _sinkAmt = 0.7f * k;
+                if (_t >= StruggleSeconds)
                 {
-                    Next(Phase.Drop);
-                    float len = _mario.SmsClipLength(DropClip);
-                    if (len > 0f && _mario.SmsPlayDemoClip(DropClip, len / Mathf.Max(0.1f, DropSeconds * 0.7f))) _mario.SmsDemoOwnFeet = true;
+                    Next(Phase.Sink);
+                    float len = _mario.SmsClipLength(SinkClip);
+                    if (len > 0f && _mario.SmsPlayDemoClip(SinkClip, len / Mathf.Max(0.1f, SinkSeconds * 0.8f))) _mario.SmsDemoOwnFeet = true;
                     if (_mario.FallCry != null && _mario.FallCry.Stream != null) _mario.FallCry.Play();
                 }
                 break;
-            case Phase.Drop:
-            {
-                _lipR = MouthRadius; TeethNow = 1f;
-                Vector3 at = MouthAt; at.Y = _floorY - StruggleSink - 0.5f * DropGravity * _t * _t;
-                _mario.SmsCarryTo(at);
-                if (_t >= DropSeconds)
-                {
-                    _mario.SuppressForIntro();                                                           // down the throat: gone, and nothing of him ticks
-                    Next(Phase.Shut); _snd?.Play(SnapSe);
-                    EmitSignal(SignalName.Swallowed);
-                }
-                break;
             }
-            case Phase.Shut:
-            {
-                float k = Mathf.Clamp(_t / Mathf.Max(0.02f, ShutSeconds), 0f, 1f);
-                _lipR = Mathf.Lerp(MouthRadius, LipRadius * 0.78f, k * k * k); TeethNow = 1f - k;
-                if (_t >= ShutSeconds)
-                {
-                    Next(Phase.Gulp); _shake = 1f; _snd?.Play(GulpSe);
-                    Input.StartJoyVibration(0, 0.5f, 0.9f, 0.3f);
-                }
-                break;
-            }
-            case Phase.Gulp:
-                _lipR = LipRadius * 0.78f; TeethNow = 0f;
-                if (!_belched && _t >= GulpSeconds * 0.62f) { _belched = true; _snd?.Play(BelchSe); }
-                if (_t >= GulpSeconds) Next(Phase.Sink);
-                break;
             case Phase.Sink:
-                _lipLift = Mathf.Lerp(LipRadius * 0.3f, -LipRadius * 2.6f, Smooth(_t / Mathf.Max(0.05f, SinkSeconds)));
-                if (!_fadeStarted && _t >= SinkSeconds * 0.3f)
+            {
+                float k = Mathf.Clamp(_t / Mathf.Max(0.05f, SinkSeconds), 0f, 1f);
+                Vector3 at = SinkAt; at.Y = _floorY - Mathf.Lerp(StruggleSink, SinkDepth, k * Mathf.Sqrt(k));   // slow at first, then the goop has him
+                _mario.SmsCarryTo(at);
+                _sinkAmt = 0.7f + 0.3f * k;
+                if (!_fadeStarted && _t >= SinkSeconds * 0.45f)
                 {
                     _fadeStarted = true;
                     if (SmsFader.Current != null) SmsFader.Current.StartWipe(SmsFader.Wipe.FadeOut, 0f, FadeOutSeconds);
                     _music = _boss.StageMusic != null && IsInstanceValid(_boss.StageMusic) ? _boss.StageMusic : null;
                     if (_music != null) _musicDb0 = _music.VolumeDb;
                 }
-                if (_t >= SinkSeconds) Next(Phase.Fade);
+                if (_t >= SinkSeconds)
+                {
+                    _mario.SuppressForIntro();                                                           // gone under: nothing of him ticks
+                    Next(Phase.Fade);
+                    EmitSignal(SignalName.Swallowed);
+                }
                 break;
+            }
             case Phase.Fade:
+                _sinkAmt = Mathf.Max(0f, 1f - _t / 0.6f);                                                // the goop settles smooth over the spot
                 if ((SmsFader.Current != null && SmsFader.Current.IsFullyFadedOut) || _t >= FadeOutSeconds + 0.3f) Load();
                 break;
         }
         if (_fadeStarted && _music != null && IsInstanceValid(_music)) _music.VolumeDb = Mathf.Max(-60f, _music.VolumeDb - 45f * dt / Mathf.Max(0.1f, FadeOutSeconds));
-        MouthRadiusNow = State >= Phase.Open && State <= Phase.Sink ? _lipR : 0f;
-        _throatR = State >= Phase.Open && State <= Phase.Shut ? Mathf.Max(0f, _lipR - LipRadius * 0.45f) : 0f;
     }
 
     private void Next(Phase p)
@@ -290,36 +246,35 @@ public partial class SmsPeteySwallow : Node3D
         CaughtAt = mp;
         Vector2 room = new(GlobalPosition.X, GlobalPosition.Z), off = Flat(mp) - room;
         float reach = Mathf.Max(0f, _roomR - WallMargin);
-        Vector2 mouth = off.Length() > reach ? room + off.Normalized() * reach : Flat(mp);
-        MouthAt = new Vector3(mouth.X, _floorY, mouth.Y);
-        Dragged = Flat(mp).DistanceTo(mouth);
-        Vector2 toRoom = room - mouth;
+        Vector2 sink = off.Length() > reach ? room + off.Normalized() * reach : Flat(mp);
+        SinkAt = new Vector3(sink.X, _floorY, sink.Y);
+        Dragged = Flat(mp).DistanceTo(sink);
+        Vector2 toRoom = room - sink;
         Vector3 face = toRoom.Length() > 2f ? new Vector3(toRoom.X, 0f, toRoom.Y).Normalized() : Flat3(_mario.SmsFacingDir());
         _camDir = face; _side = new Vector3(-face.Z, 0f, face.X);
         _from = mp;
         _marioLayer = _mario.CollisionLayer; _marioMask = _mario.CollisionMask; _marioHeld = true;
         _mario.SmsPutOnMark(mp, face);
         _mario.CameraLocked = true; _mario.SmsDemoUntouchable = true;
-        _mario.CollisionLayer = 0; _mario.CollisionMask = 0;          // the show carries him from here: into the goop, down the throat
+        _mario.CollisionLayer = 0; _mario.CollisionMask = 0;          // the show carries him from here: down into the goop
         _struggleClipT = 0f;
         if (_mario.SmsPlayDemoClip(StruggleClip)) _mario.SmsDemoOwnFeet = true;
+        var sound = _mario.GetNodeOrNull<SmsMarioSound>("SmsSound");
         if (CaughtVoice)
         {
-            _mario.GetNodeOrNull<SmsMarioSound>("SmsSound")?.OnTaken();
+            sound?.OnTaken();
             Input.StartJoyVibration(0, 0.3f, 0.6f, 0.4f);
         }
-        BuildMouth();
+        if (!string.IsNullOrEmpty(SinkSe)) sound?.PlaySe(SinkSe);
         _gameCam = GetViewport().GetCamera3D();
         _cam = new Camera3D { Name = "SwallowCamera", Fov = CutsceneFov };
         (GetTree().CurrentScene ?? GetParent()).AddChild(_cam);
         Next(Phase.Struggle);
         PlaceCam(); _cam.Current = true;
         EmitSignal(SignalName.Caught);
-        if (DebugPrint) GD.Print($"[SMS swallow] {Name}: CAUGHT {CaughtAfter:F2} s after the puddle stirred, at {mp} ({off.Length():F1} m from the room's middle); the mouth at {MouthAt} ({Dragged:F2} m to drag him)");
+        if (DebugPrint) GD.Print($"[SMS swallow] {Name}: CAUGHT {CaughtAfter:F2} s after the puddle stirred, at {mp} ({off.Length():F1} m from the room's middle); he sinks at {SinkAt} ({Dragged:F2} m to drag him)");
     }
 
-    /// <summary>He stays where the mouth is, at the depth he sank to.</summary>
-    private void Hold() { Vector3 at = MouthAt; at.Y = _floorY - StruggleSink; _mario.SmsCarryTo(at); }
     /// <summary>The struggle's clip goes round for as long as he is held (it is the game's loop: its last pose is its first).</summary>
     private void StruggleLoop(float dt)
     {
@@ -350,12 +305,12 @@ public partial class SmsPeteySwallow : Node3D
         EmitSignal(SignalName.Loading, dest);
         GetTree().ChangeSceneToFile(dest);
     }
-    /// <summary>The fail-safe (no cave to load): Mario back on the floor where the mouth was, his own again, the screen back.</summary>
+    /// <summary>The fail-safe (no cave to load): Mario back on the floor where he sank, his own again, the screen back.</summary>
     private void GiveBack()
     {
         if (_mario == null || !IsInstanceValid(_mario)) return;
         if (_marioHeld) { _mario.CollisionLayer = _marioLayer; _mario.CollisionMask = _marioMask; _marioHeld = false; }
-        _mario.RevealFromIntro(new Transform3D(Basis.LookingAt(-_camDir, Vector3.Up), MouthAt + Vector3.Up * 0.2f));
+        _mario.RevealFromIntro(new Transform3D(Basis.LookingAt(-_camDir, Vector3.Up), SinkAt + Vector3.Up * 0.2f));
         _mario.SmsEndDemoClip(); _mario.CameraLocked = false; _mario.SmsDemoUntouchable = false;
         if (_gameCam != null && IsInstanceValid(_gameCam)) _gameCam.Current = true;
         if (_cam != null && IsInstanceValid(_cam)) { _cam.QueueFree(); _cam = null; }
@@ -373,50 +328,31 @@ public partial class SmsPeteySwallow : Node3D
             _sheetMat.SetShaderParameter("lobe", _lobeNow);
             _sheetMat.SetShaderParameter("lobe_dir", _lobeDir);
             _sheetMat.SetShaderParameter("time_s", _sinceBegin);
-            bool hole = State >= Phase.Open && State <= Phase.Sink;
-            _sheetMat.SetShaderParameter("hole", new Vector2(MouthAt.X - _centre.X, MouthAt.Z - _centre.Y));
-            _sheetMat.SetShaderParameter("hole_radius", hole ? (State == Phase.Sink ? Mathf.Lerp(_lipR + LipRadius * 0.2f, 0f, Smooth(_t / Mathf.Max(0.05f, SinkSeconds))) : _lipR + LipRadius * 0.2f) : 0f);
-        }
-        if (_mouth != null)
-        {
-            bool shown = State >= Phase.Open && State <= Phase.Sink;
-            _mouth.Visible = shown;
-            if (shown) ShapeMouth();
+            _sheetMat.SetShaderParameter("sink_at", new Vector2(SinkAt.X - _centre.X, SinkAt.Z - _centre.Y));
+            _sheetMat.SetShaderParameter("sink_amt", State >= Phase.Struggle ? _sinkAmt : 0f);
         }
         if (_cam != null && IsInstanceValid(_cam)) PlaceCam();
-        if (_shake > 0f) _shake = Mathf.Max(0f, _shake - (float)delta / 0.4f);
     }
 
-    /// <summary>The show's camera. Struggle: low on the room's side of him, pushing in. Open: it climbs to look down into the mouth. From there a slow push;
-    /// the snap shakes it.</summary>
+    /// <summary>The show's camera. Struggle: low on the room's side of him, pushing in. Sink: it rises a little and looks down at the goop closing over him.</summary>
     private void PlaceCam()
     {
-        Vector3 m = MouthAt, up = Vector3.Up;
-        Vector3 a0 = m + _camDir * 4.6f + _side * 1.5f + up * 1.7f, a1 = m + _camDir * 3.8f + _side * 1.2f + up * 1.6f, aimA = m + up * 0.95f;
-        Vector3 b = m + _camDir * 5.2f + _side * 0.8f + up * 6.8f, c = m + _camDir * 4.5f + _side * 0.6f + up * 6.1f, aimB = m + up * 0.2f;
+        Vector3 m = SinkAt, up = Vector3.Up;
+        Vector3 a0 = m + _camDir * 4.6f + _side * 1.5f + up * 1.7f, a1 = m + _camDir * 3.8f + _side * 1.2f + up * 1.4f, aimA = m + up * 0.7f;
+        Vector3 b = m + _camDir * 4.4f + _side * 0.8f + up * 3.4f, aimB = m + up * -0.2f;
         Vector3 eye, aim;
         switch (State)
         {
             case Phase.Struggle: { float k = Smooth(_t / Mathf.Max(0.05f, StruggleSeconds)); eye = a0.Lerp(a1, k); aim = aimA; break; }
-            case Phase.Open: { float k = Smooth(_t / Mathf.Max(0.05f, OpenSeconds)); eye = a1.Lerp(b, k); aim = aimA.Lerp(aimB, k); break; }
-            case Phase.Hang: case Phase.Drop:
-            {
-                float k = Mathf.Clamp(((State == Phase.Drop ? HangSeconds : 0f) + _t) / Mathf.Max(0.05f, HangSeconds + DropSeconds), 0f, 1f);
-                eye = b.Lerp(c, Smooth(k)); aim = aimB; break;
-            }
-            default: eye = c; aim = aimB; break;
-        }
-        if (_shake > 0f)
-        {
-            float s = _shake * _shake * 0.22f, tt = _sinceBegin * 55f;
-            eye += new Vector3(Mathf.Sin(tt) * s, Mathf.Sin(tt * 1.31f + 1.7f) * s * 0.8f, Mathf.Cos(tt * 0.83f) * s);
+            case Phase.Sink: { float k = Smooth(_t / Mathf.Max(0.05f, SinkSeconds)); eye = a1.Lerp(b, k); aim = aimA.Lerp(aimB, k); break; }
+            default: eye = b; aim = aimB; break;
         }
         _cam.GlobalPosition = eye;
         _cam.LookAt(aim, Vector3.Up);
         if (!_cam.Current) _cam.Current = true;
     }
 
-    // ------------------------------------------------------------------------------------------------------------------ the sheet and the mouth, built here
+    // ------------------------------------------------------------------------------------------------------------------ the sheet, built here
     private void BuildSheet()
     {
         var shader = GD.Load<Shader>("res://assets/Sms/Enemy/BossPakkun/PeteySwallowGoop.gdshader");
@@ -424,6 +360,7 @@ public partial class SmsPeteySwallow : Node3D
         const string tex = "res://models/Eniemes/BossPakkun/B_RAK_choco2.png";
         if (ResourceLoader.Exists(tex)) _sheetMat.SetShaderParameter("goop", WithMipmaps(GD.Load<Texture2D>(tex)));
         _sheetMat.SetShaderParameter("tile", GoopTile); _sheetMat.SetShaderParameter("lobe_sharp", LobeSharp);
+        _sheetMat.SetShaderParameter("swirl_twist", SwirlTwist); _sheetMat.SetShaderParameter("swirl_reach", SwirlReach);
         float size = 2f * (_roomR + Mathf.Abs(_centre.X - GlobalPosition.X) + Mathf.Abs(_centre.Y - GlobalPosition.Z) + 3f);
         _sheet = new MeshInstance3D { Name = "Goop", Mesh = new PlaneMesh { Size = new Vector2(size, size) }, MaterialOverride = _sheetMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_sheet);
@@ -447,115 +384,6 @@ public partial class SmsPeteySwallow : Node3D
     /// <summary>The smaller copies the sheet's texture was given (0 = it is drawn as imported).</summary>
     public int GoopMipmaps { get; private set; }
 
-    private const int LipAround = 48, LipTube = 12, ThroatAround = 32;
-    // his texture (pakkun_3.png, 256 x 128): the lips' striped green band, the mouth's inside with its uvula, the teeth's cream
-    private static readonly Vector2 LipUv0 = new(0.51f, 0.70f), LipUv1 = new(0.99f, 0.98f), ThroatUv = new(0.318f, 0.78f), ThroatUvR = new(0.15f, 0.19f), ToothUv = new(0.06f, 0.93f);
-    private const float LipStripePasses = 4f;   // times the band's nine stripes go round the ring
-
-    private void BuildMouth()
-    {
-        Material body = _boss.SkinMaterial("_body") ?? (ResourceLoader.Exists("res://assets/Sms/Enemy/BossPakkun/PeteyBody.tres") ? GD.Load<Material>("res://assets/Sms/Enemy/BossPakkun/PeteyBody.tres") : null);
-        Material inside = _boss.SkinMaterial("_kuti") ?? body;
-        if (body is ShaderMaterial toon && LipLight < 0.999f)
-        {
-            var copy = (ShaderMaterial)toon.Duplicate();
-            Variant sun = toon.GetShaderParameter("sun_color");
-            copy.SetShaderParameter("sun_color", (sun.VariantType == Variant.Type.Vector3 ? sun.AsVector3() : Vector3.One) * LipLight);
-            body = copy;
-        }
-        _mouth = new Node3D { Name = "Mouth", Visible = false };
-        AddChild(_mouth);
-        _mouth.GlobalPosition = MouthAt; _mouth.GlobalRotation = Vector3.Zero;
-        _lipMesh = new ArrayMesh(); _toothMesh = new ArrayMesh(); _throatMesh = new ArrayMesh();
-        // the throat: his mouth's inside off his texture, drawn UNLIT and darkening to its middle (the mesh's colours) -- a pit whatever the room's light is
-        // (his own mouth material is lit: under the lit room's dusk it came out flat black, in the plain room red)
-        const string skin = "res://models/Eniemes/BossPakkun/pakkun_3.png";
-        if (ResourceLoader.Exists(skin))
-            inside = new StandardMaterial3D { ResourceName = "346: the swallow's throat", ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoTexture = GD.Load<Texture2D>(skin),
-                VertexColorUseAsAlbedo = true, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
-        _lips = new MeshInstance3D { Name = "Lips", Mesh = _lipMesh, MaterialOverride = body };
-        _teeth = new MeshInstance3D { Name = "Teeth", Mesh = _toothMesh, MaterialOverride = body };
-        _throat = new MeshInstance3D { Name = "Throat", Mesh = _throatMesh, MaterialOverride = inside, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-        _mouth.AddChild(_throat); _mouth.AddChild(_lips); _mouth.AddChild(_teeth);
-        _lipR = 0.55f; _lipLift = -LipRadius * 1.2f; TeethNow = 0f;
-        if (DebugPrint) GD.Print($"[SMS swallow] {Name}: the mouth is built at {MouthAt} -- lips and teeth in {(body != null ? Short(body.ResourceName) + " (" + body.GetClass() + ")" : "NO material")}, the throat in {(inside != null ? Short(inside.ResourceName) + " (" + inside.GetClass() + ")" : "NO material")}");
-    }
-
-    /// <summary>The mouth's three meshes for this frame: the lips' ring (a tube _lipR out, LipRadius thick, _lipLift up), the teeth on its inner side, the throat.</summary>
-    private void ShapeMouth()
-    {
-        float R = Mathf.Max(0.05f, _lipR), r = LipRadius * (State == Phase.Gulp ? 1f + 0.16f * GulpSwell(_t) : State == Phase.Shut ? Mathf.Lerp(1f, 1.12f, Mathf.Clamp(_t / Mathf.Max(0.02f, ShutSeconds), 0f, 1f)) : 1f);
-        // ---- the lips (shut, they press flat together: a low mound, not a ball)
-        float flat = State == Phase.Shut ? Mathf.Lerp(0.9f, 0.58f, Mathf.Clamp(_t / Mathf.Max(0.02f, ShutSeconds), 0f, 1f)) : State > Phase.Shut ? 0.58f : 0.9f;
-        int cols = LipAround + 1, rows = LipTube + 1;
-        var v = new Vector3[cols * rows]; var nrm = new Vector3[cols * rows]; var uv = new Vector2[cols * rows]; var idx = new int[LipAround * LipTube * 6];
-        for (int i = 0; i < cols; i++)
-        {
-            float th = Mathf.Tau * i / LipAround; Vector3 ring = new(Mathf.Cos(th), 0f, Mathf.Sin(th));
-            float u = Mathf.Lerp(LipUv0.X, LipUv1.X, Tri(LipStripePasses * 0.5f * i / LipAround));
-            for (int j = 0; j < rows; j++)
-            {
-                float ph = Mathf.Tau * j / LipTube; float cp = Mathf.Cos(ph), sp = Mathf.Sin(ph);
-                int k = i * rows + j;
-                v[k] = ring * (R + r * cp) + Vector3.Up * (_lipLift + r * flat * sp);
-                nrm[k] = (ring * cp + Vector3.Up * sp).Normalized();
-                uv[k] = new Vector2(u, Mathf.Lerp(LipUv0.Y, LipUv1.Y, Tri((float)j / LipTube)));
-            }
-        }
-        int q = 0;
-        for (int i = 0; i < LipAround; i++)
-            for (int j = 0; j < LipTube; j++)
-            {
-                int a = i * rows + j, b = (i + 1) * rows + j, c = (i + 1) * rows + j + 1, d = i * rows + j + 1;
-                idx[q++] = a; idx[q++] = d; idx[q++] = c; idx[q++] = a; idx[q++] = c; idx[q++] = b;
-            }
-        Surface(_lipMesh, v, nrm, uv, idx);
-        // ---- the teeth: cones on the lips' inner upper side, leaning in over the throat
-        float ts = TeethNow * Mathf.Clamp((R - LipRadius) / (MouthRadius * 0.5f), 0f, 1f);
-        const int sides = 6;
-        int n = Math.Max(0, Teeth);
-        var tv = new Vector3[n * (sides + 1)]; var tn = new Vector3[n * (sides + 1)]; var tu = new Vector2[n * (sides + 1)]; var ti = new int[n * sides * 3];
-        for (int t = 0; t < n; t++)
-        {
-            float th = Mathf.Tau * (t + 0.5f) / n; Vector3 ring = new(Mathf.Cos(th), 0f, Mathf.Sin(th)), tang = new(-ring.Z, 0f, ring.X);
-            Vector3 root = ring * (R - r * 0.62f) + Vector3.Up * (_lipLift + r * 0.62f);
-            Vector3 axis = (-ring * 0.72f + Vector3.Up * 0.69f).Normalized(), across = tang, other = axis.Cross(across).Normalized();
-            int b0 = t * (sides + 1);
-            for (int s = 0; s < sides; s++)
-            {
-                float a = Mathf.Tau * s / sides; Vector3 rad = across * Mathf.Cos(a) + other * Mathf.Sin(a);
-                tv[b0 + s] = root + rad * ToothWidth * ts; tn[b0 + s] = (rad + axis * 0.35f).Normalized(); tu[b0 + s] = ToothUv;
-                ti[(t * sides + s) * 3] = b0 + s; ti[(t * sides + s) * 3 + 1] = b0 + sides; ti[(t * sides + s) * 3 + 2] = b0 + (s + 1) % sides;
-            }
-            tv[b0 + sides] = root + axis * ToothLength * ts; tn[b0 + sides] = axis; tu[b0 + sides] = ToothUv;
-        }
-        Surface(_toothMesh, tv, tn, tu, ti);
-        _teeth.Visible = ts > 0.01f && n > 0;
-        // ---- the throat: his mouth's inside, flat, just over the floor
-        float tr = _throatR;
-        var hv = new Vector3[ThroatAround + 1]; var hn = new Vector3[ThroatAround + 1]; var hu = new Vector2[ThroatAround + 1]; var hc = new Color[ThroatAround + 1]; var hi = new int[ThroatAround * 3];
-        hv[0] = Vector3.Up * (GoopLift + 0.02f); hn[0] = Vector3.Up; hu[0] = ThroatUv; hc[0] = ThroatDeep;
-        for (int i = 0; i < ThroatAround; i++)
-        {
-            float th = Mathf.Tau * i / ThroatAround; float cx = Mathf.Cos(th), sz = Mathf.Sin(th);
-            hv[i + 1] = new Vector3(cx * tr, GoopLift + 0.02f, sz * tr); hn[i + 1] = Vector3.Up; hu[i + 1] = ThroatUv + new Vector2(cx * ThroatUvR.X, sz * ThroatUvR.Y); hc[i + 1] = ThroatRim;
-            hi[i * 3] = 0; hi[i * 3 + 1] = 1 + i; hi[i * 3 + 2] = 1 + (i + 1) % ThroatAround;      // clockwise seen from above: its front is up
-        }
-        Surface(_throatMesh, hv, hn, hu, hi, hc);
-        _throat.Visible = tr > 0.02f;
-    }
-    /// <summary>The throat's colours over his texture: its rim, and its middle -- nearly black: the way down.</summary>
-    private static readonly Color ThroatRim = new(1f, 0.95f, 0.95f), ThroatDeep = new(0.07f, 0.05f, 0.06f);
-    private static void Surface(ArrayMesh mesh, Vector3[] v, Vector3[] n, Vector2[] uv, int[] idx, Color[] colours = null)
-    {
-        mesh.ClearSurfaces();
-        if (v.Length == 0 || idx.Length == 0) return;
-        var arrays = new Godot.Collections.Array(); arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = v; arrays[(int)Mesh.ArrayType.Normal] = n; arrays[(int)Mesh.ArrayType.TexUV] = uv; arrays[(int)Mesh.ArrayType.Index] = idx;
-        if (colours != null) arrays[(int)Mesh.ArrayType.Color] = colours;
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-    }
-
     // ------------------------------------------------------------------------------------------------------------------ small things
     /// <summary>The rim toward a point (metres from the sheet's middle), the lobe counted, its wander not.</summary>
     public float RimToward(Vector3 point)
@@ -564,12 +392,8 @@ public partial class SmsPeteySwallow : Node3D
         float toward = d.Length() > 1e-3f ? Mathf.Max(0f, d.Normalized().Dot(_lobeDir)) : 1f;
         return RadiusNow + _lobeNow * Mathf.Pow(toward, LobeSharp);
     }
-    private static float GulpSwell(float t) => Mathf.Max(0f, Mathf.Sin(t * 9f)) * Mathf.Exp(-t * 2.2f);   // two swells, the second smaller
-    private static string Short(string name) => string.IsNullOrEmpty(name) ? "(unnamed)" : name.Length > 28 ? name[..28] + "..." : name;
     private static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
     private static Vector3 Flat3(Vector3 d) { d.Y = 0f; return d.LengthSquared() > 1e-6f ? d.Normalized() : Vector3.Forward; }
     private static float Smooth(float k) { k = Mathf.Clamp(k, 0f, 1f); return k * k * (3f - 2f * k); }
     private static float Ease(float k) { k = Mathf.Clamp(k, 0f, 1f); return 1f - (1f - k) * (1f - k); }
-    private static float BackOut(float k) { k = Mathf.Clamp(k, 0f, 1f) - 1f; const float s = 1.9f; return k * k * ((s + 1f) * k + s) + 1f; }
-    private static float Tri(float x) { x -= Mathf.Floor(x); return 1f - Mathf.Abs(2f * x - 1f); }
 }
