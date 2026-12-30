@@ -2985,3 +2985,28 @@ SMS 348b (same branch; 2026-12-29, pushed by Kiro): the sand Petey throws up loo
   their .uid files) and the log commit with this file.
   To try: C# changed, so press Build (the hammer, top right of the editor) first. Then open
   assets/Sms/Enemy/BossPakkun/PeteyCave.tscn, press Run Current Scene (F6) and knock him out of the air.
+
+SMS 349 (same branch; 2026-12-30, pushed by Kiro): Petey stuck in the sand has his own animations, and a ground pound on his head
+is the hit.
+  Jaysonn, after playing 348b: "i think we need to make new animations when petey is in the ground. also i think we are going to
+  need to come up with a new way of doing damage. filling his mouth in the ground then him poopping up does not feel right or feels
+  satifsiying." Of the three ways offered: "Go with pounding his head". And: "we can have fludd give some dialouge saying "i dont
+  think the same trick is going to work here" new box "i think we should go for the head!"".
+  New: knocked out of the air he comes up stuck and dazed, only the top of his head showing: ground pound it (a jump, L in the air).
+  That is the hit: the cap flattens and springs back, Mario bounces off, Petey yells, pulls his head under and comes up flying. The
+  third pound bursts him and the Shine comes out of the sand. Not pounded in 6 s (8 s the first time) he wakes and comes up to his
+  chin: his head follows Mario, he snaps at him in reach (the bite hurts and throws) and at anything over his head, and every 5 s
+  he roars -- half a second of FLUDD's water in the open mouth and he chokes, sinks and is dazed again. Awake 14 s, he digs out and
+  flies. FLUDD says his two boxes the first time Petey is stuck, and again after two burials without a pound.
+  Gone: the water in his buried mouth and the pop-out onto his back.
+  Also: Petey had NO SOUND in the cave since 348 (his class was missing from the sound table). He has his wing beats and voices now.
+  To tune (select Petey in PeteyCave.tscn; the groups "Stuck in the sand (349)" and "FLUDD's two boxes (349)"): DazedSeconds,
+  FirstDazedSeconds, ChokedSeconds (how long each opening lasts), AwakeSeconds, AwakeTurnDegPerTick (how fast his head follows),
+  RoarFirstSeconds / RoarEverySeconds, ChokeDrops (90 is a second of water), BiteAhead / BiteRadius / SnapTriggerRadius,
+  SnapCooldownSeconds, SnapUpFromHeight / SnapUpRadius, BiteThrowSpeed, DeepDepth / AwakeDepth (how much of him shows), his voices,
+  HintSameTrick / HintGoForHead (FLUDD's words), HintBoxSeconds, HintAgainAfterMisses. The clips' shapes are numbers in
+  tools/cave/gen_petey_buried_clips.gd (run it, as its first lines say, to write PeteyCaveClips.res again).
+  Commits: `SMS 349` (changed: SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn, SmsBossPakkun.cs, SmsSmallEnemy.cs, SmsActorSound.cs; new:
+  PeteyCaveClips.res, tools/cave/gen_petey_buried_clips.gd and its .uid) and the log commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first. Then open
+  assets/Sms/Enemy/BossPakkun/PeteyCave.tscn, press Run Current Scene (F6), knock him out of the air and jump on his head with L.

@@ -19420,3 +19420,78 @@ New shaders `Cave/CaveSandGout.gdshader` (a lump) and `Cave/CaveSandGrain.gdshad
   squat without the stick, Mario sat down and dozed off as soon as R was let go. The squat spray does not restart his doze clock.
 
 **Left.** As after 348: the attacks (349 on).
+
+### 349 -- Petey stuck in the sand: his own clips there, and a ground pound on his head is the hit (2026-12-30 PST)
+
+**Jaysonn**, after playing 348b on his PC: "ok i saw it on pc sand looks good when falling into it. however i think we need to make new
+animations when petey is in the ground. also i think we are going to need to come up with a new way of doing damage. filling his mouth
+in the ground then him poopping up does not feel right or feels satifsiying." Of the three ways offered (pound his head; pull him out by
+a leaf; feed him a rock): "Go with pounding his head". While it was being built: "with us changing how we do damage to petey we can have
+fludd give some dialouge saying "i dont think the same trick is going to work here" new box "i think we should go for the head!"". Shown
+the clips as GIFs before they went into the fight: "nice whats next?".
+
+**The loop now** (`SmsPeteyCaveBoss`; 348's rise, flight, hover and knock-down are as they were):
+- Knocked out of the air he goes into the sand and comes up STUCK AND DAZED, 9.0 m deep: only the top of his head shows (2.2 m of it,
+  6.5 m across), rolling. This is the opening: 6 s (8 s the first time of the fight; 5 s after a choke).
+- A GROUND POUND THAT LANDS ON THE CAP IS THE HIT: one hit point. The cap flattens and springs back, Mario is bounced off it (the game's
+  own stomp bounce), Petey yells in the hit's red flash, pulls his head under, the sand stirs twice, and he comes up out of it flying.
+- Not pounded, he WAKES and comes up to his chin (6.4 m deep), shaking the sand off. His head follows Mario (96 degrees a second). In
+  reach in front of him he SNAPS: he rears back with his mouth wide, throws his head 5 m forward onto the sand, and the bite hurts (1 HP)
+  and throws Mario 8 m. At anything over his head -- a pound from above -- he snaps UP, his jaws shutting 6 to 7 m high. He does not snap
+  at a Mario who is down.
+- Every 5 s (first 2.5 s after waking) he ROARS, his mouth as wide as it goes for 1.35 s. 45 drops of FLUDD's water in it (half a second
+  of the hose) and he CHOKES: three coughs, he goes limp and sinks back to dazed -- a new opening.
+- Awake 14 s in one burial, he DIGS OUT and flies again.
+- THE THIRD POUND: he swells where he is stuck (up out of the sand as he grows), bursts in his goop, and the Shine comes out over the
+  sand there.
+- Mario standing where Petey comes up out of the sand is thrown clear of him, unhurt.
+- GONE: the water in his buried mouth, the belly, the pop-out onto his back (`CavePopOut`) and their knobs. The navel is not in the cave's
+  loop now; the base's tumble and navel pound stay as they are for the leaf spin, which will trip him onto his back.
+
+**His clips in the sand** are new ones on his own skeleton (the game has none: its Petey never digs). `tools/cave/gen_petey_buried_clips.gd`
+writes them from a few numbers a clip -- how far his body, neck, head and jaws are turned, his head's squash and stretch, how his petals
+fold and ripple -- into `PeteyCaveClips.res`, an AnimationLibrary his player takes as "cave": idle (awake, straining), dazed, wake, snap,
+snapup, roar, choke, squash (the pound), swell (before the burst), digout. His model and its 24 game clips are untouched. A clip only
+poses him; his depth while it plays is the fight's (he comes up as he wakes, sinks as he goes limp). They are cross-faded (new
+`SetBckBlend` in `SmsSmallEnemy`), since each is cut to at any moment of the one before.
+
+**FLUDD's two boxes**: "I don't think the same trick is going to work here." and then, in a new box, "I think we should go for the
+head!" -- Jaysonn's words with a capital, an apostrophe and a full stop -- on the HUD's balloon the first time Petey is stuck, and again
+when two burials have gone by without a pound. A box is held 2.6 s (the balloon's own hold is the game's second: too short for two boxes
+in a row). The second is up 3 s after he sticks, with 5 s of that first opening left.
+
+**Found on the way.**
+- PETEY HAD NO SOUND IN THE CAVE since 348. An actor's sound node is given by its class name (`SmsActorSound.ActorOf`) and the cave's
+  class was not in the table: no wing beats, no voices, and 348's own voice calls did nothing. It is in the table now, and the drive
+  listens for his groan, his waking, the bite, the roar, the gargle, the pound's yelp and his last one.
+- A pound from over his awake head: his jaws shut 3 m behind and under where Mario hung, so the first snap missed and a second caught
+  him standing on the head. The bite overhead now comes up 2.6 m and forward: the jaws shut over the middle of his head.
+- He snapped over and over at a Mario left lying on him by a bite: he no longer snaps at a Mario who is down.
+- The first squash drove the cap out of sight (a head's size is set about its joint, here 2.4 m under the sand): 15 % off its height
+  and 0.3 m down leaves 1.2 m of the 2.2 m showing.
+- At 50 units a tick the bite threw Mario 11 m: 40 now (8 m). The game's own bite is 100.
+- His head was MEASURED on his skinned mesh in each clip's pose (`buried349.gd` with `B349_MEASURE=1`: the engine skins on the GPU): the
+  solid ball at his head (the cap's while he is dazed, the whole head's while he is awake), the pound's reach and the bites' reach are
+  those numbers.
+- The base (`SmsBossPakkun`): two of 348's four hand-over points are gone (`SwallowDoneNerve`, `BellyFullNerve`: nothing names them now)
+  and `ResetWaterMark` / `DownBurst` are private again; `HintBalloon`, `DamageFlashNow`, `MusicDrop` and `KillSmallEnemies` are open to
+  the cave's class.
+- A drive run on the C# built BEFORE the last edit hung on the first readout it did not find (15 minutes, to the shell's limit). Build
+  after the last edit, every time; `fight349.gd` now ends itself after 600 s whatever happens.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), with the pad's own input (R, the stick, A, L) and Petey's own nerves.
+- `fight349` (new; it replaces `fight348`, which tested the fill and the pop-out): 33 / 0 windowed (d) and 33 / 0 headless (e). In it:
+  220 drops knock him down; he comes up dazed with his feet 9.00 m down; both boxes show with their words, one after the other; the
+  opening lasts 8.0 s and he wakes to 6.40 m; his head stops Mario's run 3.6 m from its middle; standing where the jaws shut Mario is
+  bitten (HP 8 -> 7) and thrown 7.7 m; set off at the edge of the reach and run from, the bite misses by 2.5 m; a pound from a metre
+  over the awake head is snapped at once, bites, and does not count; 0.67 s of R held chokes him; THE POUND with the pad (a 3.4 m run,
+  A 5.1 m from the cap's middle, L 1.1 m from it and 4.4 m up) lands and counts 1.9 s into the 5 s opening, and Mario is bounced 2.5 m;
+  he goes under, the sand stirs, he comes up flying; left alone he wakes and digs out; FLUDD says it again after a missed burial; Mario
+  left on the spot is thrown clear 6.2 m, unhurt; the third pound bursts him and the Shine is over the sand there. Only the two bites
+  hurt Mario.
+- 25 pictures of the beats by GPU capture, each looked at: the two boxes fit the balloon in four and three lines.
+- Nothing else moved: `cave345` 15 / 0, `swallow346` (the whole fight in his room, the swallow, the drop into the cave) 55 / 0,
+  `inplay347` 42 / 0. No script, shader or engine error in the five logs.
+
+**Left.** The attacks, in the order agreed: goop balls and the slam; the dive, the rocks and the seeds; the pit and the leaf spin (the
+navel again); the cages; then tuning by round. An attack from the sand ends with him out of breath: the dazed opening.
