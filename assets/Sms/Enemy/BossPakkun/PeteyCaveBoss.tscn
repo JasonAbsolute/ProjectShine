@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3 uid="uid://d348peteycaveboss"]
+
+[ext_resource type="PackedScene" uid="uid://d268bosspakkun" path="res://assets/Sms/Enemy/BossPakkun/BossPakkun.tscn" id="1_boss"]
+[ext_resource type="Script" path="res://assets/Sms/Enemy/BossPakkun/SmsPeteyCaveBoss.cs" id="2_cave"]
+
+[node name="PeteyCaveBoss" instance=ExtResource("1_boss")]
+script = ExtResource("2_cave")
+StartFalling = false
+metadata/_sms_note = "348: PETEY IN HIS CAVE -- the remade fight's loop (NOT the game's), on the game's Petey: this scene is BossPakkun.tscn with the script SmsPeteyCaveBoss, which adds the cave's nerves to his. Put him ON THE SAND where he is to come up, facing where Mario will be; in play he is hidden under the sand until Mario has landed (the level's CaveIntro), then he comes up out of it, flies and hovers. Spray him while he hovers and he falls and is buried to his head; fill his open mouth and he pops out onto his back; ground pound the navel; the third pound bursts him and the Shine comes out. Left alone he digs out, or gets up, and flies again. Knobs: the group The cave fight (348) -- how long before he comes up, how high and how near he hovers and for how long, how many drops knock him down (FlyHitsToFall; the game's own is 1), how deep and how long he is buried, how long his mouth stays open and shut, the pop-out, the burst, the sand and the heap round his neck, his voices; and the game's own knobs of the fight (WaterMarkLimit, TumbleTime, the Shine ...). The attacks come in the passes after 348."

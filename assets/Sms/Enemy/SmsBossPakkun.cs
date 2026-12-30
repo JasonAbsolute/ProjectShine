@@ -204,7 +204,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
 
     // ------------------------------------------------------------------------------------------------------------------ the clips (the archive's order: the game's indices)
     private static readonly string[] Names = { "bosspakupollut", "bosspakupollut_white", "bosspaku_ball_end", "bosspaku_down", "bosspaku_down_end", "bosspaku_down_hit", "bosspaku_down_loop",
-        "bosspaku_end", "bosspaku_fall_end", "bosspaku_fall_loop", "bosspaku_fall_start", "bosspaku_fly", "bosspaku_fly_pollut", "bosspaku_fly_start", "bosspaku_getup", "bosspaku_head",
+        "bosspaku_end", "bosspaku_fall_end", "bosspaku_fall", "bosspaku_fall_start", "bosspaku_fly", "bosspaku_fly_pollut", "bosspaku_fly_start", "bosspaku_getup", "bosspaku_head",
         "bosspaku_hovering", "bosspaku_jump_reaction", "bosspaku_land", "bosspaku_panpan", "bosspaku_pollut_end", "bosspaku_pollut_start", "bosspaku_return", "bosspaku_sleep",
         "bosspaku_tornado", "bosspaku_wait", "bosspaku_water_hit", "pollut_ball", "pollut_ball_stamp", "trunade" };
     private static readonly int[] Frames = { 106, 105, 79, 275, 350, 119, 200, 560, 129, 50, 49, 58, 173, 85, 114, 200, 58, 59, 99, 95, 79, 164, 262, 220, 129, 320, 72, 160, 79, 60 };
@@ -223,9 +223,16 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     private static readonly string[] SpeciesNames = { "Fall", "Wait", "Pivot", "Swing", "Vomit", "Swallow", "TumbleIn", "Tumble", "TumbleOut", "GetUp", "StompReact", "JumpReact", "PreDie", "Die" };
     protected override string NerveName(int n) => n >= NerveSpecies && n < NerveSpecies + SpeciesNames.Length ? SpeciesNames[n - NerveSpecies] : base.NerveName(n);
     protected override int DefaultNerve => StartFalling ? NerveFall : NerveWait;
+    /// <summary>348: where the spine goes at the four places the game's nerves hand on -- a fight built on this one (the cave's, SmsPeteyCaveBoss) names its
+    /// own. IdleNerve: after the fall-in, a tumble he got up from and a pound he survived (the game: Wait). SwallowDoneNerve: the water stopped before
+    /// his belly was full (Wait). BellyFullNerve: it is full (TumbleIn). DieNerve: after PreDie (Die: the melt on the end model, the Shine).</summary>
+    protected virtual int IdleNerve => NerveWait;
+    protected virtual int SwallowDoneNerve => IdleNerve;
+    protected virtual int BellyFullNerve => NerveTumbleIn;
+    protected virtual int DieNerve => NerveDieBP;
 
     public enum WeakPoint { None = 0, Navel = 1, Mouth = 2, Fly = 3 }
-    public WeakPoint Weak { get; private set; } = WeakPoint.None;
+    public WeakPoint Weak { get; protected set; } = WeakPoint.None;
     public int WeakPointNow => (int)Weak;
     /// <summary>calcHeadDir's unk184: the head's turn off the clip, degrees.</summary>
     public float HeadYawNow => _headRot;
@@ -460,7 +467,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
                     }
                 }
                 else if (IsBck(BckFallEnd)) { if (BckEnded()) { SetBck(BckGetUp); SmsCameraShake.Current?.StartMode(ShakeGetUp, 1f); RumblePad(0); } }
-                else if (IsBck(BckGetUp) && BckEnded()) { PushAfterCurrent(NerveWait); return true; }
+                else if (IsBck(BckGetUp) && BckEnded()) { PushAfterCurrent(IdleNerve); return true; }
                 return false;
 
             case NerveWait:                                      // TNerveBPWait
@@ -529,9 +536,9 @@ public partial class SmsBossPakkun : SmsSmallEnemy
 
             case NerveSwallow:                                   // TNerveBPSwallow
                 if (_time == 0) ChangeBck(BckWaterHit);
-                if (_waterMark >= WaterMarkLimit) { PushAfterCurrent(NerveTumbleIn); Weak = WeakPoint.None; _hitsPending = 0; return true; }
+                if (_waterMark >= WaterMarkLimit) { PushAfterCurrent(BellyFullNerve); Weak = WeakPoint.None; _hitsPending = 0; return true; }
                 if (_hitsPending != 0) { ChangeBck(BckWaterHit); _hitsPending = 0; return false; }
-                Weak = WeakPoint.None; PushAfterCurrent(NerveWait); return true;
+                Weak = WeakPoint.None; PushAfterCurrent(SwallowDoneNerve); return true;
 
             case NerveTumbleIn:                                  // TNerveBPTumbleIn
                 if (_time == 0) ChangeBck(BckDown);
@@ -560,7 +567,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
                     float f = BckFrame();
                     if (f > ReturnResetFrom && f < ReturnResetTo) ResetWaterMark();
                     if (f > ReturnDeflateFrame) _deflating = true;
-                    if (BckEnded()) { PushAfterCurrent(NerveWait); return true; }
+                    if (BckEnded()) { PushAfterCurrent(IdleNerve); return true; }
                 }
                 return false;
 
@@ -583,7 +590,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
 
             case NervePreDie:                                    // TNerveBPPreDie
                 if (_time == 0) { ChangeBck(BckDownHit); _headHitOff = true; ResetWaterMark(); Weak = WeakPoint.None; KillSmallEnemies(); MusicDrop(); }   // 274: MSBgm::stopTrackBGM(1, 10)
-                if (BckEnded()) { PushAfterCurrent(NerveDieBP); return true; }
+                if (BckEnded()) { PushAfterCurrent(DieNerve); return true; }
                 return false;
 
             case NerveDieBP:                                     // TNerveBPDie: the END model's clip, then the kill and the Shine with its demo
@@ -608,12 +615,12 @@ public partial class SmsBossPakkun : SmsSmallEnemy
 
     /// <summary>TBossPakkun::changeBck: the same clip still playing is left alone (its frame controller runs on); a change restarts (the game's motion blend,
     /// TBossPakkunMtxCalc, is not ported: the base's cut).</summary>
-    private void ChangeBck(int i) { if (IsBck(i) && !BckEnded()) return; SetBck(i); }
+    protected void ChangeBck(int i) { if (IsBck(i) && !BckEnded()) return; SetBck(i); }
 
     // ------------------------------------------------------------------------------------------------------------------ the water (269)
     /// <summary>TBPHeadHit::receiveMessage for HIT_MESSAGE_SPRAYED_BY_WATER: a drop on the head is spent whatever the state; in the MOUTH window, with Mario
     /// within DamageAngle / 2 of his facing, gotWaterDamage. (Asleep / flying -- episode 5 -- not here.)</summary>
-    public bool HeadSprayed(Vector3 hitPosMetres)
+    public virtual bool HeadSprayed(Vector3 hitPosMetres)
     {
         if (_dead) return false;
         if (Weak != WeakPoint.Mouth || _headHitOff || _mario == null) return true;
@@ -634,7 +641,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     }
     /// <summary>TBossPakkun::resetWaterMark: once per reset -- the drain begins (unk17C), the timers clear, the deflation clock is set to 50, and the water he
     /// swallowed is spat from jnt_head + 250 u: 127 drops up (dir tremble 0.35), power 23 +- 8 u a tick, size 100 +- 25 u.</summary>
-    private void ResetWaterMark()
+    protected void ResetWaterMark()
     {
         if (_waterReset) return;
         _waterReset = true; _hitTimer = 0; _hitsPending = 0; _deflate = DeflateTicks;
@@ -680,7 +687,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         else if (_cur != NerveTumbleOut)
         {
             Play(DamageSound);
-            _stack.Clear(); SetNext(NerveWait); PushNerve(NerveGetUp); PushNerve(NerveStompReact);
+            _stack.Clear(); SetNext(IdleNerve); PushNerve(NerveGetUp); PushNerve(NerveStompReact);
         }
     }
 
@@ -799,7 +806,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         GoopStamps += stamps;
     }
     /// <summary>ms_bopa_down at jnt_Bbone3 (anm mtx 14), unbound where it fires.</summary>
-    private void DownBurst()
+    protected void DownBurst()
     {
         DownFx ??= ResourceLoader.Exists("res://assets/Sms/Enemy/BossPakkun/Fx/PeteyDown.tscn") ? GD.Load<PackedScene>("res://assets/Sms/Enemy/BossPakkun/Fx/PeteyDown.tscn") : null;
         if (DownFx == null) return;
@@ -964,7 +971,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     }
     /// <summary>gpItemManager->makeShineAppearWithDemo("シャイン（ボス用）", "ボスシャインカメラ", his position): the Shine at his place with the boss shine camera's demo,
     /// ending the level (ExitLevel: the Level Select's way back).</summary>
-    private void SpawnShine()
+    protected void SpawnShine()
     {
         if (ShineSpawned || ShineScene == null) return;
         ShineSpawned = true;
@@ -1105,7 +1112,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     public Vector3 HeadHitPosMetres => HeadHitPos() / U;
 
     /// <summary>TBossPakkun::rumblePad(type): with Mario on the ground, (3000 - his distance) / 1000 clamped to 0..1, x 0.4 (type 0) / 0.7 (1) / 1 (2).</summary>
-    private void RumblePad(int type)
+    protected void RumblePad(int type)
     {
         if (!Rumble || _mario == null || !_mario.IsOnFloor()) return;
         float power = Mathf.Clamp((3000f - (MarioPos() - Pos()).Length()) / 1000f, 0f, 1f) * (type == 0 ? 0.4f : type == 1 ? 0.7f : 1f);

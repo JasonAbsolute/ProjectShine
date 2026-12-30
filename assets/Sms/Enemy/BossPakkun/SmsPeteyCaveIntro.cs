@@ -32,6 +32,9 @@ public partial class SmsPeteyCaveIntro : Node
     /// <summary>Black before the drop (after a swallow only); the fade in on him falling.</summary>
     [Export] public float BlackSeconds = 0.9f, FadeInSeconds = 0.7f;
     [Export] public bool MusicWaitsForLanding = true;
+    /// <summary>348: with MusicWaitsForLanding on, the held music is NOT started at his landing: the cave's Petey starts it as he comes up out of the
+    /// sand (SmsPeteyCaveBoss calls ReleaseMusic). Off (the cave with no boss in it): the landing starts it, as in 346.</summary>
+    [Export] public bool MusicWaitsForBoss = false;
     /// <summary>After a swallow he comes down TUMBLING: his controls are held from the roof to his feet (CameraLocked), he flails all the way in the long
     /// fall's own clip (FallClip, with its cry -- the cave's 43 m take him 1.7 s, under the two seconds the game waits before it plays that clip itself),
     /// lands flat and gets up (GetUpClip, the game's clip of him rising from his front), and is the player's from there. Off, or on a start that is not a
@@ -99,6 +102,15 @@ public partial class SmsPeteyCaveIntro : Node
         if (DebugPrint) GD.Print($"[SMS cave intro] black{(Swallowed && !CameFromMiss ? $" for {BlackSeconds:F1} s (Petey swallowed him in {GameData.Instance.SwallowedFrom.GetFile()})" : ": the drop at once")}{(MusicHeld ? "; the music waits for the landing" : "")}");
     }
 
+    /// <summary>The held music starts (the landing; or, with MusicWaitsForBoss, the boss as he comes up). True when it was held and is playing now.</summary>
+    public bool ReleaseMusic()
+    {
+        if (!MusicHeld || _music == null || !IsInstanceValid(_music)) return false;
+        _music.Play(); MusicHeld = false;
+        if (DebugPrint) GD.Print("[SMS cave intro] the music starts");
+        return true;
+    }
+
     public override void _Process(double delta)
     {
         float dt = (float)delta; _t += dt;
@@ -125,7 +137,7 @@ public partial class SmsPeteyCaveIntro : Node
                 if (_t > 0.25f && _mario.IsOnFloor())
                 {
                     FellSeconds = _t; LandedAt = _mario.GlobalPosition;
-                    if (MusicHeld && _music != null && IsInstanceValid(_music)) { _music.Play(); MusicHeld = false; }
+                    if (!MusicWaitsForBoss) ReleaseMusic();
                     if (DebugPrint) GD.Print($"[SMS cave intro] LANDED after {FellSeconds:F2} s at {LandedAt} ({new Vector2(LandedAt.X - DropOver.X, LandedAt.Z - DropOver.Z).Length():F1} m from under the hole){(Tumbling ? "; he gets up" : "")}");
                     EmitSignal(SignalName.Landed);
                     _upLen = Tumbling ? _mario.SmsClipLength(GetUpClip) : 0f;

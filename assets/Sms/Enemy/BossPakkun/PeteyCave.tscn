@@ -9,6 +9,7 @@
 [ext_resource type="AudioStreamWAV" path="res://assets/Sms/Sound/Music/MSD_BGM_BOSS.wav" id="7_bgm_boss"]
 [ext_resource type="Script" path="res://assets/Sms/Sound/SmsStageMusic.cs" id="8_stagemusic"]
 [ext_resource type="Script" path="res://assets/Sms/Enemy/BossPakkun/SmsPeteyCaveIntro.cs" id="9_caveintro"]
+[ext_resource type="PackedScene" uid="uid://d348peteycaveboss" path="res://assets/Sms/Enemy/BossPakkun/PeteyCaveBoss.tscn" id="10_caveboss"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_death345"]
 size = Vector2(120, 120)
@@ -47,7 +48,13 @@ metadata/_sms_note = "345: he starts on the sand 24 m south of the middle, facin
 
 [node name="CaveIntro" type="Node" parent="."]
 script = ExtResource("9_caveintro")
+MusicWaitsForBoss = true
 metadata/_sms_note = "346: THE ARRIVAL -- Mario drops through the cave's roof (SmsPeteyCaveIntro). Petey's goop in his room (PeteyFight.tscn's Swallow: Mario sinks in it like quicksand) fades to black and loads this level; it starts black, and he is put under the roof's middle hole (found by a ray up from DropOver, so the drop follows the generator's SCALE), falling, as the screen fades in. The fall is the player's; left alone it is the game's long fall, with his cry. The music waits for his landing. It runs when the level is opened on its own too (F6): for the old start at the PlayerSpawner switch DropIn off, or OnlyWhenSwallowed on. It must stay AFTER PlayerSpawner and Music in the scene (it holds what they started)."
+
+[node name="Petey" parent="." instance=ExtResource("10_caveboss")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15)
+StageMusic = NodePath("../Music")
+metadata/_sms_note = "348: PETEY, the cave's boss (PeteyCaveBoss.tscn: the game's Petey with the remade fight's loop, SmsPeteyCaveBoss). He is placed on the sand 15 m in front of where Mario lands (Mario faces -Z, the big stone head), facing him; in play he is hidden under the sand until CaveIntro says Mario has landed, then he comes up out of it and the music starts (CaveIntro's MusicWaitsForBoss leaves it to him). He must stay AFTER CaveIntro in this list."
 
 [node name="DeathPlane" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -30, 0)
