@@ -13,6 +13,9 @@ using Godot;
 ///   Lip: a heaped, uneven ring of sand round the spot, thrown up at once. It never runs OUT over the floor (a ring that runs out is water):
 ///        it sinks where it is, or draws in with the hole as the hole fills;
 ///   Pit: the dark hollow where he went in, closing with the lip (the larger bursts).
+/// 350, for his attacks from the air: <see cref="Ring"/>, the WAVE of sand his body slam sends out over the floor (a low ridge that travels, the
+/// floor's own colour where it goes -- the pools of light included -- with lumps and grains coming off its crest), and <see cref="Blot"/>, a DARK
+/// PATCH flat on the sand (his shadow while he is up for the slam; where a ball of goop will come down).
 /// Everything is built here, so a level needs no scene for it; the caller gives the size and the colours.</summary>
 public static class SmsCaveSandFx
 {
@@ -237,4 +240,120 @@ public static class SmsCaveSandFx
 
     /// <summary>A burst of the cave's own sand (its dimple colour up to its pale streak).</summary>
     public static Node3D Sandy(Node parent, Vector3 at, float size, int clumps = 90, bool haze = true) => Burst(parent, at, size, clumps, SandDeep, SandPale, haze);
+
+    // ------------------------------------------------------------------------------------------------------------------ 350: the wave, the dark patch
+    public const string RingShader = Dir + "CaveSandRing.gdshader";
+    /// <summary>The floor's own material: the wave reads the floor's pools of light from it, so that it is the pool's colour where it crosses one.</summary>
+    public const string FloorMaterial = Dir + "CaveSand.tres";
+    /// <summary>What the floor's shader knows of its pools (CaveSand.gdshader), which the wave's shader has under the same names.</summary>
+    private static readonly string[] PoolParams = { "pools", "pool_tint", "pool_core", "pool_breathe", "pool_rate" };
+    private static ArrayMesh _ringMesh;
+    /// <summary>The wave's ridge as a strip the shader places: each vertex carries where it is round the ring (UV.x) and across it (UV.y).</summary>
+    private static ArrayMesh RingMesh()
+    {
+        if (_ringMesh != null) return _ringMesh;
+        const int around = 160, across = 8;
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        void V(int i, int j)
+        {
+            float a = Mathf.Tau * i / around;
+            st.SetUV(new Vector2((float)i / around, (float)j / across));
+            st.SetNormal(Vector3.Up);
+            st.AddVertex(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)));
+        }
+        for (int i = 0; i < around; i++)
+            for (int j = 0; j < across; j++)
+            {
+                V(i, j); V(i + 1, j); V(i + 1, j + 1);
+                V(i, j); V(i + 1, j + 1); V(i, j + 1);
+            }
+        return _ringMesh = st.Commit();
+    }
+
+    /// <summary>350: A WAVE OF SAND that runs out over the floor from <paramref name="at"/> -- what his body slam sends out: a low ridge of sand
+    /// (CaveSandRing: <paramref name="height"/> tall, <paramref name="width"/> foot to foot) on a circle that grows from <paramref name="fromRadius"/>
+    /// to <paramref name="toRadius"/> at <paramref name="speed"/> metres a second, throwing lumps and grains off its crest as it goes, and sinking
+    /// away over the last fifth of its run. (348b's "a ring that runs out is water" was the LIP of a hole, a line drawn on the floor. This is a
+    /// heap that travels, with sand coming off it.) It is only the look: what it does to Mario is the caller's, on the same radius. Returns its
+    /// node (freed when the sand it threw has fallen).</summary>
+    public static Node3D Ring(Node parent, Vector3 at, float fromRadius, float toRadius, float speed, float height = 0.5f, float width = 1.9f)
+    {
+        if (parent == null || !parent.IsInsideTree() || toRadius <= fromRadius || speed <= 0f) return null;
+        var root = new Node3D { Name = "CaveSandRing" };
+        parent.AddChild(root);
+        root.GlobalPosition = at;
+        float seconds = (toRadius - fromRadius) / speed, reach = toRadius + 6f;
+        Color lit = SandDeep.Lerp(SandPale, 0.55f), shadow = lit.Darkened(0.32f), lumpDark = lit.Darkened(0.14f), lumpPale = lit.Darkened(0.04f);
+
+        var mat = new ShaderMaterial { Shader = GD.Load<Shader>(RingShader) };
+        mat.SetShaderParameter("radius", fromRadius); mat.SetShaderParameter("width", width); mat.SetShaderParameter("height", 0f);
+        mat.SetShaderParameter("lit", lit); mat.SetShaderParameter("shade", lit.Darkened(0.36f)); mat.SetShaderParameter("seed", (_bursts * 2.399f) % Mathf.Tau);
+        // the floor's pools of light, as the floor has them (one it leaves at its shader's own value is left at this shader's, which is the same)
+        if (ResourceLoader.Exists(FloorMaterial) && GD.Load<Material>(FloorMaterial) is ShaderMaterial floor)
+            foreach (string name in PoolParams)
+            {
+                Variant v = floor.GetShaderParameter(name);
+                if (v.VariantType != Variant.Type.Nil) mat.SetShaderParameter(name, v);
+            }
+        var ridge = new MeshInstance3D { Name = "Ridge", Mesh = RingMesh(), MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        ridge.CustomAabb = new Aabb(new Vector3(-reach, -1f, -reach), new Vector3(2f * reach, 4f, 2f * reach));
+        root.AddChild(ridge);
+        ridge.Position = new Vector3(0f, -0.02f, 0f);
+
+        // what comes off its crest: lumps tossed a little way, and grains. Both keep coming all the way out (not one burst), from the ring
+        // where the crest is now. The farther out, the longer the ring: the same sand a second is spread thinner, as a wave's is.
+        var lumps = Thrown("RingLumps", Kind.Gout, 220, 0.8f, 0f, fromRadius, 2.5f, 5.5f, 24f, 0.35f * speed, 0.8f * speed, 0.3f, 0.75f, lumpDark, lumpPale, reach);
+        var grains = Thrown("RingGrains", Kind.Speck, 5200, 0.75f, 0f, fromRadius, 2f, 6.5f, 32f, 0.3f * speed, 0.9f * speed, 0.04f, 0.11f, shadow, lit, reach);
+        foreach (var p in new[] { lumps, grains }) { p.OneShot = false; root.AddChild(p); p.Emitting = true; }
+        var lumpsAt = (ParticleProcessMaterial)lumps.ProcessMaterial; var grainsAt = (ParticleProcessMaterial)grains.ProcessMaterial;
+
+        void At(float r)
+        {
+            float k = Mathf.Clamp((r - fromRadius) / (toRadius - fromRadius), 0f, 1f);
+            float tall = height * Mathf.SmoothStep(0f, 0.06f, k) * (1f - Mathf.SmoothStep(0.8f, 1f, k));
+            mat.SetShaderParameter("radius", r); mat.SetShaderParameter("height", tall);
+            foreach (var pm in new[] { lumpsAt, grainsAt }) { pm.EmissionRingRadius = r + 0.3f; pm.EmissionRingInnerRadius = Mathf.Max(0f, r - 0.5f); }
+        }
+        At(fromRadius);
+        var tw = root.CreateTween();
+        tw.TweenMethod(Callable.From<float>(At), fromRadius, toRadius, seconds);
+        tw.TweenCallback(Callable.From(() =>
+        {
+            if (!GodotObject.IsInstanceValid(root)) return;
+            ridge.Visible = false; lumps.Emitting = false; grains.Emitting = false;
+        }));
+        _bursts++;
+        parent.GetTree().CreateTimer(seconds + 1.6f).Timeout += () => { if (GodotObject.IsInstanceValid(root)) root.QueueFree(); };
+        return root;
+    }
+
+    /// <summary>350: A DARK PATCH flat on the sand -- the shadow of something over it, or where something is about to come down. The caller puts
+    /// it where it belongs (its middle ON the sand: it is drawn a little over it), sizes it (its Scale is its width in metres), darkens it
+    /// (<see cref="BlotAlpha"/>) and frees it. How dark: the floor's pools of light are far brighter than the picture can show, so a patch
+    /// that lets half of a pool through is still pale there. Tried in the cave on a pool and on plain sand: 0.5 is all but invisible on a
+    /// pool, 0.7 is faint, 0.85 is a shadow and 0.95 a dark one -- and on plain sand 0.95 is still a dark teal, not a hole.</summary>
+    public static MeshInstance3D Blot(Node parent, float alpha)
+    {
+        if (parent == null || !parent.IsInsideTree()) return null;
+        var blot = new MeshInstance3D { Name = "CaveBlot", TopLevel = true, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Mesh = new QuadMesh { Size = Vector2.One, Orientation = PlaneMesh.OrientationEnum.Y } };
+        blot.MaterialOverride = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(SandDeep.Darkened(0.75f), alpha), AlbedoTexture = HollowTex(), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled, RenderPriority = -1,
+        };
+        parent.AddChild(blot);
+        return blot;
+    }
+    /// <summary>How dark a patch is: 0 = not there .. 1.</summary>
+    public static void BlotAlpha(MeshInstance3D blot, float alpha)
+    {
+        if (blot != null && GodotObject.IsInstanceValid(blot) && blot.MaterialOverride is StandardMaterial3D m) m.AlbedoColor = new Color(m.AlbedoColor, Mathf.Clamp(alpha, 0f, 1f));
+    }
+    /// <summary>How high over the sand a patch is drawn (metres): over the sand's own swell (5 cm) and the goop that may lie on it (6 cm).</summary>
+    public const float BlotLift = 0.08f;
+    /// <summary>Where a patch's edge is to the eye, as a part of its half width: it is whole out to 0.55 and gone at 1, so half as dark here.
+    /// A patch that marks where something hurts is sized so that THIS is the hurting radius: its Scale = 2 x radius / BlotEdge.</summary>
+    public const float BlotEdge = 0.775f;
 }

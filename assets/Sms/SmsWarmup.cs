@@ -188,6 +188,20 @@ public partial class SmsWarmup : Node
         // for about a second.)
         try { if (SmsCaveSandFx.Sandy(_stage, Place(), 1.3f, 30) != null) CodeEffectsWarmed++; }
         catch (Exception ex) { _skippedNames.Add($"SmsCaveSandFx ({ex.GetType().Name})"); Skipped++; }
+        // 350: his body slam's wave of sand (its ridge is drawn by CaveSandRing, its lumps and grains keep coming instead of bursting once),
+        // the dark patch on the sand, and a goop ball
+        try
+        {
+            Vector3 at = Place();
+            if (SmsCaveSandFx.Ring(_stage, at, 0.3f, 0.9f, 2f, 0.2f, 0.4f) != null) CodeEffectsWarmed++;
+            var blot = SmsCaveSandFx.Blot(_stage, 0.5f);
+            if (blot != null) { blot.GlobalPosition = at; blot.Scale = Vector3.One * 0.5f; CodeEffectsWarmed++; }
+            // (any texture will do for its skin: it is the material's kind -- a skin wrapped round the ball -- that has to be compiled)
+            var ball = new MeshInstance3D { Mesh = SmsPeteyGoopBall.BallMesh(), MaterialOverride = SmsPeteyGoopBall.MakeMaterial(new GradientTexture2D { Width = 4, Height = 4 }, SmsCaveSandFx.Goop, SmsCaveSandFx.GoopPale) };
+            _stage.AddChild(ball); ball.GlobalPosition = at; ball.Scale = Vector3.One * 0.2f;
+            CodeEffectsWarmed++;
+        }
+        catch (Exception ex) { _skippedNames.Add($"the cave Petey's attacks ({ex.GetType().Name})"); Skipped++; }
 
         var quad = new QuadMesh { Size = new Vector2(0.6f, 0.6f) };
         foreach (string dir in ShaderDirs) foreach (string path in ListFiles(dir, ".gdshader", true))
