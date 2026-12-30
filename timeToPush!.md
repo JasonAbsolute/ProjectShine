@@ -3030,3 +3030,30 @@ SMS 350 (same branch; 2026-12-30, pushed by Kiro): Petey attacks from the air --
   SmsPeteyGoopBall.cs, Cave/CaveSandRing.gdshader and their .uid files) and the log commit with this file.
   To try: C# changed, so press Build (the hammer, top right of the editor) first. Then open
   assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6): he attacks three seconds into each hover.
+
+SMS 351 (same branch; 2026-12-30, pushed by Kiro): Petey dives into the sand and throws rocks out of it, and spits seeds that plant piranhas.
+  Jaysonn: "yeah do the next ones! you can imeplement them all 351,352,353,354,".
+  New, from round 2 (one hit point off him). (1) THE DIVE opens each round's attacks from the air. He dives one of two ways, turn
+  about, and the way tells how the rocks will come: HIGH -- he climbs, hangs head down and plunges straight in -- the rocks are
+  LOBBED onto dark patches on the sand (get off the patch); LOW -- he gathers himself just over the sand and ploughs in at a slant
+  -- the rocks ROLL at Mario (jump them, or be on the ledge). A heap of sand runs under the floor toward Mario and stops 8 m from
+  him; the rocks come up there (four; six with one hit point left), and then he comes up there OUT OF BREATH, stuck and dazed for
+  6 s: pound his head, no FLUDD needed. (2) THE SEEDS: awake in the sand, once each time he wakes, he spits three seeds onto the
+  sand round Mario. Each leaves a patch of goop and plants one of the game's fixed piranhas in it, which comes up when Mario is
+  near and spits its own seeds at him. FLUDD's water or a stomp makes it duck and clean its spot, and it is gone. Three at most;
+  they go when he bursts.
+  To tune (select Petey in PeteyCave.tscn): the group "His dive and its rocks (351)" -- DiveFromRound (1 = from the start),
+  DiveKinds (HighOnly / LowOnly, to look at one), DiveHighHeight, DiveHangSeconds / DiveGatherSeconds (the tells), DiveLowSpeed,
+  TunnelSpeed / TunnelStopShort / TunnelLeastSeconds / TunnelMostSeconds (under the sand), DiveRocks / DiveRocksLast,
+  RockLobEverySeconds / RockRollEverySeconds, RockLobSeconds, RockHurtRadius, RockRollSpeed (Mario sprints at 12.9), RockRadius (a
+  rolled rock is twice that tall), DiveBreathSeconds (the opening), DiveSe / RockSe / RockBreakSe; and the group "His seeds (351)"
+  -- SeedsFromRound, SeedsAfterSeconds, SeedsPerSpit, SeedNearest / SeedFarthest (keep the far one under 9: a piranha farther than
+  9.7 m from Mario does not come up), SeedSeconds, SeedPuddleUnits, MaxPiranhas, PiranhaScene (empty = the game's StayPakkun.tscn),
+  SeedSe / SeedLandSe. To look at the dive alone: OnlyAttack = DiveOnly in "His attacks from the air (350)" (it dives in any round).
+  Commits: `SMS 351` (changed: SmsPeteyCaveBoss.cs, SmsCaveSandFx.cs, PeteyCaveBoss.tscn, PeteyCaveClips.res,
+  tools/cave/gen_petey_buried_clips.gd, SmsWarmup.cs, SmsStayPakkun.cs; new: SmsPeteyRock.cs, SmsPeteySeed.cs and their .uid
+  files) and the log commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first. Then open
+  assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6). The dive and the seeds start in round 2: knock him
+  down and pound his head once, or set DiveFromRound and SeedsFromRound to 1.
+

@@ -19573,3 +19573,91 @@ give notes" -- so the passes after this one follow without a stop between them.
 
 **Left.** The dive with its rocks, and the seeds (351); the pit and the leaf spin, the navel again (352); the cages (353); tuning by
 round (354). An attack from the sand ends with him out of breath: the dazed opening.
+
+### 351 -- Petey's dive with its rocks, and the seeds that plant piranhas (2026-12-30 PST)
+
+**Jaysonn**, after 350's pictures: "yeah do the next ones! you can imeplement them all 351,352,353,354,". Of the fight: "i think i wanna
+make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey dives into the sand and throws rocks out of
+it, and spits seeds that sprout. This is the first of the four; 352 to 354 follow without a stop.
+
+**What he does now** (`SmsPeteyCaveBoss`; 349's loop and 350's two attacks are as they were). From ROUND 2 (a round is a hit point taken
+off him):
+- THE DIVE joins his attacks from the air: the dive, the balls, the slam, turn about, begun again with each round, so a round opens
+  with the dive. Round 1 is the balls and the slam, as before.
+- HOW HE DIVES TELLS HOW THE ROCKS COME, turn about, the high one first.
+  - HIGH: he climbs to 9 m, hangs head down 0.45 s and plunges straight into the sand. The rocks are LOBBED: each comes up out of
+    the sand in an arc (1.25 s in the air) onto a dark patch that is there from the moment it is thrown, as a goop ball's is; the
+    patch's edge is where the rock hurts (1.8 m). Get off the patch.
+  - LOW: he does not climb. He gathers himself 0.9 m over the sand for 0.55 s and ploughs into it at a slant, about 5 m forward, the
+    sand thrown up along his way. The rocks ROLL over the floor at Mario at 11 m a second, a furrow of sand behind each. A rock is
+    1.6 m tall: JUMP it (a held jump is 3 m). The ledge is out of their way -- they break against its face -- and so is a stone.
+- UNDER THE SAND a low heap of it runs across the floor with him, at 8 m a second, toward a spot 8 m from Mario on Petey's own side
+  (if Mario is nearer than that he backs off: a rock that comes up at Mario's feet is no rock to dodge). He is on his way at least
+  1 s and at most 4 s. Where he stops the rocks come up: 4 of them, 6 with one hit point left; every other one is thrown ahead of a
+  Mario who is moving. Lobbed rocks follow one another 0.45 s apart (sooner with the rounds); rolled ones 1.1 s apart whatever the
+  round (each has to be jumped, and a jump takes what it takes) and only roll faster.
+- OUT OF BREATH. The rocks thrown, he comes up where he is: stuck and dazed, the top of his head out of the sand, for 6 s. That is
+  the pound's opening without FLUDD: the dive is the attack that pays for itself when the player gets through it.
+- THE SEEDS. Awake in the sand (after a knock-down that was not pounded, or when the opening after a dive runs out), 1.2 s after he
+  wakes and before his first roar, he tips his head back and SPITS THREE SEEDS, once each time he wakes. Each is the fixed piranha's
+  own seed (the game's `seed.bmd`), large, thrown in a high arc (1.3 s) to a spot on the sand 5 to 8 m from Mario, a small dark patch
+  marking where. The three are a third of the way round Mario from one another, and never nearer than 4.5 m to each other or to a
+  piranha already there.
+  - A seed that goes into the sand leaves a PATCH OF GOOP (about 3 m across), and one of the game's FIXED PIRANHAS is planted in it
+    (`SmsStayPakkun`, 270's port of TStayPakkun: Petey's room in the game has three). It behaves by its own rules: under the floor
+    until there is goop on its spot and Mario is within its sight (9.7 m), then it comes up, turns to him and spits three seeds of
+    its own at him; FLUDD's water or a stomp makes it duck under and clean its own spot. Its spot clean, it will not come up again,
+    and two seconds later it is cleared away.
+  - At most 3 of his piranhas in the cave at once (with 3 there he spits none). They go with him when he bursts.
+  - A seed that meets anything but the flat sand -- the ledge, a stone -- bursts and plants nothing.
+- The rocks (`SmsPeteyRock`) are built in code as the ledge's boulders are (a lumpy rounded block, three shapes) in the cave's own
+  stone (`Cave/CaveStone.tres`); the seed (`SmsPeteySeed`) is the game's model, its two materials made opaque (they reach the glb as
+  a 20 % blend). His spit in the sand is a new clip, the eleventh of his clips there (`gen_petey_buried_clips.gd`: three throws of
+  the head, the first 0.50 s in and one every 0.42 s after it).
+- Sounds, all from the game's own bank: his voice as he sets himself to dive, his swing for each rock thrown, his landing's thud
+  played higher and softer for a rock breaking, the game's goop-ball shot for each seed, the fixed piranha's seed sinking for a seed
+  going into the sand.
+
+**Found by driving.**
+- ALL THREE SEEDS WENT TO ONE SPOT when Mario stood outside the room Petey flies in (24 m from the middle): the three spots were
+  pulled in to that room's edge and met there. The first seed planted a piranha and the other two burst on it. A spot that would be
+  pulled in is not taken now (another way round Mario is tried, 24 of them), and the spots keep 4.5 m from one another and from the
+  piranhas.
+- A SEED BURST ON PETEY'S OWN HEAD, 5 m up: it leaves his mouth inside the ball that is his buried head to Mario's feet
+  (`BuriedHeadBlock`). A seed passes that ball now.
+- A PIRANHA FARTHER THAN ITS SIGHT FROM MARIO NEVER RISES (the game's own rule). The seeds' 5 to 8 m keeps it inside its 9.7 m.
+- A PLANTED PIRANHA STOOD ON THE SAND AT ONCE: the game's piranha starts by playing its hide clip, standing, with its body on -- in
+  a level that happens while the level loads -- and the next seed burst on that body, 2 m up. One planted in play is under the floor
+  from the moment it is planted (`SmsStayPakkun.PlantHidden`; the level's own piranhas are as they were), so the first that is seen
+  of it is its rise out of the goop, about a second and a half after the seed lands.
+- The drive's own faults, not the game's. It knew the rocks by their node's name, and the engine renames the second and later ones:
+  only the first was jumped. It stood Mario outside the open floor for the seeds. And Petey's burst frees him, which the drive took
+  for the cave loading again. `fight349` counts every hit on Mario, so it switches the seeds off, as it does the attacks from the air.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), with the pad's own input (R, the stick, A, L) and Petey's own nerves.
+- `fight351` (new): 32 / 0 windowed (q) and 32 / 0 headless (r). In the windowed run:
+  - THE HIGH DIVE: he climbs to 9.0 m, hangs head down 0.44 s and plunges; under the sand he goes for Mario 1.0 s and stops 8.2 m
+    from him; 4 rocks are lobbed, the first at where Mario stands (0.00 m off), and standing still he is hurt (HP 8 -> 7); the rocks
+    thrown, he comes up there out of breath, stuck and dazed. Run from with the stick, none of the 4 hurts him (the nearest lands
+    12.4 m off); 5.8 s of the 6.0 s opening is left as the last rock lands, and the pound with the pad in it takes a hit point off
+    him: round 2.
+  - In round 2, left to himself, his attacks from the air are the dive, then the balls, then the slam.
+  - THE LOW DIVE: he does not climb (his highest 1.6 m), gathers himself 0.47 s at 0.9 m and ploughs in 5.6 m forward; 4 rocks roll
+    at Mario and none is lobbed. Standing still he is run into by all four (HP 8 -> 6: a hit leaves him 2.5 s in which he cannot be
+    hurt again). A pressed as each is a quarter of a second off: all 4 roll under him, his feet never under 2.25 m as one passes (a
+    rock is 1.6 m tall), not hurt. On the ledge all 4 break against its face, the nearest 1.9 m from him, not hurt.
+  - THE SEEDS: knocked down with FLUDD and left alone he wakes, and 1.2 s awake he spits 3 seeds; each goes into the sand and leaves
+    goop (goop on the floor 0 -> 80) with a piranha planted in it, 5.4 to 7.7 m from Mario; all 3 come up out of their goop and spit
+    at him. R held 0.9 s on one from 5 m: it ducks, cleans its spot and is cleared away (3 -> 2 in the cave). Mario dropped onto
+    another: the same (2 -> 1). Round 2's pound makes it round 3; at the last pound the one piranha left goes with him and he bursts.
+- 32 pictures of the beats by GPU capture in that run, each looked at: for a dive its tell, his going in, the heap under the sand,
+  the rocks, a rock ending and him out of breath; for the seeds the spit, the seeds in the air, the first one's patch of goop with
+  nothing standing on it, a piranha coming up out of its patch, the three up round Mario, and one under FLUDD's water.
+- Nothing else moved: `fight350` 28 / 0, `fight349` 33 / 0 (it switches the seeds off now), `cave345` 15 / 0, `swallow346` 55 / 0,
+  `inplay347` 42 / 0 on its second run. Its first run was 41 / 1: on the rub past the stone head Head2, Mario caught on it (3.93 m
+  of 9.77 m). Nothing of 351 runs in that drive (his attacks are off there and the seeds begin in round 2), its physics steps on the
+  wall clock so no two of its runs are the same, and the same rub passed in the run before (m) and the run after (s). That he can
+  catch on that stone at all is 347's, and is noted for the tuning pass (354).
+
+**Left.** The pit and the leaf spin, the navel again (352); the cages (353); tuning by round (354).
+
