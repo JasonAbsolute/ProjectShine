@@ -3010,3 +3010,23 @@ is the hit.
   PeteyCaveClips.res, tools/cave/gen_petey_buried_clips.gd and its .uid) and the log commit with this file.
   To try: C# changed, so press Build (the hammer, top right of the editor) first. Then open
   assets/Sms/Enemy/BossPakkun/PeteyCave.tscn, press Run Current Scene (F6), knock him out of the air and jump on his head with L.
+
+SMS 350 (same branch; 2026-12-30, pushed by Kiro): Petey attacks from the air -- balls of goop, and a body slam with a wave of sand.
+  Jaysonn, of the attack list: "yeah go ahead and build it all". After 349: "ya keep going lets get the enct thing in". While this
+  was being driven: "yeah knocked it all out. i will playtest it all later and then give notes".
+  New: hovering, 3 s in, he does one of two, turn about. (1) He SPITS BALLS OF GOOP, three in a row (five with one hit point left),
+  each at where Mario stands as it leaves his mouth; a dark patch on the sand shows where it will land. It hurts under it and leaves
+  a puddle: Mario slips in it, standing in it costs health (the game's own goop rule: the first after 2 s, then every 5 s), and FLUDD
+  washes it away. The ledge and any stone stop a ball. (2) He climbs, comes over Mario with HIS SHADOW on the sand, hangs half a
+  second and DROPS FLAT: Mario under him is hurt and thrown, and a WAVE OF SAND runs out over the floor -- jump it, or be on the
+  ledge. FLUDD still knocks him down while he hovers and while he spits. Each hit point off him makes all of this 12 % faster.
+  To tune (select Petey in PeteyCave.tscn; the group "His attacks from the air (350)"): AirAttacks (off = 349's fight alone),
+  OnlyAttack (GoopBallsOnly / SlamOnly, to look at one), AttackAfterSeconds, GoopBalls / GoopBallsLast, BallSeconds /
+  BallSecondsPerMetre (a ball's flight: the time to move), BallRadius, BallHurtRadius, BallPuddleUnits (74 units a metre),
+  SlamHeight, SlamChaseSpeed (Mario sprints at 12.9), SlamAimSeconds, SlamHangSeconds (the moment to run), SlamRadius,
+  RingFromRadius / RingToRadius / RingSpeed / RingBand / RingClearHeight (the wave), RoundSpeedUp, BallSe. The goop itself is the
+  node Pollution in PeteyCave.tscn (its GoopTexture is the ball's skin and its splash's colour).
+  Commits: `SMS 350` (changed: SmsPeteyCaveBoss.cs, SmsCaveSandFx.cs, PeteyCave.tscn, PeteyCaveBoss.tscn, SmsWarmup.cs; new:
+  SmsPeteyGoopBall.cs, Cave/CaveSandRing.gdshader and their .uid files) and the log commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first. Then open
+  assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6): he attacks three seconds into each hover.

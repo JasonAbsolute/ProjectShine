@@ -19495,3 +19495,81 @@ in a row). The second is up 3 s after he sticks, with 5 s of that first opening 
 
 **Left.** The attacks, in the order agreed: goop balls and the slam; the dive, the rocks and the seeds; the pit and the leaf spin (the
 navel again); the cages; then tuning by round. An attack from the sand ends with him out of breath: the dazed opening.
+
+### 350 -- Petey's attacks from the air: the goop balls, and the body slam with its wave of sand (2026-12-30 PST)
+
+**Jaysonn**, of the attack list sent before 348: "yeah go ahead and build it all". After 349's clips: "nice whats next?", then "ya keep
+going lets get the enct thing in". And while this pass was being driven: "yeah knocked it all out. i will playtest it all later and then
+give notes" -- so the passes after this one follow without a stop between them.
+
+**What he does now** (`SmsPeteyCaveBoss`; 349's loop is as it was). Hovering, 3.0 s in, he does one of two, turn about, the balls first:
+- THE GOOP BALLS. The game's own spit clip (`bosspaku_fly_pollut`, which no nerve of the port played): his head goes back, comes
+  forward, and a ball of goop leaves his mouth -- 1.4 s into it, and every 1.1 s after that (the clip is taken back to where he curls
+  up again). THREE in a row; FIVE with one hit point left. Each is thrown at where Mario stands as it leaves him and takes 0.9 s plus
+  0.03 s a metre to come down (10 m: 1.2 s), so a Mario who keeps moving is missed. Where it will land is a DARK PATCH on the sand
+  from the moment it is spat, growing as the ball comes; the patch's edge is where the ball hurts (2.0 m).
+  - On the sand it bursts, hurts Mario under it (1 HP) and leaves a PUDDLE about 4 m across. The cave has a goop layer now (the node
+    `Pollution` in `PeteyCave.tscn`, the game's TPollutionLayer as his room has one: clean at the start, the room's own goop
+    `h_ma_rak`, the ordinary slippery kind). Mario slips in a puddle and is dirtied, and by the game's own rule standing in goop
+    costs health (the first after 2 s in it, then every 5 s). FLUDD's water washes it away.
+  - Against anything that is not the flat sand -- the ledge, a stone, a trunk, a vine -- it bursts there, leaves nothing and hurts no
+    one. Stone is cover.
+  - The ball is built in code (`SmsPeteyGoopBall`; the game's `pollut_ball` model is not in this port's rip of him): a wobbling ball
+    wearing the goop layer's own texture, so it is the colour of the puddle it leaves, and its splash is that texture's colour too.
+- THE BODY SLAM. He climbs to 12 m and comes after Mario at 9 m a second (Mario sprints at 12.9) with HIS SHADOW on the sand under
+  him; 1.4 s up there he stops and HANGS for half a second, curling up -- the shadow stops and darkens: the moment to run -- and drops
+  flat on his belly (the game's fall clips). Mario within 4.0 m of where he lands is hurt (1 HP) and thrown clear; the shadow's edge
+  is that 4.0 m. A WAVE OF SAND runs out over the whole floor from where he lies, from 3 m out to 34 m at 14 m a second: it hurts
+  (1 HP) a Mario whose feet are under half a metre over the sand as it passes. A jump clears it; so do the ledge and any stone. Then
+  he gets up (the game's getup clip) and takes off.
+- FLUDD knocks him out of the air as before while he hovers and while he spits; not while he is up for the slam.
+- ROUNDS. A round is a hit point taken off him. Everything of his from the air is 12 % faster in round 2 and 24 % in round 3 (the wait
+  before an attack, the spit, the balls' flight, his chase, the aim and the hang, the wave), and round 3's volley is five balls.
+
+**The look, found by GPU capture.**
+- THE PATCHES DID NOT SHOW. The landing mark and the shadow were all but invisible in the first pictures. Tried in the cave
+  (`blot350.gd`: rows of patches on a pool of light and on plain sand): neither their height over the floor nor their draw order hides
+  them -- the pools of light are far brighter than the picture can show, so a patch that lets half of a pool through is still pale.
+  At 0.5 it is all but invisible on a pool, at 0.7 faint, at 0.85 a shadow, at 0.95 a dark one; on plain sand 0.95 is still a dark
+  teal. The mark now runs 0.72 to 0.95 and the shadow 0.80 to 0.97.
+- THE PATCH'S EDGE IS WHERE IT HURTS. A patch thins from 55 % of its half width to nothing at its rim, so the eye puts its edge at
+  about 78 % (`SmsCaveSandFx.BlotEdge`); both patches are sized so that this is the hurting radius. Before, the shadow showed 2.8 m
+  of a 4.0 m hit.
+- THE WAVE WAS A HOOP on a pool of light: it stayed the sand's blue while the floor under it was pale yellow. Its shader
+  (`Cave/CaveSandRing.gdshader`) now reads the floor's pools from the floor's own material and is the pool's colour where it crosses
+  one. It is a low ridge that travels (0.5 m tall, 1.9 m foot to foot, steep in front, uneven along its length) with lumps and grains
+  coming off its crest all the way out. 348b's "a ring that runs out is water" was the LIP of a hole, a line drawn on the floor; this
+  is a heap of sand, and it is the thing to jump.
+
+**Found by driving.**
+- The drive set Mario down INSIDE a stone head on the ledge: its ray down from 9 m started inside the stone, passed out of it unseen
+  and found the ledge under it. He was pushed out through the ledge, fell out of the cave and lost a life, and the cave loaded again
+  under the drive. (Not a fault of the cave: nobody gets into a stone in play.) The drive's ray now reports where it starts, his body
+  is tried at the spot, and the drive stops at once if the cave is loaded again.
+- The goop's own rule made a later part's "not hurt" fail on an earlier part's puddles. The drive now starts each part with Mario's
+  health filled and the floor cleaned, and says so in its log; what a puddle does is tested in its own part.
+- A session's scratch folder is emptied when the session is resumed: a run's log went with it. The drives' logs are kept beside the
+  tools now (`tools/projectshine/petey_remake/logs/` in Kiro's workspace).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), with the pad's own input (R, the stick, A, L) and Petey's own nerves.
+- `fight350` (new): 28 / 0 windowed (d) and 28 / 0 headless (e). In the windowed run: 3.0 s into his hover he spits three balls, the
+  first 1.40 s into the spit, thrown 0.00 m off where Mario stands; standing still Mario is hurt (HP 8 -> 7) and a puddle is left; run
+  from with the stick, all three land on the sand where he stood, the nearest 10.1 m from him, and none hurts him; R held on a puddle
+  from 8 m washes its middle clean (goop on the floor 211 -> 187); set down on the ledge behind a thorn vine, 3 of 3 balls burst on
+  it 8.4 m short of him, he is not hurt and no goop lies where he stands; THE SLAM: he climbs to 12.0 m with his shadow on the sand,
+  hangs 0.50 s with it over Mario and drops on him (HP 8 -> 7, thrown 7.7 m clear, and the wave does not hit him a second time); run
+  out from under the shadow with the stick, Petey misses and the wave catches him 13.2 m out, his feet on the sand (HP 8 -> 7); run
+  out and jump with A, the wave passes under him 12.2 m out, his feet 1.87 m up, not hurt; on the ledge, Petey comes down as near as
+  his room lets him (24.0 m from the middle, 14.0 m from Mario) and the wave passes under the ledge; left to himself he spits, then
+  slams; FLUDD knocks him down with his attacks on (220 drops in 2.4 s, while he hovered and while he spat) and the pound counts;
+  round 2 is faster (he attacks 2.7 s into his hover against 3.0, the first ball leaves him 1.25 s into the spit against 1.40);
+  round 3's volley is five balls. In all 9 volleys, 23 balls, 6 slams.
+- 16 pictures of the beats by GPU capture in that run, each looked at (and the three runs before it, which is how the patches and the
+  wave's colour were found).
+- Nothing else moved: `fight349` 33 / 0 (the loop under the attacks; it switches them off), `cave345` 15 / 0, `swallow346` 55 / 0,
+  `inplay347` 42 / 0. `inplay347`'s first run was 41 / 1 with Petey attacking through it: one rub along a boulder took 29 ticks of
+  pushing where the check allows 20 (his slam shakes the camera and the drive's stick is read against the camera: the likely cause,
+  not shown). That drive is the stones, so it switches his attacks off now, as `fight349` does, and `cave345` too.
+
+**Left.** The dive with its rocks, and the seeds (351); the pit and the leaf spin, the navel again (352); the cages (353); tuning by
+round (354). An attack from the sand ends with him out of breath: the dazed opening.
