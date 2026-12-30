@@ -328,6 +328,21 @@ public static class SmsCaveSandFx
         return root;
     }
 
+    /// <summary>351: THE FURROW of something heavy rolling over the sand -- grains thrown up at its foot for as long as it rolls. It is made a
+    /// child of <paramref name="rider"/> (the thing that rolls, whose middle is <paramref name="radius"/> over the sand) and goes with it; the
+    /// grains it has thrown stay where they were thrown. Freed with the rider.</summary>
+    public static GpuParticles3D Trail(Node3D rider, float radius)
+    {
+        if (rider == null || !rider.IsInsideTree()) return null;
+        Color lit = SandDeep.Lerp(SandPale, 0.55f), shadow = lit.Darkened(0.32f);
+        var p = Thrown("RollTrail", Kind.Speck, 420, 0.7f, 0f, 0.7f * radius, 1.5f, 4.5f, 40f, 0.3f, 1.6f, 0.035f, 0.09f, shadow, lit, 11f);
+        p.OneShot = false;
+        rider.AddChild(p);
+        p.Position = new Vector3(0f, -radius, 0f);
+        p.Emitting = true;
+        return p;
+    }
+
     /// <summary>350: A DARK PATCH flat on the sand -- the shadow of something over it, or where something is about to come down. The caller puts
     /// it where it belongs (its middle ON the sand: it is drawn a little over it), sizes it (its Scale is its width in metres), darkens it
     /// (<see cref="BlotAlpha"/>) and frees it. How dark: the floor's pools of light are far brighter than the picture can show, so a patch

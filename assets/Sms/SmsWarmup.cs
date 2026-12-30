@@ -202,6 +202,18 @@ public partial class SmsWarmup : Node
             CodeEffectsWarmed++;
         }
         catch (Exception ex) { _skippedNames.Add($"the cave Petey's attacks ({ex.GetType().Name})"); Skipped++; }
+        // 351: a rock of his dive (the cave's stone on a mesh built in code), the furrow a rolling one throws up, and one of his seeds
+        try
+        {
+            Vector3 at = Place();
+            var rock = new MeshInstance3D { Mesh = SmsPeteyRock.RockMesh(0), MaterialOverride = SmsPeteyRock.Stone() };
+            _stage.AddChild(rock); rock.GlobalPosition = at; rock.Scale = Vector3.One * 0.2f;
+            CodeEffectsWarmed++;
+            if (SmsCaveSandFx.Trail(rock, 0.2f) != null) CodeEffectsWarmed++;
+            Node3D seed = SmsPeteySeed.MakeSeed(0.2f);
+            if (seed != null) { _stage.AddChild(seed); seed.GlobalPosition = at + Vector3.Right * 0.3f; CodeEffectsWarmed++; }
+        }
+        catch (Exception ex) { _skippedNames.Add($"the cave Petey's dive ({ex.GetType().Name})"); Skipped++; }
 
         var quad = new QuadMesh { Size = new Vector2(0.6f, 0.6f) };
         foreach (string dir in ShaderDirs) foreach (string path in ListFiles(dir, ".gdshader", true))

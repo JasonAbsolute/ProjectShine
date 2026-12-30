@@ -1,0 +1,227 @@
+using Godot;
+using System;
+
+/// <summary>
+/// SMS 351: A ROCK the cave's Petey throws up out of the sand after he has dived into it (the remade fight, <see cref="SmsPeteyCaveBoss"/>;
+/// Partners in Time's Petey "dives into the sand and ejects rocks", and how he dives tells which way they come). Built here: a lump of the
+/// cave's own stone (the ledge's boulders' shape and their material, Cave/CaveStone.tres). Two ways, as his dive was:
+///   LOBBED (he plunged from high up): thrown high from where he is under the sand to a spot that is marked on the floor by a dark patch
+///   from the moment it leaves. It comes down there, breaks, and hurts Mario within HurtRadius of the spot. Anything upright in its way
+///   (a trunk, a stone's side) breaks it in the air.
+///   ROLLED (he skimmed in low): it comes up out of the sand and rolls over the floor the way it was sent, a furrow of grains behind it.
+///   It hurts Mario it runs into unless his feet are over it (a jump clears it), and it breaks against the ledge or any stone -- or
+///   crumbles when it has rolled RollMetres.
+/// Made and sent by SmsPeteyCaveBoss (ThrowRock), which is told how it ended; it frees itself. It has no body of its own: each physics
+/// frame its way is tested against the map (a ray on the map's layer) and against Mario.
+/// </summary>
+public partial class SmsPeteyRock : Node3D
+{
+    public enum Kind { Lob, Roll }
+    /// <summary>How it ended: on the ground (a lob landing), against something upright, on Mario, or rolled out.</summary>
+    public enum Ending { Ground, Stone, Mario, Spent }
+    /// <summary>Metres a second squared a lobbed rock falls at (a 1.25 s throw rises 5 m over the straight line).</summary>
+    public const float Gravity = 26f;
+    private const string StoneMaterial = "res://assets/Sms/Enemy/BossPakkun/Cave/CaveStone.tres";
+    /// <summary>The stone's colours for the pieces it breaks into (CaveStone's dark and its pale), as they are seen.</summary>
+    public static readonly Color StoneDark = new(0f, 0.26f, 0.23f), StonePale = new(0.13f, 0.68f, 0.58f);
+
+    public SmsPeteyCaveBoss Boss;
+    public Mario Mario;
+    /// <summary>The sand's height; the rock's radius; how far round a lob's landing it hurts; a rolled rock's speed (metres a second), how far it
+    /// rolls before it crumbles, and the middle and radius of the floor it rolls on (past that it has met the ledge).</summary>
+    public float FloorY, Radius = 0.8f, HurtRadius = 1.8f, RollSpeed = 11f, RollMetres = 44f, RoomRadius = 35.6f;
+    public Vector3 RoomCentre;
+    public Kind How { get; private set; }
+    public Vector3 Target { get; private set; }
+    public bool Ended { get; private set; }
+
+    private Vector3 _vel, _dir, _spinAxis = Vector3.Right;
+    private float _age, _flight = 1f, _rolled, _spin;
+    private MeshInstance3D _rock, _blot;
+    private GpuParticles3D _trail;
+    private static readonly ArrayMesh[] _meshes = new ArrayMesh[3];
+    private static Material _stone;
+    private static int _made;
+
+    /// <summary>The rock's look: the cave's stone.</summary>
+    public static Material Stone() => _stone ??= ResourceLoader.Exists(StoneMaterial) ? GD.Load<Material>(StoneMaterial) : new StandardMaterial3D { AlbedoColor = new Color(0f, 0.45f, 0.39f), Roughness = 1f };
+
+    /// <summary>A lump of rock a metre in radius, one of three: a rounded block (between a ball and a box) with lumps, as the ledge's boulders are
+    /// built (tools/cave/gen_petey_cave.gd, build_boulders). Its points carry what CaveRock reads from a mesh: red = how open to the light
+    /// (all of it the same: a rock that turns must not carry a dark side round with it), alpha = its share of the paler colour.</summary>
+    public static ArrayMesh RockMesh(int variant)
+    {
+        variant = ((variant % 3) + 3) % 3;
+        if (_meshes[variant] != null) return _meshes[variant];
+        const int around = 14, up = 9;
+        float e = 2f / 2.6f, wob = 0.24f;
+        var noise = new FastNoiseLite { Seed = 351 + variant * 17, Frequency = 0.9f, NoiseType = FastNoiseLite.NoiseTypeEnum.Simplex };
+        Vector3 half = variant switch { 0 => new Vector3(1f, 0.82f, 0.9f), 1 => new Vector3(0.92f, 0.9f, 1f), _ => new Vector3(1f, 0.74f, 0.84f) };
+        static float Sp(float x, float p) => MathF.Sign(x) * MathF.Pow(MathF.Abs(x), p);
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        st.SetSmoothGroup(0);
+        for (int i = 0; i <= up; i++)
+        {
+            float v = -MathF.PI * 0.5f + MathF.PI * i / up;
+            float cv = MathF.Pow(MathF.Max(MathF.Cos(v), 0f), e), sv = Sp(MathF.Sin(v), e);
+            for (int j = 0; j < around; j++)
+            {
+                float u = MathF.Tau * j / around;
+                var p = new Vector3(half.X * cv * Sp(MathF.Cos(u), e), half.Y * sv, half.Z * cv * Sp(MathF.Sin(u), e));
+                p *= 1f + wob * noise.GetNoise3Dv(p * 1.7f);
+                st.SetColor(new Color(0.86f, 0.5f, 0f, 0.3f + 0.2f * (variant % 2)));
+                st.AddVertex(p);
+            }
+        }
+        for (int i = 0; i < up; i++)
+            for (int j = 0; j < around; j++)
+            {
+                // (the engine's front face is the one whose points go round clockwise as it is looked at: from outside, a -> b -> c)
+                int a = i * around + j, b = i * around + (j + 1) % around, c = (i + 1) * around + j, d = (i + 1) * around + (j + 1) % around;
+                st.AddIndex(a); st.AddIndex(b); st.AddIndex(c);
+                st.AddIndex(b); st.AddIndex(d); st.AddIndex(c);
+            }
+        st.GenerateNormals();
+        return _meshes[variant] = st.Commit();
+    }
+
+    private void Dress()
+    {
+        _rock = new MeshInstance3D { Name = "Rock", Mesh = RockMesh(_made), MaterialOverride = Stone(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        AddChild(_rock);
+        _rock.Scale = Vector3.One * Radius;
+        _rock.Rotation = new Vector3(_made * 1.3f, _made * 2.1f, _made * 0.7f);
+        _made++;
+    }
+
+    /// <summary>LOBBED from <paramref name="from"/> to come down at <paramref name="target"/> after <paramref name="seconds"/>. Call once, after it is in the tree.</summary>
+    public void Lob(Vector3 from, Vector3 target, float seconds)
+    {
+        How = Kind.Lob;
+        _flight = MathF.Max(0.3f, seconds);
+        Target = target;
+        GlobalPosition = from;
+        _vel = (target - from) / _flight + Vector3.Up * (0.5f * Gravity * _flight);
+        _spinAxis = new Vector3(_vel.Z, 0f, -_vel.X).LengthSquared() > 0.01f ? new Vector3(_vel.Z, 0f, -_vel.X).Normalized() : Vector3.Right;
+        Dress();
+        _blot = SmsCaveSandFx.Blot(GetParent(), 0f);
+        PlaceBlot(0f);
+    }
+
+    /// <summary>ROLLED from <paramref name="from"/> (a spot on the sand: it comes up out of it there) along <paramref name="dir"/>. Call once, after it is in the tree.</summary>
+    public void Roll(Vector3 from, Vector3 dir, float speed)
+    {
+        How = Kind.Roll;
+        _dir = new Vector3(dir.X, 0f, dir.Z).Normalized();
+        RollSpeed = speed;
+        GlobalPosition = new Vector3(from.X, FloorY - Radius, from.Z);
+        _spinAxis = new Vector3(_dir.Z, 0f, -_dir.X);
+        Target = from + _dir * RollMetres;
+        Dress();
+        _trail = SmsCaveSandFx.Trail(this, Radius);
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (Ended || _rock == null) return;
+        float dt = (float)delta;
+        _age += dt;
+        if (How == Kind.Lob) LobStep(dt); else RollStep(dt);
+    }
+
+    private void LobStep(float dt)
+    {
+        Vector3 from = GlobalPosition;
+        _vel.Y -= Gravity * dt;
+        Vector3 to = from + _vel * dt;
+        _spin += 5.5f * dt;
+        _rock.Rotation = Vector3.Zero; _rock.Rotate(_spinAxis, _spin);
+        PlaceBlot(_age);
+        bool live = Mario != null && IsInstanceValid(Mario);
+        if (live && (Mario.GlobalPosition + Vector3.Up * 0.9f - to).Length() < Radius + 0.5f) { End(to, Ending.Mario); return; }
+        // (on its way UP out of the sand it is not tested: it starts in the floor)
+        if (_vel.Y < 0f || to.Y > FloorY + 2f * Radius)
+        {
+            var ray = PhysicsRayQueryParameters3D.Create(from, to + _vel.Normalized() * (0.7f * Radius), 1);
+            ray.Exclude = Skip();
+            var hit = GetWorld3D().DirectSpaceState.IntersectRay(ray);
+            if (hit.Count > 0) { End((Vector3)hit["position"], ((Vector3)hit["normal"]).Y > 0.7f ? Ending.Ground : Ending.Stone); return; }
+        }
+        if (to.Y < FloorY - 3f || _age > _flight + 5f) { End(to, Ending.Spent); return; }
+        GlobalPosition = to;
+    }
+
+    private void RollStep(float dt)
+    {
+        // up out of the sand over its first quarter of a second, already on its way
+        float up = Mathf.Clamp(_age / 0.25f, 0f, 1f);
+        float step = RollSpeed * dt * (0.35f + 0.65f * up);
+        Vector3 from = GlobalPosition;
+        Vector3 to = from + _dir * step;
+        // (it hops a little as it goes: a rock, not a wheel)
+        to.Y = FloorY - Radius + 2f * Radius * up * up * (3f - 2f * up) + 0.12f * Radius * MathF.Abs(MathF.Sin(_rolled * 1.9f));
+        _rolled += step;
+        _spin += step / Radius;
+        _rock.Rotation = Vector3.Zero; _rock.Rotate(_spinAxis, _spin);
+        bool live = Mario != null && IsInstanceValid(Mario);
+        if (live && up >= 1f)
+        {
+            Vector3 m = Mario.GlobalPosition;
+            bool down = Mario.stateOfMario == Mario.MarioState.hurt || Mario.stateOfMario == Mario.MarioState.dead;
+            if (!down && new Vector2(m.X - to.X, m.Z - to.Z).Length() < Radius + 0.42f && m.Y - FloorY < 1.7f * Radius) { End(to, Ending.Mario); return; }
+        }
+        // the ledge's face, a stone: anything upright in its way breaks it
+        var ray = PhysicsRayQueryParameters3D.Create(new Vector3(from.X, FloorY + Radius, from.Z), new Vector3(to.X, FloorY + Radius, to.Z) + _dir * Radius, 1);
+        ray.Exclude = Skip();
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(ray);
+        if (hit.Count > 0 && ((Vector3)hit["normal"]).Y < 0.7f) { End((Vector3)hit["position"], Ending.Stone); return; }
+        if (_rolled >= RollMetres || new Vector2(to.X - RoomCentre.X, to.Z - RoomCentre.Z).Length() > RoomRadius) { End(to, Ending.Spent); return; }
+        GlobalPosition = to;
+    }
+
+    private Godot.Collections.Array<Rid> Skip()
+    {
+        var skip = new Godot.Collections.Array<Rid>();
+        if (Mario != null && IsInstanceValid(Mario)) skip.Add(Mario.GetRid());
+        if (Boss != null && IsInstanceValid(Boss)) skip.Add(Boss.GetRid());
+        return skip;
+    }
+
+    /// <summary>The patch where a lobbed rock will come down: there from the moment it is thrown, growing; its edge is where it hurts.</summary>
+    private void PlaceBlot(float age)
+    {
+        if (_blot == null || !IsInstanceValid(_blot)) return;
+        float k = Mathf.Clamp(age / _flight, 0f, 1f);
+        _blot.GlobalPosition = new Vector3(Target.X, MathF.Max(Target.Y, FloorY) + SmsCaveSandFx.BlotLift, Target.Z);
+        _blot.Scale = Vector3.One * (2f * HurtRadius / SmsCaveSandFx.BlotEdge * (0.55f + 0.45f * k));
+        SmsCaveSandFx.BlotAlpha(_blot, 0.72f + 0.23f * k);
+    }
+
+    private void End(Vector3 at, Ending how)
+    {
+        Ended = true;
+        Node parent = GetParent();
+        bool live = Mario != null && IsInstanceValid(Mario);
+        Vector3 m = live ? Mario.GlobalPosition : Vector3.Zero;
+        bool hurt = how == Ending.Mario;
+        if (how == Ending.Ground && live)
+            hurt = new Vector2(m.X - at.X, m.Z - at.Z).Length() <= HurtRadius && MathF.Abs(m.Y - at.Y) < 1.7f
+                && Mario.stateOfMario != Mario.MarioState.hurt && Mario.stateOfMario != Mario.MarioState.dead;
+        if (parent != null)
+        {
+            // it breaks: pieces of stone, and on the floor the sand it throws up
+            SmsCaveSandFx.Burst(parent, at + Vector3.Up * 0.2f, 0.45f + 0.5f * Radius, 44, StoneDark, StonePale, false, 2.2f);
+            if (how == Ending.Ground && at.Y < FloorY + 0.4f) SmsCaveSandFx.Sandy(parent, new Vector3(at.X, FloorY, at.Z), 0.8f, 46, false);
+        }
+        if (hurt) Mario.TakeDamage(at, Mario.SmsDamageProfile.EnemyCommon);
+        if (Boss != null && IsInstanceValid(Boss)) Boss.RockEnded(at, How, how, hurt);
+        if (_blot != null && IsInstanceValid(_blot)) _blot.QueueFree();
+        QueueFree();
+    }
+
+    public override void _ExitTree()
+    {
+        if (_blot != null && IsInstanceValid(_blot)) _blot.QueueFree();   // (the level left with the rock still in the air)
+    }
+}

@@ -135,6 +135,11 @@ public partial class SmsStayPakkun : SmsSmallEnemy
         SetBck(BckCrushToHide);
         if (DebugPrint) GD.Print($"[SMS staypakkun] {Name}: hit -- it ducks and cleans its spot");
     }
+    /// <summary>SMS 351: one PLANTED IN PLAY (the cave's Petey spits the seed it grows from, SmsPeteyCaveBoss.SeedEnded) is under the floor from the
+    /// moment it is planted. A level's piranha plays its hide clip while the level loads, unseen; one planted in front of the player would be
+    /// seen standing and then sinking. The spine is as it was (Hide: the clip plays out, then the goop under it and Mario decide), so the first
+    /// that is seen of it is its rise out of the goop. Call it once, after it is in the tree.</summary>
+    public void PlantHidden() { if (!_dead) SetHidden(true); }
     private bool PollutedHere() => SmsPollutionMap.IsPolluted(GlobalPosition + Vector3.Up * 0.05f);
     private void TurnToMario(float speedDeg)
     {

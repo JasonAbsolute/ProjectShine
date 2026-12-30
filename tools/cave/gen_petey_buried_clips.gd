@@ -44,6 +44,9 @@ const WAKE_UP_FROM := 0.15            # wake: he comes up out of the sand from h
 const WAKE_UP_TO := 0.60              # ... to here (the game moves him; the clip only shakes him)
 const CHOKE_SINK_FROM := 0.95         # choke: he sinks back from here to the clip's end
 const SQUASH_HIT := 0.05              # squash: the cap is at its flattest from here (and held so until 0.15)
+const SPIT_FIRST := 0.50              # spit (351): the first seed leaves his mouth here ...
+const SPIT_EVERY := 0.42              # ... and the second and third this long after the one before
+const SPIT_COUNT := 3
 
 var _skel: Skeleton3D
 var _rest: Array = []                 # each bone's rest in its parent
@@ -276,6 +279,31 @@ func _digout(t: float) -> Dictionary:
 	}
 	return _mix(_idle(0.0), p, _ss(0.0, 0.12, t))
 
+# 351, THE SEEDS: awake, he tips his head back, fills his cheeks, and SPITS three times up and out over the sand -- each a jerk of his
+# head with his jaws flung open and shut again. Starts and ends as the idle begins.
+const SPIT_LEN := 2.2
+func _spit(t: float) -> Dictionary:
+	var back := _ss(0.0, 0.34, t) * (1.0 - _ss(SPIT_FIRST + SPIT_EVERY * (SPIT_COUNT - 1) + 0.22, SPIT_LEN - 0.12, t))
+	var fill := _bump(0.0, 0.5, t)
+	var pop := 0.0                                             # each spit: a blow that is over in a quarter of a second
+	var kick := 0.0                                            # and the jerk of his head with it: back, then thrown forward
+	for i in SPIT_COUNT:
+		var t0 := SPIT_FIRST + SPIT_EVERY * i
+		pop = maxf(pop, _eout(t0 - 0.05, t0, t) * (1.0 - _ss(t0 + 0.02, t0 + 0.24, t)))
+		kick += _ring(t0 - 0.05, t, 2.6, 7.0) if t < t0 + SPIT_EVERY else 0.0
+	var p := {
+		"root": Vector3(0.0, 0.30 * back + 0.16 * pop, -0.35 * back + 0.30 * pop),
+		"twist": 4.0 * kick,
+		"neck": Vector3(-20.0 * back + 9.0 * pop, 0.0, 2.0 * kick),
+		"head": Vector3(-30.0 * back - 6.0 * fill + 12.0 * pop, 0.0, 3.0 * kick),
+		"jaw_l": 6.0 * back + 30.0 * pop,
+		"jaw_u": 4.0 * back + 20.0 * pop,
+		"stretch": Vector3(1.0 + 0.05 * fill - 0.05 * pop, 1.0 + 0.10 * pop, 1.0 + 0.07 * fill - 0.06 * pop),
+		"fold": -10.0 * back - 30.0 * pop + 14.0 * fill,
+		"wave": Vector3(4.0 + 5.0 * pop, 7.0 * t, 1.0),
+	}
+	return _mix(p, _idle(0.0), _ss(SPIT_LEN - 0.3, SPIT_LEN, t))
+
 # ------------------------------------------------------------------------------------------------ the writer
 func _b(n: String) -> int:
 	return _skel.find_bone(n)
@@ -416,6 +444,7 @@ func _run() -> void:
 	_write(lib, "squash", SQUASH_LEN, false, _squash)
 	_write(lib, "swell", SWELL_LEN, true, _swell)
 	_write(lib, "digout", DIGOUT_LEN, false, _digout)
+	_write(lib, "spit", SPIT_LEN, false, _spit)
 	var err := ResourceSaver.save(lib, OUT, ResourceSaver.FLAG_COMPRESS)
 	print("[CLIPS] saved ", OUT, ": ", err, " (0 = ok), ", FileAccess.get_file_as_bytes(OUT).size(), " bytes")
 	quit(0 if err == OK else 1)
