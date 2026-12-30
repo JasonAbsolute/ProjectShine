@@ -2951,3 +2951,19 @@ SMS 347 (same branch; 2026-12-29, pushed by Kiro): the cave is in play and alive
   commit with this file.
   To try: C# changed (one line), so press Build (the hammer, top right of the editor) first. Then reload the project (the cave's
   files changed on disk), open assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6).
+
+SMS 348 (same branch; 2026-12-29, pushed by Kiro): Petey in his cave -- the fight's loop (no attacks yet).
+  Jaysonn: "yeah lets go over the attacks and then start implementation"; "yeah go ahead and build it all". This is the loop the
+  attacks hang on.
+  New: fall into the cave. Petey comes up out of the sand in front of you and the music starts. He flies and hovers. Keep FLUDD on
+  him (about two and a half seconds) and he drops into the sand and is buried to his head. His mouth opens and shuts: fill it while it
+  is open and he pops out onto his back. Ground pound the navel. Three pounds and he bursts, and the Shine comes out. Leave him alone
+  and he digs out, or gets up, and flies again. He does not attack yet.
+  To tune: the node "Petey" in PeteyCave.tscn, the group "The cave fight (348)": FlyHitsToFall (the water that knocks him down),
+  HoverHeight, HoverDistance, HoverSeconds, BuriedSeconds, MouthOpenRate, MouthShutSeconds; and the game's WaterMarkLimit (the water
+  that fills him) and TumbleTime (how long he lies on his back).
+  Not there yet: every attack (349 on).
+  Commits: `SMS 348` (new: SmsPeteyCaveBoss.cs and its .uid, SmsCaveSandFx.cs, PeteyCaveBoss.tscn; changed: SmsBossPakkun.cs,
+  SmsPeteyCaveIntro.cs, PeteyCave.tscn) and the log commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first. Then open
+  assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6).

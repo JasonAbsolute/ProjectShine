@@ -19334,3 +19334,48 @@ No script, shader or engine error in the logs. The pictures were looked at.
 
 **Left.** No Petey in the cave and no way out: the fight is 348 on. The windowed `swallow346` drive failed once at its fight part
 (the mouth window did not open) when the Mac's window was covered; the headless run of the same drive passed.
+
+### 348 -- Petey in his cave, the loop: up out of the sand, knocked out of the air, buried to his head, filled, pounded, burst (2026-12-29 PST)
+
+**Jaysonn**, on the remade fight: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time"; on the
+attacks laid out for the cave: "yeah lets go over the attacks and then start implementation", then "yeah go ahead and build it all". This
+pass is the loop every attack hangs on; the attacks are the passes after it (349 on). Partners in Time's Petey "starts the battle
+hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head" (Super Mario Wiki); here it is
+real time, on the game's own Petey.
+
+**What happens** in `PeteyCave.tscn` (the new node `Petey`, the scene `PeteyCaveBoss.tscn`: `BossPakkun.tscn` with the script
+`SmsPeteyCaveBoss`, which adds the cave's nerves to the game's):
+- He is under the sand, unseen, until Mario has landed (`CaveIntro`). 1.6 s later the sand stirs and he comes UP OUT OF IT on the
+  game's take-off clip, and the music starts with him (`CaveIntro`'s new knob `MusicWaitsForBoss`).
+- He FLIES to a spot 10 m from Mario and HOVERS there, his feet 1.6 m over the sand, turned to Mario. After 10 s he flies on.
+- FLUDD kept on him while he hovers knocks him out of the air: 220 drops (2.4 s of the plain stream; the game's own is 1 drop). The
+  count runs down when the water stops. He drops head first into the sand and his head comes up out of it: BURIED TO HIS HEAD.
+- Buried, his mouth opens (3.9 s) and shuts (1 s). Water in the open mouth is the game's own fill: 250 drops (2.7 s). His head is
+  solid to Mario and the sand is heaped round his neck, swelling as he fills. Left alone 16 s he digs out and flies again.
+- Full, he POPS OUT of the sand onto his back: the game's tumble, the navel open 8.3 s. A ground pound on it is the game's hit. He gets
+  up and takes off again; not pounded in time he gets up and takes off as well.
+- The third pound: he swells for 2.2 s and BURSTS, and the Shine comes out of him (the game's boss Shine).
+Nothing of his hurts Mario yet. Knobs: the group "The cave fight (348)" on `Petey` (when he comes up, how high and near he hovers and
+for how long, `FlyHitsToFall`, how deep and long he is buried, the mouth's open and shut times, the pop-out, the burst, the sand, his
+voices), beside the game's own (`WaterMarkLimit`, `TumbleTime` ...).
+
+**How.** `SmsBossPakkun` names the four places its nerves hand on (`IdleNerve`, `SwallowDoneNerve`, `BellyFullNerve`, `DieNerve`: the
+game's Wait, Wait, TumbleIn, Die) and the cave's Petey overrides them, so the game's water, belly, tumble, pound and get-up run as in
+his room. His room is unchanged. Flying and under the floor he is off the binder (`FlyBind`). `SmsCaveSandFx` makes the bursts of
+sand. The clip table's `bosspaku_fall_loop` was a name the model never had (the clip is `bosspaku_fall`): corrected, so his fall
+plays its loop in the room as well.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), played through the player's own input (R, the stick, A, L).
+- `fight348` (new): 35 checks, 0 fails, headless and again windowed with pictures of each beat. The start; left alone he flies on
+  (14.4 m); knocked down by 220 of the hose's drops in 2.4 s from 4.5 m; buried 5.90 m; his head stops Mario's run 1.90 m from its
+  middle; left alone he digs out; 250 drops in 2.7 s fill him; thrown 1.5 m up he lands on his back; left alone he gets up and takes
+  off, empty; then three real rounds, each pound counted, and on the third he bursts, is gone, and the Shine is where he lay. Mario
+  ends at 8 of 8 HP; the tank at 7860 of 10000.
+- With Petey in the level: `cave345` 15 / 0, `floor345b` 28 / 0, `inplay347` 42 / 0, `swallow346` (headless, the quicksand and the
+  cave arrival; the music now starts as Petey comes up) 39 / 0.
+- Found by the drive and fixed: he could not take off from the ground (the floor snapped him back every frame); the hose's plain
+  stream passed under him (he hovers lower now and the water's hit body reaches the sand); the heap round his neck drew grey.
+No script, shader or engine error in the logs. The pictures were looked at; the heap's new colour has not been captured again.
+
+**Left.** The attacks: 349 goop balls and the slam, 350 the dive, rocks and seeds, 351 the swallow pit and the leaf spin, 352 the
+cages; then tuning. Until then he only flies about and can be beaten unharmed.
