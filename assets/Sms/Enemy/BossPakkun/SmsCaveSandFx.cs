@@ -1,74 +1,240 @@
 using Godot;
 
 /// <summary>SMS 348: the sand of Petey's cave thrown up -- what the remade fight raises when he comes up out of the floor, goes into it and lands on it.
-/// One call makes one burst at a spot and frees it when it has settled: clumps of sand flung up and out that fall back, and a haze that hangs a
-/// moment (the cave's own haze material, Cave/CaveHaze.tres). Not the game's: Sunshine's Petey never digs. Everything is built here, so a level
-/// needs no scene for it; the caller gives the size and the colour.</summary>
+/// One call makes one burst at a spot and frees it when it has settled. Not the game's: Sunshine's Petey never digs.
+/// 348b (Jaysonn: "the effect when he falls in the sand we can def make that look more like sand" -- the first version threw a few dozen round,
+/// pale balls and a glowing haze, which read as foam): a burst is now SAND, grains and nothing else, in the floor's own colour where the light
+/// is on it and DARKER in its shadow, never paler --
+///   Heave: large lumps of packed sand that rise a little way round the spot and fall back, the heap the rest comes out of;
+///   Gouts: smaller lumps thrown high in a crown. A lump is solid and speckled while it is packed, lit on top and shaded underneath, and
+///          crumbles away as it flies, from its outside in, down to a few grains (CaveSandGout);
+///   Grains: single specks among and above them (CaveSandGrain), and a low, fast sheet of them over the floor;
+///   Drift: the dust -- the finest grains, which keep coming up round the spot for a moment and sink slowly;
+///   Lip: a heaped, uneven ring of sand round the spot, thrown up at once. It never runs OUT over the floor (a ring that runs out is water):
+///        it sinks where it is, or draws in with the hole as the hole fills;
+///   Pit: the dark hollow where he went in, closing with the lip (the larger bursts).
+/// Everything is built here, so a level needs no scene for it; the caller gives the size and the colours.</summary>
 public static class SmsCaveSandFx
 {
-    /// <summary>The cave's sand (the DS game's #10C6DE) and its paler streak (#39EFF7), linear.</summary>
-    public static readonly Color Sand = new(0.063f, 0.776f, 0.871f), SandPale = new(0.224f, 0.937f, 0.969f);
+    /// <summary>The cave's sand (the DS game's #10C6DE), its paler streak (#39EFF7) and the colour inside a dimple -- as they are seen (sRGB).</summary>
+    public static readonly Color Sand = new(0.063f, 0.776f, 0.871f), SandPale = new(0.224f, 0.937f, 0.969f), SandDeep = new(0.04f, 0.60f, 0.74f);
     /// <summary>His goop (the melt's brown-black), for the pieces of the last burst.</summary>
     public static readonly Color Goop = new(0.11f, 0.06f, 0.03f), GoopPale = new(0.30f, 0.17f, 0.07f);
-    public const string HazeMaterial = "res://assets/Sms/Enemy/BossPakkun/Cave/CaveHaze.tres";
-    /// <summary>The bursts made so far (the drives).</summary>
-    public static int Bursts { get; private set; }
+    private const string Dir = "res://assets/Sms/Enemy/BossPakkun/Cave/";
+    public const string GrainShader = Dir + "CaveSandGrain.gdshader", GoutShader = Dir + "CaveSandGout.gdshader";
+    /// <summary>A thrown gout's quad and a heaved lump's: height over width (the gout shader's `tall`). A gout is a streak, a heaved lump nearly round.</summary>
+    private const float GoutTall = 2.0f, HeapTall = 1.1f;
+    /// <summary>The bursts made so far (each one's lip lies another way round).</summary>
+    private static int _bursts;
 
-    /// <summary>A burst at <paramref name="at"/> (world, on the sand): <paramref name="size"/> 1 = a ring 1.6 m in radius thrown 3 to 6 m up;
-    /// <paramref name="clumps"/> pieces in the colours <paramref name="dark"/> .. <paramref name="pale"/>; <paramref name="haze"/> = the hanging
-    /// dust as well. Returns the burst's node (freed after <paramref name="lifeSeconds"/>).</summary>
-    public static Node3D Burst(Node parent, Vector3 at, float size, int clumps, Color dark, Color pale, bool haze = true, float lifeSeconds = 3.4f)
+    private static ShaderMaterial _grainMat;
+    private static readonly ShaderMaterial[] _lumpMat = new ShaderMaterial[2];
+    private static ArrayMesh _lipMesh;
+    private static GradientTexture2D _hollowTex;
+    /// <summary>The first process material of each kind (lumps, specks, the dust), kept for the run: a burst's own materials die with it, and the
+    /// particle shader they share would be thrown away and compiled again at the next burst. (The first compile of all is at boot: SmsWarmup.)</summary>
+    private static readonly ParticleProcessMaterial[] _resident = new ParticleProcessMaterial[3];
+    private static ShaderMaterial GrainMat() => _grainMat ??= new ShaderMaterial { Shader = GD.Load<Shader>(GrainShader) };
+    /// <summary>The lump shader's two uses, each its own material: a thrown gout (a long quad, a drop with a tail) and a heaved lump (nearly round).</summary>
+    private static ShaderMaterial LumpMat(bool heap)
+    {
+        int use = heap ? 1 : 0;
+        if (_lumpMat[use] != null) return _lumpMat[use];
+        var m = new ShaderMaterial { Shader = GD.Load<Shader>(GoutShader) };
+        m.SetShaderParameter("tall", heap ? HeapTall : GoutTall);
+        m.SetShaderParameter("tail", heap ? 0.3f : 1f);
+        return _lumpMat[use] = m;
+    }
+    /// <summary>A round patch: whole out to a little over half its radius, thinning to nothing at its edge (the hollow's shape, made once).</summary>
+    private static GradientTexture2D HollowTex() => _hollowTex ??= new GradientTexture2D
+    {
+        Width = 64, Height = 64, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(1f, 0.5f),
+        Gradient = new Gradient { Offsets = new[] { 0f, 0.55f, 1f }, Colors = new[] { Colors.White, Colors.White, new Color(1, 1, 1, 0) } },
+    };
+
+    /// <summary>A curve over a particle's life from pairs (age 0..1, value).</summary>
+    private static CurveTexture Over(params float[] pairs)
+    {
+        var c = new Curve { MaxValue = 2f };
+        for (int i = 0; i + 1 < pairs.Length; i += 2) c.AddPoint(new Vector2(pairs[i], pairs[i + 1]));
+        return new CurveTexture { Curve = c };
+    }
+    /// <summary>The colours one particle may start in, dark..pale. A particle's colour reaches its shader as it is, and the shader's colours are
+    /// linear: given as they are seen, every grain drew paler and greyer than the floor (which read as slush), so they are made linear here.</summary>
+    private static GradientTexture1D Shades(Color dark, Color pale) => new()
+    {
+        UseHdr = true,
+        Gradient = new Gradient { Offsets = new[] { 0f, 0.6f, 1f }, Colors = new[] { dark.SrgbToLinear(), dark.Lerp(pale, 0.5f).SrgbToLinear(), pale.SrgbToLinear() } },
+    };
+    /// <summary>How whole a lump is over its life (its particle's alpha): pairs (age 0..1, 1 = packed .. 0 = nothing left).</summary>
+    private static GradientTexture1D Whole(params float[] pairs)
+    {
+        var g = new Gradient();
+        var offsets = new float[pairs.Length / 2]; var colors = new Color[pairs.Length / 2];
+        for (int i = 0; i + 1 < pairs.Length; i += 2) { offsets[i / 2] = pairs[i]; colors[i / 2] = new Color(1, 1, 1, pairs[i + 1]); }
+        g.Offsets = offsets; g.Colors = colors;
+        return new GradientTexture1D { Gradient = g };
+    }
+
+    /// <summary>What a burst throws: a single speck that shrinks away at its end; a gout, a streak of packed grains (its length along its flight)
+    /// that crumbles away; a heap, the same but a nearly round lump.</summary>
+    private enum Kind { Speck, Gout, Heap }
+
+    /// <summary>Sand thrown up from a ring round the spot: up at <paramref name="vMin"/>..<paramref name="vMax"/> m a second within <paramref name="spread"/>
+    /// degrees, pushed outward as well, falling back under gravity, in the colours dark..pale. <paramref name="explosive"/> 1 = all at once,
+    /// less = over that much of its life (sand keeps coming for a moment). <paramref name="drift"/> above 0 = fine sand that the air holds:
+    /// it is slowed that much a second and falls slowly.</summary>
+    private static GpuParticles3D Thrown(string name, Kind kind, int amount, float life, float explosive, float ring, float vMin, float vMax, float spread, float outMin, float outMax, float sizeMin, float sizeMax, Color dark, Color pale, float reach, float drift = 0f)
+    {
+        var p = new GpuParticles3D { Name = name, Amount = amount, Lifetime = life, OneShot = true, Explosiveness = explosive, Randomness = 1f, LocalCoords = false };
+        p.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        p.VisibilityAabb = new Aabb(new Vector3(-reach, -3f, -reach), new Vector3(2f * reach, reach + 6f, 2f * reach));
+        var pm = new ParticleProcessMaterial
+        {
+            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring, EmissionRingAxis = Vector3.Up, EmissionRingRadius = ring, EmissionRingInnerRadius = ring * 0.25f, EmissionRingHeight = 0.25f,
+            Direction = Vector3.Up, Spread = spread, InitialVelocityMin = vMin, InitialVelocityMax = vMax, RadialVelocityMin = outMin, RadialVelocityMax = outMax,
+            Gravity = new Vector3(0f, drift > 0f ? -7f : -26f, 0f), ScaleMin = sizeMin, ScaleMax = sizeMax, LifetimeRandomness = 0.35f,
+        };
+        if (drift > 0f) { pm.DampingMin = drift; pm.DampingMax = drift * 1.8f; }
+        pm.ColorInitialRamp = Shades(dark, pale);
+        if (kind == Kind.Speck)
+        {
+            pm.ScaleCurve = Over(0f, 1f, 0.8f, 0.9f, 1f, 0f);
+            p.DrawPass1 = new QuadMesh { Size = Vector2.One, Material = GrainMat() };
+        }
+        else
+        {
+            // packed as it leaves the floor and still mostly so at the top of its flight, coming apart on its way down
+            pm.ScaleCurve = Over(0f, 0.8f, 0.3f, 1f, 1f, 1.25f);
+            pm.ColorRamp = Whole(0f, 1f, 0.3f, 0.9f, 0.6f, 0.5f, 0.85f, 0.2f, 1f, 0f);
+            p.TransformAlign = GpuParticles3D.TransformAlignEnum.ZBillboardYToVelocity;
+            p.DrawPass1 = new QuadMesh { Size = new Vector2(1f, kind == Kind.Heap ? HeapTall : GoutTall), Material = LumpMat(kind == Kind.Heap) };
+        }
+        p.ProcessMaterial = pm;
+        _resident[kind != Kind.Speck ? 0 : drift > 0f ? 2 : 1] ??= pm;
+        return p;
+    }
+
+    /// <summary>A point of the lip: <paramref name="a"/> round the ring, <paramref name="u"/> 0 at its foot in the hole .. 1 at its foot outside. The crest is
+    /// 1 high and about 1 out, nearer the hole than the outside (steep to the hole, long to the outside), and uneven round its length.</summary>
+    private static Vector3 LipPoint(float a, float u)
+    {
+        float lump = 1f + 0.28f * Mathf.Sin(a * 5f + 0.7f) + 0.17f * Mathf.Sin(a * 11f + 2.1f) + 0.09f * Mathf.Sin(a * 17f + 4.4f);
+        float wob = 0.05f * Mathf.Sin(a * 7f + 1.3f) + 0.03f * Mathf.Sin(a * 13f + 0.2f);
+        float r = Mathf.Lerp(0.72f, 1.45f, u) + wob;
+        float h = Mathf.Sin(Mathf.Pi * Mathf.Pow(Mathf.Clamp(u, 0f, 1f), 0.62f)) * lump;
+        return new Vector3(Mathf.Cos(a) * r, Mathf.Max(0f, h), Mathf.Sin(a) * r);
+    }
+    /// <summary>The lip of the hole: a ring of heaped sand (see LipPoint), made once. Its light is painted on it, since the cave's sand is not lit
+    /// by the cave's lamps (a lit heap drew dark): each point's colour is how much of the sand's colour it shows -- in shadow on the slope into
+    /// the hole, full from the crest outward -- and its alpha runs out to nothing at the outer foot, so the heap comes up out of the floor.</summary>
+    private static ArrayMesh LipMesh()
+    {
+        if (_lipMesh != null) return _lipMesh;
+        const int around = 64, across = 10;
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        void V(int i, int j)
+        {
+            float a = Mathf.Tau * i / around, u = (float)j / across;
+            float k = Mathf.Lerp(0.42f, 1f, Mathf.SmoothStep(0f, 0.36f, u));
+            st.SetColor(new Color(k, k, k, 1f - Mathf.SmoothStep(0.45f, 1f, u)));
+            st.SetNormal(Vector3.Up);
+            st.AddVertex(LipPoint(a, u));
+        }
+        for (int i = 0; i < around; i++)
+            for (int j = 0; j < across; j++)
+            {
+                V(i, j); V(i + 1, j); V(i + 1, j + 1);
+                V(i, j); V(i + 1, j + 1); V(i, j + 1);
+            }
+        return _lipMesh = st.Commit();
+    }
+
+    /// <summary>A burst at <paramref name="at"/> (world, on the sand). <paramref name="size"/> 1 = a crown 1.3 m in radius thrown 1 to 5 m up;
+    /// <paramref name="clumps"/> is how much is thrown (150 = 30 lumps heaved, 82 thrown, 2,100 loose grains and 1,050 more in the low sheet); the sand's colours are
+    /// <paramref name="dark"/> (in a dimple) and <paramref name="pale"/> (its palest streak), as they are seen; <paramref name="haze"/> = the dust,
+    /// the lip and the hollow as well. Returns the burst's node (freed after <paramref name="lifeSeconds"/>).</summary>
+    public static Node3D Burst(Node parent, Vector3 at, float size, int clumps, Color dark, Color pale, bool haze = true, float lifeSeconds = 3.6f)
     {
         if (parent == null || !parent.IsInsideTree()) return null;
         var root = new Node3D { Name = "CaveSandBurst" };
         parent.AddChild(root);
         root.GlobalPosition = at;
-        float s = Mathf.Max(0.2f, size);
+        float s = Mathf.Max(0.2f, size), v = Mathf.Sqrt(s);
+        // thrown sand is the floor's colour where the light is on it and darker in its own shadow -- never paler than the floor (that is foam).
+        // A lump shades itself grain by grain (its shader): its own colour is its lit top, a little under the floor's so that it shows against
+        // the floor. A single speck is lit or in shadow as a whole.
+        Color lit = dark.Lerp(pale, 0.55f), shadow = lit.Darkened(0.32f), lumpDark = lit.Darkened(0.14f), lumpPale = lit.Darkened(0.04f);
+        int heave = Mathf.Clamp(clumps / 5, 4, 36), gouts = Mathf.Clamp(clumps * 11 / 20, 6, 110), grains = Mathf.Clamp(clumps * 14, 100, 3200);
 
-        var p = new GpuParticles3D { Name = "Clumps", Amount = Mathf.Max(4, clumps), Lifetime = 1.9f, OneShot = true, Explosiveness = 0.93f, Randomness = 1f, LocalCoords = false };
-        p.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
-        p.VisibilityAabb = new Aabb(new Vector3(-22f, -4f, -22f) * s, new Vector3(44f, 30f, 44f) * s);
-        var pm = new ParticleProcessMaterial
-        {
-            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring, EmissionRingAxis = Vector3.Up, EmissionRingRadius = 1.6f * s, EmissionRingInnerRadius = 0.3f * s,
-            EmissionRingHeight = 0.3f, Direction = Vector3.Up, Spread = 52f, InitialVelocityMin = 7f * Mathf.Sqrt(s), InitialVelocityMax = 15f * Mathf.Sqrt(s),
-            Gravity = new Vector3(0f, -24f, 0f), ScaleMin = 0.45f * s, ScaleMax = 1.5f * s, AngularVelocityMin = -220f, AngularVelocityMax = 220f,
-        };
-        var shrink = new Curve();
-        shrink.AddPoint(new Vector2(0f, 1f)); shrink.AddPoint(new Vector2(0.75f, 0.9f)); shrink.AddPoint(new Vector2(1f, 0f));
-        pm.ScaleCurve = new CurveTexture { Curve = shrink };
-        var tones = new Gradient { Offsets = new[] { 0f, 1f }, Colors = new[] { dark, pale } };
-        pm.ColorInitialRamp = new GradientTexture1D { Gradient = tones };
-        p.ProcessMaterial = pm;
-        var ball = new SphereMesh { Radius = 0.22f, Height = 0.4f, RadialSegments = 8, Rings = 4 };
-        ball.Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 1f, MetallicSpecular = 0.1f, EmissionEnabled = true, Emission = dark * 0.35f };
-        p.DrawPass1 = ball;
-        root.AddChild(p);
-        p.Restart();
+        var heap = Thrown("Heave", Kind.Heap, heave, 1.0f, 0.85f, 0.9f * s, 2.5f * v, 6f * v, 35f, 0.5f * v, 2.5f * v, 0.8f * v, 1.4f * v, lumpDark, lumpPale, 12f * s);
+        root.AddChild(heap); heap.Restart();
+        var body = Thrown("Gouts", Kind.Gout, gouts, 1.5f, 0.8f, 1.25f * s, 6f * v, 13f * v, 28f, 1.5f * v, 5f * v, 0.35f * v, 0.9f * v, lumpDark, lumpPale, 18f * s);
+        root.AddChild(body); body.Restart();
+        var g = Thrown("Grains", Kind.Speck, grains, 1.9f, 0.9f, 1.3f * s, 6f * v, 17f * v, 30f, 1.5f * v, 6.5f * v, 0.03f, 0.08f, shadow, lit, 20f * s);
+        root.AddChild(g); g.Restart();
+        // the sheet thrown out low and fast over the floor, the crown's foot
+        var sheet = Thrown("Spray", Kind.Speck, grains / 2, 1.1f, 0.9f, 1.5f * s, 1.5f * v, 6f * v, 24f, 6f * v, 13f * v, 0.03f, 0.07f, shadow, lit, 22f * s);
+        root.AddChild(sheet); sheet.Restart();
 
-        if (haze && ResourceLoader.Exists(HazeMaterial))
+        if (haze)
         {
-            var h = new GpuParticles3D { Name = "Haze", Amount = 26, Lifetime = 2.6f, OneShot = true, Explosiveness = 0.8f, Randomness = 1f, LocalCoords = false };
-            h.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
-            h.VisibilityAabb = new Aabb(new Vector3(-14f, -2f, -14f) * s, new Vector3(28f, 22f, 28f) * s);
-            var hm = new ParticleProcessMaterial
+            // the dust: the finest of the sand, which the air holds for a moment -- it keeps coming up round the spot after the gouts have
+            // gone and sinks slowly. (Single grains, each on its own way: a sheet of them that moves as one reads as a swarm, and a
+            // see-through haze as steam.)
+            var dust = Thrown("Drift", Kind.Speck, Mathf.Clamp(clumps * 6, 60, 1400), 2.0f, 0.7f, 1.6f * s, 1f * v, 5f * v, 50f, 0.5f * v, 3f * v, 0.02f, 0.045f, shadow, lit, 14f * s, 1.2f);
+            root.AddChild(dust); dust.Restart();
+
+            // The lip: sand heaped round the spot at once. A larger burst leaves a hole inside it, and the two CLOSE together as the sand runs
+            // back in (the lip draws in to the middle as it sinks); a smaller one leaves only the heap, which sinks where it is.
+            const float riseSeconds = 0.14f, holdSeconds = 0.5f, closeSeconds = 1.6f, fadeSeconds = 0.7f;
+            bool hole = s >= 1.2f;
+            float lr = 1.45f * s, lh = 0.42f * Mathf.Min(s, 1.6f);
+            var lip = new MeshInstance3D { Name = "Lip", Mesh = LipMesh(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            var lipMat = new StandardMaterial3D
             {
-                EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere, EmissionSphereRadius = 1.8f * s, Direction = Vector3.Up, Spread = 80f,
-                InitialVelocityMin = 1.5f * s, InitialVelocityMax = 4.5f * s, Gravity = new Vector3(0f, -0.7f, 0f), DampingMin = 1.2f, DampingMax = 2.2f,
-                ScaleMin = 2.4f * s, ScaleMax = 5f * s,
+                AlbedoColor = lit, VertexColorUseAsAlbedo = true, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
             };
-            var fade = new Gradient { Offsets = new[] { 0f, 0.12f, 1f }, Colors = new[] { new Color(1, 1, 1, 0), new Color(1, 1, 1, 1), new Color(1, 1, 1, 0) } };
-            hm.ColorRamp = new GradientTexture1D { Gradient = fade };
-            h.ProcessMaterial = hm;
-            h.DrawPass1 = new QuadMesh { Size = Vector2.One, Material = GD.Load<Material>(HazeMaterial) };
-            root.AddChild(h);
-            h.Restart();
+            lip.MaterialOverride = lipMat;
+            root.AddChild(lip);
+            lip.Position = new Vector3(0f, -0.03f, 0f);                                  // its feet are in the floor, not on it
+            lip.Rotation = new Vector3(0f, (_bursts * 2.399f) % Mathf.Tau, 0f);          // each burst's lip lies another way round
+            lip.Scale = new Vector3(0.8f * lr, 0.01f, 0.8f * lr);
+            float end = hole ? 0.35f * lr : 1.1f * lr;
+            var tw = lip.CreateTween();
+            tw.TweenProperty(lip, "scale", new Vector3(lr, lh, lr), riseSeconds).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+            tw.TweenInterval(holdSeconds);
+            tw.TweenProperty(lip, "scale", new Vector3(end, 0.02f, end), closeSeconds).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+            tw.Parallel().TweenProperty(lipMat, "albedo_color:a", 0f, fadeSeconds).SetDelay(closeSeconds - fadeSeconds);
+            tw.TweenCallback(Callable.From(() => { if (GodotObject.IsInstanceValid(lip)) lip.Visible = false; }));
+
+            if (hole)
+            {
+                // the hollow where he went in: a dark patch flat on the floor, out to the lip's crest, drawn under the lip
+                var pit = new MeshInstance3D { Name = "Pit", Mesh = new QuadMesh { Size = Vector2.One, Orientation = PlaneMesh.OrientationEnum.Y }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+                var pitMat = new StandardMaterial3D
+                {
+                    AlbedoColor = new Color(dark.Darkened(0.5f), 0.9f), AlbedoTexture = HollowTex(), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                    Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled, RenderPriority = -1,
+                };
+                pit.MaterialOverride = pitMat;
+                root.AddChild(pit);
+                pit.Position = new Vector3(0f, 0.04f, 0f);
+                pit.Scale = Vector3.One * (2f * lr);
+                var tp = pit.CreateTween();
+                tp.TweenInterval(riseSeconds + holdSeconds);
+                tp.TweenProperty(pit, "scale", Vector3.One * (2f * end), closeSeconds).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+                tp.Parallel().TweenProperty(pitMat, "albedo_color:a", 0f, fadeSeconds).SetDelay(closeSeconds - fadeSeconds);
+                tp.TweenCallback(Callable.From(() => { if (GodotObject.IsInstanceValid(pit)) pit.Visible = false; }));
+            }
         }
-        Bursts++;
+        _bursts++;
         parent.GetTree().CreateTimer(lifeSeconds).Timeout += () => { if (GodotObject.IsInstanceValid(root)) root.QueueFree(); };
         return root;
     }
 
-    /// <summary>A burst of the cave's own sand.</summary>
-    public static Node3D Sandy(Node parent, Vector3 at, float size, int clumps = 90, bool haze = true) => Burst(parent, at, size, clumps, Sand, SandPale, haze);
+    /// <summary>A burst of the cave's own sand (its dimple colour up to its pale streak).</summary>
+    public static Node3D Sandy(Node parent, Vector3 at, float size, int clumps = 90, bool haze = true) => Burst(parent, at, size, clumps, SandDeep, SandPale, haze);
 }

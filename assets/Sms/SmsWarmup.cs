@@ -15,7 +15,8 @@ using System.Collections.Generic;
 /// the run (<see cref="_keep"/>), so the compiled shaders stay resident: a later HitBurst, bubble or Bomb Boo burst finds its shader ready. The
 /// Master bus is muted meanwhile (an effect's sound in its _Ready). With the shader cache warm (every run after the first on a machine) the whole
 /// thing takes well under a second. Knobs: Enabled, DrawFrames, CoverFadeSeconds, the lists, SkipScenes (a scene that misbehaves out of a level),
-/// DebugPrint. Readouts for the drives: Done, ScenesWarmed, ShadersWarmed, Skipped, Seconds, Report.
+/// DebugPrint. Readouts for the drives: Done, ScenesWarmed, CodeEffectsWarmed, ShadersWarmed, Skipped, Seconds, Report.
+/// 348b: an effect built in code (no scene, its particle shaders in no file) is made once here as well -- the sand of Petey's cave (SmsCaveSandFx).
 /// </summary>
 public partial class SmsWarmup : Node
 {
@@ -51,6 +52,7 @@ public partial class SmsWarmup : Node
 
     public bool Done { get; private set; }
     public int ScenesWarmed { get; private set; }
+    public int CodeEffectsWarmed { get; private set; }
     public int ShadersWarmed { get; private set; }
     public int Skipped { get; private set; }
     public float Seconds { get; private set; }
@@ -181,6 +183,12 @@ public partial class SmsWarmup : Node
             catch (Exception ex) { _skippedNames.Add($"{path.GetFile()} ({ex.GetType().Name})"); Skipped++; }
         }
 
+        // An effect built in code has no scene to instantiate, and its particle systems are in no shader file: one of each is made here, with
+        // everything it can have in it. (348b: the sand of Petey's cave -- on a cold shader cache its first burst, as he rises, froze the game
+        // for about a second.)
+        try { if (SmsCaveSandFx.Sandy(_stage, Place(), 1.3f, 30) != null) CodeEffectsWarmed++; }
+        catch (Exception ex) { _skippedNames.Add($"SmsCaveSandFx ({ex.GetType().Name})"); Skipped++; }
+
         var quad = new QuadMesh { Size = new Vector2(0.6f, 0.6f) };
         foreach (string dir in ShaderDirs) foreach (string path in ListFiles(dir, ".gdshader", true))
         {
@@ -258,7 +266,7 @@ public partial class SmsWarmup : Node
         AudioServer.SetBusMute(0, _wasMuted);
         Seconds = (Time.GetTicksMsec() - _t0) / 1000f;
         var frames = new List<string>(); foreach (float f in _frameMs) frames.Add($"{f:F0}");
-        Report = $"{ScenesWarmed} effect scenes and {ShadersWarmed} shaders drawn for {DrawFrames} frames in {Seconds:F2} s (load + instantiate {_buildMs:F0} ms: loads {_loadMs:F0}, Instantiate {_instMs:F0}; draw frames {string.Join(" / ", frames)} ms)" + (Skipped > 0 ? $"; skipped {Skipped}: {string.Join(", ", _skippedNames)}" : "");
+        Report = $"{ScenesWarmed} effect scenes and {ShadersWarmed} shaders drawn for {DrawFrames} frames in {Seconds:F2} s (load + instantiate {_buildMs:F0} ms: loads {_loadMs:F0}, Instantiate {_instMs:F0}; draw frames {string.Join(" / ", frames)} ms)" + (CodeEffectsWarmed > 0 ? $"; effects built in code: {CodeEffectsWarmed}" : "") + (Skipped > 0 ? $"; skipped {Skipped}: {string.Join(", ", _skippedNames)}" : "");
         GD.Print($"[SMS warmup] {Report}");
     }
 
