@@ -9,7 +9,7 @@
 [ext_resource type="AudioStreamWAV" path="res://assets/Sms/Sound/Music/MSD_BGM_BOSS.wav" id="7_bgm_boss"]
 [ext_resource type="Script" path="res://assets/Sms/Sound/SmsStageMusic.cs" id="8_stagemusic"]
 [ext_resource type="Script" path="res://assets/Sms/Enemy/BossPakkun/SmsPeteyCaveIntro.cs" id="9_caveintro"]
-[ext_resource type="PackedScene" uid="uid://d348peteycaveboss" path="res://assets/Sms/Enemy/BossPakkun/PeteyCaveBoss.tscn" id="10_caveboss"]
+[ext_resource type="PackedScene" uid="uid://rf7c3ys445xy" path="res://assets/Sms/Enemy/BossPakkun/PeteyCaveBoss.tscn" id="10_caveboss"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_death345"]
 size = Vector2(120, 120)

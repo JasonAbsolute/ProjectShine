@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://d348peteycaveboss"]
+[gd_scene format=3 uid="uid://rf7c3ys445xy"]
 
 [ext_resource type="PackedScene" uid="uid://d268bosspakkun" path="res://assets/Sms/Enemy/BossPakkun/BossPakkun.tscn" id="1_boss"]
 [ext_resource type="Script" path="res://assets/Sms/Enemy/BossPakkun/SmsPeteyCaveBoss.cs" id="2_cave"]
