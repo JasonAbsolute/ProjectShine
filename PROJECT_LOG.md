@@ -19379,3 +19379,44 @@ No script, shader or engine error in the logs. The pictures were looked at; the 
 
 **Left.** The attacks: 349 goop balls and the slam, 350 the dive, rocks and seeds, 351 the swallow pit and the leaf spin, 352 the
 cages; then tuning. Until then he only flies about and can be beaten unharmed.
+
+### 348b -- the sand Petey throws up looks like sand: packed lumps that crumble, grains and dust in the floor's own colour (2026-12-29 PST)
+
+**Jaysonn**, playing 348: "ok i know one think you can fix while i test is the effect when he falls in the sand we can def make that
+look more like sand". 348's burst threw a few dozen round, pale balls and a glowing haze. It read as foam.
+
+**What a burst is now** (`SmsCaveSandFx`; the same calls as before: his rise, his plunge, his head surfacing, the pop-out, his landing,
+the stirs under the sand, and the last burst in his goop's colours):
+- HEAVE: large lumps of packed sand that rise a little round the spot and fall back.
+- GOUTS: smaller lumps thrown high in a crown, each a drop with its length along its flight. A lump is solid and finely speckled, lit
+  on top and shaded underneath, and CRUMBLES AWAY as it flies: eaten from its outside in, its tail first, down to a few grains.
+- GRAINS: single specks among and above them, and a low, fast sheet of them over the floor.
+- DUST: the finest grains, which the air holds for a moment (slowed, sinking slowly).
+- LIP and HOLLOW: sand heaped in an uneven ring round the spot and, under the larger bursts, a dark hollow. The two close together as
+  the sand runs back in. The lip never runs outward.
+The rule: thrown sand is the floor's colour where the light is on it and DARKER in its own shadow, never paler than the floor.
+New shaders `Cave/CaveSandGout.gdshader` (a lump) and `Cave/CaveSandGrain.gdshader` (a speck): opaque, every grain drawn or not drawn.
+
+**Found on the way.**
+- A particle's colour reaches its shader as it is, and a shader's colours are linear: given as they are seen, every grain drew paler
+  and greyer than the floor. `Shades()` makes them linear.
+- The first burst of a run froze the game on a cold shader cache: in 2 of 5 windowed runs he came up 2.4 and 2.6 s after Mario's
+  landing where the knob says 1.6. `SmsWarmup` now makes one sand burst at boot (new readout `CodeEffectsWarmed`; its line ends
+  "effects built in code: 1") and `SmsCaveSandFx` keeps the first process material of each kind for the run. In the 9 windowed runs
+  since, most of them right after a shader was rewritten, he came up at 1.6 s.
+- Tried and dropped: round specks of one size (bubbles); a see-through or glowing haze (steam); a sheet of grains moving as one (a
+  swarm); grains on a grid (rows); a lit lip (the cave's sand is not lit by its lamps: it drew dark); a lip that runs outward (water);
+  lumps that thin evenly over their whole outline (flat cards of dots hanging in the air).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors) by GPU capture, since this is a look.
+- 12 capture runs of the plunge (`fight348` s to zc and ze, six pictures of the sand each), judged by eye and by measuring the thrown
+  sand's colours against the floor's. The lump's crumbling was first tried on the CPU (`gout_preview.py`, the shader's rule in Python).
+- `fight348` in full: 35 / 0 windowed (zd) and 35 / 0 headless (zf). `cave345` 15 / 0. `swallow346` (from Petey's room) 39 / 0
+  headless and 40 / 0 windowed. The warm-up runs windowed only: it reports "effects built in code: 1" in the cave and in the room.
+  No script, shader or engine error in the logs; the exit messages are the ones 348 had.
+- The drive now keeps a row of pictures in memory and writes them afterwards. Writing one stops the game a fifth of a second, and a
+  particle system makes up at most 0.1 s of a long frame, so pictures written as they were taken showed the sand younger than the clock.
+- Seen in one run and NOT changed (Mario's own code): after standing idle through Petey's first flights and then spraying from the
+  squat without the stick, Mario sat down and dozed off as soon as R was let go. The squat spray does not restart his doze clock.
+
+**Left.** As after 348: the attacks (349 on).

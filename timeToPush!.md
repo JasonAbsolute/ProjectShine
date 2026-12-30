@@ -2967,3 +2967,21 @@ SMS 348 (same branch; 2026-12-29, pushed by Kiro): Petey in his cave -- the figh
   SmsPeteyCaveIntro.cs, PeteyCave.tscn) and the log commit with this file.
   To try: C# changed, so press Build (the hammer, top right of the editor) first. Then open
   assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6).
+
+SMS 348b (same branch; 2026-12-29, pushed by Kiro): the sand Petey throws up looks like sand.
+  Jaysonn: "ok i know one think you can fix while i test is the effect when he falls in the sand we can def make that look more
+  like sand".
+  New: wherever he goes into the sand or comes out of it (his rise, his plunge, his head coming up, the pop-out, his landing) the
+  burst is lumps of packed sand that crumble as they fly, loose grains, a low sheet of grains over the floor and a little dust, in
+  the floor's own colour and darker in shadow. A heaped lip and a dark hollow close where he went in. The pale balls and the glow
+  are gone. His last burst throws the same in his goop's colours.
+  Also: the first burst of a run no longer freezes the game for most of a second (the sand is made once at boot, with the other
+  effects).
+  To tune: assets/Sms/Enemy/BossPakkun/SmsCaveSandFx.cs (how much is thrown and how far: the lines "Heave", "Gouts", "Grains",
+  "Spray", "Drift" in Burst) and the two shaders' parameters (Cave/CaveSandGout.gdshader: grain, tall, tail, contrast, shade;
+  Cave/CaveSandGrain.gdshader: shade, rough). Each burst's size and amount are given where it is made (SandBurst in
+  SmsPeteyCaveBoss.cs).
+  Commits: `SMS 348b` (changed: SmsCaveSandFx.cs, SmsWarmup.cs; new: Cave/CaveSandGout.gdshader, Cave/CaveSandGrain.gdshader and
+  their .uid files) and the log commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first. Then open
+  assets/Sms/Enemy/BossPakkun/PeteyCave.tscn, press Run Current Scene (F6) and knock him out of the air.
