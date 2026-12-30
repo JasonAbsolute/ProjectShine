@@ -146,6 +146,7 @@ public partial class SmsActorSound : Node3D
         ["ShineSprite"] = "shine",                                            // 220: the Shine -- its appear (the chime and the fanfare), its hum while it is out, the chime at the touch
         ["Nail"] = "nail",                                                   // 248: the ground-poundable nail -- Play(se) by name (MSD_SE_OBJ_KUGI_IMPACT at each hit); no slot table
         ["SmsBossPakkun"] = "bosspakkun",                                     // 271: Petey Piranha -- his bas tables (bosspaku_*) and the script's slots
+        ["SmsPeteyCaveBoss"] = "bosspakkun",                                  // 349: the cave's Petey, a class of its own on SmsBossPakkun -- the same tables and slots, and his voices by name. 348 left it out of this table: in the cave he was SILENT until now
         ["SmsStayPakkun"] = "pakkun",                                         // 271: the fixed piranha -- pakkun's bas tables (pakun_*) and the script's slots
         ["SmsFluddSnatch"] = "snatch",                                        // 294: the rematch's FLUDD snatch -- Play(se) by name (the Boos' whoops, FLUDD's clasps and hiss, the escape). 292 / 293 had called Attach and got null: the Boos were silent until now
     };

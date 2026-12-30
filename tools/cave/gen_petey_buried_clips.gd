@@ -1,0 +1,421 @@
+extends SceneTree
+# gen_petey_buried_clips.gd -- BUILDS the clips Petey plays while he is BURIED in his cave's sand (349: the remade fight; the game has
+# none -- its Petey never digs). Jaysonn: "i think we need to make new animations when petey is in the ground". They are new clips on
+# his own skeleton, saved as one AnimationLibrary beside his scenes:
+#   res://assets/Sms/Enemy/BossPakkun/PeteyCaveClips.res
+# SmsPeteyCaveBoss adds it to his AnimationPlayer as the library "cave" (the clips are then "cave/dazed", "cave/idle" ...). His model
+# and its 24 game clips are not touched. Run it from the project's root, headless; the file is written again from the numbers below:
+#   <Godot> --headless --path . --script tools/cave/gen_petey_buried_clips.gd
+# Nothing here runs in the game.
+#
+# HOW A CLIP IS WRITTEN. Every clip starts from his model's REST pose (upright, his mouth level and shut, his leaves out to his sides
+# and so under the sand). A clip is a function of time that gives a few NUMBERS (below); the generator turns them into bone rotations
+# and writes a key for every bone 30 times a second. Angles are degrees in his own axes: x = his left, y = up, z = his front. A
+# PITCH is about x (+ = he nods forward), a YAW about y (+ = to his left), a ROLL about z (+ = his left side up).
+#   root        Vector3, metres: his whole body moved (y = up out of the sand, z = forward)
+#   twist       degrees: his whole body turned about the upright axis
+#   spine       Vector3(pitch, yaw, roll): the bend a metre under the sand (jnt_Bbone3)
+#   neck        Vector3(pitch, yaw, roll): the bend at the sand's own level (jnt_Bbone4) -- what throws his head forward and back
+#   head        Vector3(pitch, yaw, roll): his head on his neck (jnt_head)
+#   jaw_u jaw_l degrees his upper jaw opens up and his lower jaw opens down (0 = shut)
+#   stretch     Vector3(up, depth, side): his head's size along its own axes (1 = as it is): squash and stretch
+#   fold        degrees every petal lies BACK from his face (+) or flares FORWARD round it (-)
+#   wave        Vector3(degrees, cycles, lag): a ripple running round the petals on top of fold: its size, where it is in its cycle
+#               (0..1, a clip gives time x rate), and how far it lags from petal to petal (0 = all together, 1 = once round)
+# WHAT THE GAME READS FROM A CLIP is its name and its length; the moments inside it that matter to the fight (when the bite shuts, how
+# long the mouth is open) are the constants named MARKS below and are copied by hand into SmsPeteyCaveBoss (CaveClipMarks).
+
+const MODEL := "res://models/Eniemes/BossPakkun/bosspaku_model.glb"
+const OUT := "res://assets/Sms/Enemy/BossPakkun/PeteyCaveClips.res"
+const FPS := 30.0
+const U := 74.44                      # the model's units a metre
+const PETALS := ["jnt_petal0", "jnt_petal1", "jnt_petal2", "jnt_petal3", "jnt_petal4", "jnt_petal5", "jnt_petal6", "jnt_petal7", "jnt_petal8", "jnt_petal9", "jnt_petal10", "jnt_petal11"]
+# bones that carry no skin but something of the fight (the game's hit bodies follow col_head and col_body): the game's clips hold them
+# away from their rest, and these clips hold them where the game's wait clip does
+const HELD := ["bosspaku_1_3", "col_head", "col_body"]
+const HELD_FROM := "bosspaku_wait"
+
+# ---- MARKS: seconds into a clip (kept in step with SmsPeteyCaveBoss.CaveClipMarks by hand) ----
+const SNAP_SHUT := 0.40               # snap: his jaws shut on the sand in front of him
+const SNAPUP_SHUT := 0.31             # snapup: his jaws shut over his head
+const ROAR_OPEN_FROM := 0.40          # roar: his mouth is wide open from here ...
+const ROAR_OPEN_TO := 1.75            # ... to here
+const WAKE_UP_FROM := 0.15            # wake: he comes up out of the sand from here ...
+const WAKE_UP_TO := 0.60              # ... to here (the game moves him; the clip only shakes him)
+const CHOKE_SINK_FROM := 0.95         # choke: he sinks back from here to the clip's end
+const SQUASH_HIT := 0.05              # squash: the cap is at its flattest from here (and held so until 0.15)
+
+var _skel: Skeleton3D
+var _rest: Array = []                 # each bone's rest in its parent
+var _grest: Array = []                # each bone's rest in the skeleton
+var _petal_dir: Array = []            # each petal's own direction (its bone's x), in his axes
+var _petal_turn: Array = []           # where each petal is round his face, 0..1
+var _held := {}                       # bones the GAME's clips hold somewhere other than their rest (HELD): bone -> that place
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+# ------------------------------------------------------------------------------------------------ small helpers for the clips
+func _ss(a: float, b: float, t: float) -> float:                 # 0 before a, 1 after b, eased both ways
+	if b <= a: return 1.0 if t >= b else 0.0
+	var k := clampf((t - a) / (b - a), 0.0, 1.0)
+	return k * k * (3.0 - 2.0 * k)
+func _ein(a: float, b: float, t: float) -> float:                 # eased only at its start: it ends at full speed (a blow)
+	var k := clampf((t - a) / (b - a), 0.0, 1.0)
+	return k * k * k
+func _eout(a: float, b: float, t: float) -> float:                # eased only at its end: it starts at full speed
+	var k := 1.0 - clampf((t - a) / (b - a), 0.0, 1.0)
+	return 1.0 - k * k * k
+func _bump(a: float, b: float, t: float) -> float:                # 0 outside a..b, 1 at their middle
+	if t <= a or t >= b: return 0.0
+	var s := sin(PI * (t - a) / (b - a))
+	return s * s
+func _ring(t0: float, t: float, hz: float, decay: float) -> float:   # a shake that starts at t0 and dies away
+	if t < t0: return 0.0
+	return exp(-decay * (t - t0)) * sin(TAU * hz * (t - t0))
+func _mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:  # pose a on its way to pose b
+	var out := {}
+	var keys := {}
+	for n in a: keys[n] = true
+	for n in b: keys[n] = true
+	for n in keys:
+		var va = a.get(n, _zero(n))
+		var vb = b.get(n, _zero(n))
+		out[n] = va + (vb - va) * k
+	return out
+func _zero(n: String):
+	if n == "stretch": return Vector3.ONE
+	if n in ["root", "spine", "neck", "head", "wave"]: return Vector3.ZERO
+	return 0.0
+
+# ------------------------------------------------------------------------------------------------ THE CLIPS
+# AWAKE, buried to his neck: he glares, growls and tries to pull himself free. A loop of 3.2 s.
+const IDLE_LEN := 3.2
+func _idle(t: float) -> Dictionary:
+	var c := t / IDLE_LEN                                      # once round the loop
+	var heave := _bump(1.9, 3.0, t)                            # one hard pull at the sand in every loop
+	return {
+		"root": Vector3(0.0, 0.10 * sin(TAU * 2.0 * c) + 0.42 * heave, 0.0),
+		"twist": 6.0 * sin(TAU * c) + 11.0 * heave * sin(TAU * 3.0 * (t - 1.9)),
+		"spine": Vector3(0.0, 0.0, 2.0 * sin(TAU * c + 0.6)),
+		"neck": Vector3(-6.0 - 7.0 * heave, 0.0, 4.0 * sin(TAU * c)),
+		"head": Vector3(4.0 + 3.0 * sin(TAU * 2.0 * c + 0.9) - 8.0 * heave, 5.0 * sin(TAU * c + 1.7), -3.0 * sin(TAU * c)),
+		"jaw_l": 3.5 + 2.5 * sin(TAU * 2.0 * c) + 9.0 * heave,          # (his jaws are five metres long: a degree is nine centimetres at his lips)
+		"jaw_u": 2.0 + 1.5 * sin(TAU * 2.0 * c) + 6.0 * heave,
+		"fold": -8.0 - 14.0 * heave,
+		"wave": Vector3(7.0, 4.0 * c, 1.0),
+	}
+
+# OUT COLD, buried to the top of his head: only the red cap and its crest show. His head rolls slowly round; his petals lie limp.
+const DAZED_LEN := 2.4
+func _dazed(t: float) -> Dictionary:
+	var c := t / DAZED_LEN
+	return {
+		"root": Vector3(0.0, 0.05 * sin(TAU * 2.0 * c), 0.0),
+		"neck": Vector3(0.0, 0.0, 3.0 * sin(TAU * c)),
+		"head": Vector3(12.0 + 5.0 * cos(TAU * c), 0.0, 7.0 * sin(TAU * c)),
+		"fold": 58.0,
+		"wave": Vector3(5.0, c, 0.5),
+	}
+
+# HE COMES TO: the cap dips, then he bursts up out of the sand shaking his head and bellows. Ends as the idle begins.
+const WAKE_LEN := 1.15
+func _wake(t: float) -> Dictionary:
+	var dip := _bump(0.0, 0.3, t)
+	var up := _eout(WAKE_UP_FROM, WAKE_UP_TO, t)
+	var bellow := _bump(0.2, 1.0, t)
+	var p := {
+		"root": Vector3(0.0, -0.25 * dip + 0.35 * _bump(WAKE_UP_FROM, 0.85, t), 0.0),
+		"neck": Vector3(-16.0 * bellow, 0.0, 0.0),
+		"head": Vector3(12.0 - 34.0 * up + 10.0 * _ss(0.6, 0.9, t), 30.0 * _ring(WAKE_UP_FROM, t, 5.5, 3.6), 9.0 * _ring(WAKE_UP_FROM, t, 5.5, 4.0)),
+		"jaw_l": 42.0 * bellow,
+		"jaw_u": 24.0 * bellow,
+		"fold": 58.0 - 88.0 * _eout(0.05, 0.4, t),
+		"wave": Vector3(9.0 * up, 5.0 * t, 1.0),
+	}
+	return _mix(p, _idle(0.0), _ss(0.8, WAKE_LEN, t))
+
+# THE BITE: he rears back with his mouth wide, throws his head forward onto the sand in front of him, and his jaws shut there.
+const SNAP_LEN := 1.3
+func _snap(t: float) -> Dictionary:
+	var rear := _eout(0.0, 0.26, t)
+	var lunge := _ein(0.27, SNAP_SHUT, t)
+	var shut := _ss(SNAP_SHUT - 0.045, SNAP_SHUT + 0.01, t)
+	var worry := _ring(SNAP_SHUT, t, 9.0, 6.0)
+	# (the lunge is mostly a throw FORWARD: his neck runs out under the sand, where it is not seen. A deep nod instead buries his face,
+	# and the bite reads as a dive)
+	var p := {
+		"root": Vector3(0.0, 0.5 * rear - 1.25 * lunge, -0.5 * rear + 3.3 * lunge),
+		"spine": Vector3(-6.0 * rear + 10.0 * lunge, 0.0, 0.0),
+		"neck": Vector3(-26.0 * rear + 44.0 * lunge, 0.0, 5.0 * worry),
+		"head": Vector3(-20.0 * rear + 28.0 * lunge, 0.0, 7.0 * worry),
+		"jaw_l": 50.0 * rear * (1.0 - shut),
+		"jaw_u": 32.0 * rear * (1.0 - shut),
+		"stretch": Vector3(1.0 + 0.10 * _bump(0.27, SNAP_SHUT + 0.02, t) - 0.10 * _bump(SNAP_SHUT - 0.01, SNAP_SHUT + 0.16, t), 1.0, 1.0 + 0.07 * _bump(SNAP_SHUT - 0.01, SNAP_SHUT + 0.16, t)),
+		"fold": -30.0 * rear + 62.0 * lunge,
+		"wave": Vector3(5.0, 5.0 * t, 1.0),
+	}
+	return _mix(p, _idle(0.0), _ss(0.78, SNAP_LEN, t))
+
+# THE BITE OVERHEAD: he tips his head back until his mouth is to the roof, sinks, and shoots up on his neck with his jaws shutting
+# over himself. (He comes up 2.6 m: a Mario hanging over him at the start of a ground pound is a metre or two over the top of his
+# head, and at 1.5 m the jaws shut under him.)
+const SNAPUP_LEN := 1.2
+func _snapup(t: float) -> Dictionary:
+	var back := _eout(0.0, 0.2, t)
+	var thrust := _ein(0.2, SNAPUP_SHUT, t)
+	var shut := _ss(SNAPUP_SHUT - 0.04, SNAPUP_SHUT + 0.01, t)
+	var worry := _ring(SNAPUP_SHUT, t, 9.0, 6.0)
+	var p := {
+		# (tipped back, his mouth is 3 m behind where his head was: he comes FORWARD as he comes up, and the jaws shut over that spot)
+		"root": Vector3(0.0, -0.45 * back + 2.6 * thrust, -0.5 * back + 3.3 * thrust),
+		"neck": Vector3(-34.0 * back, 0.0, 4.0 * worry),
+		"head": Vector3(-50.0 * back, 0.0, 6.0 * worry),
+		"jaw_l": 58.0 * back * (1.0 - shut),
+		"jaw_u": 40.0 * back * (1.0 - shut),
+		"stretch": Vector3(1.0 + 0.12 * _bump(0.2, SNAPUP_SHUT + 0.03, t) - 0.08 * _bump(SNAPUP_SHUT, SNAPUP_SHUT + 0.18, t), 1.0, 1.0),
+		"fold": -34.0 * back + 50.0 * thrust,
+		"wave": Vector3(5.0, 5.0 * t, 1.0),
+	}
+	return _mix(p, _idle(0.0), _ss(0.68, SNAPUP_LEN, t))
+
+# THE BELLOW: he fills himself, then roars at Mario with his mouth as wide as it goes -- the moment water can go down his throat.
+const ROAR_LEN := 2.35
+func _roar(t: float) -> Dictionary:
+	var fill := _bump(0.0, 0.55, t)
+	var open := _ss(0.12, ROAR_OPEN_FROM, t) * (1.0 - _ss(ROAR_OPEN_TO, ROAR_OPEN_TO + 0.3, t))
+	var loud := _ss(ROAR_OPEN_FROM - 0.05, ROAR_OPEN_FROM + 0.1, t) * (1.0 - _ss(ROAR_OPEN_TO - 0.15, ROAR_OPEN_TO + 0.1, t))
+	var shiver := sin(TAU * 13.0 * t)
+	var p := {
+		"root": Vector3(0.0, 0.3 * fill + 0.22 * loud, -0.3 * fill + 0.35 * loud),
+		"twist": 7.0 * loud * sin(TAU * 0.7 * (t - ROAR_OPEN_FROM)),
+		"neck": Vector3(-18.0 * fill + 9.0 * loud, 0.0, 1.5 * loud * shiver),
+		"head": Vector3(-10.0 * fill + 3.0 * loud, 0.0, 2.5 * loud * shiver),
+		"jaw_l": 52.0 * open + 3.0 * loud * shiver,
+		"jaw_u": 36.0 * open + 2.0 * loud * shiver,
+		"stretch": Vector3(1.0 + 0.04 * loud, 1.0 + 0.03 * loud, 1.0 - 0.03 * loud),
+		"fold": -12.0 * fill - 36.0 * loud,
+		"wave": Vector3(3.0 + 4.0 * loud, 9.0 * t, 0.3),
+	}
+	return _mix(p, _idle(0.0), _ss(ROAR_OPEN_TO + 0.2, ROAR_LEN, t))
+
+# WATER DOWN HIS THROAT: three coughs, each throwing his head forward, then he goes limp and sinks. Starts as the roar's open mouth,
+# ends as the dazed loop begins.
+const CHOKE_LEN := 1.5
+func _choke(t: float) -> Dictionary:
+	var c1 := _bump(0.02, 0.34, t)
+	var c2 := _bump(0.34, 0.64, t)
+	var c3 := _bump(0.64, 0.94, t)
+	var cough := maxf(c1, maxf(c2, c3))
+	var limp := _ss(CHOKE_SINK_FROM - 0.05, CHOKE_LEN, t)
+	var p := {
+		"root": Vector3(0.0, 0.22 - 0.3 * cough, 0.35 - 0.2 * cough),
+		"neck": Vector3(9.0 + 20.0 * cough, 0.0, 4.0 * sin(TAU * 2.2 * t)),
+		"head": Vector3(3.0 + 16.0 * cough, 6.0 * sin(TAU * 2.2 * t + 1.0), 0.0),
+		"jaw_l": 46.0 - 34.0 * cough,
+		"jaw_u": 30.0 - 22.0 * cough,
+		"stretch": Vector3(1.0 - 0.05 * cough, 1.0, 1.0 + 0.04 * cough),
+		"fold": -30.0 + 34.0 * cough,
+		"wave": Vector3(6.0, 6.0 * t, 1.0),
+	}
+	return _mix(p, _dazed(0.0), limp)
+
+# THE POUND ON HIS HEAD: the cap is flattened under Mario -- lower and wider, and held so a moment -- then it springs back taller than
+# it was, rings like a bell, and he throws his head back with a yell. Starts as the dazed loop.
+# (His head's size is set about the joint under it, 4.6 m below its top and 2.4 m under the sand: 15 % off its height takes 0.7 m off
+# the cap, and with it driven 0.3 m in, the 2.2 m of cap that shows is 1.2 m. Twice that much and nothing is left over the sand.)
+const SQUASH_LEN := 0.9
+func _squash(t: float) -> Dictionary:
+	var hit := _eout(0.0, SQUASH_HIT, t) * (1.0 - _ss(0.15, 0.30, t))
+	var spring := _ring(0.24, t, 3.4, 4.2)
+	var yell := _ss(0.38, 0.64, t)
+	var d := _dazed(0.0)
+	var p := {
+		"root": Vector3(0.0, -0.31 * hit + 0.40 * spring, 0.0),
+		"neck": Vector3(-14.0 * yell, 0.0, 5.0 * spring),
+		"head": Vector3(12.0 * (1.0 - yell) - 30.0 * yell, 0.0, 9.0 * spring),
+		"jaw_l": 44.0 * yell,
+		"jaw_u": 26.0 * yell,
+		"stretch": Vector3(1.0 - 0.15 * hit + 0.10 * spring, 1.0 + 0.18 * hit - 0.06 * spring, 1.0 + 0.18 * hit - 0.06 * spring),
+		"fold": 58.0 + 26.0 * hit - 96.0 * _eout(0.2, 0.42, t),
+		"wave": Vector3(8.0 * _ss(0.2, 0.4, t), 7.0 * t, 1.0),
+	}
+	return _mix(d, p, _ss(0.0, 0.02, t))
+
+# THE LAST POUND: his head thrown back and his mouth to the roof, as the squash leaves him, he shudders -- the game swells him until he
+# bursts. A loop of half a second (every term goes round a whole number of times in it).
+const SWELL_LEN := 0.5
+func _swell(t: float) -> Dictionary:
+	var c := t / SWELL_LEN
+	return {
+		"root": Vector3(0.0, 0.06 * sin(TAU * 2.0 * c), 0.0),
+		"twist": 5.0 * sin(TAU * 2.0 * c),
+		"neck": Vector3(-14.0 + 3.0 * sin(TAU * c), 0.0, 3.0 * sin(TAU * 2.0 * c)),
+		"head": Vector3(-30.0 + 4.0 * sin(TAU * c), 4.0 * sin(TAU * 2.0 * c), 3.0 * sin(TAU * 2.0 * c + 0.5)),
+		"jaw_l": 44.0 + 5.0 * sin(TAU * 3.0 * c),
+		"jaw_u": 26.0 + 3.0 * sin(TAU * 3.0 * c),
+		"stretch": Vector3(1.0 + 0.03 * sin(TAU * 2.0 * c), 1.0 - 0.02 * sin(TAU * 2.0 * c), 1.0 - 0.02 * sin(TAU * 2.0 * c)),
+		"fold": -38.0 + 8.0 * sin(TAU * 2.0 * c),
+		"wave": Vector3(10.0, 4.0 * c, 1.0),
+	}
+
+# HE PULLS HIMSELF OUT: he twists harder and harder, pumping up, then coils down -- the game takes him up out of the sand from there.
+const DIGOUT_LEN := 0.95
+func _digout(t: float) -> Dictionary:
+	var grow := _ss(0.0, 0.7, t)
+	var coil := _ss(0.72, DIGOUT_LEN, t)
+	var p := {
+		"root": Vector3(0.0, 0.5 * grow * absf(sin(TAU * 2.2 * t)) - 0.7 * coil, 0.0),
+		"twist": 20.0 * grow * sin(TAU * 4.4 * t) * (1.0 - coil),
+		"neck": Vector3(-10.0 * grow + 16.0 * coil, 0.0, 6.0 * grow * sin(TAU * 4.4 * t + 0.8)),
+		"head": Vector3(-8.0 * grow + 14.0 * coil, 0.0, 0.0),
+		"jaw_l": 30.0 * grow * (1.0 - coil),
+		"jaw_u": 18.0 * grow * (1.0 - coil),
+		"fold": -22.0 * grow + 50.0 * coil,
+		"wave": Vector3(8.0, 6.0 * t, 1.0),
+	}
+	return _mix(_idle(0.0), p, _ss(0.0, 0.12, t))
+
+# ------------------------------------------------------------------------------------------------ the writer
+func _b(n: String) -> int:
+	return _skel.find_bone(n)
+
+# a turn `r` given in his own axes, on bone b: that bone's rotation in its parent
+func _turned(b: int, r: Basis) -> Quaternion:
+	var parent := _skel.get_bone_parent(b)
+	var pb := Basis.IDENTITY
+	if parent >= 0: pb = (_grest[parent] as Transform3D).basis.orthonormalized()
+	return (pb.inverse() * r * pb * (_rest[b] as Transform3D).basis.orthonormalized()).get_rotation_quaternion()
+
+func _euler(v: Vector3) -> Basis:
+	return Basis.from_euler(Vector3(deg_to_rad(v.x), deg_to_rad(v.y), deg_to_rad(v.z)), EULER_ORDER_YXZ)
+
+# what a pose asks of each bone it moves: {bone: Quaternion}, and his root's place and his head's size
+func _pose_rotations(p: Dictionary) -> Dictionary:
+	var out := {}
+	out[_b("jnt_kosi")] = _turned(_b("jnt_kosi"), _euler(Vector3(0.0, float(p.get("twist", 0.0)), 0.0)))
+	out[_b("jnt_Bbone3")] = _turned(_b("jnt_Bbone3"), _euler(p.get("spine", Vector3.ZERO)))
+	out[_b("jnt_Bbone4")] = _turned(_b("jnt_Bbone4"), _euler(p.get("neck", Vector3.ZERO)))
+	out[_b("jnt_head")] = _turned(_b("jnt_head"), _euler(p.get("head", Vector3.ZERO)))
+	out[_b("jnt_uwaago1")] = _turned(_b("jnt_uwaago1"), _euler(Vector3(-float(p.get("jaw_u", 0.0)), 0.0, 0.0)))
+	out[_b("jnt_sitaago1")] = _turned(_b("jnt_sitaago1"), _euler(Vector3(float(p.get("jaw_l", 0.0)), 0.0, 0.0)))
+	var fold := float(p.get("fold", 0.0))
+	var wave: Vector3 = p.get("wave", Vector3.ZERO)
+	for i in PETALS.size():
+		var b := _b(PETALS[i])
+		var d: Vector3 = _petal_dir[i]
+		var axis := Vector3(0, 0, 1).cross(d)                   # a turn about it lays the petal back from his face
+		if axis.length() < 0.05: continue
+		var ang := fold + wave.x * sin(TAU * (wave.y - wave.z * float(_petal_turn[i])))
+		out[b] = _turned(b, Basis(axis.normalized(), deg_to_rad(ang)))
+	return out
+
+func _write(lib: AnimationLibrary, clip_name: String, length: float, loops: bool, fn: Callable) -> void:
+	var anim := Animation.new()
+	anim.length = length
+	anim.loop_mode = Animation.LOOP_LINEAR if loops else Animation.LOOP_NONE
+	anim.step = 1.0 / FPS
+	var n := int(round(length * FPS))
+	var rot_track := {}
+	var kosi := _b("jnt_kosi")
+	var head := _b("jnt_head")
+	var pos_track := -1
+	var scale_track := -1
+	# every bone gets its three tracks, so that nothing of the clip before is left standing in a bone this one does not move
+	for b in _skel.get_bone_count():
+		var path := NodePath("Skeleton3D:" + _skel.get_bone_name(b))
+		var r: Transform3D = _held.get(b, _rest[b])
+		var tp := anim.add_track(Animation.TYPE_POSITION_3D)
+		anim.track_set_path(tp, path)
+		var tr := anim.add_track(Animation.TYPE_ROTATION_3D)
+		anim.track_set_path(tr, path)
+		var ts := anim.add_track(Animation.TYPE_SCALE_3D)
+		anim.track_set_path(ts, path)
+		rot_track[b] = tr
+		if b == kosi: pos_track = tp
+		else: anim.position_track_insert_key(tp, 0.0, r.origin)
+		if b == head: scale_track = ts
+		else: anim.scale_track_insert_key(ts, 0.0, r.basis.get_scale())
+	var moved := {}
+	var kosi_rest: Transform3D = _rest[kosi]
+	for i in n + 1:
+		var t := minf(i / FPS, length)
+		var p: Dictionary = fn.call(0.0 if (loops and i == n) else t)
+		var rots := _pose_rotations(p)
+		for b in rots:
+			anim.rotation_track_insert_key(rot_track[b], t, rots[b])
+			moved[b] = true
+		var root: Vector3 = p.get("root", Vector3.ZERO)
+		anim.position_track_insert_key(pos_track, t, kosi_rest.origin + root * U)
+		anim.scale_track_insert_key(scale_track, t, p.get("stretch", Vector3.ONE))
+	for b in _skel.get_bone_count():
+		if not moved.has(b): anim.rotation_track_insert_key(rot_track[b], 0.0, (_held.get(b, _rest[b]) as Transform3D).basis.get_rotation_quaternion())
+	lib.add_animation(clip_name, anim)
+	print("[CLIPS] ", clip_name, ": ", "%.2f" % length, " s (", int(round(length * 60.0)), " bck frames), ", "a loop" if loops else "once", ", ", anim.get_track_count(), " tracks, ", n + 1, " keys on ", moved.size() + 2, " of them")
+
+func _run() -> void:
+	var model: Node3D = (load(MODEL) as PackedScene).instantiate()
+	root.add_child(model)
+	for nd in model.find_children("*", "Skeleton3D", true, false):
+		_skel = nd as Skeleton3D
+		break
+	if _skel == null:
+		print("[CLIPS] no skeleton in ", MODEL)
+		quit(1)
+		return
+	for b in _skel.get_bone_count():
+		_rest.append(_skel.get_bone_rest(b))
+		_grest.append(_skel.get_bone_global_rest(b))
+	# what the game's wait clip holds still (a track of one key) that is not the bone's rest: said, and kept for the HELD bones
+	var ap: AnimationPlayer = null
+	for nd in model.find_children("*", "AnimationPlayer", true, false):
+		ap = nd as AnimationPlayer
+		break
+	if ap != null and ap.has_animation(HELD_FROM):
+		var src := ap.get_animation(HELD_FROM)
+		for tr in src.get_track_count():
+			if src.track_get_key_count(tr) != 1: continue
+			var bone_name := str(src.track_get_path(tr)).get_slice(":", 1)
+			var b := _b(bone_name)
+			if b < 0: continue
+			var rest: Transform3D = _rest[b]
+			var held: Transform3D = _held.get(b, rest)
+			var v = src.track_get_key_value(tr, 0)
+			var off := ""
+			match src.track_get_type(tr):
+				Animation.TYPE_POSITION_3D:
+					if (v as Vector3).distance_to(rest.origin) > 0.05:
+						off = "at %s, its rest %s" % [v, rest.origin]
+						held.origin = v
+				Animation.TYPE_ROTATION_3D:
+					if (v as Quaternion).angle_to(rest.basis.get_rotation_quaternion()) > 0.01:
+						off = "turned %.1f degrees from its rest" % rad_to_deg((v as Quaternion).angle_to(rest.basis.get_rotation_quaternion()))
+						held.basis = Basis(v as Quaternion).scaled(held.basis.get_scale())
+				Animation.TYPE_SCALE_3D:
+					if (v as Vector3).distance_to(rest.basis.get_scale()) > 0.002:
+						off = "scaled %s, its rest %s" % [v, rest.basis.get_scale()]
+						held.basis = Basis(held.basis.get_rotation_quaternion()).scaled(v)
+			if off == "": continue
+			var keep := bone_name in HELD
+			if keep: _held[b] = held
+			print("[CLIPS] ", HELD_FROM, " holds ", bone_name, " ", off, ": ", "KEPT" if keep else "not kept (these clips use its rest)")
+	# his petals: which way each points, and where it is round his face (0 = straight up, going round to his left)
+	for pn in PETALS:
+		var g: Transform3D = _grest[_b(pn)]
+		var d: Vector3 = g.basis.x.normalized()
+		_petal_dir.append(d)
+		_petal_turn.append(fposmod(atan2(d.x, d.y) / TAU, 1.0))
+	var lib := AnimationLibrary.new()
+	_write(lib, "idle", IDLE_LEN, true, _idle)
+	_write(lib, "dazed", DAZED_LEN, true, _dazed)
+	_write(lib, "wake", WAKE_LEN, false, _wake)
+	_write(lib, "snap", SNAP_LEN, false, _snap)
+	_write(lib, "snapup", SNAPUP_LEN, false, _snapup)
+	_write(lib, "roar", ROAR_LEN, false, _roar)
+	_write(lib, "choke", CHOKE_LEN, false, _choke)
+	_write(lib, "squash", SQUASH_LEN, false, _squash)
+	_write(lib, "swell", SWELL_LEN, true, _swell)
+	_write(lib, "digout", DIGOUT_LEN, false, _digout)
+	var err := ResourceSaver.save(lib, OUT, ResourceSaver.FLAG_COMPRESS)
+	print("[CLIPS] saved ", OUT, ": ", err, " (0 = ok), ", FileAccess.get_file_as_bytes(OUT).size(), " bytes")
+	quit(0 if err == OK else 1)

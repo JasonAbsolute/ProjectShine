@@ -192,8 +192,8 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     /// ground!" -- the '<' is the L button's glyph in the game's font; the port's ground pound is L as well (Mario.cs: button_l in the air).</summary>
     [Export(PropertyHint.MultilineText)] public string HintPound = "Press L\nwhile jumping\nto pound the\nground!";
     /// <summary>The balloons shown so far and the last one's text (the drives).</summary>
-    public int HintsShown { get; private set; }
-    public string LastHint { get; private set; } = "";
+    public int HintsShown { get; protected set; }
+    public string LastHint { get; protected set; } = "";
     [ExportGroup("Sounds (empty = silent)")]
     /// <summary>MSD_SE_BS_BSPAKU_FALL (the flying fall), DOWN (the fatal hit), DAMAGE (a hit).</summary>
     [Export] public AudioStreamPlayer3D FallSound, DownSound, DamageSound;
@@ -223,12 +223,10 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     private static readonly string[] SpeciesNames = { "Fall", "Wait", "Pivot", "Swing", "Vomit", "Swallow", "TumbleIn", "Tumble", "TumbleOut", "GetUp", "StompReact", "JumpReact", "PreDie", "Die" };
     protected override string NerveName(int n) => n >= NerveSpecies && n < NerveSpecies + SpeciesNames.Length ? SpeciesNames[n - NerveSpecies] : base.NerveName(n);
     protected override int DefaultNerve => StartFalling ? NerveFall : NerveWait;
-    /// <summary>348: where the spine goes at the four places the game's nerves hand on -- a fight built on this one (the cave's, SmsPeteyCaveBoss) names its
-    /// own. IdleNerve: after the fall-in, a tumble he got up from and a pound he survived (the game: Wait). SwallowDoneNerve: the water stopped before
-    /// his belly was full (Wait). BellyFullNerve: it is full (TumbleIn). DieNerve: after PreDie (Die: the melt on the end model, the Shine).</summary>
+    /// <summary>348: where the spine goes at the two places the game's nerves hand on -- a fight built on this one (the cave's, SmsPeteyCaveBoss) names its
+    /// own. IdleNerve: after the fall-in, the water that stopped before his belly was full, a tumble he got up from and a pound on the navel he survived
+    /// (the game: Wait). DieNerve: after PreDie (Die: the melt on the end model, the Shine).</summary>
     protected virtual int IdleNerve => NerveWait;
-    protected virtual int SwallowDoneNerve => IdleNerve;
-    protected virtual int BellyFullNerve => NerveTumbleIn;
     protected virtual int DieNerve => NerveDieBP;
 
     public enum WeakPoint { None = 0, Navel = 1, Mouth = 2, Fly = 3 }
@@ -536,9 +534,9 @@ public partial class SmsBossPakkun : SmsSmallEnemy
 
             case NerveSwallow:                                   // TNerveBPSwallow
                 if (_time == 0) ChangeBck(BckWaterHit);
-                if (_waterMark >= WaterMarkLimit) { PushAfterCurrent(BellyFullNerve); Weak = WeakPoint.None; _hitsPending = 0; return true; }
+                if (_waterMark >= WaterMarkLimit) { PushAfterCurrent(NerveTumbleIn); Weak = WeakPoint.None; _hitsPending = 0; return true; }
                 if (_hitsPending != 0) { ChangeBck(BckWaterHit); _hitsPending = 0; return false; }
-                Weak = WeakPoint.None; PushAfterCurrent(SwallowDoneNerve); return true;
+                Weak = WeakPoint.None; PushAfterCurrent(IdleNerve); return true;
 
             case NerveTumbleIn:                                  // TNerveBPTumbleIn
                 if (_time == 0) ChangeBck(BckDown);
@@ -641,7 +639,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
     }
     /// <summary>TBossPakkun::resetWaterMark: once per reset -- the drain begins (unk17C), the timers clear, the deflation clock is set to 50, and the water he
     /// swallowed is spat from jnt_head + 250 u: 127 drops up (dir tremble 0.35), power 23 +- 8 u a tick, size 100 +- 25 u.</summary>
-    protected void ResetWaterMark()
+    private void ResetWaterMark()
     {
         if (_waterReset) return;
         _waterReset = true; _hitTimer = 0; _hitsPending = 0; _deflate = DeflateTicks;
@@ -806,7 +804,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         GoopStamps += stamps;
     }
     /// <summary>ms_bopa_down at jnt_Bbone3 (anm mtx 14), unbound where it fires.</summary>
-    protected void DownBurst()
+    private void DownBurst()
     {
         DownFx ??= ResourceLoader.Exists("res://assets/Sms/Enemy/BossPakkun/Fx/PeteyDown.tscn") ? GD.Load<PackedScene>("res://assets/Sms/Enemy/BossPakkun/Fx/PeteyDown.tscn") : null;
         if (DownFx == null) return;
@@ -1004,7 +1002,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         return null;
     }
     /// <summary>TNerveBPPreDie tick 0: MSBgm::stopTrackBGM(1, 10) -- the dip over 10 frames (a third of a second) begins.</summary>
-    private void MusicDrop()
+    protected void MusicDrop()
     {
         if (MusicDropped || DeathMusicDropDb >= 0f || StageMusic == null || !IsInstanceValid(StageMusic)) return;
         MusicDropped = true; _musicDropT = 0f; _musicDb0 = StageMusic.VolumeDb;
@@ -1035,10 +1033,12 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         foreach (Variant v in s.GetShaderUniformList()) if (v.AsGodotDictionary()["name"].AsString() == name) return true;
         return false;
     }
+    /// <summary>The nerves the hit's red flash runs in: StompReact and PreDie (TBossPakkun::perform). 349: a fight built on this one adds its own hits.</summary>
+    protected virtual bool DamageFlashNow => _cur == NerveStompReact || _cur == NervePreDie;
     /// <summary>SMS_AddDamageFogEffect while StompReact / PreDie, SMS_ResetDamageFogEffect otherwise -- each drawn frame, in the camera's view.</summary>
     private void DamageFogTick(float dt)
     {
-        bool on = DamageFog && !_dead && _fogMats.Count > 0 && (_cur == NerveStompReact || _cur == NervePreDie);
+        bool on = DamageFog && !_dead && _fogMats.Count > 0 && DamageFlashNow;
         _fogPhase = (_fogPhase + dt * DamageFogHz * Mathf.Tau) % Mathf.Tau;
         if (!on)
         {
@@ -1054,7 +1054,7 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         DamageFogNow = Mathf.Clamp((depth - start) / Mathf.Max(end - start, 1e-4f), 0f, 1f); DamageFogFrames++;
     }
     /// <summary>TBossPakkun::killSmallEnemies: the Namekuri manager's killChildren -- the goop spawner(s) of the level (group sms_namekuri_manager).</summary>
-    private void KillSmallEnemies() { foreach (Node n in GetTree().GetNodesInGroup("sms_namekuri_manager")) if (n is SmsPollutionSpawner s) s.KillChildren(); }
+    protected void KillSmallEnemies() { foreach (Node n in GetTree().GetNodesInGroup("sms_namekuri_manager")) if (n is SmsPollutionSpawner s) s.KillChildren(); }
     /// <summary>275: showMessage(id) -> TGCConsole2::startAppearBalloon(id, true): the HUD's SmsHintBalloon (looked up once, SmsBossTelesa's way) with the knob's line;
     /// 0xE0000 once only (unk1C0 bit 0), 0xE0001 every time (its mask is 0). ShowHints off or an empty line = nothing.</summary>
     private void Hint(uint id, string text)
@@ -1063,9 +1063,16 @@ public partial class SmsBossPakkun : SmsSmallEnemy
         if (id == 0xE0000) _hint0 = true;
         if (!ShowHints || string.IsNullOrEmpty(text)) return;
         HintsShown++; LastHint = text;
-        if (!_hintLooked) { _hintLooked = true; _hint = FindHint(GetTree().Root); }
-        if (_hint != null && IsInstanceValid(_hint)) _hint.Show(text, 1, true);
+        var balloon = HintBalloon();
+        if (balloon != null) balloon.Show(text, 1, true);
         else GD.Print($"[SMS bosspakkun] balloon {id:X} (no SmsHintBalloon in the scene): {text}");
+    }
+    /// <summary>The HUD's balloon (looked up once; null when the scene has none). 349: for a fight built on this one that runs boxes of its own (the
+    /// cave's two FLUDD lines, one after the other).</summary>
+    protected SmsHintBalloon HintBalloon()
+    {
+        if (!_hintLooked) { _hintLooked = true; _hint = FindHint(GetTree().Root); }
+        return _hint != null && IsInstanceValid(_hint) ? _hint : null;
     }
     private static SmsHintBalloon FindHint(Node n)
     {

@@ -492,6 +492,21 @@ public abstract partial class SmsSmallEnemy : CharacterBody3D, ISmsSprayTarget
         _anim.Seek(0f, true);
         _anim.SpeedScale = 60f / _bckRate;
     }
+    /// <summary>349: SetBck with a cross-fade -- the model goes from the pose it is in to the clip's over <paramref name="blend"/> seconds (the player's own
+    /// blend) instead of jumping to it. For clips that are changed at any moment of the one before (the cave Petey's buried clips); the game's own
+    /// changes stay SetBck's cut. A clip that is already the current one is started again from its beginning.</summary>
+    protected void SetBckBlend(int i, float blend)
+    {
+        _bck = i;
+        if (_anim == null || i < 0 || i >= BckNames.Length || !_anim.HasAnimation(BckNames[i])) return;
+        var clip = _anim.GetAnimation(BckNames[i]);
+        clip.LoopMode = BckLoops[i] ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
+        _bckRate = clip.Length > 0f ? BckFrames[i] / (float)clip.Length : 60f;
+        bool same = _anim.CurrentAnimation == BckNames[i];
+        _anim.Play(BckNames[i], blend);
+        if (same) _anim.Seek(0f, true);                         // (a change of clip starts at 0 by itself, and a seek there would cut the fade short)
+        _anim.SpeedScale = 60f / _bckRate;
+    }
     protected bool IsBck(int i) => _bck == i;
     /// <summary>pass 128: setFrameRate(0) / setFrameRate(SMSGetAnmFrameRate()) -- the clip held where it is (the Cataquack's throw holds at frame 4), or running again.</summary>
     protected void SetBckPaused(bool paused)
