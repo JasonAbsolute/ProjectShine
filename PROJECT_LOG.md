@@ -20421,3 +20421,83 @@ faster it goes, and its leaves lift in the wind of it.
 **Left.** From his answer: 363 the flips off a row of blocks high in the arena and the rocks spat everywhere, 364 the spin's
 arms straighter and turned, 365 the cages thrown (A).
 
+### 363 -- Petey's dive: a row of blocks high in the arena, front flips, and rocks spat everywhere (2026-12-31 PST)
+
+**Jaysonn** (his answer to 359, quoted whole under 361), with a second picture: "the other picture is what i mean but doing
+front flips to then spit rocks everywhere" and "when doing these attacks we can have him spawn the blocks high in the aerna
+like in the picture also."
+
+**His picture** is Partners in Time's: three orange blocks side by side, high over the arena; Petey in the air just over them,
+tipped over; Mario far below.
+
+**What the dive was** (358): a stair of three blocks beside him, a few metres up; a flip of one and a half turns, made on the
+way up; five rocks that came up out of the sand unseen, round Mario.
+
+**The dive now** (`SmsPeteyCaveBoss`, the nerve `NerveCaveDive`; every other dive is still the sailor dive with its one rolled
+rock, and it leaves from the same row).
+- THE ROW. Three blocks side by side, the row's top 13 m over the sand (`DiveBlockHeight`), 26 m from Mario (`DiveBlockAway`)
+  the way the player is looking, lying across his view. With less than 20 m of cave that way, or with Petey himself hovering
+  before it (he hovers in front of Mario: a row straight behind his head came up unseen), it goes the nearest way round, 15
+  degrees at a time, that has the room and is clear of him.
+- UP. He turns to it, flies up to its first block (about a second), and hops along it; each block bursts as he leaves it.
+- THE CAMERA. The game's camera looks down at Mario from 7 m behind him, and a row 13 m up is over the top of its picture.
+  From his calling the blocks until he is in the sand it now LOOKS UP, until the top of his leap is in the picture, and DRAWS
+  BACK, level, until Mario is in it too: Mario small at the bottom, the row high over him, as in the picture. It draws back
+  12 m at most (`DiveCameraBack`), never through the cave's wall and never into Petey. Only the drawn picture changes
+  (`SunshineCamera.SmsLookUpAt`): the stick's directions are as they were, and it lets go as the player turns away.
+  `DiveCameraShows` off leaves the camera alone.
+- THE FLIPS. Off the last block he goes 3.5 m higher and turns head over heels two and a half times (`DiveFlips` 2, and the
+  half that takes him in head first): one turning, all the way down to the sand. He leaps off the end of the row that brings
+  him toward the middle of the picture.
+- THE ROCKS. Under the sand he goes for Mario and stops 8 m from him. There he comes up to his chin, his head thrown back and
+  his mouth wide (a new clip, `spew`), and SPITS his rocks out of his mouth: 13 in a second (18 in round 3). One on Mario; four
+  on a ring 5 m round that spot (six in round 3); and eight more (eleven) to even bearings all over the cave, 9.5 to 24 m
+  from that spot, on the ledge's top where they reach it. Each has its dark mark from the moment it leaves him.
+- THE DODGE. No two marks are nearer than 5 m and a mark hurts within 1.8 m: step out from under the one you stand on, into
+  the clear between them. Running blind no longer helps: they come down everywhere.
+- AFTER. He sinks back and lies stuck and dazed, out of breath, for `DiveBreathSeconds`: the pound's opening, as before.
+
+**Knobs**, in the group "His dive and its rocks (351)": `DiveBlockHeight` 13, `DiveBlockAway` 26, `DiveFlyUpSpeed` 18,
+`DiveCameraShows` on, `DiveCameraBack` 12, `DiveFlips` 2, `DiveRocksWide` 8, `DiveRocksWideLast` 11, `RockWideFrom` 9.5,
+`RockWideTo` 24, `RockSecondsPerMetre` 0.025. `DiveBlockRise` is now 0 (a rise makes the row a stair again).
+
+**Files**: `SunshineCamera.cs` (the look up), `SmsPeteyCaveBoss.cs`, `SmsPeteyRock.cs` (a spat rock starts inside the ball of
+his buried head, and passes it), `PeteyCaveBoss.tscn` (its note), `PeteyCaveClips.res` (25 clips; written by the generator),
+`tools/cave/gen_petey_buried_clips.gd` (the clip `spew`).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself.
+- `fight351`, the dive's own drive, rewritten for it (in the workspace; real input: the stick, A, R): 36 / 0 headless (4m15s);
+  its part A 10 / 0 windowed.
+  - A, Mario stands and looks at Petey. The row: 3 blocks, each 3.2 m beyond the last and level with it, its top 13.0 m over the
+    sand, 26.0 m from Mario, lying across his view -- 30 degrees round from the way he looks, because Petey hovers straight
+    before him: the game's eye sees 3 of the 3 blocks past him. The camera looks up 19 degrees and draws back 7.5 m; from his
+    landing on the row to his head's meeting the sand Petey's middle is in the picture in 174 of 174 frames and Mario, head and
+    feet, in 174; it is back as it was when the first rock leaves him. He flies up in 1.17 s, lands on each block, each bursts.
+    Off the last he goes 3.5 m higher, his feet 16.5 m up, and turns 900 degrees: 0.95 s up and 0.74 s down, into the sand 6.0 m
+    beyond the row's end. Under the sand 2.4 s; he stops 8.2 m from Mario and is up to his chin 0.69 s later. 13 rocks leave
+    his mouth (1.5 m over the sand) within 1.10 s: the first on Mario, 4 on the ring 5.0 m off, 8 more 9.5 to 21.9 m off to 8 of
+    the 8 points of the compass; no two marks nearer than 5.0 m. Standing, Mario is hurt once (health 8 -> 7). Then he lies
+    stuck and dazed, 9.0 m down.
+  - B, the dodge: Mario steps 3.0 m out from under the first mark and stands. None of the 13 rocks hurts him; the nearest
+    comes down 3.1 m from him. 5.4 s of the 6.0 s opening are left when the last rock is down, and the pound lands in it.
+  - F: round 2, left to himself: CaveDive, CaveHang, CaveSpit, CaveSlam.
+  - C, D, the sailor dive from the same row: he tips over once; the one rock rolls from 11.2 m; standing, Mario is run into;
+    jumped (A once), his feet are 2.07 m up as it passes under him.
+  - E, Mario on the ledge: the one rock breaks against it. Of the 13 rocks spat after the flips, 6 are sent to the ledge's
+    top and 7 to the sand, none to a spot in the air.
+  - G, H (his seeds, their piranhas, the last pounds): as before.
+- Pictures looked at (windowed, through the game's own camera, the stick not touched). As he calls them the three blocks stand
+  high beside him and Mario is at the bottom of the picture; he flies up slantwise, lands, hops, a block bursts; he turns over
+  and over down toward the middle of the picture; his head comes out to the chin, thrown back, and rocks and a spray leave
+  his mouth; from above, the dark marks lie all over the sand with Mario on the middle one.
+  - The first camera only tilted the picture (22 degrees): it showed Petey and the row but Mario was out of the picture for
+    the 4.5 s Petey was up there. And the row, straight behind Petey's head, came up unseen. Both mended as above.
+- The fight with it in. `fight354` part W, the whole six-hit fight as the scene has it: 20 / 0 in 158.5 s, Mario's health
+  8 -> 7. In round 2 he runs through the 13 rocks unhurt; in round 3, on the ledge, he steps 2.8 m out from under the one sent
+  at him. (The run before: 20 / 0 but health 8 -> 6. The drive's own touch of the stick, which keeps a waiting Mario from
+  dozing, came a moment before the step and the other way: he turned about in a skid and the rock on his mark had him. The
+  drive now touches the stick toward the side he will step to while Petey dives.) Part R, the rounds: 7 / 0.
+- The camera's own drive (`fight354` part L, the cave's hull): 15 / 0 -- the hull still holds the drawn eye in.
+
+**Left.** From his answer: 364 the spin's arms straighter and turned, 365 the cages thrown (A).
+

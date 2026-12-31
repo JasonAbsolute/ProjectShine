@@ -3258,3 +3258,24 @@ SMS 362 (same branch; 2026-12-31, pushed by Kiro): Petey's hanging head -- the a
   Commits: `SMS 362` (new: SmsPeteyHangHead.cs; changed: SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first.
 
+SMS 363 (same branch; 2026-12-31, pushed by Kiro): Petey's dive as Jaysonn's picture has it -- a row of blocks high in the
+  arena, front flips, and rocks spat everywhere.
+  Jaysonn, with a picture from Partners in Time: "the other picture is what i mean but doing front flips to then spit rocks
+  everywhere" and "we can have him spawn the blocks high in the aerna like in the picture also".
+  He calls up three wooden blocks side by side, 13 m over the sand and 26 m from Mario where the player is looking (beside
+  him, if he hovers in the way), flies up to them and hops along; each bursts as he leaves it.
+  The game's camera looks up and draws back while he is up there, so that the row, Petey and Mario are all in the picture
+  (Mario small at the bottom). Only the picture changes: the stick's directions are as they were.
+  Off the last block he turns head over heels two and a half times, all the way down into the sand.
+  He comes up to his chin 8 m from Mario and SPITS 13 rocks out of his mouth in a second (18 in round 3): one on Mario, a ring
+  round him, and the rest all over the cave. Each has its dark mark; no two marks are nearer than 5 m.
+  To dodge: step out from under the mark you stand on, into the clear between marks. Then he lies out of breath: pound his head.
+  Every other dive is still the sailor dive (one rolled rock: jump it), now from the same high row.
+  To look at it alone: on Petey (PeteyCave.tscn), OnlyAttack = DiveOnly and DiveKinds = FlipOnly.
+  To tune: the group "His dive and its rocks (351)" -- DiveBlockHeight 13, DiveBlockAway 26, DiveFlips 2, DiveRocksWide 8 /
+  DiveRocksWideLast 11 (the rocks all over the cave), RockWideFrom 9.5 / RockWideTo 24, DiveCameraShows (off = the camera is
+  left alone), DiveCameraBack 12 (the most it draws back).
+  Commits: `SMS 363` (changed: SunshineCamera.cs, SmsPeteyCaveBoss.cs, SmsPeteyRock.cs, PeteyCaveBoss.tscn, PeteyCaveClips.res,
+  tools/cave/gen_petey_buried_clips.gd) and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first.
+
