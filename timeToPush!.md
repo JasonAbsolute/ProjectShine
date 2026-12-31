@@ -3279,3 +3279,18 @@ SMS 363 (same branch; 2026-12-31, pushed by Kiro): Petey's dive as Jaysonn's pic
   tools/cave/gen_petey_buried_clips.gd) and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first.
 
+SMS 364 (same branch; 2026-12-31, pushed by Kiro): in his spin Petey's arms are straight, turned, and held out to grab.
+  Jaysonn: "for the spin attack lets turn his arms and make them strigheter so that it look smore like hes trying to grab you".
+  His two leaves were a drooping arch that trailed behind his turning. Now each is straightened, held out 20 degrees below
+  level (its tip 2 m up, 4.8 m out), reaching ahead of his turning, and turned on edge so that its flat comes at Mario like
+  an open hand. His lean the way he goes brings the one coming at Mario down across Mario's body.
+  Only the look: what the spin does, how far it reaches (SpinGrabRadius 3.8) and how it is dodged (be on the ledge, or lead
+  him into it) are as they were. The whirl's green smear lies on the new leaves.
+  To look at it alone: on Petey (PeteyCave.tscn), OnlyAttack = SpinOnly.
+  To tune: the numbers are the clip generator's, tools/cave/gen_petey_buried_clips.gd -- SPIN_LEAF_DOWN 38 (less = more
+  level), SPIN_LEAF_REACH 28, SPIN_LEAF_TURN 65, SPIN_LEAF_STRAIGHT 0.8. Run it and it writes PeteyCaveClips.res again; the
+  smear's two numbers (SmsCaveSandFx: LeafSweep, LeafLead) then want reading off his skeleton again.
+  Commits: `SMS 364` (changed: tools/cave/gen_petey_buried_clips.gd, PeteyCaveClips.res, SmsCaveSandFx.cs,
+  SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first.
+

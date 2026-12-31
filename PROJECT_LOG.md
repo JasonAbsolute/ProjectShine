@@ -20501,3 +20501,53 @@ his buried head, and passes it), `PeteyCaveBoss.tscn` (its note), `PeteyCaveClip
 
 **Left.** From his answer: 364 the spin's arms straighter and turned, 365 the cages thrown (A).
 
+### 364 -- Petey's spin: his arms straightened, turned, and held out to grab (2026-12-31 PST)
+
+**Jaysonn** (his answer to 359, quoted whole under 361): "for the spin attack lets turn his arms and make them strigheter so
+that it look smore like hes trying to grab you".
+
+**What his arms were** (352): his two leaves as they are at rest -- each an arch, 4.8 m along, that rises 0.3 m from its foot
+and droops 1.2 m to its tip -- lowered a little and bent BACK from the way they go, as a pinwheel's arms trail. Limp.
+
+**His arms now.** Only the look of the spin changes; what it does is as it was. In the clip `spin` each leaf is an arm held
+out to grab:
+- STRAIGHTENED. Each joint along it is turned back by four fifths of its bend: the leaf lies all but along its first piece.
+- HELD OUT, 20 degrees below level: from its foot 3.6 m up to its tip 2.0 m over the sand, 4.8 m out from him. As he spins he
+  leans the way he goes (7 to 17 degrees, 357), and that brings the leaf on that side -- the one coming at Mario -- down
+  across Mario's body, its tip 0.5 to 1.4 m over the sand, and lifts the other to 3 m: a tilted wheel, low where he is going.
+- REACHING AHEAD of his turning, 28 degrees: it comes at Mario tip first. (It trailed 22 degrees behind.)
+- TURNED about its own length, 65 degrees: the flat of the blade toward what it is coming at, as an open hand's palm is; what
+  is left of its droop cups its tip that way.
+- They CLUTCH as he goes: the straightening eases and tightens twice a loop.
+- THE WHIRL's smear of his leaves (357) lies on the surface the new leaves sweep -- a shallow cone -- and leads as they do.
+
+**Numbers.** They are the clip generator's, not knobs on the scene (`tools/cave/gen_petey_buried_clips.gd`): `SPIN_LEAF_DOWN`
+38, `SPIN_LEAF_REACH` 28, `SPIN_LEAF_TURN` 65, `SPIN_LEAF_STRAIGHT` 0.8. Change one and run the generator: `PeteyCaveClips.res`
+is written again. `SmsCaveSandFx.LeafSweep` and `LeafLead` then want the new leaves' places, read off his skeleton (the
+generator's comment says which). Two new pose keys serve any clip: `leaf_straight` (0 to 1) and the third number of `leaf_l`
+/ `leaf_r` (the turn about its length).
+
+**Files**: `tools/cave/gen_petey_buried_clips.gd`, `PeteyCaveClips.res` (written by it; still 25 clips), `SmsCaveSandFx.cs`
+(the smear's two numbers), `SmsPeteyCaveBoss.cs` (its header and marker), `PeteyCaveBoss.tscn` (its note).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself.
+- The pose, read off his skeleton in the clip (both leaves, the mean over its loop): a leaf's joints run from 0.55 m out and
+  3.59 m up at its foot to 4.80 m out and 2.02 m up at its tip, 20 degrees below level. The left one lies 103 to 115 degrees
+  round from his front (toward his back: he turns to his left), the right one the same on the other side.
+- `spin357`, the drive of the spin's look (in the workspace): 13 / 0 headless; its part A 8 / 0 windowed. He coils back 80
+  degrees, whips round at 3.00 turns a second, leans 7 to 17 degrees the way he goes; the whirl is whole (streaks 1.00, smear
+  1.00); 4.5 turns in the 1.53 s before his leaves catch a Mario who stands; on the ledge Mario is not touched and Petey meets
+  its face; a spin that meets nothing runs down. What the spin does is as it was.
+- Pictures looked at (windowed). From the side at full spin: a leaf stands straight out from his waist to either side, wider
+  than his head, its flat and its saw edge showing, tilted with his lean; the green smear is a band at their height. Through
+  the game's own camera, 6 m from him: the leaf on the near side comes down slantwise at Mario, one straight blade.
+  - The first try held them lower (48: the tip at Mario's height with Petey upright). Looked at, the two leaves hung round
+    his feet like a skirt, and with his lean the leading tip went into the sand. Raised to 38, as above.
+- `fight352` (the pit and the spin: caught standing, led into the ledge, the pound on his navel, round 3 to its end): 39 / 0.
+- The fight with it in. `fight354` part W, the whole six-hit fight as the scene has it: 20 / 0 in 158.9 s, Mario's health
+  8 -> 7. (The run before was 17 / 3, and not for the arms. On the ledge the drive walked Mario into a stone as he stepped out
+  from under a rock's mark; the rock had him and the last pound came late. The drive had asked only whether a way UP was clear
+  five and ten degrees on, 3.3 m apart there. It now tries the ledge itself every half metre, five ways, before he steps.)
+
+**Left.** From his answer: 365 the cages thrown (A).
+
