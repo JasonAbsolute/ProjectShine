@@ -254,22 +254,8 @@ func _squash(t: float) -> Dictionary:
 	}
 	return _mix(d, p, _ss(0.0, 0.02, t))
 
-# THE LAST POUND: his head thrown back and his mouth to the roof, as the squash leaves him, he shudders -- the game swells him until he
-# bursts. A loop of half a second (every term goes round a whole number of times in it).
-const SWELL_LEN := 0.5
-func _swell(t: float) -> Dictionary:
-	var c := t / SWELL_LEN
-	return {
-		"root": Vector3(0.0, 0.06 * sin(TAU * 2.0 * c), 0.0),
-		"twist": 5.0 * sin(TAU * 2.0 * c),
-		"neck": Vector3(-14.0 + 3.0 * sin(TAU * c), 0.0, 3.0 * sin(TAU * 2.0 * c)),
-		"head": Vector3(-30.0 + 4.0 * sin(TAU * c), 4.0 * sin(TAU * 2.0 * c), 3.0 * sin(TAU * 2.0 * c + 0.5)),
-		"jaw_l": 44.0 + 5.0 * sin(TAU * 3.0 * c),
-		"jaw_u": 26.0 + 3.0 * sin(TAU * 3.0 * c),
-		"stretch": Vector3(1.0 + 0.03 * sin(TAU * 2.0 * c), 1.0 - 0.02 * sin(TAU * 2.0 * c), 1.0 - 0.02 * sin(TAU * 2.0 * c)),
-		"fold": -38.0 + 8.0 * sin(TAU * 2.0 * c),
-		"wave": Vector3(10.0, 4.0 * c, 1.0),
-	}
+# (360: after THE LAST POUND he no longer swells and bursts -- the game brings him up out of the sand onto his back by its own down
+# clip, and its own ending follows. The clip "swell" went with the burst.)
 
 # HE PULLS HIMSELF OUT: he twists harder and harder, pumping up, then coils down -- the game takes him up out of the sand from there.
 const DIGOUT_LEN := 0.95
@@ -819,7 +805,6 @@ func _run() -> void:
 	_write(lib, "roar", ROAR_LEN, false, _roar)
 	_write(lib, "choke", CHOKE_LEN, false, _choke)
 	_write(lib, "squash", SQUASH_LEN, false, _squash)
-	_write(lib, "swell", SWELL_LEN, true, _swell)
 	_write(lib, "digout", DIGOUT_LEN, false, _digout)
 	_write(lib, "spit", SPIT_LEN, false, _spit)
 	_write(lib, "gape", GAPE_LEN, true, _gape)
