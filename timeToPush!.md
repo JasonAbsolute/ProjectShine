@@ -3242,3 +3242,19 @@ SMS 361 (same branch; 2026-12-31, pushed by Kiro): Petey's swinging head is gone
   tools/cave/gen_petey_buried_clips.gd) and the log commit with this file.
   To try: C# changed, so press Build (the hammer, top right of the editor) first.
 
+SMS 362 (same branch; 2026-12-31, pushed by Kiro): Petey's hanging head -- the attack Jaysonn meant, with its model.
+  Jaysonn, with a picture from Partners in Time: "i mean somthing like this where the head is hanging on a a block. you will
+  need to make the model for the little thing stuck to it".
+  From round 2, as the second thing he does in a round: hovering, he spits a wooden block up. It stops 13 m over the sand, over
+  Mario. A small piranha's head hangs from it by its long pink tongue and swings low over the sand, four times (six in the last
+  round); the block drifts after Mario, and a long dark patch on the sand shows the line it swings along.
+  To dodge: JUMP it as it goes by, or run, or be on the ledge. FLUDD says "Jump that head when it swings at you!" the first time.
+  While it swings FLUDD can knock Petey down -- only then, and the water from before counts for nothing, so the hose has to
+  stay on him while the head goes by. Then the tongue pulls the head back up into the block and both burst.
+  The model is built in code (SmsPeteyHangHead.cs): red jaws with white spots, white lips, teeth, leaves, the pink tongue.
+  To look at it alone: on Petey (PeteyCave.tscn), OnlyAttack = HangOnly.
+  To tune: the group "His hanging head (362)" -- HangSwings 4 / HangSwingsLast 6, HangSwingSeconds 1.9 (a pass), HangBlockHeight
+  13, HangFollowSpeed 4.5 (how fast the block comes after Mario), HangHeadRadius 0.9 (its size), HangFromRound 2.
+  Commits: `SMS 362` (new: SmsPeteyHangHead.cs; changed: SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first.
+

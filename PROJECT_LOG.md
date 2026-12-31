@@ -20351,3 +20351,73 @@ piranha's head on a block he spits out. That is pass 362.
 **Left.** From his answer: 362 the head hanging on a block (with its model), 363 the flips off a row of blocks high in the
 arena and the rocks spat everywhere, 364 the spin's arms straighter and turned, 365 the cages thrown (A).
 
+### 362 -- Petey's hanging head: he spits a block up, and a small piranha's head swings from it by its tongue (2026-12-31 PST)
+
+**Jaysonn** (his answer to 359, quoted whole under 361): "i mean somthing like this where the head is hanging on a a block. you
+will need to make the model for the little thing stuck to it." And of the attack, in his first notes: "the bros usally have to
+use hammers to knock it away but in ours its just a obsticle t dodge".
+
+**His picture** is Partners in Time's: an M block high up, a pink cord, a small piranha's head on its end swinging at the
+brothers. There (IGN's boss notes, in my words) Petey spits the block out, the letter on it says which brother the head goes
+for, and a couple of hammer blows break it.
+
+**The attack** (`SmsPeteyCaveBoss`, the nerve `NerveCaveHang`; the thing itself is the new `SmsPeteyHangHead`).
+- WHEN. One of his attacks from the air, from round 2 (`HangFromRound`): the second thing he does in a round, after the round's
+  way in. Round 2: the dive, the head, the balls, the slam. Round 3: the spin, the head, the cages, the dive, the balls, the slam.
+- THE SPIT. Hovering, he curls up (the game's own spit clip) and spits a WOODEN BLOCK up, the game's own wooden cube. It stops
+  with its underside 13 m over the sand (`HangBlockHeight`: higher than the top of his own head), over Mario, and stays in the
+  air. FLUDD says, the first time: "Jump that head when it swings at you!" (`HintHang`).
+- THE HEAD. Under the block hangs a small piranha's head by its own long pink TONGUE, which is stuck to the block. It drops out
+  and SWINGS, a true pendulum: 58 degrees to each side, low over the sand in the middle (its top 2.05 m up), four passes (six
+  in the last round), 1.9 s a pass.
+- WHERE. The block drifts after Mario at 4.5 m a second (`HangFollowSpeed`), so standing still is no answer. The line it
+  swings along is kept ACROSS the way from Petey to the block: Mario, facing Petey, sees it from the side as in the picture, and
+  it never goes through Petey. The line is marked on the sand by a long dark patch: where a Mario on the sand is caught.
+- THE DODGE. It hurts Mario and throws him the way it is going. JUMP IT as it goes by; or run (the block cannot keep up); or be
+  on the ledge (the block stays over the sand, within `HangRoom` of the middle). Nothing knocks it back: an obstacle.
+- WHAT IT IS IN THE WAY OF. While it swings Petey hovers and watches, and FLUDD can knock him down -- only then (not while he
+  curls up), and from nothing: the water that was on him before counts for nothing. The hose has to be kept on him for its two
+  and a half seconds while the head goes by. Without that rule he was down before the block had left his mouth.
+- THE END. After its passes, or the moment Petey is knocked down, its tongue pulls it back up into the block and both burst.
+
+**The model** ("the little thing stuck to it"), built in code in `SmsPeteyHangHead` (`Model`, `Pose`): two red jaws with round
+white spots (a picture painted in code, one half ball mirrored), a white lip rolled along each jaw's edge, teeth that stand
+between one another, the dark purple inside of its mouth, four green leaves and a green cup at the back of its head, and the
+tongue, a pink cord from a pink pad on the block's underside down into its mouth. It hangs by its mouth, so its mouth is toward
+the block and the back of its head, leaves trailing, is what comes at Mario. It chews on its tongue as it swings, wider the
+faster it goes, and its leaves lift in the wind of it.
+
+**Knobs**: the group "His hanging head (362)" -- `HangFromRound`; the block (`HangBlockSize` 2.2, `HangBlockHeight` 13,
+`HangBlockSeconds` 0.7); the head (`HangHeadRadius` 0.9, `HangHurtRadius` 1.05, `HangSkim` 0.25); the swing (`HangSwings` 4,
+`HangSwingsLast` 6, `HangSwingSeconds` 1.9, `HangSwingDeg` 58); `HangFollowSpeed` 4.5, `HangRoom` 25, `HangTurnDegPerSecond`
+45, `HangThrowSpeed` 30; `HintHang`; three sounds. `OnlyAttack = HangOnly` shows it alone.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself.
+- A new drive, `hang362` (in the workspace; real input: the stick, A, R): 16 / 0 headless; its first two parts 10 / 0 windowed.
+  - A, Mario stands. He spits the block 1.45 s after he curls up; it is up in 0.65 s, its underside 13.0 m over the sand, the spot
+    under it 0.4 m from Mario. The head comes out in 0.50 s and from then the line is marked, 90 degrees across the way from Petey
+    to the block. It swings on a tongue of 11.85 m, 58 degrees a side, its middle 1.15 m over the sand at its lowest; four passes,
+    1.90 s apart, the first 0.97 s after it began to swing. FLUDD's line once, its box up. Standing, Mario is caught twice
+    (health 8 -> 6). After the fourth pass it is pulled back up in 0.30 s and both burst; the mark and the thing are gone; Petey
+    flies on.
+  - B, Mario jumps it (A, as it is a third of a second from its lowest point): four passes, four jumps, his feet never under
+    2.97 m as it passes (its top is 2.05 m up), not hurt.
+  - C, Mario runs round the cave's middle: the block is up to 14.7 m behind him, the head never nearer than 6.8 m, not hurt.
+  - D, Mario on the ledge, 38.6 m out: the block stays 25.0 m from the middle, the head never nearer than 10.5 m, not hurt.
+  - E, FLUDD: R held on Petey from his curling up, 5 m in front of him. No drop is counted until the head swings (0). Then 220
+    drops bring him down with two passes gone by; Mario jumped both and was not hurt. The head is pulled up and bursts 0.28 s
+    after Petey falls, and he comes up stuck and dazed.
+- Pictures looked at (windowed). The model from the side, from the front, from above and with its block: a piranha's head hanging
+  by its tongue; the first try, its mouth all but shut, read as a ball with a white stripe and was thrown away. Six frames of a
+  pass from behind Mario: the block high up, the pink tongue, the spotted head through Mario's spot, Petey behind -- his picture.
+  Six frames through the game's own camera: the dark line under Mario, the head coming in, his jump, the head under him.
+- The fight with it in. `fight354` part W, the whole six-hit fight as the scene has it: 20 / 0 in 153.3 s (123.7 s without it),
+  Mario's health 8 -> 7; he met the head in round 2 and in round 3 (from the ledge, out of its reach). `fight351` to part F:
+  13 / 0 -- round 2, left to himself: CaveDive, then CaveHang, then CaveSpit, then CaveSlam.
+- The older drives set `HangFromRound` to 4: their rounds' lists are as they were written.
+- Once, the first whole run of `hang362` stopped writing its log part way and was ended by its time limit; the same parts alone
+  and the whole run again passed. Not explained, and not seen again.
+
+**Left.** From his answer: 363 the flips off a row of blocks high in the arena and the rocks spat everywhere, 364 the spin's
+arms straighter and turned, 365 the cages thrown (A).
+
