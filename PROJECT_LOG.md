@@ -19753,3 +19753,114 @@ left):
 
 **Left.** The cages (353); tuning by round (354).
 
+### 353 -- Petey's cages: a Pianta shut in each, swept and smashed at Mario, and pounded open (2026-12-30 PST)
+
+**Jaysonn**: "ok do the next one also" (after "yeah do the next ones! you can imeplement them all 351,352,353,354,"). Of the fight:
+"oh and i guess we can add stuff from super smash bros brawl and mario and luigi paper jam?" -- Brawl's Petey holds a cage in each
+hand and "attacks by swinging the cages"; and "the fight is like a tube so yeah i want everything to be in play that way the player
+can use the objects" -- the cage he drives into the sand is the object. This is the third of the four.
+
+**What he does now** (`SmsPeteyCaveBoss`; 349's loop and 350's to 352's attacks are as they were). From ROUND 3 (one hit point
+left), the second of his attacks from the air (the spin, the cages, the dive, the balls, the slam, turn about):
+- HE HAULS UP TWO CAGES. He comes down onto the sand, drives both leaves into it and hauls two cages out of it (1.3 s; a new clip,
+  `cave/cagehaul`): woven of the cave's thorny vine, 3.2 m through and 4.2 m high, each on a vine from the tip of a leaf, and A
+  PIANTA SHUT IN EACH (`assets/Sms/Npc/Pianta.tscn`, switched off while he is in there, in the islander's own angry clip).
+  A cage that hangs from his leaf is a body: Mario is moved out of it, not hurt.
+- A LOW SWEEP WITH EACH, his right and then his left. He draws the cage back for 0.7 s -- the tell -- and for that long the sweep is
+  MARKED ON THE SAND round him, a dark sector of 165 degrees: its inner part ruled in rings, out to 8.6 m, is where the VINE comes
+  round; its dark outer band, 8.6 to 13.4 m, is where the CAGE comes round. Then the cage goes round him over the sand in 0.6 s.
+  - The vine trips a Mario whose feet are less than 1.7 m over the sand: 1 HP, thrown. JUMP IT (a jump is 3.4 m).
+  - The cage itself takes a Mario under 3.3 m: a jump timed to the top clears it, but the band is the place not to be.
+  - Anything upright in its way -- the ledge's face, a trunk, a stone -- stops the cage there, and the mark is drawn only that far.
+- THE SMASH. He swings one cage up over him (0.9 s) and brings it down (0.3 s) on a round dark patch on the sand, 2.6 m in radius:
+  the patch is on Mario and follows him until 0.75 s before the cage lands, then stands still -- that is the time to run off it.
+  It lands no farther than its vine lets it (12 m from him). Under it: 1 HP, thrown clear.
+- THE CAGE IS FAST IN THE SAND, 1.9 m deep, its top 2.3 m over it, and he hauls at it for 4 s (a new clip, `cave/cagetug`), the
+  cage rocking. FLUDD says, the first time: "That cage is stuck in the sand. Pound it open!"
+  - A GROUND POUND ON ITS TOP BURSTS IT. The Pianta jumps for joy where the cage stood, leaps to the cave's ledge and is set down
+    there as the islander he is, dancing. The cage gone from under his hauling, PETEY GOES OVER ON HIS BACK, his navel open for 7 s
+    (the game's own tumble, as after the spin): a ground pound on it is a hit, and with his last hit point it bursts him.
+  - As he goes over, his other cage falls from his leaf and stands in the sand: that one can be pounded open too, while he lies
+    there.
+  - Not pounded in the 4 s: he lets go, the sand takes both cages back, Piantas and all, and he takes off. He hauls up what he has
+    left the next time; with one cage it is one sweep and the smash; with none the attack is gone from his list.
+  - At his end every cage he has had up bursts where it is and its Pianta is freed: nobody is left shut in.
+- Each round after the first he is 12 % faster in all of it (in round 3: a wind-up of 0.58 s, a sweep of 0.48 s).
+- Knobs: the group "His cages (353)" -- CagesFromRound, Cages, CagePrisoner (any scene: who is shut in), CagesEmpty, CageReach,
+  CageVineClear, CageClear, CageHoldSeconds, CageSmashRadius, CageSmashLockSeconds, CageStuckSeconds, CageDownSeconds, HintCage and
+  five sounds from the game's own bank; OnlyAttack has CagesOnly.
+
+**How.** `SmsPeteyCage` (new) is the cage: its mesh and the vine to his leaf built in code from the cave's vine material, a solid
+body while it stands in the sand, and its prisoner -- a node beside it, not under it, because each has to be able to outlive the
+other. The cage carries him while he is shut in, and when it bursts it walks him through his cheer, his leap and his landing
+(`SmsNpc.SmsPutDown`, new: an islander set down somewhere as himself) and then frees itself. Petey's side is one nerve,
+`NerveCaveCages`, in ten phases, and eight new clips (`cagehold`, `cagehaul`, `cageswing_r` / `_l`, `cagesmash_r` / `_l`,
+`cagetug_r` / `_l`; `PeteyCaveClips.res` has 22). The sweep's mark is `Cave/CaveSweepMark.gdshader` (new): a flat sector that only
+darkens the floor, as the pit's whirl does. `SmsWarmup` compiles the cage, a length of vine and the mark at boot.
+
+**Found by driving.**
+- THE SMASH MISSED A MARIO WHO STOOD STILL ON ITS PATCH. The rule that keeps Mario out of a cage hanging from his leaf also held
+  for the cage on its way down: in its last three frames it moved him 0.75 m aside, off the middle of the mark he was standing on.
+  The cage he is smashing down is left out of that rule now, and it lands on him (0.00 m from the patch's middle).
+- The drive pounded the stuck cage out of a side somersault, 8.9 m up (Mario turns back to it from running off the patch, and A on
+  a turn is that). So the drive's last part sets him down by the fallen cage and runs him straight at it: A PLAIN JUMP IS ENOUGH
+  (3.9 m up as L goes down; the cage's top is 2.3).
+
+**Found by looking.**
+- THE TWO PARTS OF THE SWEEP'S MARK DID NOT STAND APART: its rings were too faint to tell the vine's part from the cage's band at
+  the distance Mario sees them from. The rings are deeper and wider now.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), with the pad's own input (R, the stick, A, L) and Petey's own nerves.
+- `fight353` (new; three fights, each its own run of the game): 49 / 0 headless (u) and 49 / 0 windowed (fights 1 and 2 in run e,
+  fight 3 in run i). In the headless run:
+  - THE WHOLE ATTACK, Mario 17 m in front of him (the cages alone from round 1, by the knobs): from 1.5 m over the sand he comes
+    down and hauls up two cages in 1.30 s, a Pianta in each. Each sweep is marked through its wind-up (0.72 and 0.71 s) and goes
+    round him in 0.60 s: the right from -115 to 50 degrees, the left from 115 to -50, 13.4 m out. The smash goes up in 0.92 s and
+    comes down in 0.32 s on a patch 12.0 m from him that stood still for its last 0.75 s. The cage is fast in the sand 0.29 m from
+    the patch's middle, solid, its top 2.26 m up, and FLUDD says his line once. Set down under the cage still hanging from his
+    other leaf Mario is moved out to 2.1 m from its middle, not hurt. He hauls for 4.0 s, lets go, the sand takes both cages back
+    and he takes off: 12.4 s in all, and he still has both.
+  - STANDING 6.5 m out: the vine trips him (HP 8 -> 7). Standing as the cage is lifted: the patch stays on him and the cage comes
+    down on him, 0.00 m from the patch's middle (HP 7 -> 6), and he is thrown 2.3 m clear of it.
+  - A PRESSED AS EACH SWEEP BEGINS, the same place: both go under him, the vine going by 0.39 and 0.38 s after A with his feet
+    3.43 m up (it takes 1.7). Then he runs with the stick from the moment the patch stops, 0.74 s before the cage lands, and is
+    7.4 m from its middle when it does: not touched.
+  - STANDING 10.5 m out, in the mark's dark band: the cage itself catches him (HP 8 -> 7).
+  - ON THE LEDGE (1.91 m up; Petey 24.0 m from the cave's middle, 16.1 m from him): both sweeps stop at the ledge's face, 115 and
+    40 of their 165 degrees round, and each mark is drawn that far. The smash comes down on the sand 33.0 m from the middle, 5.3 m
+    from him. Not touched.
+  - ROUND 3 WITH THE SCENE'S OWN KNOBS: two pounds on his head, then the first thing he does from the air is the spin (he meets
+    the ledge and goes over) and the second is the cages, 24 % faster (a wind-up of 0.58 s, a sweep of 0.49 s). A at each sweep
+    clears both (his feet 3.24 and 3.31 m up). He runs off the patch, turns back and ground pounds the stuck cage's top 1.9 s
+    after it landed: it bursts, the Pianta is out, Petey goes over on his back with his navel open, and his other cage falls and
+    stands in the sand. The last pound, on his navel, bursts him; his other cage bursts with him; both Piantas are down on the
+    ledge, dancing (`mom_dance`), 29.3 m apart, each 39.5 m from the middle and 1.92 m up; no cage is left in the cave.
+  - A SECOND FIGHT. The cage pounded and Petey left alone: he gets up by himself (CageDownSeconds cut to 2.5 for this part), no
+    hit point lost; the cage he let fall goes back into the sand with its Pianta; he has one left. With ONE cage he hauls up one,
+    sweeps once and smashes; pounded, both are burst and both Piantas out, and the pound on his navel takes a hit point (round 2).
+    With NO cage left, asked for his cages alone, he does one of the round's others (the dive).
+  - A THIRD FIGHT. The stuck cage pounded, Petey over; the cage he let fall stands 5.4 m from him, and Mario pounds THAT one open
+    too, 1.5 s after being set down by it, while Petey lies there: both burst, both Piantas out, and he gets up with no hit point
+    lost. A PLAIN JUMP IS ENOUGH for it: from 7.5 m Mario runs at the cage, A once 4.2 m out, L over its top -- 3.9 m up as L goes
+    down; its top is 2.30 m over the sand.
+- 73 pictures of the beats by GPU capture (63 in run e, 10 in run i), each looked at: the cages hauled up with a Pianta in each;
+  each wind-up with its mark on the sand, the rings and the dark band standing apart on lit sand and on shaded; each cage going
+  by; Mario in the air over the vine; the smash's round patch under him; the cage fast in the sand with FLUDD's line; Mario over
+  the stuck cage and over the fallen one; the cage bursting; Petey on his back with the fallen cage beside him and the freed
+  Pianta in the air on his way to the ledge; Mario over the navel; a Pianta on the ledge with his arms up.
+  Seen in them and left for the tuning pass (354):
+  - WHEN MARIO RUNS FROM THE SMASH THE BURST IS IN THE LENS. The camera trails him on the cage's side, and lumps of the cage's
+    burst (348b's sand) pass within half a metre of it: for a moment they are flat chequered squares over a quarter of the picture
+    (5 of the 73). The burst is not this pass's, but this attack sets it off beside the camera every time it is dodged.
+  - ON THE LEDGE THE CAMERA IS BEHIND A TRUNK of the cave's wall: all 5 of that part's pictures are the trunk and Mario's outline
+    through it (352 saw it as "half the picture"). That part is verified by its numbers only.
+  - In run e the pictures named "over the cage" had no Mario in them (he was 8.9 m up). The drive frames Mario and the cage as L
+    goes down now, and run i's pictures show him over the stuck cage and over the fallen one.
+- Nothing else moved, each drive run by itself, headless: `fight352` 39 / 0, `fight351` 32 / 0, `fight350` 28 / 0, `fight349`
+  33 / 0, `cave345` 15 / 0, `swallow346` 55 / 0, `inplay347` 42 / 0.
+- How the drives are run from here on (Jaysonn: "it hangs for along time maybe not run things like this?" and "or have it set toa
+  timer so it doesnt let you hang for 20 mins"): one drive a command, each under a five-minute limit, and only those a change can
+  touch. The job that ran all eight in a row is gone.
+
+**Left.** Tuning by round (354): 351's stone catch, the camera behind a trunk, the burst in the lens.
+

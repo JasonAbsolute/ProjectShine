@@ -3082,3 +3082,32 @@ SMS 352 (same branch; 2026-12-30, pushed by Kiro): Petey's pit in the sand, and 
   assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6). The pit and the spin are round 3's: two hits on him
   first, or set PitFromRound and SpinFromRound to 1.
 
+SMS 353 (same branch; 2026-12-30, pushed by Kiro): Petey's cages -- a Pianta shut in each, swept and smashed at Mario, pounded open.
+  Jaysonn: "ok do the next one also" (after "yeah do the next ones! you can imeplement them all 351,352,353,354,"); of the fight:
+  "oh and i guess we can add stuff from super smash bros brawl and mario and luigi paper jam?" -- Brawl's Petey holds a cage in
+  each hand and attacks by swinging them.
+  New, in round 3 (one hit point left), the second of his attacks from the air, after the spin. He comes down onto the sand,
+  drives both leaves into it and hauls up TWO CAGES of thorny vine, a Pianta shut in each. (1) A LOW SWEEP with each cage, right
+  then left: he draws it back (0.7 s) while the sweep is marked on the sand round him -- the inner part ruled in rings is where
+  the vine comes round, the dark outer band is where the cage comes round -- and it goes round him. The vine trips Mario (1 HP):
+  JUMP it. The cage takes him unless he is at the top of a jump: stay out of the band. The ledge, a trunk or a stone stops it.
+  (2) THE SMASH: he swings a cage up over him and brings it down on a round dark patch that follows Mario until 0.75 s before it
+  lands: run off it. (3) The cage is FAST IN THE SAND and he hauls at it for 4 s; FLUDD says "That cage is stuck in the sand.
+  Pound it open!". GROUND POUND ITS TOP: it bursts, the Pianta jumps for joy and leaps to the ledge, where he dances; Petey goes
+  over ON HIS BACK with his navel open for 7 s -- ground pound it (the last hit bursts him) -- and his other cage falls and
+  stands in the sand, where it can be pounded open too. Not pounded: the sand takes the cages back and he flies. A burst cage is
+  gone for good; with none left he stops doing it. When he bursts, every cage he has had up bursts and its Pianta is free.
+  To tune (select Petey in PeteyCave.tscn): the group "His cages (353)" -- CagesFromRound (1 = from the start), Cages (1 or 2),
+  CagePrisoner (a scene: who is shut in; empty = a Pianta), CagesEmpty (nobody), CageReach (how far out the cage runs),
+  CageVineClear / CageClear (how high Mario's feet must be to clear the vine and the cage: a jump is 3.4 m), CageHoldSeconds (his
+  pause between one thing and the next), CageSmashRadius, CageSmashLockSeconds (the time to get off the patch), CageStuckSeconds
+  (the time to pound it), CageDownSeconds (how long his navel is open), HintCage (FLUDD's line), CageHaulSe / CageSwingSe /
+  CageSmashSe / CageStickSe / CageBreakSe. To look at the cages alone in any round: OnlyAttack = CagesOnly in "His attacks from
+  the air (350)" and CagesFromRound = 1.
+  Commits: `SMS 353` (changed: SmsPeteyCaveBoss.cs, SmsCaveSandFx.cs, PeteyCaveBoss.tscn, PeteyCaveClips.res,
+  tools/cave/gen_petey_buried_clips.gd, SmsWarmup.cs, Npc/SmsNpc.cs; new: SmsPeteyCage.cs, Cave/CaveSweepMark.gdshader and their
+  .uid files) and the log commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first. Then open
+  assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6). The cages are round 3's: two hits on him first, or
+  set CagesFromRound to 1 and OnlyAttack to CagesOnly.
+
