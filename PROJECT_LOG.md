@@ -19864,3 +19864,119 @@ darkens the floor, as the pit's whirl does. `SmsWarmup` compiles the cage, a len
 
 **Left.** Tuning by round (354): 351's stone catch, the camera behind a trunk, the burst in the lens.
 
+### 354 -- the fight round by round: each round its own way down, and the camera stays in the cave (2026-12-30 PST)
+
+**Jaysonn**: "ok do the next one also" (after "yeah do the next ones! you can imeplement them all 351,352,353,354,"), and before
+that "yeah knocked it all out. i will playtest it all later and then give notes". This is the last of the four: the fight tuned by
+round, and the three things 351 to 353 saw and left for this pass (the camera on the ledge, the stone catch, the burst in the lens).
+
+**The rounds** (`SmsPeteyCaveBoss`). A round is a hit point off him. Until now ONE knob said how long he hovers before he attacks
+(3.0 s) and each round only shortened it by 12 % (2.7 s, then 2.4 s) -- against the 2.5 s of water FLUDD needs to bring him down.
+So in rounds 2 and 3 whether the hose or his attack came first hung on a few drops: with the water on him from his first tick the
+hose won round 2 by 0.2 s and lost round 3 by 0.1 s. Each round has its own wait now, and with it its own way of bringing him down:
+- ROUND 1, 4.5 s (`AttackAfterSeconds`; the balls, the slam): FLUDD'S. He stops 10 m from Mario. Driven as a player plays it --
+  0.4 s to see it, a run up to 5 m from him, R held -- he is down 3.4 s after he stopped, a second before he would attack. A slower
+  player has him through his spit, as before.
+- ROUND 2, 2.0 s (`AttackAfterSeconds2`; the dive, the balls, the slam): too short for the hose alone (171 of the 220 drops are on
+  him by then), so the round OPENS WITH THE DIVE. Run from its rocks and he comes up out of breath: the pound on his head, without
+  a drop of water. FLUDD still works on his goop balls' turn, when he hovers on through the spit (220 drops in 2.5 s).
+- ROUND 3, 1.6 s (`AttackAfterSeconds3`; the spin, the cages, the dive, the balls, the slam): 133 of the 220 by then, so it OPENS
+  WITH THE LEAF SPIN. Be on the ledge: he meets its face and lies on his back, his navel open. His cages come next.
+- `RoundSpeedUp` still makes everything of his 12 % and 24 % faster, but no longer shortens the hover: the three knobs say it.
+- The three are in the group "His attacks from the air (350)"; the readout `AttackAfterNow` is the round's.
+
+**The camera stays in the cave** (`SunshineCamera`, `tools/cave/gen_petey_cave.gd`). 353 saw the camera "behind a trunk" with Mario
+on the ledge. Driven and measured it was worse than that. The ledge is 6.5 m deep and the eye stands 9.7 m from Mario: with him on
+the ledge facing the cave, L (the camera behind him) sent the eye 47.4 m from the cave's middle -- THROUGH THE WALL, which is 42.5 m
+out. The game's camera checks no wall while it swings behind him (the game itself is so), and once it is outside, the wall has no
+back for it to meet: it stayed out, looking in between the backs of the wall's folds, or at the back of a trunk.
+- THE HULL. The cave carries a body for the camera alone, `CameraHull`: its wall, roof and trunks (the triangles Mario meets,
+  without the curb) and its three stone heads, on a physics layer of its own (21), in the group `sms_camera_hull`. The generator
+  writes it (`Cave/cave_camera_hull_shape.res`).
+- THE RULE, applied only where the picture is drawn -- the game's camera runs exactly as it did. The eye is drawn in along its boom
+  to 0.6 m before the hull: at once going in (the back of a wall is not drawn for a frame), eased coming out (9 m a second). Where
+  even a boom of 2 m does not fit -- his back to the wall -- the boom tilts up over him instead, its bearing kept so that the stick
+  means what it meant, as far as straight down on him. His "hidden" outline is judged from the eye the picture is drawn from.
+- On the ledge after L the eye is now 41.9 m out, 4 m behind him: the arena and Petey over his shoulder. With his back flat to the
+  wall he is looked down on from above; before a trunk the eye is in front of the trunk.
+- A level with no such body is asked nothing and is drawn as before.
+- Knobs on the camera rig, the group "A room's hull (354)": HullMargin, HullNear, HullEaseOut, HullTiltEase.
+- Left as the game has it: a SMALL stone between the eye and Mario (a spike, a boulder). His outline shows through it and the
+  camera comes round, as anywhere in the game.
+
+**The stone heads** (the generator). In 351's regress Mario once stuck fast on the rub past the stone head Head2 (3.93 m of 9.77),
+standing still, not pushing. The head's solid was its whole ball, and the ball's middle is 0.8 of its radius over the ledge: below
+it its faces leaned OUT OVER him (Head2: its side 1.85 m out at his feet, 2.54 m at his chest). With his head under a face that
+looks down he was pressed against the ledge. Over the ledge a head is now solid straight down from its middle -- a drum as wide as
+the ball -- and on 20 points round instead of 10. Where the big head's front stands out past the curb, over the fight's floor, its
+own underside is kept: he walks under it there, 3 m over the sand. The squeeze past a head under its ball is closed with that
+(0.68 m is left between the drum and the curb): past a head he goes by the curb's top or by the sand, as past a trunk's roots.
+
+**The burst out of the lens** (`Cave/CaveSandGout.gdshader`, `Cave/CaveSandGrain.gdshader`). 353: when Mario runs from the smash
+the burst's lumps pass within half a metre of the lens, flat chequered squares over a quarter of the picture. A lump now thins to
+nothing as it nears the eye (whole at 3 m, gone at 1.2 m) and a single grain shrinks (1.2 m to 0.4 m).
+
+**Found by driving.**
+- ROUND 1 WAS TOO TIGHT AT 3.5 s, the first value tried: played as a player plays it he came down 3.40 s after he stopped, a tenth
+  of a second before his attack. It is 4.5 s.
+- THE TILT WAS CAPPED AT 85 DEGREES at first, which still carries the eye 0.17 m further out than the point it looks at: with his
+  back flat to the wall the eye came to 0.28 m from it. There is no cap now, and looking straight down the top of the picture is
+  the way the camera's bearing looks.
+- A RUNNING JUMP ONTO THE LEDGE CARRIES HIM TO THE WALL (it covers 8 m; the ledge is 6.5 m deep), so on the ledge his back is often
+  to the wall, and L there is the look down on him; a step forward brings the view over his shoulder.
+- THE STONE DRIVE'S RUB LINE WAS A COIN FLIP on the smaller stone. It put his body 0.18 m into every piece, which meets a round
+  piece under 0.97 m in radius less than 60 degrees from head-on -- where Mario sidles along any wall (his own rule: 30 to 60
+  degrees). So it measured his wall rule, and its outcome changed from run to run: the crystal Crystal04_0 (met at 59 degrees)
+  lost 0.35 s in one run and 1.12 s in the next, the boulder Boulder03 pushed for 11 ticks, for 29 and for 49. The line is now as
+  deep as meets a round piece of that size 70 degrees from head-on, 0.18 m at the most. The stones' hulls are as they were.
+- The drive read Petey's name between two nerves ("CaveHover(done)", one tick) as his first act; it waits for a nerve by name.
+
+**Found by looking.**
+- With the drive's Mario on the ledge and nobody pressing L, the camera stood inside the cave looking OUT at him: the arena and
+  Petey were behind it in all three pictures. A player presses L there, so the drive does: Petey is then in the picture in every
+  frame of his spin.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), with the pad's own input (R, the stick, A, L) and Petey's own nerves.
+- `fight354` (new; three parts, each its own run of the game): 37 / 0 headless (run i); windowed, 15 / 0 for the whole fight
+  (run h) and 15 / 0 for the camera (run j).
+  - WHAT EACH ROUND OPENS WITH (part R; Mario set down 4.5 m in front of him and R held from the first tick of his hover). Round 1:
+    220 drops in 2.52 s and he falls before he has attacked (he waits 4.5 s). Round 2, the same water: after 2.03 s he dives, 171
+    drops on him. On his goop balls' turn the water kept on him through the hover and into the spit brings him down (220 drops in
+    2.54 s; he had begun to spit once). Round 3: after 1.65 s he spins, 133 drops on him.
+  - THE WHOLE FIGHT, EACH ROUND BY ITS OWN WAY (part W; nothing is done for Mario: he is never set down anywhere, given health or
+    a clean floor). 38.0 s from Petey's first stop to the last pound, Mario's health 8 of 8 all through.
+    Round 1, 7.8 s: he stops 10.0 m from Mario; 0.4 s later Mario runs up to 5.1 m of him, is there 1.00 s after the stop and
+    holds R; he falls 3.40 s after the stop, before any attack; Mario backs off, runs at the cap and pounds it.
+    Round 2, 9.8 s: the dive 2.0 s after he stops; Mario runs round the cave's middle from its 4 rocks, none hurts him; he comes
+    up out of breath and is pounded; not a drop of water in the round.
+    Round 3, 13.6 s: from the pound Mario runs to the ledge by the nearest clear way up, jumps onto it, steps back from the wall,
+    turns to the cave and presses L; Petey spins at him (in the picture in every one of 255 frames), meets the ledge's face 4.2 s
+    after he began and goes over; the pound on his navel, from the ledge, bursts him, and the Shine comes up where he lay; no water.
+  - THE CAMERA BY THE LEDGE (part L). Before (run a): L on the ledge put the eye 47.4 m and 47.6 m out; the wall is 42.5. Now,
+    with every frame from the L press on looked at: between two trunks the eye stops 41.9 m out, 4.1 m from his chest, the boom
+    drawn 5.7 m short; beside a trunk the same, and with the right stick held toward the trunk the eye stays in front of it
+    (4.7 m from its middle); with his back to the wall (41.8 m out) the boom stands straight up and he is looked down on, all of
+    him in the frame; before a trunk, on its roots, the eye is 3.8 m from the trunk's middle, on his side of it. In none of the
+    1,794 frames is the eye outside the wall or behind the hull. On the sand the hull never holds it (farthest 25.9 m out).
+- `inplay347` 43 / 0 (six pieces of each kind). Its new check -- where he can walk up to a stone head, its side stands straight
+  from his feet to 1.75 m up -- was RED on the old hulls (they leaned out over him by 1.34 m, 0.95 m and 1.01 m) and reads 0.00 m
+  on the new. A head stops him (Head0 4.57 m from its middle, Head2 3.38 m) and he stands on all three. With the rub line as deep
+  as meets a round piece 70 degrees from head-on (0.06 to 0.09 m on these) he passes the six pieces rubbed along, losing 0.00 to
+  0.45 s; the small boulder Boulder03 still makes him sidle for 7 to 18 ticks (the check allows 20): his own wall rule on a stone
+  1.2 m across, left as it is.
+- 353's burst, windowed (`fight353` fight 1 to part C, run v, 13 / 0): the picture of Mario running from the smash has columns of
+  small squares and round grains near the lens where the flat chequered shape was; nothing covers the view.
+- 44 pictures by GPU capture looked at. The camera on the ledge before the fix (run a: the wall's folds from behind across the
+  picture, a trunk filling its middle) and after (runs c and j: the arena and Petey over his shoulder, the look down with his
+  back to the wall, the eye in front of the trunk). The whole fight (runs g and h): the water on him, the pound on his cap, the
+  run from the rocks, Mario on the ledge with Petey hovering before him, the spin coming, Petey on his back below the ledge, the
+  pound on his navel, the Shine. And 353's five pictures of its part on the ledge, taken again (`fight353` fight 1 to part E,
+  windowed, run w, 17 / 0): each was a trunk across four fifths of the picture; each now shows Petey and his cages over the curb,
+  the sweep's mark on the sand, the cage fast in the sand and FLUDD's line.
+- Nothing else moved, each drive run by itself, headless: `fight353` 49 / 0 (its three fights: 33, 11 and 5), `fight352` 39 / 0,
+  `fight351` 32 / 0, `fight350` 28 / 0, `fight349` 33 / 0, `cave345` 15 / 0, `swallow346` 55 / 0 (it begins in the room, a level
+  with no hull, drawn as before).
+
+**Left.** Jaysonn's playtest of 349 to 354 and his notes. Not built from the list: turns, hammers, the babies, Paper Petey's
+copies, the ram.
+

@@ -3111,3 +3111,31 @@ SMS 353 (same branch; 2026-12-30, pushed by Kiro): Petey's cages -- a Pianta shu
   assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6). The cages are round 3's: two hits on him first, or
   set CagesFromRound to 1 and OnlyAttack to CagesOnly.
 
+SMS 354 (same branch; 2026-12-30, pushed by Kiro): the fight round by round -- each round its own way down; the camera stays in the cave.
+  Jaysonn: "ok do the next one also" (after "yeah do the next ones! you can imeplement them all 351,352,353,354,"). The last of
+  the four: the fight tuned by round, and the three things 351 to 353 saw and left for it.
+  (1) THE ROUNDS. How long he hovers before he attacks is each round's own knob now, set against the 2.5 s of water FLUDD needs.
+  Round 1, 4.5 s: FLUDD's -- run up to him as he stops and hold R, and he is down before he has attacked. Round 2, 2.0 s: too
+  short for the hose, so it opens with the dive -- run from its rocks, he comes up out of breath, pound his head (FLUDD still
+  works while he spits his goop balls). Round 3, 1.6 s: it opens with the leaf spin -- be on the ledge, he meets its face and
+  lies on his back, pound his navel; his cages come next. Before, the one 3.0 s wait was only shortened 12 % a round, and whether
+  the hose or his attack came first in rounds 2 and 3 hung on a few drops.
+  (2) THE CAMERA STAYS IN THE CAVE. With Mario on the ledge, L sent the camera out through the cave's wall (the ledge is 6.5 m
+  deep, the camera 9.7 m behind him) and it looked at the back of a trunk. The cave has a hull for the camera now (its wall, roof,
+  trunks and stone heads): the picture's eye is drawn in to just before it, so on the ledge the arena and Petey are seen over his
+  shoulder, and with his back flat to the wall he is looked down on from above. Only the cave asks for it: every other level is
+  drawn as it was. A small stone between the camera and Mario is left as the game has it (his outline shows through).
+  (3) THE STONE HEADS no longer lean out over him where he walks up to them (he could wedge under one, once in a few runs): each
+  is solid straight down to the ledge. To pass one, use the curb's top or the sand.
+  (4) THE BURST no longer fills the lens when he runs from the cages' smash: a lump of sand thins away as it nears the camera.
+  To tune the rounds: select Petey in PeteyCave.tscn, the group "His attacks from the air (350)": AttackAfterSeconds (round 1),
+  AttackAfterSeconds2, AttackAfterSeconds3. To tune the camera: open assets/Mario.tscn, select CamController, the group "A room's
+  hull (354)": HullMargin (how far before the wall the eye stops), HullNear (the shortest the boom gets before it tilts up
+  instead), HullEaseOut and HullTiltEase (how fast it goes back).
+  Commits: `SMS 354` (changed: SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn, assets/SunshineCamera.cs, tools/cave/gen_petey_cave.gd,
+  PeteyCaveArena.tscn, Cave/CaveSandGout.gdshader, Cave/CaveSandGrain.gdshader; new: Cave/cave_camera_hull_shape.res) and the log
+  commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first. Then open
+  assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6). For the camera: jump up onto the ledge, turn to
+  the cave and press L.
+
