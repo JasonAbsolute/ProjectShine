@@ -20197,3 +20197,73 @@ lobbed after the high dive, rolled after the low one. The two looked alike until
 
 **Left.** From his notes: a swinging piranha head; the game's own ending; the cages, once their design is settled with him.
 
+### 359 -- Petey's swinging head, as in Partners in Time: planted in the sand, his neck stretches and his head goes round (2026-12-31 PST)
+
+**Jaysonn**, in his first playtest notes (quoted whole under 355): "we should also have an attack like in parthners in time where
+the prihanas head swings around and the bros usally have to use hammers to knock it away but in ours its just a obsticle t dodge".
+The seventh of his seven notes.
+
+**Where it is in the fight.** One of his attacks from the air, from round 2 (`SwingFromRound`): the second thing he does in a
+round, straight after the round's way in. Round 2 is the dive, his head, the balls, the slam; round 3 is the spin, his head, the
+cages, the dive, the balls, the slam. (As an attack he chooses himself it is met in every fight. Awake in the sand, where a
+swinging head would have fitted too, he is never seen by a player who pounds in time.)
+
+**What he does** (`SmsPeteyCaveBoss`, the nerve `NerveCaveSwing`).
+- THE PLANT. From his hover he goes over a spot that leaves the whole ring on the sand, short of the ledge (at most 21 m from the
+  cave's middle, `SwingRoom`), and drops feet first into it to his neck.
+- THE TELL, a second (`SwingTellSeconds`). He rears with his mouth wide and winds himself half round, away from the way his head
+  will go, and the ring is MARKED on the sand (the cages' mark, all the way round): rippled rings where only his neck will pass,
+  and a dark band at the rim, 8.3 to 14.3 m out, where his head will. The first time, FLUDD says "Jump his neck! Keep clear of
+  his head!" (`HintSwing`).
+- OUT, a third of a second. His head is thrown straight out, away from where Mario stands, on a neck that STRETCHES ten metres.
+- ROUND. He turns where he is stuck and his head goes round low over the sand, twice (`SwingTurns`; three times in the last
+  round, `SwingTurnsLast`), a turn in 1.7 s (`SwingTurnSeconds`; faster each round, as all his attacks are). One swing goes round
+  one way, the next the other. It first comes round to Mario 1.4 s after it went out.
+- HOME. His head comes back along his neck as he runs down, the mark goes, and he digs himself out and flies.
+- WHAT HURTS. HIS NECK, the line from where he is stuck to his head, catches a Mario within 0.9 m of it whose feet are under
+  1.5 m (`SwingNeckClear`): JUMP IT, as a skipping rope. HIS HEAD, a ball of 3 m, catches him up to 6.5 m over the sand: it cannot
+  be jumped, so be nearer him than its lane, or outside the ring. Hurt, Mario loses one health and is thrown the way it was going.
+- Nothing is open in it and nothing of his is hurt by it: "just a obsticle". It is not counted as a burial he was not pounded in.
+- THE LOOK. Four new clips from the generator (`lashtell`, `lashout`, `lash`, `lashin`; 29 in `PeteyCaveClips.res`) with a new
+  number, `reach`, that moves his head's bone out over the sand. His head is a piece of its own -- thrown out, nothing of his skin
+  stretches after it (the first render showed it simply come off) -- so the game draws the neck: a tube in his stem's greens,
+  banded as his lips are, from the heap of sand round him to the back of his head, for as long as his clip holds the two apart
+  (`NeckLook`, in `ApplyLook`). Where his head is, for what it hurts, is read from his bones as the clip plays.
+- For the drives: `Swings`, `SwingPhaseNow` (0 planting, 1 the tell, 2 out, 3 round, 4 home, 5 digging out), `SwingHoleNow`,
+  `SwingHeadNow`, `SwingReachNow`, `SwingWayNow`, `SwingTurnsNow`, `SwingHeadHits`, `SwingNeckHits`, `SwingNeckShown`,
+  `SwingMarkOn`, `SwingHintsSaid`, `SwingRimMetres`, `SwingBandMetres`; `OnlyAttack` = SwingOnly plays it alone.
+
+**Mended on the way, of 358.** Near the wall one of a spread's ring marks was pushed in toward the middle mark (`InCave`): on the
+ledge, to 3.8 m from it where it should be 5. There was then no room between the two, and the rock bound for it came down
+through a Mario who had stepped between the marks. A mark the wall would push in is now slid round the wall instead, so that it
+stays `RockSpreadRadius` from the middle one (`OnWallAt`).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself.
+- A new drive, `swing359` (in the workspace; real input: A to jump): 14 / 0 headless and 14 / 0 windowed, his swinging head the
+  only attack from the air (the scene's knob OnlyAttack).
+  - THE PLANT: 0.43 s after he leaves his hover he is in the sand to his neck, 6.4 m under it, 9.8 m from the cave's middle.
+  - THE TELL: 1.00 s; he winds himself 180 degrees round; the ring is marked, 14.3 m to its rim, his head's lane from 8.3 m, all
+    of it on the sand; FLUDD says its line once, and its box is up on the balloon.
+  - OUT: 0.35 s; his head's joint 10.0 m from where he is stuck, straight away from Mario (180 degrees); his neck is drawn.
+  - ROUND: 2.0 turns at 212 degrees a second (a turn in 1.70 s); it first comes round to Mario 1.40 s after it went out.
+  - Four swings, Mario doing something else in each. STANDING 6 m from him: his neck catches him once (8 -> 7). JUMPING there (A
+    twice, each as his neck is a bit over a quarter second away): it goes under him, his feet never under 3.17 m as it passes;
+    not hurt. STANDING outside the ring, 16.3 m off: not touched. JUMPING in his head's lane, 11.3 m off: his head catches him
+    all the same (8 -> 7).
+  - HOME: his head is back in 0.90 s, the mark and the neck are gone, he digs himself out in 0.95 s and flies. No swing is
+    counted as a burial he was not pounded in.
+- Pictures looked at (windowed). The tell through the game's camera: his head rears over Mario, FLUDD's box is up, the rings
+  are on the sand. From high behind Mario: the ring, the banded neck from the heap of sand out to his head, his head in the dark
+  band. As played, Mario waiting to jump: the neck crosses in front of him at knee height, sand flying from under his head. The
+  first pictures showed the neck's foot ending in the air over the heap: it was moved back and down into it.
+- The drives the rounds' lists are in, headless. `fight351` 35 / 0: left to himself in round 2 he dives, swings his head, spits
+  and slams, in that order. `fight354` part W, the whole six-hit fight with his swinging head in rounds 2 and 3: 19 / 0, 148.9 s
+  (it was 123.9 s), Mario's health 8 -> 7; Mario is up on the ledge both times, outside the ring. Part R 7 / 0; `fight353`'s
+  first fight 33 / 0; `spin357` 13 / 0 (ApplyLook draws the neck).
+  - On the way W failed at its last hit, which found the ring mark the wall had pushed in (above); and `fight351` once at its
+    last check, where the one piranha left had been cleared away before the last pound: the drive now says so.
+- The older drives (349 to 353, and 354's parts other than W) set SwingFromRound to 4 after loading: their rounds' lists are as
+  they were written.
+
+**Left.** From his notes: the game's own ending; the cages, once their design is settled with him.
+

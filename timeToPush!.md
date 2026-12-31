@@ -3201,3 +3201,21 @@ SMS 358 (same branch; 2026-12-31, pushed by Kiro): Petey's rocks as in Partners 
   To try: C# changed, so press Build (the hammer, top right of the editor) first.
   NEXT from his notes: a swinging piranha head; the game's own ending; the cages, once he has picked how they should work.
 
+SMS 359 (same branch; 2026-12-31, pushed by Kiro): Petey's swinging head, as in Partners in Time.
+  Jaysonn, from his first playtest: "an attack like in parthners in time where the prihanas head swings around ... in ours its
+  just a obsticle t dodge".
+  From round 2 it is the second thing he does in a round (round 2: the dive, HIS HEAD, the balls, the slam; round 3: the spin,
+  HIS HEAD, the cages, the dive, the balls, the slam).
+  He PLANTS himself in the sand to his neck, REARS and winds himself half round while a ring is marked on the sand, throws his
+  head OUT on a neck that stretches ten metres, and it goes ROUND low over the sand: twice, three times in the last round, a
+  turn in 1.7 s. Then it comes home and he digs himself out. FLUDD says "Jump his neck! Keep clear of his head!" the first time.
+  THE DODGE: his neck is a skipping rope -- JUMP it each time it comes round. His head cannot be jumped: stay nearer him than
+  the dark band on the sand, or get outside the ring. Nothing of his is open in it: an obstacle, as you asked.
+  To tune (select Petey in PeteyCave.tscn, the group "His swinging head (359)"): SwingFromRound, SwingTellSeconds, SwingTurns,
+  SwingTurnsLast, SwingTurnSeconds, SwingNeckClear, SwingHeadRadius, SwingRoom, SwingNeckThick. To look at it alone:
+  OnlyAttack = SwingOnly in "His attacks from the air (350)".
+  Commits: `SMS 359` (changed: SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn, PeteyCaveClips.res,
+  tools/cave/gen_petey_buried_clips.gd) and the log commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first.
+  NEXT from his notes: the game's own ending; the cages, once he has picked how they should work.
+
