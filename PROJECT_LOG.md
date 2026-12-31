@@ -20131,3 +20131,69 @@ Six frames one after another, taken from the side, barely differ, and in any one
 **Left.** From his notes: the rocks as in Partners in Time; a swinging piranha head; the game's own ending; the cages, once their
 design is settled with him.
 
+### 358 -- Petey's rocks as in Partners in Time: wooden blocks he hops up, a front flip or a sailor dive off the top (2026-12-31 PST)
+
+**Jaysonn**, in his first playtest notes (quoted whole under 355): "the rock attack should be him spawning blocks for him to jump
+off of like in parthners in time and then depedning if he does a front flips going into the ground its a spread rock attack. if he
+sailor dives (stright dive) then it should be one rock targeted at mario". The first of his seven notes.
+
+**What it was** (351). From his hover he went up and came down into the sand, high or low, and threw his rocks one after another:
+lobbed after the high dive, rolled after the low one. The two looked alike until the rocks came.
+
+**What it is now** (`SmsPeteyCaveBoss`; the two old dives are gone, not kept beside the new ones).
+- THE BLOCKS. From his hover he calls up three of the game's own wooden cubes (`woodblockcube.glb`, `DiveBlocks`), one every 0.16 s,
+  each swelling up out of nothing: a STAIR, each 3.2 m beyond the last and 1.7 m above it (`DiveBlockStep`, `DiveBlockRise`). The
+  stair goes ACROSS Mario's view, toward the side that ends nearer the cave's middle, so that he sees it from the side and Petey
+  lands no nearer him for it.
+- THE HOPS. He hops up them, 0.42 s a hop (`DiveHopSeconds`), down on each in turn, and each BURSTS into splinters under his push as
+  he leaves it. They are his springboard only: nothing of them is left for Mario. (The game's sounds have no wood in them: his
+  own swing and landing are used, pitched up.)
+- THE LEAP off the top block, 3.5 m up and 6 m on in 0.95 s (`DiveLeapHeight`, `DiveLeapMetres`, `DiveLeapSeconds`), is the tell:
+  - A FRONT FLIP: he tucks into a ball and turns head over heels one and a half times, from the moment he leaves the block, and
+    goes into the sand head first. Under it he goes for Mario and stops 8 m short (`TunnelStopShort`). Then A SPREAD of five rocks
+    (`DiveRocks`; seven in the last round, `DiveRocksLast`) is lobbed up all but at once, 1.25 s in the air: the first to where
+    Mario stands, the others to a ring 5 m round that spot (`RockSpreadRadius`), each to a mark on the sand -- or on the ledge's
+    top, where the ledge is under it. They go up HIGH, 9 m over the straight line to their marks (`RockLobHeight`), and come down
+    steeply: on the flat arc the game's gravity gives in that time, a rock bound for a mark beyond Mario went through him on its
+    way there (found by driving: `SmsPeteyRock.Lob` takes the height and works out the fall that goes with it).
+  - A SAILOR DIVE: he goes up stiff and straight, and only then tips over once and goes in head first. Under the sand he stops
+    11 m short (`AimedStopShort`), the sand heaves for half a second (`AimedRockHeaveSeconds`), and ONE big rock, 2.4 m through
+    (`AimedRockRadius`), rolls out at 14 m a second (`RockRollSpeed`) at where Mario will be 0.9 s on (`AimedRockLead`).
+  - He does them turn about, the flip first (`DiveKinds`: Both, FlipOnly, SailorOnly).
+- After either he comes up out of breath, stuck and dazed, as before: the opening for the pound on his head.
+- THE DODGES. The spread shows its marks for over a second: stand between the middle mark and the ring's, or run out of it. The
+  one rock is jumped (A as it reaches him) or stepped out of the way of; the ledge's face breaks it.
+- Three new clips from the generator (`tools/cave/gen_petey_buried_clips.gd`; 25 in `PeteyCaveClips.res`): `hop`, `tuck`, `sailor`.
+- For the drives: `DiveFlipNow`, `BlocksCalled`, `BlocksNow`, `BlocksBurst`, `DiveHops`, `DivePitchNow`, `BlockTop(i)`; and
+  `DivePhaseNow` counts 0 calling the blocks up, 1 hopping, 2 the leap, 3 going in, 4 under the sand, 5 the rocks.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself.
+- `fight351`, the dive's own drive, rewritten for 358: 35 / 0 headless (run f358); windowed 9 / 0 for the flip (run g358) and
+  17 / 0 as far as the jumped rock (run e358).
+  - THE BLOCKS AND THE HOPS: 3 blocks called up, 3 standing at once, the stair 90 degrees from the way to Mario, 3.2 m on and
+    1.7 m up each; 3 landings; 3 burst, none standing once he has leapt.
+  - THE FRONT FLIP: 3.5 m over the top block, his feet 10.9 m over the sand, 540 degrees in 0.93 s; under the sand 1.5 s; he stops
+    8.2 m from Mario; 5 rocks within 0.30 s, the first on Mario and the others 5.0 m round that spot. Standing still Mario is hurt
+    once (8 -> 7); run from with the stick, the nearest rock comes down 7.0 m from him. Out of breath 6.0 s; the pound lands.
+  - THE SAILOR DIVE (round 2, where he is 12 % faster): not turned at all a quarter of the way through the leap, then 180 degrees,
+    0.83 s; ONE rock, rolled from 11.2 m away 0.49 s after the sand began to heave. Standing still Mario is run into (8 -> 7);
+    jumped with A as it reaches him, his feet are never under 2.25 m as it passes (it is 2.40 m tall and catches under 2.04 m).
+  - THE LEDGE: the one rock breaks against its face, 1.9 m from Mario. A flip's spread with Mario up there sends 4 of its 5 rocks
+    to the ledge's top and 1 to the sand, none to a spot in the air.
+  - Round 2 left to himself is still the dive, then the balls, then the slam.
+- Pictures looked at (windowed): through the game's own camera the three pale cubes are a stair going up to one side of him; from
+  behind Mario he hops up them in profile and each goes to splinters; six frames of each leap -- the flip a tucked ball turning in
+  the plane of the screen, the sailor dive four frames straight up and then over; the spread going up out of a splash of sand as
+  a column, its marks dark on the sand; the one rock rolling out at Mario. At 13 m from him the game's camera cuts off his head.
+- FOUND BY DRIVING THE SIX-HIT FIGHT (`fight354` part W; 17 / 2 until it was understood):
+  - The spread reaches Mario on the ledge (with 351's lobbed rocks this drive passed with him standing still up there). A Mario
+    who stands still is knocked down and misses the opening. The drive now steps aside by the stick, as a player would.
+  - Stepped 2.6 m aside, between the marks, he was still hit: the lob was flat (3.3 m high over 16 m in round 3), and a rock on
+    its way to a mark beyond him went through him. That was the game's fault: mended with `RockLobHeight`.
+  - The drive's Mario had dozed off waiting on the ledge; it touches the stick every five seconds now.
+  After that: 19 / 0. The whole six-hit fight takes 123.9 s; Mario's health 8 -> 7.
+- The other drives a dive is in, headless: `fight354` parts R 7 / 0 and H 10 / 0; `fight353` 33 / 0, 11 / 0 and 5 / 0 (its three
+  fights); `fight352` 39 / 0; `spin357` 13 / 0 (ApplyLook and MoveObjectPre are shared with the spin).
+
+**Left.** From his notes: a swinging piranha head; the game's own ending; the cages, once their design is settled with him.
+

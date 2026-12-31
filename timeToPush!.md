@@ -3182,3 +3182,22 @@ SMS 357 (same branch; 2026-12-31, pushed by Kiro): Petey's spin looks like a spi
   NEXT from his notes: the rocks as in Partners in Time; a swinging piranha head; the game's own ending; the cages, once he has
   picked how they should work.
 
+SMS 358 (same branch; 2026-12-31, pushed by Kiro): Petey's rocks as in Partners in Time.
+  Jaysonn, from his first playtest: "the rock attack should be him spawning blocks for him to jump off of like in parthners in
+  time ... a front flips going into the ground its a spread rock attack ... sailor dives (stright dive) ... one rock targeted at mario".
+  THE BLOCKS: from his hover he calls up a stair of three of the game's wooden cubes, across your view, and hops up them; each
+  bursts into splinters under his push. Off the top he LEAPS, and the leap tells what is coming:
+  A FRONT FLIP (a tucked ball, head over heels one and a half times) = A SPREAD of five rocks lobbed at once onto dark marks, the
+  first where you stand, the rest in a ring 5 m round it (seven in the last round). Stand between the marks or run out.
+  A SAILOR DIVE (up stiff and straight, then tipped over once) = ONE big rock rolled fast at where you are going, after the sand
+  heaves. Jump it or step aside. He does them turn about, the flip first; after either he is out of breath, as before.
+  The old high and low dives are gone. THE LEDGE: the rolled rock breaks on it, but the lobbed spread reaches its top now.
+  To tune (select Petey in PeteyCave.tscn, the group "His dive and its rocks (351)"): DiveKinds (FlipOnly / SailorOnly to look at
+  one), DiveBlocks, DiveBlockStep, DiveBlockRise, DiveHopSeconds, DiveLeapHeight, DiveLeapSeconds, DiveRocks, RockSpreadRadius,
+  RockLobHeight (how high the spread goes: 9 m, so each rock comes down steeply on its own mark), AimedRockRadius, RockRollSpeed,
+  AimedRockLead. To look at the dive alone: OnlyAttack = DiveOnly in "His attacks from the air (350)".
+  Commits: `SMS 358` (changed: SmsPeteyCaveBoss.cs, SmsPeteyRock.cs, PeteyCaveBoss.tscn, PeteyCaveClips.res,
+  tools/cave/gen_petey_buried_clips.gd) and the log commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first.
+  NEXT from his notes: a swinging piranha head; the game's own ending; the cages, once he has picked how they should work.
+
