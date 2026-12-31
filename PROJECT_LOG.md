@@ -19980,3 +19980,55 @@ nothing as it nears the eye (whole at 3 m, gone at 1.2 m) and a single grain shr
 **Left.** Jaysonn's playtest of 349 to 354 and his notes. Not built from the list: turns, hammers, the babies, Paper Petey's
 copies, the ram.
 
+### 355 -- FLUDD says each round's way in: a line for the dive and a line for the spin (2026-12-30 PST)
+
+**Jaysonn**: "yeah do fludd and i will playtest" -- to the first of two things found missing after 354 (his "ok what else?"). FLUDD
+had three lines in the cave, his two about the head and the cage's, and nothing said how rounds 2 and 3 are meant to be won since
+354 made the dive open round 2 and the spin round 3. The wording is Kiro's, shown to him first.
+
+**The two lines** (`SmsPeteyCaveBoss`; each is one box on the HUD's balloon, broken into its narrow lines as the others are):
+- THE DIVE. The first time he comes up out of breath after a dive: "He's worn out! Go for the head!" (`HintWornOut`, in the group
+  "His dive and its rocks (351)"). Said once. It is never said on top of FLUDD's two boxes about his head: when the fight's first
+  burial is a dive's, those two are said and the dive's line waits for his next dive. Left unused, every such opening is a burial
+  gone by without a pound, and the two head boxes come again by their own rule.
+- THE SPIN. As he begins to come down for his first spin: "He can't stop when he spins! Get up on the ledge!" (`HintSpin`, in the
+  group "His leaf spin (352)"). Said again when `HintAgainAfterMisses` (2) spins have ended without his meeting anything -- they
+  caught Mario or ran down. A spin that crashes sets that count back.
+- Empty text = that line is not said; the base's `ShowHints` switches both off with the rest. Readouts for the drives:
+  `BreathHintsSaid`, `SpinHintsSaid`.
+
+**Found by writing it.** A rule to say the dive's line again was written and taken out: an out-of-breath opening left unused is
+also a burial without a pound, so the two head boxes always came first and the rule could never fire.
+
+**His first playtest notes**, which came while this was being built, word for word:
+"ok the fight is really rough around the edges.
+1) the rock attack should be him spawning blocks for him to jump off of like in parthners in time and then depedning if he does a
+front flips going into the ground its a spread rock attack. if he sailor dives (stright dive) then it should be one rock targeted
+at mario
+2) the cages need a rework since its so easy to dodge we could have it be like he throws them at mario? idk lets work shop it
+3) the spin attack should look more like hes spinning.
+4) we should make it more like 6 hits since 3 is way to easy rember we want this fight to be flashy and hard like king boo
+5) the death looked rough and needs a re haul or we can have it just like the normal one since its done
+6) the balls he spits should be alot bigger and faster.
+7) we should also have an attack like in parthners in time where the prihanas head swings around and the bros usally have to use
+hammers to knock it away but in ours its just a obsticle t dodge"
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), with the pad's own input (R, the stick, A, L) and Petey's own nerves.
+- `fight354` has a fourth part, H (each attack alone, by the scene's knob OnlyAttack): 10 / 0 headless (run k).
+  - THE DIVE. The fight's first burial a dive's: FLUDD's two boxes about the head, and the dive's line not said. Left to dig out,
+    at his next dive: "He's worn out! Go for the head!", its box up; the pound follows (round 2). The dive after that: not said,
+    no box.
+  - THE SPIN. His first: "He can't stop when he spins! Get up on the ledge!", its box up, and a Mario who stands is caught. His
+    second: not said. His third (Mario's health 8 -> 6 by then): said again; Mario is on the ledge this time and the spin
+    crashes. His fourth: not said.
+- Part W, the whole fight as the scene has it: 17 / 0 headless (run k) and 17 / 0 windowed (run m). The dive's line is said as he
+  comes up out of breath in round 2 and the spin's as he begins his first spin in round 3, each once, each with its box up. The
+  fight is won as before: 38.0 s, Mario's health 8 of 8.
+- 2 pictures looked at (run m): the spin's box on the balloon in its four lines while he spins at Mario on the ledge; the dive's
+  box as the balloon begins to write it.
+- The drives whose attacks the lines sit in, each run by itself, headless: `fight351` 32 / 0, `fight352` 39 / 0, `fight353`'s
+  first fight 33 / 0.
+
+**Left.** His first playtest notes, above: six hits and bigger, faster goop balls; the spin made to look like spinning; the rocks
+as in Partners in Time; a swinging piranha head; the game's own ending; the cages, once their design is settled with him.
+

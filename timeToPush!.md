@@ -3139,3 +3139,16 @@ SMS 354 (same branch; 2026-12-30, pushed by Kiro): the fight round by round -- e
   assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6). For the camera: jump up onto the ledge, turn to
   the cave and press L.
 
+SMS 355 (same branch; 2026-12-30, pushed by Kiro): FLUDD says each round's way in -- a line for the dive and a line for the spin.
+  Jaysonn: "yeah do fludd and i will playtest". Since 354 round 2 opens with the dive and round 3 with the leaf spin, and nothing
+  told the player how either is meant to be met. Now: the first time Petey comes up out of breath after a dive FLUDD says "He's
+  worn out! Go for the head!" (once; never on top of his two boxes about the head), and as Petey begins to come down for his first
+  spin, "He can't stop when he spins! Get up on the ledge!" (again after two spins that caught Mario or ran down).
+  To change or silence them: select Petey in PeteyCave.tscn; HintWornOut is in the group "His dive and its rocks (351)", HintSpin
+  in "His leaf spin (352)"; empty = not said. HintBoxSeconds and HintAgainAfterMisses are in "FLUDD's two boxes (349)".
+  Commits: `SMS 355` (changed: SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first.
+  NEXT, from Jaysonn's first playtest notes (quoted in PROJECT_LOG.md under 355): six hits and bigger, faster goop balls; the spin
+  made to look like spinning; the rocks as in Partners in Time (he jumps off blocks: a flip is a spread, a straight dive one aimed
+  rock); a swinging piranha head to dodge; the game's own ending; the cages reworked once their design is settled with him.
+
