@@ -3232,3 +3232,13 @@ SMS 360 (same branch; 2026-12-31, pushed by Kiro): Petey's end in the cave is th
   To try: C# changed, so press Build (the hammer, top right of the editor) first.
   NEXT from his notes: the cages, once he has picked how they should work (A he throws them, B two flails, C he drags them).
 
+SMS 361 (same branch; 2026-12-31, pushed by Kiro): Petey's swinging head is gone.
+  Jaysonn: "that swinging head is not what i meant im sorry. please remove that attack".
+  Pass 359 had made his own head swing round on a stretched neck. All of it is out: the attack, its knobs (the group "His
+  swinging head (359)"), FLUDD's line for it, its four clips. His rounds are as before it: round 2 the dive, the balls, the
+  slam; round 3 the spin, the cages, the dive, the balls, the slam.
+  What he did mean (his picture: a small piranha's head hanging on a block) is the next pass, 362.
+  Commits: `SMS 361` (changed: SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn, PeteyCaveClips.res,
+  tools/cave/gen_petey_buried_clips.gd) and the log commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first.
+

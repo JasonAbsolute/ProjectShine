@@ -20305,3 +20305,49 @@ burst in a splash of goop and sand, and the Shine came out. On his back after th
 
 **Left.** From his notes: the cages, once their design is settled with him (he throws them; two flails; he drags them).
 
+### 361 -- Petey's swinging head is gone: it was not the attack Jaysonn meant (2026-12-31 PST)
+
+**Jaysonn**, on seeing 355 to 360, with two pictures from Partners in Time (his words, whole; the passes that answer them are
+361 to 365):
+
+> oh no not like that. that swinging head is not what i meant im sorry. please remove that attack
+> i mean somthing like this where the head is hanging on a a block. you will need to make the model for the little thing stuck to it.
+> the other picture is what i mean but doing front flips to then spit rocks everywhere and for the spin attack lets turn his arms
+> and make them strigheter so that it look smore like hes trying to grab you.
+> and when doing these attacks we can have him spawn the blocks high in the aerna like in the picture also.
+> Build cages A: he throws them also
+
+**His two pictures.** The first: both screens of Partners in Time. High in the top one an orange block marked M, a pink cord
+running down from it; in the bottom one the cord ends at a small piranha's head, red with white spots, over a Petey who is in
+the sand to his head with his mouth wide open; the brothers stand with their hammers up. The head HANGS ON THE BLOCK and swings.
+The second: a row of three orange blocks side by side, high over the arena, Petey in the air just over them, turning over.
+
+**How 359 had read his seventh note** ("an attack like in parthners in time where the prihanas head swings around ..."): as
+Petey's OWN head, thrown out on a neck that stretched and swung round the cave low over the sand. Wrong: it is a small
+piranha's head on a block he spits out. That is pass 362.
+
+**This pass: 359 is taken out, all of it, and nothing of it is kept.**
+- `SmsPeteyCaveBoss`: the nerve `NerveCaveSwing`, the knob group "His swinging head (359)" (`SwingFromRound`, `SwingTurns`,
+  `SwingTurnSeconds`, `SwingNeckClear`, `SwingRoom` and the rest, FLUDD's line `HintSwing`, its three sounds), `OnlyAttack =
+  SwingOnly`, the drawn neck (`NeckLook`, the banded tube), `SwingRead`, `SwingMark`, `SwingHurts`, `SwingOff`, and all its
+  readouts for the drives (`Swings`, `SwingPhaseNow` ... `SwingBandMetres`).
+- His rounds are as they were before it: round 2 the dive, the balls, the slam; round 3 the spin, the cages, the dive, the
+  balls, the slam.
+- The four clips `lashtell`, `lashout`, `lash`, `lashin` are out of `PeteyCaveClips.res` (24 clips, 412351 bytes), and the
+  generator's number `reach`, which moved his head's bone, with them (`tools/cave/gen_petey_buried_clips.gd`).
+- KEPT, because it is 358's and not 359's (it only arrived in 359's commit): `OnWallAt`, which slides a rock's mark round the
+  cave's wall so that it stays a full `RockSpreadRadius` from the middle mark.
+- The workspace's drives no longer set `SwingFromRound`; `fight351` part F again asks for three attacks in round 2.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors; the clips written again), each drive run by itself, headless.
+- `fight351` (the dive, its rocks, the seeds): 35 / 0. Part F: in round 2, left to himself, his attacks are three, turn about --
+  CaveDive, then CaveSpit, then CaveSlam.
+- `fight354` part W, the whole six-hit fight as the scene has it: 20 / 0, in 123.7 s from his first stop to the last pound (it
+  was 148.0 s with the swinging head in rounds 2 and 3), Mario's health 8 -> 7. Round 2 opens with the dive and round 3 with the
+  spin; hit 4 comes after the balls, the slam and a dive, hit 6 after the cages and a dive.
+- `fight354` part R, what each round opens with: 7 / 0.
+- Nothing in the repo names the attack any more (`grep` for Swing, Lash, the neck: only the cages' own "swing" clips).
+
+**Left.** From his answer: 362 the head hanging on a block (with its model), 363 the flips off a row of blocks high in the
+arena and the rocks spat everywhere, 364 the spin's arms straighter and turned, 365 the cages thrown (A).
+
