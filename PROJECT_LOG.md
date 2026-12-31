@@ -20032,3 +20032,53 @@ hammers to knock it away but in ours its just a obsticle t dodge"
 **Left.** His first playtest notes, above: six hits and bigger, faster goop balls; the spin made to look like spinning; the rocks
 as in Partners in Time; a swinging piranha head; the game's own ending; the cages, once their design is settled with him.
 
+### 356 -- six hits, and goop balls twice the size that land in two thirds of the time (2026-12-30 PST)
+
+**Jaysonn**, after playing 349 to 354 (his first playtest notes, quoted whole under 355): "we should make it more like 6 hits
+since 3 is way to easy rember we want this fight to be flashy and hard like king boo" and "the balls he spits should be alot
+bigger and faster". These are the first two of his seven notes to be built; the others follow as passes of their own.
+
+**Six hits** (`SmsPeteyCaveBoss`). A round is `HitsPerRound` hits now (2, in the group "The cave fight (348)"; 1 = the game's
+three). Six in all: hits 1 and 2 are round 1, 3 and 4 round 2, 5 and 6 round 3. So the three rounds, their attacks and their
+hovers (354) stand as they were, and each round has to be met twice. Within a round his attacks carry on down the round's list
+after a hit -- after the dive that opens round 2 come the goop balls and the slam before he dives again; after the spin that opens
+round 3 come the cages -- and a new round begins at the head of its list. `RoundNow` is counted from his hit points by it;
+`HitsInAll` says the total.
+
+**The goop balls.** Twice the size and faster: 1.7 m in radius (it was 0.85), hurting within 3.2 m of where one lands (2.0), a
+puddle 7 m wide (5 m), and from 10 m a ball lands 0.75 s after it leaves him (1.2 s).
+
+**Found by driving.**
+- HIS HIT POINTS WERE THREE AGAIN AT THE START. They were set where he is made (`Init`), and the base sets the game's three after
+  that, in its reset. They are set in the cave's own reset now.
+- THE LEDGE NO LONGER SAVES MARIO FROM THE BALLS. A ball of the old size, aimed at a Mario on the ledge, burst on the ledge's stone
+  before it reached him. The new one is big enough to reach him there: in the whole-fight drive all three of a volley touched him
+  (one hit point; the other two fell inside the moment he cannot be hurt). The slam and its wave still do not reach him there, the
+  cages' sweeps stop at the ledge's face, and a dive's lobbed rocks do come down on him there.
+- A PUDDLE CAN LIE BEFORE HIS HEAD. A ball spat in the moment FLUDD knocks him out of the air leaves its 7 m puddle where Mario
+  stood, which is in front of the head he is then stuck by. A Mario who sprints through it for the pound skids by the game's own
+  goop rule and cannot jump; the drive's Mario slid about on the head and Petey woke. Go round the puddle, or wash it first.
+- Played without risk -- waiting on the ledge through the attacks that give no opening -- the six hits take 126 s and cost Mario
+  2 of his 8 hit points.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), with the pad's own input (R, the stick, A, L) and Petey's own nerves.
+- `fight354` part W is the whole fight as the scene has it, SIX HITS, nothing done for Mario: 19 / 0 headless (run o).
+  - He starts with 6 hit points in round 1.
+  - Hits 1 and 2, FLUDD: down 3.40 s after he stops, the pound 7.8 s after; after the first he is still in round 1.
+  - Hit 3, the dive that opens round 2 (2.02 s after he stops; 4 rocks, none hurts): the pound as he comes up out of breath.
+  - Hit 4: he goes on to the goop balls and the slam, so Mario waits on the ledge for the next dive (28.5 s) and hops down.
+  - Hit 5, the spin that opens round 3: it crashes on the ledge's face 4.3 s after it begins; the navel is pounded from the ledge.
+  - Hit 6: he goes on to the cages; Mario waits on the ledge for the dive (27.6 s) and pounds: he bursts and the Shine is there.
+  - The whole fight 125.8 s; Mario's health 8 -> 6 (a volley of balls on the ledge, a dive's rocks on the ledge).
+- The rest of `fight354`, each part a run of its own, headless: R (the rounds' hovers) 7 / 0, L (the camera on the ledge) 15 / 0,
+  H (FLUDD's two lines) 10 / 0.
+- The older drives play a round a hit (they set HitsPerRound 1), each run by itself, headless: `fight349` 33 / 0, `fight350` 28 / 0,
+  `fight351` 32 / 0, `fight352` 39 / 0, `fight353` 49 / 0 (its three fights 33, 11 and 5).
+  - `fight350` and `fight351` each failed one check first (25 / 1 and 31 / 1): the puddle before his head, above. Their Mario now
+    washes the sand before a run-up that the drive itself set up, and says so in the log.
+- The balls looked at in a window (`fight350` parts A to C, 7 / 0; 6 pictures): a ball in the air over Mario is about three
+  Marios across, the dark patch under him wider than he is; one puddle is 7 m, two side by side fill the near sand.
+
+**Left.** From his notes: the spin made to look like spinning; the rocks as in Partners in Time; a swinging piranha head; the
+game's own ending; the cages, once their design is settled with him.
+

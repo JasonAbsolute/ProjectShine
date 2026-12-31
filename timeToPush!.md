@@ -3152,3 +3152,18 @@ SMS 355 (same branch; 2026-12-30, pushed by Kiro): FLUDD says each round's way i
   made to look like spinning; the rocks as in Partners in Time (he jumps off blocks: a flip is a spread, a straight dive one aimed
   rock); a swinging piranha head to dodge; the game's own ending; the cages reworked once their design is settled with him.
 
+SMS 356 (same branch; 2026-12-30, pushed by Kiro): six hits, and goop balls twice the size that land in two thirds of the time.
+  Jaysonn, from his first playtest: "we should make it more like 6 hits since 3 is way to easy rember we want this fight to be
+  flashy and hard like king boo" and "the balls he spits should be alot bigger and faster".
+  SIX HITS: two a round. The three rounds stay as they were (round 1: the balls and the slam; round 2 opens with the dive; round
+  3 opens with the spin, then the cages), and each has to be beaten twice. After a hit inside a round he goes on down that round's
+  list of attacks; a new round starts at the top of its list.
+  THE BALLS: 1.7 m in radius (0.85), hurting within 3.2 m of where they land (2.0), a puddle 7 m wide (5 m), and from 10 m one
+  lands 0.75 s after it leaves him (1.2 s). They now reach a Mario who stands on the ledge.
+  To tune (select Petey in PeteyCave.tscn): HitsPerRound in the group "The cave fight (348)" (1 = three hits as before, 3 = nine);
+  BallRadius, BallHurtRadius, BallPuddleUnits, BallSeconds and BallSecondsPerMetre in "His attacks from the air (350)".
+  Commits: `SMS 356` (changed: SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first.
+  NEXT from his notes: the spin made to look like spinning; the rocks as in Partners in Time; a swinging piranha head; the game's
+  own ending; the cages, once he has picked how they should work.
+
