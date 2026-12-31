@@ -19,6 +19,14 @@ shader_type spatial;
 // | spread    | how far apart the grains have moved when the lump is nearly gone (1 = not) |
 // | contrast  | how much darker a shaded grain is than a lit one                           |
 // | shade     | how much of the lump's underside is in shadow (0 = evenly speckled)        |
+// | near_gone | metres from the camera at which nothing of a lump is left (354, below)     |
+// | near_whole| metres from the camera from which a lump is whole                          |
+//
+// 354: A LUMP BESIDE THE LENS. Its speckle is cells of 2.6 to 4 cm: from the distance a burst is watched from they are grains,
+// but a lump that flies past within half a metre of the camera drew them 70 pixels wide, a flat chequered shape over a quarter
+// of the picture (353's cages: Mario runs from the smash, the camera trails him on the cage's side, and the cage comes down
+// beside it). So a lump THINS AWAY AS IT NEARS THE CAMERA, by its own crumbling: whole from near_whole out, nothing left of it
+// at near_gone. At 3 m a cell is 8 pixels of a picture 900 high, at 2 m twelve and the lump is down to two fifths of its grains.
 render_mode unshaded, cull_disabled, shadows_disabled;
 
 uniform float grain : hint_range(0.01, 0.3) = 0.045;
@@ -27,6 +35,8 @@ uniform float tail : hint_range(0.0, 1.0) = 1.0;
 uniform float spread : hint_range(1.0, 3.0) = 1.5;
 uniform float contrast : hint_range(0.0, 1.0) = 0.5;
 uniform float shade : hint_range(0.0, 1.0) = 0.45;
+uniform float near_gone : hint_range(0.0, 6.0) = 1.2;
+uniform float near_whole : hint_range(0.1, 12.0) = 3.0;
 
 varying float seed;
 varying float cells;      // the grains across the quad at the size it has now
@@ -71,6 +81,9 @@ void fragment() {
 	// how much of this spot is taken by grains: packed, all of it but for the crumbling edge; as it loosens the lump is eaten
 	// from its outside in (where there was least sand first), the crumbling edge widens, and the last of it thins away
 	float p = clamp((dens - 0.75 * loose) * (1.5 + 2.5 * whole), 0.0, 1.0) * min(1.0, whole * 4.0);
+	// 354: and less of it the nearer this spot is to the camera (VERTEX is the spot as the camera sees it: its length is metres
+	// from the lens), down to nothing at near_gone
+	p *= smoothstep(near_gone, max(near_whole, near_gone + 0.01), length(VERTEX));
 	// the grains: an uneven field a crumb in scale, counted in metres from the quad's middle (it stays put while the quad grows),
 	// each lump's turned its own way, and moving apart as the lump loosens. Where the field is under p there is sand.
 	float ca = cos(seed);

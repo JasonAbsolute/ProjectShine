@@ -5,8 +5,9 @@ extends SceneTree
 # openings in the wall behind them; a canopy of vines overhead; striped spikes, pale crystals and stone Piranha heads on the ledge;
 # glowing bulbs among the vines; holes in the roof with beams of light and pale yellow pools on the sand.
 # Everything is saved as ordinary resources, so the editor shows the cave as it is:
-#   res://assets/Sms/Enemy/BossPakkun/Cave/cave_*.res        the meshes, the two relief pictures, the two collision shapes
-#                                                            (cave_ground_shape: the sand and the ledge; cave_walls_shape: build_solid)
+#   res://assets/Sms/Enemy/BossPakkun/Cave/cave_*.res        the meshes, the two relief pictures, the three collision shapes
+#                                                            (cave_ground_shape: the sand and the ledge; cave_walls_shape and, 354,
+#                                                            cave_camera_hull_shape: build_solid)
 #   res://assets/Sms/Enemy/BossPakkun/Cave/Cave*.tres        the materials and the environment
 #   res://assets/Sms/Enemy/BossPakkun/PeteyCaveArena.tscn    the arena
 # 347: everything is in play and the cave is alive. In play: the stone on the ledge (spikes, crystals, boulders, the stone heads) is
@@ -1002,13 +1003,30 @@ func build_heads(root: Node3D, head_mat: Material, teeth_mat: Material) -> void:
 			rad.append(hr * lerpf(0.44, 0.34, t) * (1.0 + 0.05 * float(i % 2)))
 			rc.append(Color(0.55 + 0.25 * float(i % 2), g, 0.0, 0.15 + 0.3 * float(i % 2)))
 		heads.tube(path, rad, 14, Color.WHITE, Color.WHITE, Vector3.UP, rc)
-		# what is solid of it: one plain ball round both jaws (the mouth is not a way in), and the stalk in three pieces
-		var hp := PackedVector3Array([c + Vector3.UP * (hr * 1.04), c - Vector3.UP * (hr * 1.04)])
-		for lat in [-60.0, -20.0, 20.0, 60.0]:
-			var la := deg_to_rad(lat)
-			for j in 10:
-				var lo := TAU * float(j) / 10.0
-				hp.append(c + Vector3(cos(la) * cos(lo), sin(la), cos(la) * sin(lo)) * (hr * 1.04))
+		# what is solid of it: one plain ball round both jaws (the mouth is not a way in), and the stalk in three pieces.
+		# 354: over the ledge the ball is solid straight down from its middle, as a drum as wide as it is, and it is on 20 points
+		# round (it was the whole ball on 10). The ball's middle is 0.8 of its radius over the ledge, so below it its faces leaned out
+		# over him (Head2: its side 1.85 m out at his feet, 2.54 m at his chest): his head met a face that looked down, he was pressed
+		# against the ledge and stuck fast without pushing (inplay347's rub past Head2, once in a few runs). There is no room to stand
+		# under there in any case: the ball is lower than he is tall to within 0.1 m of its widest. Where the drum's foot would stand
+		# out past the curb, over the fight's floor (the big head's front), the ball's own underside is kept: he walks under it there,
+		# 3 m over the sand. And on 10 points a face was 36 degrees wide, up to 18 off the round; on 20 it is at most 9 off, so a
+		# rub along it (71 degrees from head-on at 0.18 m deep) stays clear of the 60 at which he sidles along a wall.
+		var hull_r := hr * 1.04
+		var hp := PackedVector3Array([c + Vector3.UP * hull_r, c - Vector3.UP * hull_r])
+		for j in 20:
+			var lo := TAU * float(j) / 20.0
+			var way := Vector3(cos(lo), 0.0, sin(lo))
+			for lat in [0.0, 20.0, 45.0, 70.0]:
+				var la := deg_to_rad(lat)
+				hp.append(c + (way * cos(la) + Vector3.UP * sin(la)) * hull_r)
+			var foot := Vector3(c.x, 0.0, c.z) + way * hull_r
+			if Vector2(foot.x, foot.z).length() >= RF + 0.38:      # (the curb's inner face: the ledge, or its curb, is under the drum here)
+				hp.append(Vector3(foot.x, top_y(foot.x, foot.z) - 0.5, foot.z))
+			else:
+				for lat in [-20.0, -60.0]:
+					var la := deg_to_rad(lat)
+					hp.append(c + (way * cos(la) + Vector3.UP * sin(la)) * hull_r)
 		var head_no := 0
 		for done in hulls:
 			if str(done[0]).begins_with("Head") and not str(done[0]).begins_with("HeadStalk"):
@@ -1413,10 +1431,12 @@ func build_canopy(root: Node3D, vine_mat: Material, leaf_mat: Material) -> void:
 # ---- what stops Mario besides the ground. The body "Walls": the wall and the roof as one smooth skin with no openings, so nothing
 # leaves the cave; the curb as a low ring; each trunk, a little fatter than it is drawn (its vines). The body "Stones" (347): the stone
 # on the ledge, a plain hull a piece (the heads, the boulders, the spikes, the crystals; the build functions note each one's points in
-# `hulls`). The folds, the vines, the canopy, the bulbs and the beams are not solid. ----
+# `hulls`). The folds, the vines, the canopy, the bulbs and the beams are not solid. The body "CameraHull" (354) is solid to the
+# camera's drawn eye alone: the wall, the roof, the trunks and the stone heads. ----
 const SOLID_R := 35.4     # the wall he meets: the folds' fronts stand 35.3 to 36.1 m out
 const SOLID_PAD := 0.3    # how much fatter than drawn a trunk is to him
 const FACE_R := RF + 0.08 # the ledge's face as he meets it: its posts' fronts (they stand RF + 0.08 to RF + 0.34 out)
+const CAMERA_HULL_LAYER := 1 << 20     # 354: physics layer 21, the camera's hull alone (SunshineCamera.HullLayer)
 
 func build_solid(root: Node3D) -> void:
 	var seg := 96
@@ -1513,6 +1533,53 @@ func build_solid(root: Node3D) -> void:
 	cs.shape = shape
 	body.add_child(cs)
 	print("[CAVE] solid: ", kept.size() / 3, " triangles (the wall and roof ", n_shell, ", the curb ", n_curb, ", the trunks ", n_trunks, "; ", (all.size() - kept.size()) / 3, " with no area left out)")
+	# 354: the camera's hull -- what the DRAWN eye is never let through (SunshineCamera's hull pass): the wall and the roof, the trunks
+	# and the stone heads, which all stand in the wall. The ledge is only 6.5 m deep and the camera's boom is 9.4 m and more, so
+	# with Mario on the ledge and the cave before him the game's own camera (its L camera checks no wall at all) went out through the
+	# wall and looked at the back of a trunk. The same triangles and points as he meets, so whatever asks every layer finds nothing new;
+	# without the curb (the eye passes over it) and without the smaller stone (a spike or a boulder between the eye and Mario is the
+	# game's own business: his outline shows through it and the camera hurries round). Its own body, on physics layer 21 alone and in
+	# the group sms_camera_hull: nothing meets it but the camera's ray from its look-at to its eye.
+	var hull_faces := PackedVector3Array()
+	for i in range(0, all.size(), 3):
+		var tri := i / 3
+		if tri >= n_shell and tri < n_shell + n_curb:
+			continue
+		if (all[i + 1] - all[i]).cross(all[i + 2] - all[i]).length_squared() > 1e-10:
+			hull_faces.append(all[i])
+			hull_faces.append(all[i + 1])
+			hull_faces.append(all[i + 2])
+	var hull_shape := ConcavePolygonShape3D.new()
+	hull_shape.set_faces(hull_faces)
+	ResourceSaver.save(hull_shape, DIR + "cave_camera_hull_shape.res", ResourceSaver.FLAG_COMPRESS)
+	hull_shape.take_over_path(DIR + "cave_camera_hull_shape.res")
+	var cam_hull := StaticBody3D.new()
+	cam_hull.name = "CameraHull"
+	cam_hull.collision_layer = CAMERA_HULL_LAYER
+	cam_hull.collision_mask = 0
+	cam_hull.add_to_group("sms_camera_hull", true)
+	root.add_child(cam_hull)
+	var hull_cs := CollisionShape3D.new()
+	hull_cs.name = "Shell"
+	hull_cs.shape = hull_shape
+	cam_hull.add_child(hull_cs)
+	var n_heads := 0
+	for head in hulls:
+		var head_name := str(head[0])
+		if not head_name.begins_with("Head") or head_name.begins_with("HeadStalk"):
+			continue
+		var head_pts: PackedVector3Array = head[1]
+		var head_scaled := PackedVector3Array()
+		for head_p in head_pts:
+			head_scaled.append(head_p * SCALE)
+		var head_shape := ConvexPolygonShape3D.new()
+		head_shape.points = head_scaled
+		var head_cs := CollisionShape3D.new()
+		head_cs.name = head_name
+		head_cs.shape = head_shape
+		cam_hull.add_child(head_cs)
+		n_heads += 1
+	print("[CAVE] the camera's hull: ", hull_faces.size() / 3, " triangles (the wall and roof, the trunks) and ", n_heads, " stone heads (their hulls of the body Stones), on physics layer 21 alone")
 	# 347: the stone on the ledge -- every spike, crystal, boulder and stone head is its own plain hull (the body "Stones"), so all of
 	# the ledge is in play: he runs against them, round them and along them without catching, and stands on what is flat enough.
 	# (345 had them solid exactly as drawn, 27,252 small triangles with 666 slivers: rough to rub along.)

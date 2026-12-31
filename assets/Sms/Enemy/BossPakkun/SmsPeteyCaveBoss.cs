@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 353: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 354: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -24,8 +24,8 @@ using System.Collections.Generic;
 ///      of the sand (the game's boss Shine, with its camera).
 /// The first time he is stuck, FLUDD says so (Jaysonn: "i dont think the same trick is going to work here" new box "i think we should go for the
 /// head!"): two boxes on the HUD's balloon, one after the other; again when HintAgainAfterMisses burials have gone by without a pound.
-///   6. FROM THE AIR HE ATTACKS (350. Jaysonn, of the attack list: "yeah go ahead and build it all"). Hovering, after AttackAfterSeconds, he does
-///      one of two, turn about (the balls first):
+///   6. FROM THE AIR HE ATTACKS (350. Jaysonn, of the attack list: "yeah go ahead and build it all"). Hovering, after AttackAfterSeconds (the
+///      round's own: see 12), he does one of two, turn about (the balls first):
 ///      THE GOOP BALLS -- the game's own spit clip (fly_pollut), a ball of goop out of his mouth each time (SmsPeteyGoopBall): three in a row, five
 ///      with one hit point left, each thrown at where Mario stands as it leaves him, and where it will come down is a dark patch on the sand that
 ///      grows as it comes. It bursts, hurts Mario within BallHurtRadius and leaves a PUDDLE on the level's goop layer (the node Pollution of
@@ -89,6 +89,14 @@ using System.Collections.Generic;
 ///      Not pounded, he lets go: the sand takes his cages back and he takes off. A burst cage is gone for good: with one left he hauls
 ///      up one (one sweep, the smash); with none the attack leaves his list. When he bursts, every cage he has had up bursts with him
 ///      and whoever was in it is free. FLUDD says what to do the first time a cage sticks (HintCage).
+///  12. THE ROUNDS (354: the fight tuned round by round). A round is a hit point taken off him, and each has its own way of bringing him
+///      down, set by how long he hovers before he attacks (AttackAfterSeconds, AttackAfterSeconds2, AttackAfterSeconds3) against the 2.4 s
+///      of water FLUDD needs. ROUND 1 (4.5 s; the balls, the slam): FLUDD's -- a player who runs up to him as he stops and holds R has him
+///      down in 3.4 s, before he has attacked at all; a slower one through his spit. ROUND 2 (2.0 s; the dive, the balls, the slam): too short for the hose alone,
+///      so it opens with the DIVE -- run from its rocks and he comes up out of breath, the pound's opening; FLUDD still works on his goop
+///      balls' turn. ROUND 3 (1.6 s; the spin, the cages, the dive, the balls, the slam): it opens with the LEAF SPIN -- be on the ledge or
+///      lead him into it and he lies on his back -- and his cages follow. Before 354 the one wait (3.0 s) was only shortened by
+///      RoundSpeedUp, to 2.7 and 2.4 s: whether the hose or his attack came first in rounds 2 and 3 hung on a few drops.
 ///
 /// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the last eight 353's: cagehold,
@@ -111,7 +119,8 @@ using System.Collections.Generic;
 /// not hurt) -- but not the one he is smashing down; one that stands in the sand is solid to Mario and never to him.
 /// Place him ON THE SAND where he is to come up (he is hidden in play until then), facing where Mario will be.
 /// Knobs: the groups "The cave fight (348)", "Stuck in the sand (349)", "FLUDD's two boxes (349)", "His attacks from the air (350)" (AirAttacks
-/// off = 349's loop alone; OnlyAttack = one of them, to look at it), "His dive and its rocks (351)" (DiveFromRound; DiveKinds = one of the two
+/// off = 349's loop alone; OnlyAttack = one of them, to look at it; 354: AttackAfterSeconds, AttackAfterSeconds2 and AttackAfterSeconds3,
+/// each round's hover before he attacks), "His dive and its rocks (351)" (DiveFromRound; DiveKinds = one of the two
 /// dives, to look at it), "His seeds (351)" (SeedsFromRound), "His pit in the sand (352)" (PitFromRound), "His leaf spin (352)"
 /// (SpinFromRound; OnlyAttack = SpinOnly to look at it in any round) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
 /// CagesOnly to look at them in any round). Readouts for the drives: NerveNameNow (the
@@ -216,8 +225,16 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public enum AirAttack { Both, GoopBallsOnly, SlamOnly, DiveOnly, SpinOnly, CagesOnly }
     /// <summary>Which of them: all that the round has, turn about (the fight; "Both" is 350's name for it), or one only (to try it).</summary>
     [Export] public AirAttack OnlyAttack = AirAttack.Both;
-    /// <summary>Seconds he hovers at a spot before he attacks: the time FLUDD has him to itself.</summary>
-    [Export(PropertyHint.Range, "0.5,20,0.1")] public float AttackAfterSeconds = 3.0f;
+    /// <summary>Seconds he hovers at a spot before he attacks, in round 1, in round 2 and in round 3 (354: each round has its own, and
+    /// RoundSpeedUp does not shorten them again). FLUDD needs FlyHitsToFall drops on him: 2.5 s of the hose from 5 m. ROUND 1 (4.5):
+    /// FLUDD has him to itself -- he stops HoverDistance (10 m) from Mario, and a player who runs up to him at once and holds R has him
+    /// down 3.4 s after he stopped (driven: 0.4 s to see it, 0.6 s to run, 2.4 s of water), a second before he would attack.
+    /// ROUNDS 2 AND 3 (2.0, 1.6): less than the hose needs, so the round OPENS WITH ITS OWN ATTACK (the dive; the leaf spin) and he is
+    /// brought down through his attacks -- out of breath after the dive, on his back after the spin or a burst cage -- or by FLUDD on
+    /// his goop balls' turn, when he hovers on through the spit.</summary>
+    [Export(PropertyHint.Range, "0.5,20,0.1")] public float AttackAfterSeconds = 4.5f;
+    [Export(PropertyHint.Range, "0.5,20,0.1")] public float AttackAfterSeconds2 = 2.0f;
+    [Export(PropertyHint.Range, "0.5,20,0.1")] public float AttackAfterSeconds3 = 1.6f;
     /// <summary>GOOP BALLS: how many he spits in a row with 3 and with 2 hit points left, and with 1.</summary>
     [Export(PropertyHint.Range, "1,9,1")] public int GoopBalls = 3;
     [Export(PropertyHint.Range, "1,9,1")] public int GoopBallsLast = 5;
@@ -246,7 +263,8 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [Export(PropertyHint.Range, "0.3,3,0.1")] public float RingBand = 1.0f;
     [Export(PropertyHint.Range, "0.1,2,0.05")] public float RingClearHeight = 0.5f;
     /// <summary>Each round after the first (two hit points left, then one) his attacks are this much faster -- the spit, the balls, his chase,
-    /// the wave -- and his waits (before an attack, aiming, hanging) that much shorter. 0.12: 12 % in round 2, 24 % in round 3.</summary>
+    /// the wave -- and his waits within them (aiming, hanging) that much shorter. 0.12: 12 % in round 2, 24 % in round 3. (How long he
+    /// hovers BEFORE an attack is each round's own knob since 354: AttackAfterSeconds, ...2, ...3.)</summary>
     [Export(PropertyHint.Range, "0,0.5,0.01")] public float RoundSpeedUp = 0.12f;
     /// <summary>A ball's burst, from the game's own bank (empty = none).</summary>
     [Export] public string BallSe = "MSD_SE_BS_BSPAKU_POLLUT_GND";
@@ -401,7 +419,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS353_PETEY_CAVE_CAGES";
+    public const string CaveBuildMarker = "SMS354_PETEY_CAVE_ROUNDS";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f;
@@ -941,7 +959,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 _lin = new Vector3(0f, Mathf.Clamp(HoverHeight - HeightNow, -0.03f, 0.03f), 0f) * U;
                 if (AirAttacks && _mario != null)
                 {
-                    if (_time < (int)(AttackAfterSeconds / Haste * SmsUnits.TicksPerSecond)) return false;
+                    if (_time < (int)(AttackAfterNow * SmsUnits.TicksPerSecond)) return false;
                     PushAfterCurrent(NextAirAttack());
                     return true;
                 }
@@ -1915,6 +1933,8 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     // ------------------------------------------------------------------------------------------------------------------ 350: the goop balls
     /// <summary>How much faster this round is than the first (see RoundSpeedUp).</summary>
     private float Haste => 1f + RoundSpeedUp * (RoundNow - 1);
+    /// <summary>354: how long he hovers before he attacks in the round he is in (AttackAfterSeconds, ...2, ...3), seconds.</summary>
+    public float AttackAfterNow => RoundNow >= 3 ? AttackAfterSeconds3 : RoundNow == 2 ? AttackAfterSeconds2 : AttackAfterSeconds;
     /// <summary>The middle of his mouth (between his two jaws' front joints) and a metre ahead of it: where a ball leaves him.</summary>
     private Vector3 MouthSpot()
     {

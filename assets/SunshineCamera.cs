@@ -65,6 +65,17 @@ using Godot.Collections;
 /// frames run out the director ends it (endReproduceDemoCamera_: changeCamModeSpecifyFrame_(-1, 1)) and the next tick's cube check names
 /// the kind. Here: StartDemoCamera(SmsCameraPath, frame) with a path baked from the bck (bck_cam153.py); King Boo's intro
 /// (btelesa_roll_camera.bck) is the first.
+///
+/// PASS 354, A ROOM'S HULL FOR THE DRAWN EYE (not the game's: Petey's cave asks for it). The game's camera leaves a small room: the L
+/// press's swing behind him and the L camera check no wall at all (isNeedWallCheck_), and the wall check only rests a 150 u disc against
+/// a wall's front, so an eye the swing has sent 5 m past a wall stays there. In the cave the ledge is 6.5 m deep and the boom 9.4 m and
+/// more: with Mario on the ledge and the fight before him the eye went out through the wall and looked at the back of a trunk. A room
+/// that wants its eye kept in carries a static body in the group `sms_camera_hull` on physics layer 21 alone (HullLayer; the cave's is
+/// built by tools/cave/gen_petey_cave.gd: its wall, roof, trunks and stone heads). The game's camera runs untouched. Only where the
+/// Camera3D is posed (Apply -> HullEye) the DRAWN eye is brought in along the boom to HullMargin before the hull's first surface between
+/// the look-at and the solved eye -- at once going in, eased coming out -- and, where even a boom HullNear long does not fit (his back
+/// to the wall), the boom is tilted up about the look-at, its bearing kept (the stick's directions hang on the bearing). The occlusion
+/// ray starts from the drawn eye. With no hull in the tree the world is asked nothing and nothing changes.
 /// </summary>
 public partial class SunshineCamera : Node3D
 {
@@ -110,6 +121,23 @@ public partial class SunshineCamera : Node3D
     [Export] public float PitchSnapRate = 14f;
     [Export] public bool AutoScaleToTargetHeight = true;
     [Export] public float ReferenceTargetHeight = 1.80f;
+
+    // ============================================================ 354: a room's hull for the drawn eye (see the header)
+    /// <summary>354: the physics layer a room's camera hull stands on, alone (layer 21): nothing else in the game is on it or asks for it.</summary>
+    public const uint HullLayer = 1u << 20;
+    /// <summary>354: the group a room's camera hull is in. With no node in it the hull pass asks the world nothing.</summary>
+    public const string HullGroup = "sms_camera_hull";
+    private const float HullTiltMax = 0.5f * MathF.PI;   // a tilted boom goes no further than straight up (his back flat against the wall)
+    [ExportGroup("A room's hull (354)")]
+    /// <summary>How far before the hull's surface the drawn eye stops, metres, measured square to the surface (the near plane's corner
+    /// stands 0.19 m from the eye; the cave's folds stand up to 0.12 m before its solid wall).</summary>
+    [Export] public float HullMargin = 0.6f;
+    /// <summary>The shortest the drawn boom gets, metres. Where even that does not fit before the hull, the boom tilts up instead.</summary>
+    [Export] public float HullNear = 2.0f;
+    /// <summary>How fast the drawn eye goes back out to the solved one once the way is clear, metres a second (it comes in at once).</summary>
+    [Export] public float HullEaseOut = 9f;
+    /// <summary>How fast a tilted boom comes back down, degrees a second (it tilts up at once).</summary>
+    [Export] public float HullTiltEase = 90f;
 
     // ============================================================ nodes
     private Node3D _target;
@@ -223,6 +251,11 @@ public partial class SunshineCamera : Node3D
     public int DeadDemoFovTimer => _fovZoomTimer;
     public bool Held => (_flags & FlagFreeze) != 0;
     private bool _occluded = false;                      // MARIO_FLAG_OCCLUDED: the game peeks the framebuffer at his screen point; here an eye -> Mario ray
+    // 354: a room's hull (the header's last paragraph) -- how much shorter than solved the drawn boom is (metres), how far it is tilted up over
+    // the solved one (radians), whether the drawn eye is other than the solved one this frame and where it is (metres); the frame's length
+    private float _hullShort = 0f, _hullTilt = 0f, _applyDt = 1f / 60f;
+    private bool _hullHeld = false;
+    private Vector3 _hullEyeM, _hullAhead;               // (_hullAhead: the way the drawn boom's bearing looks, level: the picture's "up" when it looks straight down)
     // TCameraInbetween
     private int _ibFrames = 0;                           // mFramesRemaining
     private float _ibPosR = 0f, _ibAtR = 0f;             // unk8 / unk10
@@ -333,6 +366,7 @@ public partial class SunshineCamera : Node3D
         int n = SmsUnits.TicksFor(delta, ref _tickAccum);
         for (int i = 0; i < n; i++)
             Tick(lEdge && i == 0);
+        _applyDt = dt;
         Apply();
         if (_md.Debug)
         {
@@ -394,6 +428,7 @@ public partial class SunshineCamera : Node3D
         _deadDemoCountdown = 0; _deadDemo = false; _hellDemo = false; _fovZoomCountdown = 0; _fovZoomTimer = 0;   // 212 / 216: a stage load's camera has no dead demo
         HoldReset();
         _occluded = false;
+        _hullShort = 0f; _hullTilt = 0f;   // 354: a stage load's eye starts where the hull lets it, with nothing to ease out of
         Apply();
     }
 
@@ -462,6 +497,8 @@ public partial class SunshineCamera : Node3D
     private void Apply()
     {
         Vector3 eyeM = M(_viewPosU), atM = M(_viewAtU);
+        if (_demo == null) eyeM = HullEye(atM, eyeM, _applyDt);   // 354: a room's hull keeps the drawn eye in (a demo's eye is the bck's own)
+        else { _hullHeld = false; _hullShort = 0f; _hullTilt = 0f; }
         GlobalPosition = M(_atU);
         _pivot.GlobalRotation = new Vector3(0f, _finalYaw * SmsUnits.BamToRad, 0f); // global: Mario.cs rotates the stick by the body's basis and then by this yaw
         Vector3 dir = atM - eyeM;
@@ -469,10 +506,96 @@ public partial class SunshineCamera : Node3D
         if (dir.LengthSquared() > 1e-10f)
         {
             Vector3 up = MathF.Abs(dir.Normalized().Dot(_viewUp)) > 0.999f ? _camera.GlobalBasis.Y : _viewUp;
+            // 354: a boom the hull has tilted straight up looks straight down: the top of the picture is then the way its bearing looks
+            if (_hullHeld && _hullAhead != Vector3.Zero && MathF.Abs(dir.Normalized().Y) > 0.999f) up = _hullAhead;
             _camera.GlobalTransform = new Transform3D(Basis.LookingAt(dir, up), eyeM);
         }
         _camera.Fov = _viewFov;
         _camera.Near = M(_viewNearU);
+    }
+
+    // ============================================================ 354: a room's hull for the drawn eye
+    /// <summary>354, for the drives: the drawn eye is held in by a room's hull this frame; how much shorter than the solved boom the drawn one
+    /// is (metres) and how far it is tilted up over it (degrees).</summary>
+    public bool HullHolds => _hullHeld;
+    public float HullShortMetres => _hullShort;
+    public float HullTiltDegrees => _hullTilt * 180f / MathF.PI;
+
+    /// <summary>354: the eye the frame is drawn from, metres -- the solved eye, unless a room's hull (the header's last paragraph) stands
+    /// between the look-at and it. Then the boom is drawn shorter, to HullMargin before the hull; and where it would be shorter than
+    /// HullNear it keeps that length and tilts up about the look-at until it fits, its bearing kept. Going in is at once (the back of a
+    /// wall is never drawn, not for a frame); coming out is eased (HullEaseOut, HullTiltEase), and can never pass the hull, for what is
+    /// eased is how much SHORTER and STEEPER than allowed the boom is.</summary>
+    private Vector3 HullEye(Vector3 atM, Vector3 eyeM, float dt)
+    {
+        _hullHeld = false;
+        if (!IsInsideTree() || GetTree().GetNodeCountInGroup(SmsNames.Of(HullGroup)) == 0)
+        {
+            _hullShort = 0f; _hullTilt = 0f;
+            return eyeM;
+        }
+        var space = GetWorld3D()?.DirectSpaceState;
+        Vector3 boom = eyeM - atM;
+        float len = boom.Length();
+        if (space == null || len < 0.05f) return eyeM;
+        Vector3 u = boom / len;
+        Vector3 flat = new Vector3(u.X, 0f, u.Z);
+        float flatLen = flat.Length();
+        float rise = MathF.Asin(Mathf.Clamp(u.Y, -1f, 1f));   // the solved boom's own elevation
+        float need = 0f, tiltNeed = 0f;
+        float allowed = HullReach(space, atM, u, len, out Vector3 n, out Vector3 p);
+        if (allowed < len)
+        {
+            float near = MathF.Min(HullNear, len);
+            need = len - MathF.Max(allowed, near);
+            Vector3 nFlat = new Vector3(n.X, 0f, n.Z);
+            float nFlatLen = nFlat.Length();
+            if (allowed < near && nFlatLen > 0.3f && flatLen > 0.05f)
+            {
+                // his back to a wall: the boom at its shortest still does not fit. The wall taken as an upright plane through the meeting
+                // point: the eye may go `room` along the boom's bearing; a boom `near` long reaches just that far at the elevation `fit`
+                float square = -(flat / flatLen).Dot(nFlat / nFlatLen);   // how squarely the bearing heads into the wall
+                if (square > 0.05f)
+                {
+                    float room = MathF.Max(0f, (atM - p).Dot(nFlat / nFlatLen) - HullMargin) / square;
+                    float fit = MathF.Min(MathF.Acos(Mathf.Clamp(room / near, 0f, 1f)), HullTiltMax);
+                    tiltNeed = MathF.Max(0f, fit - rise);
+                }
+            }
+        }
+        _hullShort = MathF.Max(need, _hullShort - HullEaseOut * dt);
+        _hullTilt = MathF.Max(tiltNeed, _hullTilt - HullTiltEase * (MathF.PI / 180f) * dt);
+        if (_hullShort <= 0f && _hullTilt <= 0f) return eyeM;
+        float least = MathF.Min(0.3f, len);
+        float drawn = MathF.Max(len - _hullShort, least);
+        Vector3 dir = u;
+        if (_hullTilt > 0f && flatLen > 0.05f)
+        {
+            float el = MathF.Min(rise + _hullTilt, HullTiltMax);
+            dir = flat / flatLen * MathF.Cos(el) + Vector3.Up * MathF.Sin(el);
+            // the tilted boom is another line: what stands on that one stops it as well (a trunk leaning overhead)
+            drawn = MathF.Max(MathF.Min(drawn, HullReach(space, atM, dir, drawn, out _, out _)), least);
+        }
+        _hullHeld = true;
+        _hullEyeM = atM + dir * drawn;
+        _hullAhead = flatLen > 0.05f ? -flat / flatLen : Vector3.Zero;
+        return _hullEyeM;
+    }
+
+    /// <summary>354: how far along a line from the look-at the eye may go before a room's hull: the line's own length when nothing stands
+    /// on it nor within the margin past its end, else to the meeting point less the margin (HullMargin, measured square to the surface; a
+    /// line that only grazes it is held back 4 margins along itself at most). Can be below zero: the look-at itself within the margin.</summary>
+    private float HullReach(PhysicsDirectSpaceState3D space, Vector3 fromM, Vector3 dir, float len, out Vector3 normal, out Vector3 point)
+    {
+        normal = Vector3.Zero; point = Vector3.Zero;
+        ExcludeReset();
+        _rayQ ??= new PhysicsRayQueryParameters3D { CollideWithBodies = true, CollideWithAreas = false };
+        _rayQ.From = fromM; _rayQ.To = fromM + dir * (len + 4f * HullMargin); _rayQ.CollisionMask = HullLayer; _rayQ.Exclude = _exclude;
+        Dictionary hit = Keep(space.IntersectRay(_rayQ));
+        if (hit.Count == 0) return len;
+        normal = (Vector3)hit[SmsKeys.Normal];
+        point = (Vector3)hit[SmsKeys.Position];
+        return MathF.Min(len, (point - fromM).Length() - HullMargin / MathF.Max(-dir.Dot(normal), 0.25f));
     }
 
     // ============================================================ cameralib
@@ -624,8 +747,9 @@ public partial class SunshineCamera : Node3D
         // casino's fixed eye (KingBooArena's FightCamera, 2450 u out) stands a hair OUTSIDE the room wall's collision (2449.95 u): a ray from the
         // eye crossed the wall at once and read Mario as hidden through the whole fight, so his silhouette (263) lay deep blue over every part of
         // him behind another part -- the FLUDD through his cap, his arm through his body (Jaysonn: "blue hollow points mario has while fighting casino").
+        // 354: from the DRAWN eye where a room's hull holds it in (the solved eye may stand behind a trunk the drawn one is in front of).
         {
-            Vector3 eyeM = M(_posU), waistM = M(_md.PosU + new Vector3(0f, 80f, 0f));
+            Vector3 eyeM = _hullHeld ? _hullEyeM : M(_posU), waistM = M(_md.PosU + new Vector3(0f, 80f, 0f));
             Vector3 toWaist = waistM - eyeM;
             float reach = toWaist.Length(), nearM = M(_viewNearU);
             _occluded = reach > nearM && RayHits(eyeM + toWaist * (nearM / reach), waistM);
