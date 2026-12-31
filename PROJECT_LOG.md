@@ -20267,3 +20267,41 @@ stays `RockSpreadRadius` from the middle one (`OnWallAt`).
 
 **Left.** From his notes: the game's own ending; the cages, once their design is settled with him.
 
+### 360 -- Petey's end in the cave is the game's own: out of the sand onto his back, and he melts into his goop (2026-12-31 PST)
+
+**Jaysonn**, in his first playtest notes (quoted whole under 355): "the death looked rough and needs a re haul or we can have it
+just like the normal one since its done". The fifth of his seven notes. The normal one it is: it is done, and it is the game's.
+
+**What it was** (349). The last pound was on his head, stuck in the sand: he swelled where he was for 2.2 s, shuddering, and
+burst in a splash of goop and sand, and the Shine came out. On his back after the spin, the same swelling and burst.
+
+**What it is now** (`SmsPeteyCaveBoss`; the burst is gone, not kept beside it).
+- The last hit ends as the game's Petey ends, by the base's own two nerves, untouched: PreDie (the hit on his back; the music
+  dips; the room's small fry go) and Die (the END model, `bosspaku_end`, lies on his back and melts into his brown goop over
+  nine seconds; then the Shine comes out with its camera).
+- The last hit on his NAVEL, on his back after the spin's crash or a burst cage, was the game's own hand-over already: the cave
+  no longer turns it aside into the burst (`DieNerve` is the base's again).
+- The last pound on his HEAD first has to bring him out of the sand: he heaves himself up out of it in a third of a second,
+  going over onto his back by the game's own down clip from where the spin's crash takes it up (`NerveCaveLastOut`), lands flat
+  in a burst of sand, and PreDie follows. Mario on his head is thrown clear, unhurt, as when he wakes.
+- What is the cave's goes with it: his piranhas, his cages (their prisoners are free) and FLUDD's boxes as PreDie begins; his
+  solid body, his head's ball, the heap of sand and his shadow when he is gone.
+- Gone with the burst: the knob `BurstSeconds`, the sound knob `BurstSe`, the clip `swell` (28 clips in `PeteyCaveClips.res`;
+  the clips after it are one place earlier in the table) and the heap of sand's swelling. The drives' readout `HasBurst` is
+  `IsGone`.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself.
+- The last pound on his HEAD. `fight349` (FLUDD, the pound, three hits): 34 / 0 headless and windowed. After the pound he goes
+  through CaveSquash, CaveLastOut, PreDie, Die, in that order, the end model shown; 14.7 s from the pound to his being gone; the
+  Shine is over the sand where he was stuck, 1.07 m up. `fight354` part W, the whole six-hit fight: 20 / 0 (one check more: the
+  same four nerves, 14.8 s), 148.0 s in all, Mario's health 8 -> 7. `fight351` 35 / 0: the piranha left in the cave goes with him.
+- The last hit on his NAVEL. `fight352` 39 / 0: on his back after the spin's crash, the pound is his end, his three piranhas
+  with him. `fight353`'s first fight 33 / 0: his other cage bursts with him and both Piantas come down on the ledge, dancing.
+- Pictures looked at (windowed, `fight349`): he comes up out of the sand in a puff, red with the hit's flash; is in the air going
+  over, sand flying; lies on his back on the sand, his lips to the roof; turns to streaked brown goop and melts; then Mario and
+  the Shine's glint.
+- The clip table moved (the clip `swell` is out of it): `spin357` 13 / 0 and `swing359` 14 / 0 play their clips as before, and
+  the drives above play the dig-out, the seeds, the pit, the cages and the dive's three.
+
+**Left.** From his notes: the cages, once their design is settled with him (he throws them; two flails; he drags them).
+

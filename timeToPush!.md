@@ -3219,3 +3219,16 @@ SMS 359 (same branch; 2026-12-31, pushed by Kiro): Petey's swinging head, as in 
   To try: C# changed, so press Build (the hammer, top right of the editor) first.
   NEXT from his notes: the game's own ending; the cages, once he has picked how they should work.
 
+SMS 360 (same branch; 2026-12-31, pushed by Kiro): Petey's end in the cave is the game's own.
+  Jaysonn, from his first playtest: "the death looked rough and needs a re haul or we can have it just like the normal one since
+  its done".
+  He no longer swells and bursts. The last hit ends as it does in the game: the hit on his back, then he lies there and melts
+  into his brown goop (the game's own end model, about nine seconds), and the Shine comes out with its camera.
+  The last pound on his head, stuck in the sand, brings him out first: he heaves himself up out of the sand and goes over onto
+  his back, and the same ending follows. His piranhas and his cages go as it begins (the Piantas are free).
+  Nothing to tune: the knob BurstSeconds is gone with the burst.
+  Commits: `SMS 360` (changed: SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn, PeteyCaveClips.res,
+  tools/cave/gen_petey_buried_clips.gd) and the log commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first.
+  NEXT from his notes: the cages, once he has picked how they should work (A he throws them, B two flails, C he drags them).
+
