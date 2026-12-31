@@ -16,6 +16,8 @@ using Godot;
 /// 350, for his attacks from the air: <see cref="Ring"/>, the WAVE of sand his body slam sends out over the floor (a low ridge that travels, the
 /// floor's own colour where it goes -- the pools of light included -- with lumps and grains coming off its crest), and <see cref="Blot"/>, a DARK
 /// PATCH flat on the sand (his shadow while he is up for the slam; where a ball of goop will come down).
+/// 357, for his spin: <see cref="SpinWhirl"/>, the streaks that lie round him as he turns (his leaves' smear, the blur of his own colours,
+/// the wind), and <see cref="Swirl"/>, the dark arms that go round on the sand under him.
 /// Everything is built here, so a level needs no scene for it; the caller gives the size and the colours.</summary>
 public static class SmsCaveSandFx
 {
@@ -406,6 +408,131 @@ public static class SmsCaveSandFx
     {
         if (dust == null || !GodotObject.IsInstanceValid(dust)) return;
         foreach (Node n in dust.GetChildren()) if (n is GpuParticles3D p) p.Emitting = on;
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ 357: the spin's whirl
+    public const string SpinWhirlShader = Dir + "CaveSpinWhirl.gdshader";
+    /// <summary>What his two leaves sweep as he spins (the clip "spin", read off his skeleton by the drive spin357): metres out from his
+    /// upright axis and metres over his feet, from a little way out along a leaf to past its tip.</summary>
+    private static readonly Vector2[] LeafSweep = { new(1.3f, 3.6f), new(2.26f, 3.36f), new(2.92f, 2.96f), new(3.52f, 2.36f), new(4.07f, 1.67f), new(4.53f, 1.38f), new(5.0f, 1.15f) };
+    /// <summary>How far round from his front his LEFT leaf lies as he spins (turns; his right leaf is half a turn on): 71 degrees.</summary>
+    private const float LeafLead = 0.197f;
+    /// <summary>The wind round him, foot to top: wide where his leaves' tips sweep the air over the sand, drawn in at his neck, out again
+    /// round his head and its petals (his head's middle is 8 m up, its petals 3 m out from it).</summary>
+    private static readonly Vector2[] WindBell = { new(5.3f, 0.35f), new(4.5f, 1.5f), new(3.3f, 3.0f), new(2.4f, 4.6f), new(2.7f, 6.0f), new(3.6f, 7.4f), new(3.9f, 8.8f), new(3.4f, 10.2f) };
+    /// <summary>How far up that surface, by its length, his head begins (his lips: 5.5 m up).</summary>
+    private const float WindBellNeck = 0.52f;
+    /// <summary>His own colours, as they are seen, for the streaks of his spin: his leaves and stem, their paler green, his head, his petals.</summary>
+    private static readonly Color LeafGreen = new(0.17f, 0.46f, 0.17f), LeafGreenPale = new(0.42f, 0.74f, 0.36f), HeadRed = new(0.86f, 0.13f, 0.1f), PetalOrange = new(1f, 0.6f, 0.16f);
+    private static ArrayMesh _smearMesh, _windMesh;
+    /// <summary>A surface that goes round the upright axis through a profile of points (x = metres out, y = metres up), foot to top. Its UV:
+    /// x once round, growing from his front toward his left -- the way he turns; y 0 at the profile's foot .. 1 at its top, by its length.</summary>
+    private static ArrayMesh Revolved(Vector2[] profile, int around = 72)
+    {
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        var along = new float[profile.Length];
+        for (int j = 1; j < profile.Length; j++) along[j] = along[j - 1] + profile[j].DistanceTo(profile[j - 1]);
+        float length = Mathf.Max(along[^1], 1e-4f);
+        void V(int i, int j)
+        {
+            float a = Mathf.Tau * i / around;
+            st.SetUV(new Vector2((float)i / around, along[j] / length));
+            st.SetNormal(Vector3.Up);
+            st.AddVertex(new Vector3(Mathf.Sin(a) * profile[j].X, profile[j].Y, Mathf.Cos(a) * profile[j].X));
+        }
+        for (int i = 0; i < around; i++)
+            for (int j = 0; j + 1 < profile.Length; j++)
+            {
+                V(i, j); V(i + 1, j); V(i + 1, j + 1);
+                V(i, j); V(i + 1, j + 1); V(i, j + 1);
+            }
+        return st.Commit();
+    }
+    /// <summary>357 (Jaysonn: "the spin attack should look more like hes spinning"): THE WHIRL OF HIS SPIN -- streaks that lie round him
+    /// (CaveSpinWhirl), in three parts. The SMEAR of his leaves: on the surface his two leaves sweep, a comb of streaks trailing behind
+    /// each leaf in the leaves' own green -- what a leaf that goes round faster than the eye leaves behind it. His BLUR: on a surface
+    /// round his body and his head, broad streaks of his own colours going round with him. The WIND: on the same surface a little
+    /// farther out, thin pale streaks of the air and the sand it carries, running round him faster than he turns. Made a child
+    /// of <paramref name="rider"/> (freed with it) but put where it belongs by the caller, every frame, with <see cref="SpinWhirlSet"/>.
+    /// It is only the look: what his leaves catch is the caller's.</summary>
+    public static Node3D SpinWhirl(Node3D rider)
+    {
+        if (rider == null || !rider.IsInsideTree()) return null;
+        var root = new Node3D { Name = "CaveSpinWhirl", TopLevel = true, Visible = false };
+        rider.AddChild(root);
+        var shader = GD.Load<Shader>(SpinWhirlShader);
+        ShaderMaterial Streaks(float rows, float perRow, float lead, float stagger, float scatter, float run, float tail, float thick, float alpha, Color head, Color end)
+        {
+            var m = new ShaderMaterial { Shader = shader };
+            m.SetShaderParameter("strength", 0f); m.SetShaderParameter("rows", rows); m.SetShaderParameter("per_row", perRow);
+            m.SetShaderParameter("lead", lead); m.SetShaderParameter("stagger", stagger); m.SetShaderParameter("scatter", scatter);
+            m.SetShaderParameter("run", run); m.SetShaderParameter("tail", tail); m.SetShaderParameter("thick", thick);
+            m.SetShaderParameter("alpha", alpha); m.SetShaderParameter("tint", head); m.SetShaderParameter("tint_tail", end);
+            return m;
+        }
+        MeshInstance3D Part(string name, ArrayMesh mesh, ShaderMaterial mat)
+        {
+            var part = new MeshInstance3D { Name = name, Mesh = mesh, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            root.AddChild(part);
+            return part;
+        }
+        // the leaves' smear: two combs of nine streaks, their heads on the leaves, standing on a surface that turns with him
+        Part("Smear", _smearMesh ??= Revolved(LeafSweep), Streaks(9f, 2f, LeafLead, 0f, 0.02f, 0f, 0.8f, 0.8f, 0.62f, LeafGreen, LeafGreenPale));
+        // his blur: ten rows of three broad streaks in his own colours -- his stem's and leaves' green up to his neck, his head's red and
+        // his petals' orange over it -- all but standing on the surface, so that they go round with him
+        ShaderMaterial blur = Streaks(10f, 3f, 0f, 0.13f, 1f, 0.25f, 0.9f, 0.85f, 0.6f, LeafGreen, LeafGreenPale);
+        blur.SetShaderParameter("tint_top", HeadRed); blur.SetShaderParameter("tint_tail_top", PetalOrange); blur.SetShaderParameter("top_from", WindBellNeck);
+        Part("Blur", _windMesh ??= Revolved(WindBell), blur);
+        // the wind: nine rows of three thin pale streaks a little farther out, each row where it likes, running round faster than he turns
+        Part("Wind", _windMesh, Streaks(9f, 3f, 0f, 0.19f, 1f, 1.2f, 0.75f, 0.32f, 0.85f, new Color(0.93f, 1f, 1f), SandPale)).Scale = new Vector3(1.12f, 1f, 1.12f);
+        return root;
+    }
+    /// <summary>The spin's whirl put where it belongs: <paramref name="frame"/> is his model's own place and facing (its upright axis his,
+    /// leaning as he leans; its front his front), so the smear's heads stay on his leaves. <paramref name="wind"/> 0 (not there) .. 1:
+    /// how much of the wind's streaks there is; <paramref name="turning"/> 0 .. 1: how much of his leaves' smear and of his blur.</summary>
+    public static void SpinWhirlSet(Node3D whirl, Transform3D frame, float wind, float turning)
+    {
+        if (whirl == null || !GodotObject.IsInstanceValid(whirl)) return;
+        whirl.GlobalTransform = frame;
+        whirl.Visible = wind > 0.005f || turning > 0.005f;
+        void Part(string name, float much)
+        {
+            if (whirl.GetNodeOrNull<MeshInstance3D>(name) is not MeshInstance3D part) return;
+            part.Visible = much > 0.005f;
+            if (part.MaterialOverride is ShaderMaterial m) m.SetShaderParameter("strength", Mathf.Clamp(much, 0f, 1f));
+        }
+        Part("Wind", wind); Part("Smear", turning); Part("Blur", turning);
+    }
+
+    /// <summary>357: THE SAND TURNING UNDER HIS SPIN -- the pit's flat disc (CaveSandWhirl) with other numbers: four dark arms that go round
+    /// the way he turns, bent back as a pinwheel's are, the sand in them running OUT to the rim instead of in. It only darkens the
+    /// floor. Its rim is where his leaves catch Mario (it stands where the spin's plain dark patch stood). The caller owns it:
+    /// <see cref="SwirlSet"/> every tick, and frees it.</summary>
+    public static MeshInstance3D Swirl(Node parent)
+    {
+        if (parent == null || !parent.IsInsideTree()) return null;
+        var mat = new ShaderMaterial { Shader = GD.Load<Shader>(WhirlShader), RenderPriority = -1 };
+        mat.SetShaderParameter("strength", 0f); mat.SetShaderParameter("dark", SandDeep.Darkened(0.75f));
+        // (the disc's angle grows from the world's x toward its z, and he turns from z toward x: a flow above 0 takes the arms round
+        // his way, 1.2 turns a second with four arms; a wind under 0 bends them back from that way and runs them outward)
+        mat.SetShaderParameter("arms", 4f); mat.SetShaderParameter("wind", -1.3f); mat.SetShaderParameter("flow", 4.8f);
+        mat.SetShaderParameter("deep", 0.6f); mat.SetShaderParameter("streak", 0.88f); mat.SetShaderParameter("grain", 0.15f);
+        var disc = new MeshInstance3D { Name = "CaveSpinSwirl", TopLevel = true, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, MaterialOverride = mat,
+            Mesh = new QuadMesh { Size = Vector2.One, Orientation = PlaneMesh.OrientationEnum.Y } };
+        parent.AddChild(disc);
+        return disc;
+    }
+    /// <summary>The spin's swirl put where it is now: its middle on the sand at <paramref name="at"/>, <paramref name="radius"/> metres to its
+    /// rim, <paramref name="strength"/> 0 (not there) .. 1.</summary>
+    public static void SwirlSet(MeshInstance3D swirl, Vector3 at, float radius, float strength)
+    {
+        if (swirl == null || !GodotObject.IsInstanceValid(swirl)) return;
+        swirl.GlobalPosition = new Vector3(at.X, at.Y + BlotLift, at.Z);
+        float wide = 2f * Mathf.Max(radius, 0.05f);
+        swirl.Scale = new Vector3(wide, 1f, wide);
+        swirl.Visible = strength > 0.005f;
+        if (swirl.MaterialOverride is ShaderMaterial m) m.SetShaderParameter("strength", Mathf.Clamp(strength, 0f, 1f));
     }
 
     // ------------------------------------------------------------------------------------------------------------------ 353: the cages

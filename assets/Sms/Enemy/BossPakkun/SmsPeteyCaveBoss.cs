@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 356: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 357: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -107,6 +107,16 @@ using System.Collections.Generic;
 ///      are met twice. Where this file says "a hit point" of a round, or "with one hit point left", read the round (the last: round
 ///      3). The goop balls are twice the size (BallRadius 1.7 m, hurting within 3.2 m, a puddle 7 m wide) and land 0.75 s after
 ///      they leave him from 10 m (it was 1.2 s).
+///  14. THE SPIN LOOKS LIKE A SPIN (357. Jaysonn, from the same playtest: "the spin attack should look more like hes spinning". It
+///      was his model turned round 1.8 times a second, upright, and a little sand at his feet: in any one frame, Petey standing).
+///      Only its look is changed; what it does (10) is as it was. THE TELL: as he comes down he COILS back against the way he will
+///      turn (SpinCoilDeg) while the wind begins to gather round him. THE SPIN: he lets go and whips round, at his full turning in
+///      a third of a second, 3 times a second (SpinTurnsPerSecond); he LEANS the way he goes (SpinLeanDeg) and ROCKS round and round
+///      as a top does (SpinWobbleDeg); and THE WHIRL is round him (SmsCaveSandFx.SpinWhirl, Cave/CaveSpinWhirl.gdshader): the SMEAR
+///      his two leaves leave behind them, combs of green streaks on the surface the leaves sweep; his BLUR, broad streaks of his own
+///      colours round his body and his head, going round with him; and the WIND, thin pale streaks running round him faster than he
+///      turns. The dark patch under him turns as well: it is a SWIRL of dark arms on the sand (SmsCaveSandFx.Swirl), its rim still
+///      where his leaves catch Mario. All of it follows his turning: it thins as he runs down and is gone the moment the spin ends.
 ///
 /// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the last eight 353's: cagehold,
@@ -132,7 +142,8 @@ using System.Collections.Generic;
 /// off = 349's loop alone; OnlyAttack = one of them, to look at it; 354: AttackAfterSeconds, AttackAfterSeconds2 and AttackAfterSeconds3,
 /// each round's hover before he attacks), "His dive and its rocks (351)" (DiveFromRound; DiveKinds = one of the two
 /// dives, to look at it), "His seeds (351)" (SeedsFromRound), "His pit in the sand (352)" (PitFromRound), "His leaf spin (352)"
-/// (SpinFromRound; OnlyAttack = SpinOnly to look at it in any round; 355: FLUDD's line HintSpin, and HintWornOut in the dive's group) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
+/// (SpinFromRound; OnlyAttack = SpinOnly to look at it in any round; 355: FLUDD's line HintSpin, and HintWornOut in the dive's group;
+/// 357, its look: SpinTurnsPerSecond, SpinCoilDeg, SpinLeanDeg, SpinWobbleDeg) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
 /// CagesOnly to look at them in any round). Readouts for the drives: NerveNameNow (the
 /// base), Rises, Hovers, Falls, Burials, Wakes, Snaps, SnapUps, Bites, Roars, Chokes, HeadPounds, Sinks, DigOuts, ClearThrows, HasBurst, FlyHitsNow /
 /// FlyHitsTotal, HeadDrops / ChokeDropsNow, HeightNow, BuriedNow, DazedLeftSeconds, AwakeForSeconds, MoundNow, HeadBlocks, CapSpotNow / BiteSpotNow /
@@ -143,7 +154,8 @@ using System.Collections.Generic;
 /// LastRockSpot / LastRockEnding / LastRockTarget, SeedSpits, SeedsThrown / SeedsLanded / SeedsLost, LastSeedSpot, PiranhasNow / PiranhasPlanted /
 /// PiranhasCleared, PiranhaAt; and of 352 Pits, PitsRunOut, PitPhaseNow, PitRadiusNow, PitSpotNow, PitPullingNow, PitPulledMetres, Gulps,
 /// MarioHeldNow, Spins, SpinPhaseNow, SpinWayNow, SpinCatches, SpinCrashes, LastCrashSpot, SpinsRunOut (and the base's HipDrops,
-/// NavelPosMetres, WeakPointNow for the pound on his navel); and of 353 CageAttacks, CagePhaseNow, CageNow, CagesLeft, CageSweeps,
+/// NavelPosMetres, WeakPointNow for the pound on his navel; of 357, the spin's look: SpinRateNow, SpinTurnsNow, SpinCoilNow,
+/// SpinLeanNow, SpinWhirlNow, SpinSmearNow, SpinWhirlShown); and of 353 CageAttacks, CagePhaseNow, CageNow, CagesLeft, CageSweeps,
 /// CageVineHits / CageHits, CageSweepsCut, CageSmashes / CageSmashHits, CagesStuck / CagesBurst / CagesTakenBack, PrisonersFreed /
 /// PrisonersSettled, CageHintsSaid, CageStateOf / CageSpotOf / CageTopOf / CageSolidOf / CagePrisonerOf / FreedPrisoner, SweepMarkOn,
 /// SweepSpotNow / SweepYawNow / SweepFromNow / SweepStopNow / SweepAtNow, SmashSpotNow / SmashLockedNow, MarioSpotNow.
@@ -385,10 +397,17 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [Export(PropertyHint.Range, "2,20,0.5")] public float SpinSeconds = 8f;
     /// <summary>How fast he goes over the sand (metres a second: Mario runs at 12.9, and each round after the first Petey is RoundSpeedUp
     /// faster); how fast his way bends toward Mario (degrees a second: the less, the wider he swings past a Mario who steps aside); how
-    /// many times a second he turns round.</summary>
+    /// many times a second he turns round (357: 3; it was 1.8, which read as a model being turned).</summary>
     [Export(PropertyHint.Range, "4,20,0.5")] public float SpinSpeed = 11.5f;
     [Export(PropertyHint.Range, "10,180,5")] public float SpinTurnDegPerSecond = 50f;
-    [Export(PropertyHint.Range, "0.5,4,0.1")] public float SpinTurnsPerSecond = 1.8f;
+    [Export(PropertyHint.Range, "0.5,5,0.1")] public float SpinTurnsPerSecond = 3f;
+    /// <summary>357 (Jaysonn: "the spin attack should look more like hes spinning"), the LOOK of it. In the tell he COILS himself back
+    /// this many degrees against the way he will turn, and lets go; spinning he LEANS this many degrees the way he goes and ROCKS this
+    /// many more, round and round, as a top does (0 = none of that one). The whirl round him -- the smear his leaves leave, the blur
+    /// of his own colours and the wind's streaks -- is SmsCaveSandFx.SpinWhirl; the swirl on the sand under him SmsCaveSandFx.Swirl.</summary>
+    [Export(PropertyHint.Range, "0,180,5")] public float SpinCoilDeg = 80f;
+    [Export(PropertyHint.Range, "0,30,1")] public float SpinLeanDeg = 12f;
+    [Export(PropertyHint.Range, "0,15,0.5")] public float SpinWobbleDeg = 5f;
     /// <summary>How far from his middle his leaves catch Mario (metres: the dark patch under him has this edge) and how high off the sand
     /// they still catch him (the ledge is over it); how far from his middle he meets the ledge's face, a trunk or a stone -- his leaves'
     /// tips: it knocks him onto his back.</summary>
@@ -448,7 +467,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS356_PETEY_CAVE_SIX_HITS";
+    public const string CaveBuildMarker = "SMS357_PETEY_CAVE_SPIN_LOOK";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f;
@@ -639,6 +658,16 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public int SpinCrashes { get; private set; }
     public Vector3 LastCrashSpot { get; private set; }
     public int SpinsRunOut { get; private set; }
+    /// <summary>357, the look of the spin, for the drives: his turns a second now and the turns he has made in this spin; how far he is
+    /// coiled back and how far he leans (degrees); how much there is of the wind's streaks, and of his leaves' smear and his blur
+    /// (0..1); and whether the whirl is drawn.</summary>
+    public float SpinRateNow => _cur == NerveCaveSpin ? _spinRate / 360f : 0f;
+    public float SpinTurnsNow => _spinTurns;
+    public float SpinCoilNow => _spinCoil;
+    public float SpinLeanNow => _spinLean.Length();
+    public float SpinWhirlNow => _whirlWind;
+    public float SpinSmearNow => _whirlSmear;
+    public bool SpinWhirlShown => _spinWhirl != null && IsInstanceValid(_spinWhirl) && _spinWhirl.Visible;
     /// <summary>353, the cages: the times he has hauled them up; where the attack is at (0 coming down, 1 hauling them up, 2 standing with
     /// them, 3 winding up a sweep, 4 sweeping, 5 gathering himself, 6 lifting one for the smash, 7 the cage coming down, 8 the cage fast in
     /// the sand, 9 letting them go; -1 = none); which cage he is using (0 his right, 1 his left; -1 = none); how many he still has (not
@@ -737,11 +766,16 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// a second he is thrown back off what he met.</summary>
     private const float PitBack = 1.6f, GapeBallBack = 0.6f, GapeBallY = 1.2f, GapeBallRadius = 3.0f;
     private const float SpinLandSpeed = 4f, SpinWindToFrame = 30f, SpinScoopSeconds = 0.32f, CrashFromFrame = 120f, CrashDownFrame = 168f, CrashBackSpeed = 7f;
+    /// <summary>357, the look of the spin: seconds he takes to reach his full turning once he lets go (it was 0.5) and to come out of
+    /// his coil; how much of the wind's streaks has gathered by the end of the tell; how many times a second his rocking goes round;
+    /// degrees a second his lean leaves him once the spin is over.</summary>
+    private const float SpinUpSeconds = 0.35f, SpinUncoilSeconds = 0.14f, SpinGatherMost = 0.45f, SpinWobbleTurns = 0.85f, SpinLeanOffDegPerSecond = 120f;
     private int _pitPhase, _pitT, _gulpState, _spinPhase, _spinT, _spinHalfTurns;
     private bool _pitThisWake, _holding, _crashed;
     private float _pitGrow, _chokeFrom, _gulpFrom, _spinRate, _spinTurned;
-    private Vector3 _spinDir = new(0f, 0f, 1f), _scoopFrom, _crashAt;
-    private Node3D _whirl, _spinDust;
+    private float _spinTurns, _spinCoil, _spinGather, _spinWobble, _whirlWind, _whirlSmear;   // 357
+    private Vector3 _spinDir = new(0f, 0f, 1f), _scoopFrom, _crashAt, _spinLean;
+    private Node3D _whirl, _spinDust, _spinWhirl;
     private Vector3 PitSpot => FloorSpot - Fwd * PitBack;
     // 353: the cages
     private const string DefaultPrisoner = "res://assets/Sms/Npc/Pianta.tscn";
@@ -877,6 +911,12 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         if (_flyHitTimer > 0) _flyHitTimer--;
         else if (_flyHits > 0 && (_tickCount & 3) == 0) _flyHits--;
         RingTick();
+        // 357: nothing of the spin's look outlives the spin, however it ended: the whirl goes at once, his lean in a moment
+        if (_cur != NerveCaveSpin)
+        {
+            _whirlWind = 0f; _whirlSmear = 0f; _spinCoil = 0f;
+            if (_spinLean != Vector3.Zero) _spinLean = _spinLean.MoveToward(Vector3.Zero, SpinLeanOffDegPerSecond / SmsUnits.TicksPerSecond);
+        }
         // flat on the sand after a slam his body is solid to Mario -- once Mario is clear of it (never switched on round him)
         if (_solidPending && _mario != null && Flat(_mario.GlobalPosition - FloorSpot).Length() > SlamRadius + 0.8f) { SolidBody(true); _solidPending = false; }
     }
@@ -1288,9 +1328,11 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                     }
                     CollisionMask = 0;                                                // (down on the sand he is where the nerve puts him; what he meets there is looked for: SpinMeets)
                     _spinPhase = 0; _spinT = 0; _spinRate = 0f; _spinTurned = 0f; _spinDir = Fwd;
+                    _spinTurns = 0f; _spinCoil = 0f; _spinGather = 0f; _spinLean = Vector3.Zero;
                     DropShadow();
-                    _shadow = SmsCaveSandFx.Blot(FxParent, 0.3f);
+                    _shadow = SmsCaveSandFx.Swirl(FxParent);                          // (357: the patch under him turns too)
                     if (_spinDust == null || !IsInstanceValid(_spinDust)) _spinDust = SmsCaveSandFx.SpinDust(this, SpinGrabRadius * 0.85f);
+                    if (_spinWhirl == null || !IsInstanceValid(_spinWhirl)) _spinWhirl = SmsCaveSandFx.SpinWhirl(this);
                     PlaySe(SpinSe);
                     if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: WINDS UP HIS SPIN at {GlobalPosition} (round {RoundNow})");
                 }
@@ -1303,7 +1345,12 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                         TurnToMario(2.5f);
                         SetHeight(Mathf.MoveToward(HeightNow, 0f, SpinLandSpeed / tps));
                         if (BckFrame() >= SpinWindToFrame) SetBckPaused(true);        // (the game's tornado clip, held where his leaves are wrapped round him)
-                        SpinShadow(0.45f + 0.4f * Mathf.Clamp(_spinT / wind, 0f, 1f));
+                        float wound = Mathf.Clamp(_spinT / wind, 0f, 1f);
+                        SpinShadow(0.45f + 0.4f * wound);
+                        // 357: he coils back against the way he will turn (eased both ways), and the wind begins to gather round him
+                        _spinCoil = SpinCoilDeg * wound * wound * (3f - 2f * wound);
+                        _spinGather = SpinGatherMost * wound;
+                        SpinLook(_spinGather, 0f);
                         if (++_spinT < (int)wind || HeightNow > 0.001f) break;
                         _spinPhase = 1; _spinT = 0;
                         SetBckBlend(BckCaveSpin, 0.18f);
@@ -1318,8 +1365,10 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                     case 1:                                                           // he spins: over the sand at Mario, his way bending toward him only so fast
                     {
                         _spinT++;
-                        _spinRate = Mathf.MoveToward(_spinRate, fullRate, fullRate / (0.5f * tps));
+                        _spinRate = Mathf.MoveToward(_spinRate, fullRate, fullRate / (SpinUpSeconds * tps));
+                        _spinCoil = Mathf.MoveToward(_spinCoil, 0f, SpinCoilDeg / (SpinUncoilSeconds * tps));   // 357: he lets go, and whips round
                         SpinTurn();
+                        SpinLook(Mathf.Max(_spinGather, _spinRate / fullRate), _spinRate / fullRate);
                         if (_mario != null)
                         {
                             Vector3 to = Flat(_mario.GlobalPosition - GlobalPosition);
@@ -1356,6 +1405,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                     {
                         _spinRate = Mathf.MoveToward(_spinRate, 0f, fullRate / (1.1f * tps));
                         SpinTurn();
+                        SpinLook(_spinRate / fullRate, _spinRate / fullRate);
                         _lin = _spinDir * (SpinSpeed * Haste * (_spinRate / fullRate) / tps) * U;
                         SetHeight(0f);
                         SpinShadow(0.88f * _spinRate / fullRate);
@@ -1370,6 +1420,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                         _spinT++;
                         _spinRate = Mathf.MoveToward(_spinRate, 0f, fullRate / (SpinScoopSeconds * tps));
                         SpinTurn();
+                        SpinLook(_spinRate / fullRate, _spinRate / fullRate);
                         SetHeight(0f);
                         float k = Mathf.Clamp(_spinT / (SpinScoopSeconds * tps), 0f, 1f);
                         if (_mario != null && _holding) _mario.SmsCarryTo(_scoopFrom.Lerp(MouthSpot() - Fwd * 1.6f, k * k * (3f - 2f * k)));
@@ -2355,19 +2406,43 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     {
         float by = _spinRate / SmsUnits.TicksPerSecond;
         _yaw = Wrap360(_yaw + by);
-        _spinTurned += by;
+        _spinTurned += by; _spinTurns += by / 360f;
         if (_spinTurned < 360f) return;
         _spinTurned -= 360f;
         PlaySe(SpinTurnSe, -8f, 1.25f);
     }
-    /// <summary>The dark patch on the sand under him as he spins: its edge is where his leaves catch Mario.</summary>
-    private void SpinShadow(float alpha)
+    /// <summary>357: the look of his spin for this tick. <paramref name="wind"/> 0..1: how much of the wind's streaks is round him;
+    /// <paramref name="turning"/> 0..1, his turning as a share of his full spin: that much of his leaves' smear and of his blur, and
+    /// that much of his lean -- the way he goes, and his rocking going round on top of it. (ApplyLook leans his model and puts the
+    /// whirl round it.)</summary>
+    private void SpinLook(float wind, float turning)
     {
-        if (_shadow == null || !IsInstanceValid(_shadow)) return;
-        _shadow.GlobalPosition = FloorSpot + Vector3.Up * SmsCaveSandFx.BlotLift;
-        _shadow.Scale = Vector3.One * (2f * SpinGrabRadius / SmsCaveSandFx.BlotEdge);
-        SmsCaveSandFx.BlotAlpha(_shadow, alpha);
+        _whirlWind = Mathf.Clamp(wind, 0f, 1f); _whirlSmear = Mathf.Clamp(turning, 0f, 1f);
+        _spinWobble = Mathf.Wrap(_spinWobble + Mathf.Tau * SpinWobbleTurns / SmsUnits.TicksPerSecond, 0f, Mathf.Tau);
+        _spinLean = (_spinDir * SpinLeanDeg + new Vector3(MathF.Sin(_spinWobble), 0f, MathF.Cos(_spinWobble)) * SpinWobbleDeg) * _whirlSmear;
     }
+    /// <summary>357: his model as he spins -- turned back against his turn while he is coiled, leaning and rocking while he spins -- and
+    /// the whirl put round it, its front his front and its upright axis his. (The base stands his model upright on the sand, facing
+    /// his heading.)</summary>
+    protected override void ApplyLook()
+    {
+        base.ApplyLook();
+        if (_model == null || !IsInsideTree()) return;
+        float lean = _spinLean.Length();
+        if (_spinCoil != 0f || lean > 0.01f)
+        {
+            Transform3D stood = _model.GlobalTransform;
+            Basis b = stood.Basis;
+            if (_spinCoil != 0f) b = new Basis(Vector3.Up, Mathf.DegToRad(-_spinCoil)) * b;
+            if (lean > 0.01f) b = new Basis(Vector3.Up.Cross(_spinLean / lean).Normalized(), Mathf.DegToRad(lean)) * b;
+            _model.GlobalTransform = new Transform3D(b, stood.Origin);
+        }
+        if (_spinWhirl != null && IsInstanceValid(_spinWhirl) && (_spinWhirl.Visible || _whirlWind > 0f || _whirlSmear > 0f))
+            SmsCaveSandFx.SpinWhirlSet(_spinWhirl, new Transform3D(_model.GlobalTransform.Basis.Orthonormalized(), _model.GlobalTransform.Origin), _whirlWind, _whirlSmear);
+    }
+    /// <summary>The dark patch on the sand under him as he spins: its rim is where his leaves catch Mario. 357: it is a swirl -- dark arms
+    /// going round the way he turns (SmsCaveSandFx.Swirl) -- where it was a plain round patch.</summary>
+    private void SpinShadow(float alpha) => SmsCaveSandFx.SwirlSet(_shadow, FloorSpot, SpinGrabRadius, alpha);
     /// <summary>His leaves reach Mario: within SpinGrabRadius of his middle and no higher off the sand than SpinGrabHeight (the ledge is
     /// over them; a jump at the right moment goes over their tips).</summary>
     private bool SpinCatchesMario()
@@ -2416,6 +2491,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     {
         SmsCaveSandFx.SpinDustOn(_spinDust, false);
         DropShadow();
+        _whirlWind = 0f; _whirlSmear = 0f; _spinCoil = 0f;      // 357: the whirl is gone with the spin (his lean leaves him over the next ticks: MoveObjectPre)
     }
 
     // ------------------------------------------------------------------------------------------------------------------ 353: the cages
