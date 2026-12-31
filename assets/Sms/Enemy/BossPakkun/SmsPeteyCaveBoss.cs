@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 355: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 356: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -89,7 +89,7 @@ using System.Collections.Generic;
 ///      Not pounded, he lets go: the sand takes his cages back and he takes off. A burst cage is gone for good: with one left he hauls
 ///      up one (one sweep, the smash); with none the attack leaves his list. When he bursts, every cage he has had up bursts with him
 ///      and whoever was in it is free. FLUDD says what to do the first time a cage sticks (HintCage).
-///  12. THE ROUNDS (354: the fight tuned round by round). A round is a hit point taken off him, and each has its own way of bringing him
+///  12. THE ROUNDS (354: the fight tuned round by round). A round is HitsPerRound hits taken off him (13), and each has its own way of bringing him
 ///      down, set by how long he hovers before he attacks (AttackAfterSeconds, AttackAfterSeconds2, AttackAfterSeconds3) against the 2.4 s
 ///      of water FLUDD needs. ROUND 1 (4.5 s; the balls, the slam): FLUDD's -- a player who runs up to him as he stops and holds R has him
 ///      down in 3.4 s, before he has attacked at all; a slower one through his spit. ROUND 2 (2.0 s; the dive, the balls, the slam): too short for the hose alone,
@@ -101,6 +101,12 @@ using System.Collections.Generic;
 ///      out! Go for the head!" (HintWornOut); as he begins to come down for his first spin, "He can't stop when he spins! Get up on the
 ///      ledge!" (HintSpin). Each is one box. The spin's is said again when HintAgainAfterMisses spins have ended without his meeting
 ///      anything; the dive's is said once, and never on top of the two boxes about his head, which come again by their own rule.
+///  13. SIX HITS, AND BIGGER, FASTER GOOP BALLS (356. Jaysonn, after playing 349 to 354: "we should make it more like 6 hits since 3 is
+///      way to easy rember we want this fight to be flashy and hard like king boo" and "the balls he spits should be alot bigger and
+///      faster"). A round is HitsPerRound hits (2): six in all, two a round, so each round's attacks and its way of bringing him down
+///      are met twice. Where this file says "a hit point" of a round, or "with one hit point left", read the round (the last: round
+///      3). The goop balls are twice the size (BallRadius 1.7 m, hurting within 3.2 m, a puddle 7 m wide) and land 0.75 s after
+///      they leave him from 10 m (it was 1.2 s).
 ///
 /// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the last eight 353's: cagehold,
@@ -175,6 +181,16 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// passed without a drop.</summary>
     [Export(PropertyHint.Range, "1,1000,1")] public int FlyHitsToFall = 220;
     [Export(PropertyHint.Range, "0.1,5,0.1")] public float FlyHitHoldSeconds = 1.2f;
+    /// <summary>356 (Jaysonn: "we should make it more like 6 hits since 3 is way to easy rember we want this fight to be flashy and hard like
+    /// king boo"): how many hits each of his three rounds takes. 2 = SIX HITS in all -- the first two are round 1, the next two round 2,
+    /// the last two round 3, so each round's attacks and its way of bringing him down have to be met twice. 1 = the game's three. Read as
+    /// the fight begins: changing it later, before his first hit, sets his hit points again (a level may; the drives do).</summary>
+    [Export(PropertyHint.Range, "1,4,1")] public int HitsPerRound
+    {
+        get => _hitsPerRound;
+        set { _hitsPerRound = Math.Clamp(value, 1, 4); if (_hitsSet && HeadPounds == 0 && HipDrops == 0) _hp = 3 * _hitsPerRound; }
+    }
+    private int _hitsPerRound = 2; private bool _hitsSet;
     /// <summary>Seconds he swells before he bursts.</summary>
     [Export(PropertyHint.Range, "0.5,8,0.1")] public float BurstSeconds = 2.2f;
     /// <summary>The sand he throws up (SmsCaveSandFx) and the heap round his neck while he is stuck.</summary>
@@ -243,14 +259,15 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [Export(PropertyHint.Range, "1,9,1")] public int GoopBalls = 3;
     [Export(PropertyHint.Range, "1,9,1")] public int GoopBallsLast = 5;
     /// <summary>A ball's flight, the time the player has to move: seconds for a throw of no length, and seconds more for each metre it has
-    /// to go (10 m: 0.9 + 0.3 = 1.2 s).</summary>
-    [Export(PropertyHint.Range, "0.3,3,0.05")] public float BallSeconds = 0.9f;
-    [Export(PropertyHint.Range, "0,0.2,0.005")] public float BallSecondsPerMetre = 0.03f;
+    /// to go (10 m: 0.55 + 0.2 = 0.75 s). 356 (Jaysonn: "the balls he spits should be alot bigger and faster"): they were 0.9 and 0.03,
+    /// 1.2 s for 10 m.</summary>
+    [Export(PropertyHint.Range, "0.3,3,0.05")] public float BallSeconds = 0.55f;
+    [Export(PropertyHint.Range, "0,0.2,0.005")] public float BallSecondsPerMetre = 0.02f;
     /// <summary>The ball's radius (metres); how far round where it lands it hurts; the width of the puddle it leaves, in the game's units (74 to
-    /// the metre: 380 is 5 m).</summary>
-    [Export(PropertyHint.Range, "0.3,2,0.05")] public float BallRadius = 0.85f;
-    [Export(PropertyHint.Range, "0.5,5,0.1")] public float BallHurtRadius = 2.0f;
-    [Export(PropertyHint.Range, "64,800,8")] public float BallPuddleUnits = 380f;
+    /// the metre: 520 is 7 m). 356: twice the size it was (0.85 m, 2.0 m, 380).</summary>
+    [Export(PropertyHint.Range, "0.3,3,0.05")] public float BallRadius = 1.7f;
+    [Export(PropertyHint.Range, "0.5,6,0.1")] public float BallHurtRadius = 3.2f;
+    [Export(PropertyHint.Range, "64,800,8")] public float BallPuddleUnits = 520f;
     /// <summary>THE BODY SLAM: how high he climbs (his feet over the sand, metres); how fast he, and his shadow on the sand, follow Mario
     /// (metres a second: Mario sprints at 12.9); for how long once he is up there; and how long he hangs still before he drops.</summary>
     [Export(PropertyHint.Range, "6,20,0.5")] public float SlamHeight = 12f;
@@ -431,7 +448,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS355_PETEY_CAVE_FLUDD_LINES";
+    public const string CaveBuildMarker = "SMS356_PETEY_CAVE_SIX_HITS";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f;
@@ -537,8 +554,11 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public Vector3 HeadSpotNow => HeadSpot;
     /// <summary>Where the bite forward under way (or the last one) lands: fixed as it begins.</summary>
     public Vector3 SnapSpotNow => _snapAt;
-    /// <summary>350. The round: 1 with all three hit points, 2 with two, 3 with one.</summary>
-    public int RoundNow => 4 - Math.Clamp(_hp, 1, 3);
+    /// <summary>350. The round: 1, 2 or 3. 356: a round is HitsPerRound hits (two: round 1 with six or five hit points left, 2 with four or
+    /// three, 3 with two or one).</summary>
+    public int RoundNow => 4 - Math.Clamp((_hp + _hitsPerRound - 1) / _hitsPerRound, 1, 3);
+    /// <summary>356, for the drives: the hits the whole fight takes.</summary>
+    public int HitsInAll => 3 * _hitsPerRound;
     /// <summary>350, the goop balls: his volleys; the balls spat; how each ended -- on the sand, blocked by stone, on Mario in the air, lost; those
     /// that hurt Mario; the puddles left; where the last one ended, how, and where it was aimed; where a ball leaves him now.</summary>
     public int Spits { get; private set; }
@@ -810,6 +830,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     protected override void Reset()
     {
         base.Reset();
+        _hp = 3 * _hitsPerRound; _hitsSet = true;               // 356: six hits (the base's reset has just given him the game's three)
         HideUnder();                                            // never a frame of him standing where he was placed
     }
 
