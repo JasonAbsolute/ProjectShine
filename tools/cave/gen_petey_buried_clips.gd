@@ -19,9 +19,6 @@ extends SceneTree
 #   head        Vector3(pitch, yaw, roll): his head on his neck (jnt_head)
 #   jaw_u jaw_l degrees his upper jaw opens up and his lower jaw opens down (0 = shut)
 #   stretch     Vector3(up, depth, side): his head's size along its own axes (1 = as it is): squash and stretch
-#   reach       Vector3, metres in his own axes (359): his head moved that far from where his neck holds it -- thrown out over
-#               the sand. His head is a piece of its own (nothing of his skin stretches after it): the game draws the long neck
-#               between (SmsPeteyCaveBoss, the swinging head)
 #   fold        degrees every petal lies BACK from his face (+) or flares FORWARD round it (-)
 #   wave        Vector3(degrees, cycles, lag): a ripple running round the petals on top of fold: its size, where it is in its cycle
 #               (0..1, a clip gives time x rate), and how far it lags from petal to petal (0 = all together, 1 = once round)
@@ -97,7 +94,7 @@ func _mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:  # pose a on it
 	return out
 func _zero(n: String):
 	if n == "stretch": return Vector3.ONE
-	if n in ["root", "spine", "neck", "head", "wave", "leaf_l", "leaf_r", "reach"]: return Vector3.ZERO
+	if n in ["root", "spine", "neck", "head", "wave", "leaf_l", "leaf_r"]: return Vector3.ZERO
 	return 0.0
 
 # ------------------------------------------------------------------------------------------------ THE CLIPS
@@ -571,69 +568,6 @@ func _sailor(t: float) -> Dictionary:
 		"leaf_r": Vector3(64.0, 6.0, 0.0),
 	}
 
-# ------------------------------------------------------------------------------------------------ 359: THE SWINGING HEAD
-# Jaysonn: "an attack like in parthners in time where the prihanas head swings around ... in ours its just a obsticle t dodge".
-# Stuck in the sand to his neck he throws his head out on a neck that STRETCHES, and the game turns him round where he is stuck:
-# his head goes round the cave low over the sand, its jaws snapping. `reach` moves his head's bone out along his neck; his stem is
-# bent right over so that the neck runs out level, and his head is tipped back again so that it sits upright on the neck's end,
-# looking outward. Four clips: the tell, the throw, the loop the game turns him through, and his head coming home.
-const LASH_REACH := 9.5               # MARK: how far out from where his neck holds it his head goes (its joint, at the back of it), metres
-const LASH_UP := 1.0                  # how far he comes up out of the sand for it (the top of his neck clears the sand by 0.6 m)
-const LASH_BEND := 70.0               # his stem and his neck bent over toward his head, between them (degrees; 90 = level)
-const LASH_HEAD_UP := 0.0             # his head lifted (+) or let down (-) from where his neck would hold it: its joint is 1.2 m
-                                      # over the sand there, and the underside of his head (a ball of 3.2 m, 2.1 m over the joint) skims it
-const LASH_LEN := 0.5
-func _lash_pose(c: float) -> Dictionary:
-	var bite := 0.5 + 0.5 * sin(TAU * 2.0 * c)                 # his jaws snap twice a loop
-	return {
-		"root": Vector3(0.0, LASH_UP, 0.0),
-		"spine": Vector3(0.35 * LASH_BEND, 0.0, 0.0),
-		"neck": Vector3(0.65 * LASH_BEND, 0.0, 0.0),
-		"head": Vector3(-LASH_BEND + 6.0 * sin(TAU * c), 0.0, 5.0 * sin(TAU * c + 0.8)),
-		"jaw_l": 10.0 + 34.0 * bite,
-		"jaw_u": 6.0 + 22.0 * bite,
-		"reach": Vector3(0.0, LASH_HEAD_UP, LASH_REACH + 0.3 * sin(TAU * c)),
-		"fold": 46.0,
-		"wave": Vector3(9.0, 3.0 * c, 1.0),
-	}
-func _lash(t: float) -> Dictionary:
-	return _lash_pose(t / LASH_LEN)
-
-# THE TELL: he comes up to his neck's foot, rears his head back with his mouth wide, and his neck is already longer than it was.
-const LASHTELL_LEN := 0.9
-func _lashtell(t: float) -> Dictionary:
-	var rear := _eout(0.0, 0.55, t)
-	var shake := _ring(0.4, t, 8.0, 2.5)
-	var p := {
-		"root": Vector3(0.0, LASH_UP * _ss(0.0, 0.6, t), -0.5 * rear),
-		"spine": Vector3(-8.0 * rear, 0.0, 0.0),
-		"neck": Vector3(-24.0 * rear, 0.0, 5.0 * shake),
-		"head": Vector3(-18.0 * rear, 16.0 * shake, 0.0),
-		"jaw_l": 44.0 * rear,
-		"jaw_u": 28.0 * rear,
-		"reach": Vector3(0.0, 1.8 * rear, -0.5 * rear),          # (his neck is already longer: it is about to go)
-		"fold": -30.0 * rear,
-		"wave": Vector3(8.0, 5.0 * t, 1.0),
-	}
-	return _mix(_idle(0.0), p, _ss(0.0, 0.25, t))
-
-# THE THROW: from the tell's last pose out to the loop's first, a blow (it ends at full speed), his head squeezed long by it.
-const LASHOUT_LEN := 0.35             # MARK: his head is out at its reach when this clip ends
-func _lashout(t: float) -> Dictionary:
-	var p := _mix(_lashtell(LASHTELL_LEN), _lash_pose(0.0), _ein(0.0, LASHOUT_LEN, t))
-	var squeeze := _bump(0.0, LASHOUT_LEN, t)
-	p["stretch"] = Vector3(1.0 + 0.12 * squeeze, 1.0 - 0.06 * squeeze, 1.0 - 0.06 * squeeze)
-	return p
-
-# HIS HEAD COMES HOME: back along the neck in half a second, and it rolls giddily on his neck until the clip ends as the idle begins.
-const LASHIN_LEN := 0.9
-const LASH_HOME := 0.5                # MARK: his head is home (the neck its own length again) this long into the clip
-func _lashin(t: float) -> Dictionary:
-	var p := _mix(_lash_pose(0.0), _idle(0.0), _ss(0.0, LASH_HOME, t))
-	var roll := _ring(0.3, t, 3.5, 2.2)
-	p["head"] = (p["head"] as Vector3) + Vector3(0.0, 14.0 * roll, 11.0 * roll)
-	return p
-
 # ------------------------------------------------------------------------------------------------ the writer
 func _b(n: String) -> int:
 	return _skel.find_bone(n)
@@ -687,10 +621,6 @@ func _write(lib: AnimationLibrary, clip_name: String, length: float, loops: bool
 	var head := _b("jnt_head")
 	var pos_track := -1
 	var scale_track := -1
-	var head_pos_track := -1
-	var head_rest: Transform3D = _held.get(head, _rest[head])
-	var head_parent: Basis = (_grest[_skel.get_bone_parent(head)] as Transform3D).basis.orthonormalized()
-	var reaches: Array = []
 	# every bone gets its three tracks, so that nothing of the clip before is left standing in a bone this one does not move
 	for b in _skel.get_bone_count():
 		var path := NodePath("Skeleton3D:" + _skel.get_bone_name(b))
@@ -703,7 +633,6 @@ func _write(lib: AnimationLibrary, clip_name: String, length: float, loops: bool
 		anim.track_set_path(ts, path)
 		rot_track[b] = tr
 		if b == kosi: pos_track = tp
-		elif b == head: head_pos_track = tp
 		else: anim.position_track_insert_key(tp, 0.0, r.origin)
 		if b == head: scale_track = ts
 		else: anim.scale_track_insert_key(ts, 0.0, r.basis.get_scale())
@@ -719,19 +648,6 @@ func _write(lib: AnimationLibrary, clip_name: String, length: float, loops: bool
 		var root: Vector3 = p.get("root", Vector3.ZERO)
 		anim.position_track_insert_key(pos_track, t, kosi_rest.origin + root * U)
 		anim.scale_track_insert_key(scale_track, t, p.get("stretch", Vector3.ONE))
-		# (his own axes, turned with his body's twist -> the frame his head's bone is placed in: its parent's, as his stem's two
-		# bends have turned it)
-		var reach: Vector3 = p.get("reach", Vector3.ZERO)
-		var bent := _euler(p.get("spine", Vector3.ZERO)) * _euler(p.get("neck", Vector3.ZERO))
-		reaches.append([t, (bent * head_parent).inverse() * (reach * U) if reach != Vector3.ZERO else Vector3.ZERO])
-	# 359: his head's place -- `reach` metres from where his neck holds it. A clip that never asks for it gets the one key every
-	# other bone has (his head where it rests)
-	var stretched := false
-	for r in reaches:
-		if (r[1] as Vector3).length() > 0.0001: stretched = true
-	if stretched:
-		for r in reaches: anim.position_track_insert_key(head_pos_track, float(r[0]), head_rest.origin + (r[1] as Vector3))
-	else: anim.position_track_insert_key(head_pos_track, 0.0, head_rest.origin)
 	for b in _skel.get_bone_count():
 		if not moved.has(b): anim.rotation_track_insert_key(rot_track[b], 0.0, (_held.get(b, _rest[b]) as Transform3D).basis.get_rotation_quaternion())
 	lib.add_animation(clip_name, anim)
@@ -821,10 +737,6 @@ func _run() -> void:
 	_write(lib, "hop", HOP_LEN, false, _hop)
 	_write(lib, "tuck", TUCK_LEN, true, _tuck)
 	_write(lib, "sailor", SAILOR_LEN, true, _sailor)
-	_write(lib, "lashtell", LASHTELL_LEN, false, _lashtell)
-	_write(lib, "lashout", LASHOUT_LEN, false, _lashout)
-	_write(lib, "lash", LASH_LEN, true, _lash)
-	_write(lib, "lashin", LASHIN_LEN, false, _lashin)
 	var err := ResourceSaver.save(lib, OUT, ResourceSaver.FLAG_COMPRESS)
 	print("[CLIPS] saved ", OUT, ": ", err, " (0 = ok), ", FileAccess.get_file_as_bytes(OUT).size(), " bytes")
 	quit(0 if err == OK else 1)

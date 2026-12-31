@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 360: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 361: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -21,7 +21,7 @@ using System.Collections.Generic;
 ///      and is dazed again -- a new opening. Awake for AwakeSeconds in all, he DIGS OUT and flies again.
 ///   5. THE POUND: the cap is flattened under Mario and springs back, Mario is bounced off it, Petey yells -- one hit point. He pulls his head under,
 ///      the sand stirs, and he comes up out of it flying (2 again). The last pound: he heaves himself up out of the sand, goes over onto his back, and
-///      THE GAME'S OWN ENDING follows (16): he melts into his goop and the Shine comes out (the game's boss Shine, with its camera).
+///      THE GAME'S OWN ENDING follows (15): he melts into his goop and the Shine comes out (the game's boss Shine, with its camera).
 /// The first time he is stuck, FLUDD says so (Jaysonn: "i dont think the same trick is going to work here" new box "i think we should go for the
 /// head!"): two boxes on the HUD's balloon, one after the other; again when HintAgainAfterMisses burials have gone by without a pound.
 ///   6. FROM THE AIR HE ATTACKS (350. Jaysonn, of the attack list: "yeah go ahead and build it all"). Hovering, after AttackAfterSeconds (the
@@ -76,7 +76,7 @@ using System.Collections.Generic;
 ///      showing how far his leaves reach (SpinGrabRadius). His way bends toward Mario only slowly (SpinTurnDegPerSecond): step aside and he
 ///      swings wide. His leaves on Mario: he is swept up and gulped, as in the pit. Anything upright in his way -- the ledge's face, a trunk,
 ///      a stone (SpinBodyRadius) -- and he is knocked ONTO HIS BACK (the game's own down clip), his NAVEL open for SpinDownSeconds: a ground
-///      pound on it is a hit, by the game's own tumble, pound and hand-over, and the last one is his end where he lies (16). So: lead him into the
+///      pound on it is a hit, by the game's own tumble, pound and hand-over, and the last one is his end where he lies (15). So: lead him into the
 ///      ledge, or be on it. Nothing met in SpinSeconds, he runs down and takes off again.
 ///  11. THE CAGES (353; Brawl's Petey holds a cage in each hand and "attacks by swinging the cages"). From round CagesFromRound it is the
 ///      second of his attacks from the air -- the spin, the cages, the dive, the balls, the slam. He comes down onto the sand, drives both
@@ -122,20 +122,7 @@ using System.Collections.Generic;
 ///      colours round his body and his head, going round with him; and the WIND, thin pale streaks running round him faster than he
 ///      turns. The dark patch under him turns as well: it is a SWIRL of dark arms on the sand (SmsCaveSandFx.Swirl), its rim still
 ///      where his leaves catch Mario. All of it follows his turning: it thins as he runs down and is gone the moment the spin ends.
-///  15. HIS SWINGING HEAD (359. Jaysonn, from the same playtest: "we should also have an attack like in parthners in time where the
-///      prihanas head swings around and the bros usally have to use hammers to knock it away but in ours its just a obsticle t
-///      dodge"). One of his attacks from the air, from round SwingFromRound (2): the second thing he does in a round, after the
-///      round's way in (the dive; from round 3 the spin). THE PLANT: from his hover he goes over a spot that leaves the ring on the
-///      sand (SwingRoom) and drops feet first into it to his neck. THE TELL (SwingTellSeconds): he rears and winds himself half
-///      round, away from the way his head will go, and the ring is MARKED on the sand (the cages' mark, all the way round): paler
-///      where only his neck will go by, a dark band at the rim where his head will; FLUDD says "Jump his neck! Keep clear of his
-///      head!" the first time (HintSwing). OUT: his head is thrown straight out, away from Mario, on a neck that STRETCHES (his head
-///      is a piece of its own, so the neck between is drawn: NeckLook). ROUND: he turns where he is stuck and his head goes round
-///      low over the sand, SwingTurns times (SwingTurnsLast in the last round), a turn in SwingTurnSeconds. HIS NECK catches a
-///      Mario whose feet are under SwingNeckClear: JUMP IT. HIS HEAD catches him up to SwingHeadHeight: it cannot be jumped; be
-///      nearer him than its lane, or outside the ring. Then his head comes HOME, and he digs himself out and flies. Nothing is
-///      open in it and nothing of his is hurt by it: an obstacle. It is not a burial he was not pounded in (no count, no hint).
-///  16. THE GAME'S OWN ENDING (360. Jaysonn, from the same playtest: "the death looked rough and needs a re haul or we can have it
+///  15. THE GAME'S OWN ENDING (360. Jaysonn, from the same playtest: "the death looked rough and needs a re haul or we can have it
 ///      just like the normal one since its done"). He swelled where he was stuck and burst. Now the last hit ends as the game's
 ///      Petey does: PreDie (the hit on his back, the music dips, the small fry go) and Die (the END model, bosspaku_end, melts into
 ///      his goop over 9 s, and the Shine comes out with its camera) -- both the base's, untouched. The last hit on his NAVEL is the
@@ -145,7 +132,7 @@ using System.Collections.Generic;
 ///      and FLUDD's boxes as PreDie begins; his solid body, his head's ball, the heap of sand and his shadow when he is gone
 ///      (IsGone, for the drives).
 ///
-/// HOW. His clips in the sand are his own: twenty-eight new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
+/// HOW. His clips in the sand are his own: twenty-four new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next eight 353's: cagehold,
 /// cagehaul, and cageswing, cagesmash and cagetug for his right leaf and for his left; the last three 358's: hop, tuck and sailor), added to his AnimationPlayer as the library "cave" and to the bck table after the game's 30, and cross-faded
 /// (SetBckBlend). A clip only poses him; his depth while it plays is moved here (he comes up as he wakes, sinks as he goes limp). The base's two
@@ -172,8 +159,7 @@ using System.Collections.Generic;
 /// DiveLeapSeconds, DiveRocks, RockSpreadRadius, RockLobHeight, AimedRockRadius, RockRollSpeed, AimedRockLead), "His seeds (351)" (SeedsFromRound), "His pit in the sand (352)" (PitFromRound), "His leaf spin (352)"
 /// (SpinFromRound; OnlyAttack = SpinOnly to look at it in any round; 355: FLUDD's line HintSpin, and HintWornOut in the dive's group;
 /// 357, its look: SpinTurnsPerSecond, SpinCoilDeg, SpinLeanDeg, SpinWobbleDeg) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
-/// CagesOnly to look at them in any round) and "His swinging head (359)" (SwingFromRound; OnlyAttack = SwingOnly to look at it in
-/// any round; SwingTurns, SwingTurnSeconds, SwingNeckClear, SwingRoom; FLUDD's line HintSwing). Readouts for the drives: NerveNameNow (the
+/// CagesOnly to look at them in any round). Readouts for the drives: NerveNameNow (the
 /// base), Rises, Hovers, Falls, Burials, Wakes, Snaps, SnapUps, Bites, Roars, Chokes, HeadPounds, Sinks, DigOuts, ClearThrows, IsGone, FlyHitsNow /
 /// FlyHitsTotal, HeadDrops / ChokeDropsNow, HeightNow, BuriedNow, DazedLeftSeconds, AwakeForSeconds, MoundNow, HeadBlocks, CapSpotNow / BiteSpotNow /
 /// SnapSpotNow / HeadSpotNow, HeadHintsSaid / HintBoxNow (and the base's HintsShown / LastHint; of 355 BreathHintsSaid, SpinHintsSaid), MusicStarted; and of 350 RoundNow, Spits,
@@ -187,9 +173,7 @@ using System.Collections.Generic;
 /// SpinLeanNow, SpinWhirlNow, SpinSmearNow, SpinWhirlShown); and of 353 CageAttacks, CagePhaseNow, CageNow, CagesLeft, CageSweeps,
 /// CageVineHits / CageHits, CageSweepsCut, CageSmashes / CageSmashHits, CagesStuck / CagesBurst / CagesTakenBack, PrisonersFreed /
 /// PrisonersSettled, CageHintsSaid, CageStateOf / CageSpotOf / CageTopOf / CageSolidOf / CagePrisonerOf / FreedPrisoner, SweepMarkOn,
-/// SweepSpotNow / SweepYawNow / SweepFromNow / SweepStopNow / SweepAtNow, SmashSpotNow / SmashLockedNow, MarioSpotNow; and of 359
-/// Swings, SwingPhaseNow, SwingHoleNow, SwingHeadNow, SwingReachNow, SwingWayNow, SwingTurnsNow, SwingHeadHits / SwingNeckHits,
-/// SwingNeckShown, SwingMarkOn, SwingHintsSaid, SwingRimMetres / SwingBandMetres.
+/// SweepSpotNow / SweepYawNow / SweepFromNow / SweepStopNow / SweepAtNow, SmashSpotNow / SmashLockedNow, MarioSpotNow.
 /// </summary>
 public partial class SmsPeteyCaveBoss : SmsBossPakkun
 {
@@ -283,7 +267,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [ExportGroup("His attacks from the air (350)")]
     /// <summary>Hovering, he attacks: goop balls and the body slam, turn about. Off = he only hovers (HoverSeconds) and flies on, as in 348.</summary>
     [Export] public bool AirAttacks = true;
-    public enum AirAttack { Both, GoopBallsOnly, SlamOnly, DiveOnly, SpinOnly, CagesOnly, SwingOnly }
+    public enum AirAttack { Both, GoopBallsOnly, SlamOnly, DiveOnly, SpinOnly, CagesOnly }
     /// <summary>Which of them: all that the round has, turn about (the fight; "Both" is 350's name for it), or one only (to try it).</summary>
     [Export] public AirAttack OnlyAttack = AirAttack.Both;
     /// <summary>Seconds he hovers at a spot before he attacks, in round 1, in round 2 and in round 3 (354: each round has its own, and
@@ -508,38 +492,6 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// down, the cage driven into the sand, and a cage bursting.</summary>
     [Export] public string CageHaulSe = "MSD_SE_BS_BSPAKU_GETUP1", CageSwingSe = "MSD_SE_BS_BSPAKU_SWING", CageSmashSe = "MSD_SE_BS_BSPAKU_FALL_END", CageStickSe = "MSD_SE_OBJ_KUGI_IMPACT", CageBreakSe = "MSD_SE_EN_PAKKUN_RIP";
 
-    [ExportGroup("His swinging head (359)")]
-    /// <summary>THE SWINGING HEAD (Jaysonn: "an attack like in parthners in time where the prihanas head swings around ... in ours its
-    /// just a obsticle t dodge") joins his attacks from the air from this round on (1 = from the start; 4 = never): the second thing
-    /// he does in a round, after the round's way in (the dive; from round 3 the spin).</summary>
-    [Export(PropertyHint.Range, "1,4,1")] public int SwingFromRound = 2;
-    /// <summary>Seconds of THE TELL once he has planted himself in the sand: he rears and winds himself half round, away from the way
-    /// his head will go, while the ring it will sweep is marked on the sand. Then how many times round his head goes (and how many
-    /// in the last round), and the seconds one turn takes (each round after the first he is RoundSpeedUp faster).</summary>
-    [Export(PropertyHint.Range, "0.4,3,0.05")] public float SwingTellSeconds = 1.0f;
-    [Export(PropertyHint.Range, "1,6,0.5")] public float SwingTurns = 2f;
-    [Export(PropertyHint.Range, "1,6,0.5")] public float SwingTurnsLast = 3f;
-    [Export(PropertyHint.Range, "0.8,4,0.05")] public float SwingTurnSeconds = 1.7f;
-    /// <summary>What of it hurts Mario. HIS HEAD: within SwingHeadRadius (metres) of its middle, which is SwingHeadAhead beyond its
-    /// joint; it catches him up to SwingHeadHeight over the sand, so it CANNOT BE JUMPED. HIS NECK, the line from where he is stuck
-    /// out to his head: within SwingNeckRadius of it, unless Mario's feet are SwingNeckClear over the sand -- JUMP IT. Hurt, he is
-    /// thrown the way it was going at SwingThrowSpeed (metres a second).</summary>
-    [Export(PropertyHint.Range, "1.5,5,0.1")] public float SwingHeadRadius = 3.0f;
-    [Export(PropertyHint.Range, "0,5,0.1")] public float SwingHeadAhead = 1.3f;
-    [Export(PropertyHint.Range, "2,9,0.1")] public float SwingHeadHeight = 6.5f;
-    [Export(PropertyHint.Range, "0.3,2,0.05")] public float SwingNeckRadius = 0.9f;
-    [Export(PropertyHint.Range, "0.8,3,0.05")] public float SwingNeckClear = 1.5f;
-    [Export(PropertyHint.Range, "4,40,0.5")] public float SwingThrowSpeed = 30f;
-    /// <summary>How far from the cave's middle he plants himself at most (metres): the ring his head sweeps has to lie on the sand,
-    /// short of the ledge. And how thick his stretched neck is drawn (its radius, metres).</summary>
-    [Export(PropertyHint.Range, "5,30,0.5")] public float SwingRoom = 21f;
-    [Export(PropertyHint.Range, "0.2,1,0.02")] public float SwingNeckThick = 0.45f;
-    /// <summary>What FLUDD says as he plants himself for it the first time, on the HUD's balloon; empty = nothing.</summary>
-    [Export(PropertyHint.MultilineText)] public string HintSwing = "Jump his neck!\nKeep clear of\nhis head!";
-    /// <summary>The sounds of it, from the game's own bank (empty = none): his plunge into the sand, his bellow as he rears, and each
-    /// half turn of his head.</summary>
-    [Export] public string SwingPlantSe = "MSD_SE_BS_BSPAKU_FALL_END", SwingTellSe = "MSD_SE_BS_BSPAKU_VO_KOMIAGE", SwingSe = "MSD_SE_BS_BSPAKU_SWING";
-
     [ExportGroup("FLUDD's two boxes (349)")]
     /// <summary>What FLUDD says the first time Petey is stuck in the sand, on the HUD's balloon (the base's ShowHints switches all hints off). Jaysonn's
     /// words, with a capital, an apostrophe and a full stop, broken into the balloon's narrow lines as the game's own are.</summary>
@@ -551,7 +503,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS360_PETEY_CAVE_THE_GAMES_OWN_ENDING";
+    public const string CaveBuildMarker = "SMS361_PETEY_CAVE_HIS_SWINGING_HEAD_IS_GONE";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -575,10 +527,6 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         /// the sweep itself, which takes the cage round him from SweepFrom to SweepTo (degrees from his front, + = to his left: his RIGHT
         /// cage's; his left cage's are the mirror of them), evenly, eased at both ends. The smash: the lift, then the fall.</summary>
         public const float HaulUp = 0.74f, HaulEnd = 1.12f, Wind = 0.70f, Sweep = 0.60f, SweepFrom = -115f, SweepTo = 50f, Lift = 0.90f, Fall = 0.32f;
-        /// <summary>359, the swinging head: how far from where he is stuck his head's joint is at its reach (metres): the generator's
-        /// LASH_REACH from where his bent neck holds his head, half a metre ahead of him (measured by the drive: 10.0). (The fight
-        /// reads where his head is from his bones as the clip plays; this is for the ring marked on the sand before it goes out.)</summary>
-        public const float LashReach = 10.0f;
     }
     // His head in the sand, MEASURED on his skinned mesh in the clips' own poses (tools/projectshine/petey_remake/buried349.gd with B349_MEASURE=1),
     // metres from where he stands, "ahead" along his facing. DAZED at 9.0 m: the top of his head is 2.1 to 2.4 m over the sand and 6.5 m across, its
@@ -591,16 +539,14 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     // ------------------------------------------------------------------------------------------------------------------ the buried clips
     private const string ClipLibrary = "res://assets/Sms/Enemy/BossPakkun/PeteyCaveClips.res", ClipLibraryName = "cave";
     private static readonly string[] CaveClips = { "idle", "dazed", "wake", "snap", "snapup", "roar", "choke", "squash", "digout", "spit", "gape", "gulp", "spin",
-        "cagehold", "cagehaul", "cageswing_r", "cageswing_l", "cagesmash_r", "cagesmash_l", "cagetug_r", "cagetug_l", "hop", "tuck", "sailor",
-        "lashtell", "lashout", "lash", "lashin" };
+        "cagehold", "cagehaul", "cageswing_r", "cageswing_l", "cagesmash_r", "cagesmash_l", "cagetug_r", "cagetug_l", "hop", "tuck", "sailor" };
     /// <summary>The buried clips in his bck table: after the game's 30 (BckCave = 30 = the game's count), in CaveClips' order. (353: of a
     /// cage's clips the one for his RIGHT cage is named; the one for his left is the next.)</summary>
     public const int BckCave = 30, BckCaveIdle = BckCave, BckCaveDazed = BckCave + 1, BckCaveWake = BckCave + 2, BckCaveSnap = BckCave + 3, BckCaveSnapUp = BckCave + 4,
         BckCaveRoar = BckCave + 5, BckCaveChoke = BckCave + 6, BckCaveSquash = BckCave + 7, BckCaveDigOut = BckCave + 8, BckCaveSpit = BckCave + 9,
         BckCaveGape = BckCave + 10, BckCaveGulp = BckCave + 11, BckCaveSpin = BckCave + 12,
         BckCaveCageHold = BckCave + 13, BckCaveCageHaul = BckCave + 14, BckCaveCageSwing = BckCave + 15, BckCaveCageSmash = BckCave + 17, BckCaveCageTug = BckCave + 19,
-        BckCaveHop = BckCave + 21, BckCaveTuck = BckCave + 22, BckCaveSailor = BckCave + 23,   // (358: on a block of his; the front flip; the sailor dive)
-        BckCaveLashTell = BckCave + 24, BckCaveLashOut = BckCave + 25, BckCaveLash = BckCave + 26, BckCaveLashIn = BckCave + 27;   // (359: his swinging head)
+        BckCaveHop = BckCave + 21, BckCaveTuck = BckCave + 22, BckCaveSailor = BckCave + 23;   // (358: on a block of his; the front flip; the sailor dive)
     // (360: the clip "swell", his swelling before he burst, went with the burst: the fight ends as the game's own does)
     private string[] _names; private int[] _frames; private bool[] _loops;
     protected override string[] BckNames => _names ?? base.BckNames;
@@ -614,10 +560,10 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         NerveCaveChoke = NerveSpecies + 32, NerveCaveSquash = NerveSpecies + 33, NerveCaveSink = NerveSpecies + 34, NerveCaveDigOut = NerveSpecies + 35,
         NerveCaveLastOut = NerveSpecies + 36, NerveCaveSpit = NerveSpecies + 37, NerveCaveSlam = NerveSpecies + 38, NerveCaveDive = NerveSpecies + 39,
         NerveCaveSeeds = NerveSpecies + 40, NerveCavePit = NerveSpecies + 41, NerveCaveGulp = NerveSpecies + 42, NerveCaveSpin = NerveSpecies + 43,
-        NerveCaveCrash = NerveSpecies + 44, NerveCaveCages = NerveSpecies + 45, NerveCaveSwing = NerveSpecies + 46;
+        NerveCaveCrash = NerveSpecies + 44, NerveCaveCages = NerveSpecies + 45;
     private static readonly string[] CaveNames = { "CaveHidden", "CaveRise", "CaveTakeOff", "CaveFly", "CaveHover", "CaveDrop", "CaveDazed", "CaveWake", "CaveAwake", "CaveSnap",
         "CaveSnapUp", "CaveRoar", "CaveChoke", "CaveSquash", "CaveSink", "CaveDigOut", "CaveLastOut", "CaveSpit", "CaveSlam", "CaveDive", "CaveSeeds",
-        "CavePit", "CaveGulp", "CaveSpin", "CaveCrash", "CaveCages", "CaveSwing" };
+        "CavePit", "CaveGulp", "CaveSpin", "CaveCrash", "CaveCages" };
     protected override string NerveName(int n) => n >= NerveCaveHidden && n < NerveCaveHidden + CaveNames.Length ? CaveNames[n - NerveCaveHidden] : base.NerveName(n);
     protected override int DefaultNerve => NerveCaveHidden;
     protected override int IdleNerve => NerveCaveTakeOff;
@@ -825,26 +771,6 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>355, for the drives: how many times FLUDD has said the dive's line (HintWornOut) and the spin's (HintSpin).</summary>
     public int BreathHintsSaid { get; private set; }
     public int SpinHintsSaid { get; private set; }
-    /// <summary>359, for the drives: his swinging head. How many times he has planted himself for it; where in it he is (0 planting
-    /// himself, 1 the tell, 2 his head going out, 3 round, 4 coming home, 5 digging out; -1 not in it); where he is stuck; his head's
-    /// middle on the sand's plane; how far from where he is stuck his head's joint is; the way it goes round (+1 = his yaw grows);
-    /// how many turns it has made; how many times his head and his neck have hurt Mario; whether his neck is drawn; whether the ring
-    /// is marked; and how many times FLUDD has said its line.</summary>
-    public int Swings { get; private set; }
-    public int SwingPhaseNow => _cur == NerveCaveSwing ? _swingPhase : -1;
-    public Vector3 SwingHoleNow => _swingHole;
-    public Vector3 SwingHeadNow => _swingHead;
-    public float SwingReachNow => _swingReach;
-    public float SwingWayNow => _swingWay;
-    public float SwingTurnsNow => _swingTurned / 360f;
-    public int SwingHeadHits { get; private set; }
-    public int SwingNeckHits { get; private set; }
-    public bool SwingNeckShown => _neck != null && IsInstanceValid(_neck) && _neck.Visible;
-    public bool SwingMarkOn => _swingMarkOn && SweepMarkOn;
-    public int SwingHintsSaid { get; private set; }
-    /// <summary>359: the ring his head sweeps, as the mark shows it -- its rim, and where the dark band (his head's lane) begins.</summary>
-    public float SwingRimMetres => CaveClipMarks.LashReach + SwingHeadAhead + SwingHeadRadius;
-    public float SwingBandMetres => CaveClipMarks.LashReach + SwingHeadAhead - SwingHeadRadius;
     public string HintBoxNow => _boxUp ? _boxText : "";
     public bool MusicStarted => _musicStarted;
     public Vector3 FlyGoalNow => _flyGoal;
@@ -931,16 +857,6 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     private float _crashDownSeconds = 7f, _sweepFrom, _sweepTo, _sweepStop, _sweepWas, _sweepYaw, _markStrength, _tugWas;
     private Vector3 _smashAt, _sweepSpot, _cutAt;
     private MeshInstance3D _sweepMark, _smashBlot;
-    // 359: his swinging head -- where in it he is, the way his head goes round (+1 = his yaw grows), how far it has turned, how far
-    // out its joint is, how fast he is falling as he plants himself; where he is stuck, where his head's middle is, where he came from;
-    // his neck's top bone and his head's, and the neck drawn between them
-    private int _swingPhase, _swingT, _swingHalves, _neckBone = -1, _headBone = -1;
-    private float _swingWay = -1f, _swingTurned, _swingReach, _swingYawWas, _swingPlantV, _swingRate;
-    private Vector3 _swingHole, _swingHead, _swingFrom;
-    private bool _swingMarkOn;
-    private MeshInstance3D _neck; private StandardMaterial3D _neckMat;
-    private const float SwingPlantGravity = 60f, SwingGlideSpeed = 22f, SwingInner = 2.6f, NeckShownFrom = 1.2f, NeckBandMetres = 1.1f, NeckFootOut = 2.0f,
-        NeckFootBack = 1.0f, NeckFootDown = 0.5f;
 
     protected override void Init()
     {
@@ -957,13 +873,6 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         // 353: the tips of his two leaves, which his cages hang from; and who is shut in them, loaded now (the cages are made in play)
         if (_caveSkel != null) { _tipBoneR = _caveSkel.FindBone("jnt_Rhand8"); _tipBoneL = _caveSkel.FindBone("jnt_Lhand8"); }
         if (CagePrisoner == null && ResourceLoader.Exists(DefaultPrisoner)) _prisonerDefault = GD.Load<PackedScene>(DefaultPrisoner);
-        // 359: the top of his neck and his head's joint; and the neck drawn between them when his clip throws his head out (his head
-        // is a piece of its own: none of his skin stretches after it). A tube in his stem's greens, banded as his lips are
-        if (_caveSkel != null) { _neckBone = _caveSkel.FindBone("jnt_Bbone4"); _headBone = _caveSkel.FindBone("jnt_head"); }
-        _neckMat = new StandardMaterial3D { AlbedoTexture = NeckBands(), Roughness = 1f, MetallicSpecular = 0.05f };
-        _neck = new MeshInstance3D { Name = "StretchedNeck", TopLevel = true, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, MaterialOverride = _neckMat,
-            Mesh = new CylinderMesh { TopRadius = 0.8f, BottomRadius = 1f, Height = 1f, RadialSegments = 14, Rings = 4 } };
-        AddChild(_neck);
         // the body the hose's drops meet while he hovers: his legs to his chest (the game: the body's own 80 x 300 u hit actor and the head's)
         _flyHit = new SmsPeteyCaveFlyHit { Name = "FlyHit", Boss = this, SyncToPhysics = false, CollisionLayer = 0, CollisionMask = 0, TopLevel = true };
         _flyHit.AddChild(new CollisionShape3D { Name = "Shape", Shape = new CylinderShape3D { Radius = 2.4f, Height = 8.8f } });
@@ -1071,8 +980,6 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             _divePitch = 0f;
             if (_blocks.Count > 0) BlocksOff();
         }
-        // 359: and nothing of his swinging head -- no ring marked, no neck drawn
-        if (_cur != NerveCaveSwing && (_swingMarkOn || _swingReach != 0f)) SwingOff();
         // flat on the sand after a slam his body is solid to Mario -- once Mario is clear of it (never switched on round him)
         if (_solidPending && _mario != null && Flat(_mario.GlobalPosition - FloorSpot).Length() > SlamRadius + 0.8f) { SolidBody(true); _solidPending = false; }
     }
@@ -1863,113 +1770,6 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 return false;
             }
 
-            case NerveCaveSwing:                                 // 359, THE SWINGING HEAD: planted in the sand to his neck, his neck stretches and his head goes round low over the sand
-            {
-                float tps = SmsUnits.TicksPerSecond;
-                if (_time == 0)
-                {
-                    ChangeBck(BckHovering); OffBinder(); Weak = WeakPoint.None; Swings++;
-                    CollisionMask = 0;                                                // (he is where the nerve puts him; nothing of the map moves him)
-                    _swingPhase = 0; _swingT = 0; _swingTurned = 0f; _swingReach = 0f; _swingHalves = 0; _swingRate = 0f; _swingPlantV = 0f;
-                    // where he plants himself: under him, or as near that as keeps the ring his head sweeps on the sand, short of the ledge
-                    Vector3 middle = new(ArenaCentre.X, _floorY, ArenaCentre.Z), outFrom = FloorSpot - middle;
-                    _swingHole = outFrom.Length() > SwingRoom ? middle + outFrom.Normalized() * SwingRoom : FloorSpot;
-                    _swingFrom = GlobalPosition; _swingHead = _swingHole;
-                    _swingWay = -_swingWay;                                           // (turn about: one swing goes round one way, the next the other)
-                    if (ShowHints && !string.IsNullOrEmpty(HintSwing) && SwingHintsSaid == 0) { SwingHintsSaid++; _boxes.Enqueue(HintSwing); }
-                    if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: PLANTS HIMSELF FOR HIS SWINGING HEAD at {_swingHole}, {Flat(_swingHole - _swingFrom).Length():F1} m from where he hovered (his head will go round {(_swingWay > 0f ? "with" : "against")} his yaw; round {RoundNow})");
-                }
-                _swingT++;
-                switch (_swingPhase)
-                {
-                    case 0:                                                           // THE PLANT: over the spot, a little higher, then feet first into the sand to his neck
-                    {
-                        TurnToMario(3f);
-                        float glide = MathF.Max(0.35f, Flat(_swingHole - _swingFrom).Length() / SwingGlideSpeed) / Haste;
-                        float k = Mathf.Clamp(_swingT / (glide * tps), 0f, 1f), e = k * k * (3f - 2f * k);
-                        if (k < 1f)
-                        {
-                            GlobalPosition = new Vector3(Mathf.Lerp(_swingFrom.X, _swingHole.X, e), _swingFrom.Y + 1.6f * e, Mathf.Lerp(_swingFrom.Z, _swingHole.Z, e));
-                            break;
-                        }
-                        _swingPlantV += SwingPlantGravity * Haste / tps;
-                        float was = HeightNow, h = was - _swingPlantV / tps;
-                        if (was > -0.5f && h <= -0.5f) { SandBurst(1.5f, 110); Shake(ShakeLand); RumblePad(2); PlaySe(SwingPlantSe); }
-                        if (h > -AwakeDepth) { SetHeight(h); break; }
-                        SetHeight(-AwakeDepth); SetBuried(true); _block = BlockKind.Head;
-                        _swingPhase = 1; _swingT = 0; _swingYawWas = _yaw;
-                        SetBckBlend(BckCaveLashTell, 0.12f); Hasten();
-                        PlaySe(SwingTellSe);
-                        if (_sweepMark == null || !IsInstanceValid(_sweepMark)) _sweepMark = SmsCaveSandFx.SweepMark(FxParent);
-                        _swingMarkOn = true;
-                        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: IS PLANTED to his neck; he rears, and the ring is marked ({SwingRimMetres:F1} m to its rim, his head's lane from {SwingBandMetres:F1} m)");
-                        break;
-                    }
-                    case 1:                                                           // THE TELL: he rears, winds himself half round the other way, and the ring is marked
-                    {
-                        float k = Mathf.Clamp(_swingT / (SwingTellSeconds / Haste * tps), 0f, 1f), e = k * k * (3f - 2f * k);
-                        _yaw = Wrap360(_swingYawWas - _swingWay * 180f * e);
-                        SwingMark(e);
-                        SwingRead();
-                        if (k < 1f) break;
-                        _swingPhase = 2; _swingT = 0; _block = BlockKind.None;
-                        SetBckBlend(BckCaveLashOut, 0.04f); Hasten();
-                        PlaySe(SwingSe, 2f, 0.8f);
-                        break;
-                    }
-                    case 2:                                                           // OUT: his head thrown straight out, away from where Mario stood, on his stretching neck
-                    {
-                        SwingMark(1f);
-                        SwingRead(); SwingHurts();
-                        if (_swingT % 3 == 0 && SandFx) SmsCaveSandFx.Sandy(FxParent, _swingHead, 0.5f, 10, false);
-                        if (!BckEnded()) break;
-                        _swingPhase = 3; _swingT = 0;
-                        SetBckBlend(BckCaveLash, 0.05f); Hasten();
-                        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS HEAD IS OUT, its joint {_swingReach:F1} m from where he is stuck; it goes round");
-                        break;
-                    }
-                    case 3:                                                           // ROUND: he turns where he is stuck, and his head goes round low over the sand
-                    {
-                        float full = 360f / (SwingTurnSeconds / Haste), turns = RoundNow >= 3 ? SwingTurnsLast : SwingTurns;
-                        _swingRate = Mathf.MoveToward(_swingRate, full, full / (0.35f * tps));        // (a third of a second up to its speed)
-                        float step = _swingRate / tps;
-                        _yaw = Wrap360(_yaw + _swingWay * step); _swingTurned += step;
-                        SwingMark(1f);
-                        SwingRead(); SwingHurts();
-                        if ((int)(_swingTurned / 180f) > _swingHalves) { _swingHalves = (int)(_swingTurned / 180f); PlaySe(SwingSe, 0f, 0.7f); RumblePad(0); }
-                        if (_swingT % 5 == 0 && SandFx) SmsCaveSandFx.Sandy(FxParent, _swingHead, 0.45f, 8, false);
-                        if (_swingTurned < turns * 360f) break;
-                        _swingPhase = 4; _swingT = 0;
-                        SetBckBlend(BckCaveLashIn, 0.06f);
-                        break;
-                    }
-                    case 4:                                                           // IN: his head comes home along his neck as he runs down, giddy
-                    {
-                        _swingRate = Mathf.MoveToward(_swingRate, 0f, 360f / SwingTurnSeconds / (0.45f * tps));
-                        float step = _swingRate / tps;
-                        _yaw = Wrap360(_yaw + _swingWay * step); _swingTurned += step;
-                        SwingMark(1f - Mathf.Clamp(_swingT / (0.4f * tps), 0f, 1f));
-                        SwingRead(); SwingHurts();
-                        if (!BckEnded()) break;
-                        _swingPhase = 5; _swingT = 0;
-                        SwingOff();
-                        SetBckBlend(BckCaveDigOut, 0.15f); PlaySe(DigOutSe);
-                        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS HEAD IS HOME after {_swingTurned / 360f:F1} turns (it hurt Mario {SwingHeadHits} time(s) in all, his neck {SwingNeckHits}); he digs himself out");
-                        break;
-                    }
-                    default:                                                          // he twists himself loose and comes up flying (not a burial missed: nothing was open)
-                    {
-                        TurnToMario(AwakeTurnDegPerTick);
-                        if (_swingT == 24 || _swingT == 72) { if (SandFx) SmsCaveSandFx.Sandy(FxParent, FloorSpot, 0.6f, 30, false); Shake(ShakeTumble); RumblePad(0); }
-                        if (!BckEnded()) break;
-                        _riseFrom = -AwakeDepth;
-                        PushAfterCurrent(NerveCaveRise);
-                        return true;
-                    }
-                }
-                return false;
-            }
-
             case NerveCaveDrop:                                  // knocked out of the air: head first into the sand, then the top of his head comes up out of it
             {
                 if (_time == 0)
@@ -2247,7 +2047,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 {
                     ClearPiranhas();                                                  // (the game's PreDie clears the room's small fry, not these)
                     FreeCages();                                                      // (353: his cages burst, and whoever was in them is free)
-                    CloseHintBoxes(); SwingOff(); _block = BlockKind.None; SetBuried(false);
+                    CloseHintBoxes(); _block = BlockKind.None; SetBuried(false);
                     if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS END BEGINS at {FloorSpot} (the game's own: PreDie, then Die on the end model)");
                 }
                 break;
@@ -2497,9 +2297,8 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     // ------------------------------------------------------------------------------------------------------------------ 351: the dive's rocks
     /// <summary>What he does next from the hover: the one asked for (OnlyAttack), or the round's attacks turn about -- the balls and the slam;
     /// before them the dive from DiveFromRound; before that the cages from CagesFromRound, while he has one (353); before those the spin from
-    /// SpinFromRound (352). 359: his swinging head, from SwingFromRound, straight after the round's way in -- the spin, or before the
-    /// spin's round the dive (round 2: dive, head, balls, slam; round 3: spin, head, cages, dive, balls, slam). A new round begins at
-    /// the head of its list.</summary>
+    /// SpinFromRound (352): round 2 is dive, balls, slam; round 3 spin, cages, dive, balls, slam. A new round begins at the head of
+    /// its list.</summary>
     private int NextAirAttack()
     {
         switch (OnlyAttack)
@@ -2509,19 +2308,15 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             case AirAttack.DiveOnly: return NerveCaveDive;
             case AirAttack.SpinOnly: return NerveCaveSpin;
             case AirAttack.CagesOnly: if (CagesLeft > 0) return NerveCaveCages; break;   // (with none left: the round's others)
-            case AirAttack.SwingOnly: return NerveCaveSwing;
         }
         if (_rosterRound != RoundNow) { _rosterRound = RoundNow; _airAttacks = 0; }
         if (RoundNow >= CagesFromRound) EnsureCages();          // (made a hover before he first hauls them up)
-        // 359: the round's way in comes first (the spin, or before round 3 the dive); his swinging head is the second thing he does
         int i = _airAttacks++, n = 0;
-        Span<int> list = stackalloc int[6];
-        bool swing = RoundNow >= SwingFromRound;
-        if (RoundNow >= SpinFromRound) { list[n++] = NerveCaveSpin; if (swing) { list[n++] = NerveCaveSwing; swing = false; } }
+        Span<int> list = stackalloc int[5];
+        if (RoundNow >= SpinFromRound) list[n++] = NerveCaveSpin;
         if (RoundNow >= CagesFromRound && CagesLeft > 0) list[n++] = NerveCaveCages;
-        if (RoundNow >= DiveFromRound) { list[n++] = NerveCaveDive; if (swing) { list[n++] = NerveCaveSwing; swing = false; } }
+        if (RoundNow >= DiveFromRound) list[n++] = NerveCaveDive;
         list[n++] = NerveCaveSpit; list[n++] = NerveCaveSlam;
-        if (swing) list[n++] = NerveCaveSwing;                  // (a round with neither the spin nor the dive: after the balls and the slam)
         return list[i % n];
     }
     /// <summary>A point brought inside the cave's wall (the ledge included), at its own height.</summary>
@@ -2861,7 +2656,6 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         }
         if (_spinWhirl != null && IsInstanceValid(_spinWhirl) && (_spinWhirl.Visible || _whirlWind > 0f || _whirlSmear > 0f))
             SmsCaveSandFx.SpinWhirlSet(_spinWhirl, new Transform3D(_model.GlobalTransform.Basis.Orthonormalized(), _model.GlobalTransform.Origin), _whirlWind, _whirlSmear);
-        NeckLook();                                             // (359: his stretched neck, between his bones as they are now)
     }
     /// <summary>The dark patch on the sand under him as he spins: its rim is where his leaves catch Mario. 357: it is a swirl -- dark arms
     /// going round the way he turns (SmsCaveSandFx.Swirl) -- where it was a plain round patch.</summary>
@@ -3289,97 +3083,6 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         _boxUp = false;
         var balloon = HintBalloon();
         if (balloon != null && balloon.IsShowing && balloon.CurrentText == _boxText) balloon.Hide();
-    }
-
-    // ------------------------------------------------------------------------------------------------------------------ 359: his swinging head
-    /// <summary>Where his head is now, read from his bones as his clip has them: how far out from where he is stuck its joint is (along
-    /// his front), and its middle on the sand's plane, SwingHeadAhead beyond the joint.</summary>
-    private void SwingRead()
-    {
-        _swingReach = CaveClipMarks.LashReach;
-        if (_caveSkel != null && _headBone >= 0 && _model != null)
-        {
-            Vector3 front = Flat(_model.GlobalTransform.Basis.Z);
-            if (front.LengthSquared() > 1e-6f)
-                _swingReach = Flat(_caveSkel.GlobalTransform * _caveSkel.GetBoneGlobalPose(_headBone).Origin - _model.GlobalPosition).Dot(front.Normalized());
-        }
-        _swingHead = _swingHole + Fwd * (_swingReach + SwingHeadAhead);
-    }
-    /// <summary>The ring his head will sweep, marked on the sand round where he is stuck (the cages' mark, all the way round): paler
-    /// where only his neck goes by -- jump it -- and dark in the band at its rim, his head's lane.</summary>
-    private void SwingMark(float strength)
-    {
-        if (_swingMarkOn) SmsCaveSandFx.SweepMarkSet(_sweepMark, _swingHole, 0f, SwingRimMetres, SwingInner, SwingBandMetres, -360f, 360f, strength);
-    }
-    /// <summary>His head or his neck meets Mario. HIS HEAD: within SwingHeadRadius of its middle, up to SwingHeadHeight over the sand.
-    /// HIS NECK: within SwingNeckRadius of the line from NeckFootOut metres out of where he is stuck to his head's joint, unless
-    /// Mario's feet are SwingNeckClear over the sand. Hurt, he is thrown the way it was going: round with it, or along his neck while
-    /// it is thrown out or all but still.</summary>
-    private void SwingHurts()
-    {
-        if (_mario == null || !IsInstanceValid(_mario)) return;
-        if (_mario.stateOfMario == Mario.MarioState.hurt || _mario.stateOfMario == Mario.MarioState.dead) return;
-        Vector3 m = _mario.GlobalPosition, to = Flat(m - _swingHole);
-        float far = to.Length(), up = m.Y - _floorY;
-        bool head = up < SwingHeadHeight && Flat(m - _swingHead).Length() <= SwingHeadRadius, neck = false;
-        if (!head && up < SwingNeckClear && _swingReach > NeckFootOut)
-        {
-            float along = Mathf.Clamp(to.Dot(Fwd), NeckFootOut, _swingReach);         // (the nearest point of his neck to Mario)
-            neck = Flat(m - (_swingHole + Fwd * along)).Length() <= SwingNeckRadius;
-        }
-        if (!head && !neck) return;
-        bool round = _swingPhase >= 3 && _swingRate > 60f;
-        Vector3 way = far < 0.5f ? Fwd : round ? BearingFrom(YawOf(to), 90f * _swingWay) : to / far;
-        int hp = _mario.SmsHP;
-        _mario.TakeDamage(m - way, DamageProfile);
-        if (_mario.SmsHP >= hp) return;                                               // (he cannot be hurt just now -- a hit a moment ago: it goes by him)
-        if (head) SwingHeadHits++; else SwingNeckHits++;
-        _mario.SmsThrowMario(way + Vector3.Up * 0.7f, SwingThrowSpeed, this);
-        Shake(ShakeLand); RumblePad(1);
-        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS {(head ? "HEAD" : "NECK")} CATCHES Mario {far:F1} m from where he is stuck, his feet {up:F2} m over the sand (HP {_mario.SmsHP})");
-    }
-    /// <summary>Nothing of his swinging head is left: no ring on the sand, no neck drawn.</summary>
-    private void SwingOff()
-    {
-        if (_swingMarkOn) { CageMarksOff(); _swingMarkOn = false; }
-        if (_neck != null && IsInstanceValid(_neck)) _neck.Visible = false;
-        _swingReach = 0f;
-    }
-    /// <summary>His stretched neck, drawn from the top of his neck to his head's joint whenever his clip holds the two apart: a tube
-    /// in his stem's greens, its bands as far apart however long it is.</summary>
-    private void NeckLook()
-    {
-        if (_neck == null || !IsInstanceValid(_neck)) return;
-        bool on = _cur == NerveCaveSwing && _caveSkel != null && _neckBone >= 0 && _headBone >= 0 && _model != null && _model.Visible;
-        if (on)
-        {
-            Transform3D sk = _caveSkel.GlobalTransform;
-            Vector3 a = sk * _caveSkel.GetBoneGlobalPose(_neckBone).Origin, d = sk * _caveSkel.GetBoneGlobalPose(_headBone).Origin - a;
-            float len = d.Length();
-            on = len > NeckShownFrom;
-            if (on)
-            {
-                Vector3 y = d / len, x = y.Cross(MathF.Abs(y.Y) < 0.95f ? Vector3.Up : Vector3.Right).Normalized();
-                // (its foot is a metre back along it and half a metre down: it comes up out of the heap of sand round him, not out of the air)
-                a -= d / len * NeckFootBack + Vector3.Up * NeckFootDown; d = sk * _caveSkel.GetBoneGlobalPose(_headBone).Origin - a; len = d.Length();
-                y = d / len; x = y.Cross(MathF.Abs(y.Y) < 0.95f ? Vector3.Up : Vector3.Right).Normalized();
-                _neck.GlobalTransform = new Transform3D(new Basis(x * SwingNeckThick, y * len, x.Cross(y) * SwingNeckThick), a + d * 0.5f);
-                _neckMat.Uv1Scale = new Vector3(1f, 2f * MathF.Max(1f, len / NeckBandMetres), 1f);   // (a cylinder's side is the upper half of its picture)
-            }
-        }
-        _neck.Visible = on;
-    }
-    /// <summary>His neck's skin: a strip of his stem's green with a darker band across it, repeated along the neck.</summary>
-    private static ImageTexture NeckBands()
-    {
-        var img = Image.CreateEmpty(4, 16, false, Image.Format.Rgb8);
-        Color pale = new(0.36f, 0.72f, 0.18f), deep = new(0.10f, 0.42f, 0.10f);
-        for (int y = 0; y < 16; y++)
-        {
-            float k = y < 9 ? 0f : y == 9 || y == 15 ? 0.5f : 1f;
-            for (int x = 0; x < 4; x++) img.SetPixel(x, y, pale.Lerp(deep, k));
-        }
-        return ImageTexture.CreateFromImage(img);
     }
 
     // ------------------------------------------------------------------------------------------------------------------ helpers
