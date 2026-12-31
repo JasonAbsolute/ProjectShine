@@ -3057,3 +3057,28 @@ SMS 351 (same branch; 2026-12-30, pushed by Kiro): Petey dives into the sand and
   assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6). The dive and the seeds start in round 2: knock him
   down and pound his head once, or set DiveFromRound and SeedsFromRound to 1.
 
+SMS 352 (same branch; 2026-12-30, pushed by Kiro): Petey's pit in the sand, and his leaf spin -- which opens his navel again.
+  Jaysonn: "yeah do the next ones! you can imeplement them all 351,352,353,354,", then "ok keep going!".
+  New, in round 3 (one hit point left). (1) THE PIT: awake in the sand, once each time he wakes, he throws his head back and lays
+  his mouth open on the sand like a cave. A whirl of sand spreads from it out to 11 m and the sand carries Mario in -- only while
+  his feet are on it: run out, or jump. At the mouth he is GULPED: chewed and spat out (1 HP). FLUDD's water in that open mouth
+  chokes him, as in his roar: he sinks and is dazed -- pound his head. (2) THE LEAF SPIN, the first of round 3's attacks from the
+  air: he comes down onto the sand winding himself up, his leaves wrapped round him, then spins across it at Mario with his leaves
+  out low, a dark patch under him showing their reach. He turns slowly: step aside and he swings past. His leaves on Mario: the
+  gulp. But if he meets anything upright -- the ledge, a trunk, a stone -- HE GOES OVER ON HIS BACK with his navel open for 7 s:
+  ground pound it (the game's own). So stand by the ledge and run along it as he comes, or be on it. Not pounded, he gets up and
+  flies; the last hit by his navel bursts him there.
+  To tune (select Petey in PeteyCave.tscn): the group "His pit in the sand (352)" -- PitFromRound (1 = from the start), PitRadius,
+  PitOpenSeconds (the tell), PitSeconds, PitCloseSeconds, PitPullRim / PitPullCore (metres a second the sand carries him: Mario
+  runs at 12.9), PitMouthRadius, PitDepth, GulpThrowSpeed, PitSe / GulpSe / ChewSe / GulpSpitSe; and the group "His leaf spin
+  (352)" -- SpinFromRound, SpinWindSeconds (the tell), SpinSeconds, SpinSpeed (he is 24 % faster in round 3), SpinTurnDegPerSecond
+  (how sharply he follows: the less, the easier he is to side-step), SpinTurnsPerSecond, SpinGrabRadius / SpinGrabHeight (his
+  leaves' reach), SpinBodyRadius (how near the ledge he has to come to hit it), SpinDownSeconds (how long his navel is open),
+  SpinSe / SpinTurnSe / CrashSe. To look at the spin alone in any round: OnlyAttack = SpinOnly in "His attacks from the air (350)".
+  Commits: `SMS 352` (changed: SmsPeteyCaveBoss.cs, SmsCaveSandFx.cs, PeteyCaveBoss.tscn, PeteyCaveClips.res,
+  tools/cave/gen_petey_buried_clips.gd, SmsWarmup.cs; new: Cave/CaveSandWhirl.gdshader and its .uid) and the log commit with this
+  file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first. Then open
+  assets/Sms/Enemy/BossPakkun/PeteyCave.tscn and press Run Current Scene (F6). The pit and the spin are round 3's: two hits on him
+  first, or set PitFromRound and SpinFromRound to 1.
+

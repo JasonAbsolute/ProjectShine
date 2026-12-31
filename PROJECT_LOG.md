@@ -19661,3 +19661,95 @@ off him):
 
 **Left.** The pit and the leaf spin, the navel again (352); the cages (353); tuning by round (354).
 
+### 352 -- Petey's pit in the sand, and his leaf spin with the navel open again (2026-12-30 PST)
+
+**Jaysonn**: "yeah do the next ones! you can imeplement them all 351,352,353,354,", and after 351 was shown: "ok keep going!". Of the
+fight: "the fight is like a tube so yeah i want everything to be in play that way the player can use the objects" -- the ledge is
+what stops his spin. This is the second of the four.
+
+**What he does now** (`SmsPeteyCaveBoss`; 349's loop and 350's and 351's attacks are as they were). From ROUND 3 (one hit point
+left):
+- THE PIT. Awake in the sand, once each time he wakes, where his first roar would come (in round 3, his seeds spat first, 4.6 s
+  after he wakes), he throws his head back and lays his mouth open on the sand: his lower jaw under it, his upper jaw standing 5 m over
+  it like the mouth of a cave (a new clip, `cave/gape`; he sinks from 6.4 to 7.2 m for it, and the heap round his neck goes down).
+  A WHIRL OF SAND spreads from the mouth out to 11 m in 1.2 s -- the tell -- and then for 5 s the sand carries Mario in toward the
+  mouth, 3 m a second at the rim and 9 at the mouth (he runs at 12.9), as far out as the whirl has spread.
+  - It carries him only while his feet are on the sand: not in the air, not on the ledge or a stone. Run out of it, or jump.
+  - At the mouth (2.2 m from its middle) he is GULPED: Petey's jaws shut over him, his head comes level, he chews three times and
+    spits him out in front of him -- 1 HP, and thrown some 11 m (a new clip, `cave/gulp`). In the mouth Mario is out of sight, his
+    controls are held and nothing else can hurt him (as the room's swallow holds him, 346).
+  - FLUDD's water in that open mouth CHOKES him, by the roar's own rule and count (45 drops, Mario within 60 degrees of where he
+    faces): the pit closes, he sinks and lies dazed -- the pound's opening.
+  - With nobody taken it dies away after its 5 s and he is awake as before (his roars go on from there).
+  - The whirl is a flat disc that only darkens the floor (`Cave/CaveSandWhirl.gdshader`: five arms winding in, turning and running
+    inward, darker toward the mouth; the floor, its pools of light and any goop show through), with loose grains breaking off all
+    round its rim and running in. Its rim is where the pull begins.
+- THE LEAF SPIN. From the air, the first of round 3's attacks (the spin, the dive, the balls, the slam, turn about). He comes down
+  onto the sand winding himself up, his leaves wrapped round him (the game's own tornado clip, held; 0.9 s: the tell), then flings
+  them out low -- their tips a metre over the sand, 3.7 m out, bent like a pinwheel's arms (a new clip, `cave/spin`; the game turns
+  him round, 1.8 turns a second) -- and goes across the sand at Mario like a top: 11.5 m a second, 14.3 in round 3 (Mario runs at
+  12.9). His way bends toward Mario only 50 degrees a second, so he swings wide past a Mario who steps aside. A dark patch goes
+  with him on the sand: its edge is where his leaves catch (3.8 m).
+  - His leaves on Mario (feet under 1.6 m over the sand: the ledge is over them): Mario is swept up to his mouth and gulped, as in
+    the pit -- 1 HP -- and Petey takes off.
+  - Anything upright within his leaves' reach (3.4 m: the ledge's face, a trunk, a stone) and HE GOES OVER ON HIS BACK: thrown back
+    off it, he reels and falls (the game's own down clip, from where he reels), and lies there 7 s with HIS NAVEL OPEN -- the game's
+    own tumble. A ground pound on the navel is a hit, by the game's own check; with his last hit point it bursts him where he lies
+    and the Shine comes out. Not pounded, he gets up (the game's own get-up) and takes off.
+  - Met nothing in 8 s, he runs down and takes off.
+  - So: stand near the ledge and run along it as he comes -- he cannot turn in time -- or be on it.
+- Knobs: the groups "His pit in the sand (352)" and "His leaf spin (352)"; OnlyAttack has SpinOnly. Sounds from the game's own
+  bank: his roar's voice, deeper, as the pit opens; his bite's for the gulp; the game's own swallow for each chew and its vomit
+  voice for the spit; his flying voice as he winds up, his swing for each turn, his landing's thud for the ledge.
+
+**Also.**
+- His burst is the cave's goop's colours now (the goop layer's own texture, as his balls and seeds splash), not a fixed brown.
+- The cave's Petey no longer spits water when his navel is pounded (the game's does: the water he swallowed; here he swallows none).
+
+**Found by driving.**
+- HE CAME DOWN FOR HIS SPIN ONTO ONE OF HIS OWN PIRANHAS and stood on its head, 2 m up, for good: his way down is set, not fallen,
+  and his body was pushed back up out of the piranha's every frame, so he never reached the sand. His own piranhas do not stop his
+  body now (a slam, a dive or a fall out of the air onto one would have hung the same way), and for the whole of the spin he meets
+  nothing but what the spin itself looks for.
+
+**Found by looking.**
+- AN ORANGE STAR HUNG IN THE AIR in the pit's first pictures -- and, looked at again, in two of 351's seed pictures, in his mouth. It
+  is one of FLUDD's water marks from the knock-down seconds before. Nothing of the game's: the drives' window is not drawn between
+  their own pictures (a covered window, or a display asleep), and what the GPU moves -- every particle, a shader's clock -- stands
+  still between them. `fight352` draws once a physics frame itself when the window is not drawn, so that a picture shows what the
+  player would see. (The older drives' pictures of particles were taken the old way.)
+- THE PETALS OF HIS LOWER JAW STOOD UP OUT OF THE SAND in front of his lip, one by one, as blocks: gaping, his petals lie back now.
+- THE WHIRL'S SPECKLE SHOWED AS A GRID OF BLOCKS: its cells are a third the size.
+- His leaves at their rest hang down his sides: lowered further, they hung at his feet; held level, they went over Mario's head.
+  Their tips are put a metre over the sand, where Mario is.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), with the pad's own input (R, the stick, A, L) and Petey's own nerves.
+- `fight352` (new): 39 / 0 windowed (f) and 39 / 0 headless (t). In the windowed run:
+  - THE PIT: knocked down with FLUDD (220 drops in 2.4 s) and left alone he wakes and opens it; the whirl spreads to 11.0 m in 1.2 s.
+    Standing still 9.8 m from its middle Mario is carried in 7.7 m and gulped 2.1 m from it; in the mouth he is out of sight and his
+    controls are held; he is spat out 4.7 s after the pit opened, HP 8 -> 7, thrown 11.4 m, in sight and his own again; the whirl is
+    gone and Petey is up to his chin, awake. Run from with the stick he is out of it in 1.5 s (carried 1.4 m), not hurt, and the pit
+    runs its time out: 6.9 s from opening to end. Jumping with A in the open pit: 44 frames in the air, carried in none of them (his
+    drift toward the mouth 0.07 m), carried 2.3 m on the sand before and after. R held from 9.8 m: he chokes 1.4 s after it opened
+    (46 drops on his head, 45 in the mouth), the pit closes, he sinks and lies dazed 9.0 m down, and the pound with the pad takes a
+    hit point off him: round 2.
+  - THE LEAF SPIN (switched on for round 2 in the drive): he comes down winding up for 0.80 s (the knob 0.90, 12 % faster in round
+    2), spins at Mario at 12.9 m a second and his leaves catch a standing Mario 3.6 m from his middle; swept up, gulped, spat out,
+    HP 8 -> 7, and he takes off. Mario 3 m from the ledge and running along it: Petey goes 9.8 m, misses him and meets the ledge's
+    face 36.1 m from the cave's middle; he goes over on his back (the game's Tumble, its navel weak point); the pound on his navel
+    with the pad (2.6 m over the sand) takes a hit point off him: round 3, and he gets up and takes off. Mario on the ledge: Petey
+    meets its face under him, 1.9 m from him, not caught; not pounded, he gets up by himself with no hit point lost. A spin that
+    meets nothing runs down and he takes off.
+  - ROUND 3 with the scene's own knobs: knocked down and left alone he wakes, spits his seeds 2.4 s later and opens his pit 4.6 s
+    after waking; he digs out and the first of his attacks from the air is the spin; Mario runs along the ledge, Petey meets it and
+    goes over; the last pound, on his navel, bursts him and his 3 piranhas go with him.
+- 34 pictures of the beats by GPU capture in that run, each looked at: for the pit its opening, the open whirl as the player sees
+  it, the sand running in, the gulp, Mario spat out, and FLUDD's water in the open mouth; for the spin the wind-up, the spin, Mario
+  swept up, the gulp, Petey meeting the ledge, on his back, Mario over the navel, the navel pounded, and round 3's pit and spin with
+  his piranhas up. Seen in them and not of this pass: with Mario by the ledge and the camera on the ledge's side, a trunk can fill
+  half the picture (one of the 34); noted for the tuning pass (354).
+- Nothing else moved: `fight351` 32 / 0, `fight350` 28 / 0, `fight349` 33 / 0 (it switches the pit off now, as it does the seeds:
+  it counts every hit on Mario and its round 3 is the roar's), `cave345` 15 / 0, `swallow346` 55 / 0, `inplay347` 42 / 0.
+
+**Left.** The cages (353); tuning by round (354).
+
