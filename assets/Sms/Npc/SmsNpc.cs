@@ -1625,6 +1625,22 @@ public partial class SmsNpc : CharacterBody3D, ISmsSprayTarget
     /// <summary>evWarpFrontToMario's offset (400 units).</summary>
     public const float ForceTalkWarpDistUnits = 400f;
 
+    /// <summary>SMS 353 (NOT the game's: the cave's Petey's cages, SmsPeteyCage): an NPC that something else has carried about with
+    /// its processing off is PUT DOWN at <paramref name="at"/> with Rotation.Y <paramref name="yawRad"/> -- that is its placed facing
+    /// from now on (it turns back to it as to the one it was placed with), it stands still, and its spine starts again from the waiting
+    /// nerve, whose first tick plays its idle clip (<see cref="Idle"/>).</summary>
+    public void SmsPutDown(Vector3 at, float yawRad)
+    {
+        GlobalPosition = at;
+        Rotation = new Vector3(0f, yawRad, 0f);
+        _firstYaw = yawRad;
+        Velocity = Vector3.Zero;
+        if (Profile == null || Profile.IsBoard) return;
+        _stack.Clear();
+        Enter(Nerve.WaitMarioApproach);
+        if (DebugPrint) GD.Print($"[SMS npc] {Name}: put down at {at}, facing {Mathf.RadToDeg(yawRad):F0} degrees");
+    }
+
     public void StartTalk()
     {
         if (_talking || _mario == null) return;

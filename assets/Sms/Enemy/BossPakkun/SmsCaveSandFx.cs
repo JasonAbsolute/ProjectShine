@@ -408,6 +408,41 @@ public static class SmsCaveSandFx
         foreach (Node n in dust.GetChildren()) if (n is GpuParticles3D p) p.Emitting = on;
     }
 
+    // ------------------------------------------------------------------------------------------------------------------ 353: the cages
+    public const string SweepShader = Dir + "CaveSweepMark.gdshader";
+    /// <summary>353: WHERE A CAGE IS ABOUT TO SWEEP THE SAND -- a slice of a ring round him that only darkens the floor (CaveSweepMark): paler
+    /// from near his feet out to the band (the vine, low over the sand), dark in the band at its rim (the cage). The caller owns it:
+    /// <see cref="SweepMarkSet"/> when it changes, and frees it. It is only the look: what it marks is the caller's.</summary>
+    public static MeshInstance3D SweepMark(Node parent)
+    {
+        if (parent == null || !parent.IsInsideTree()) return null;
+        var mat = new ShaderMaterial { Shader = GD.Load<Shader>(SweepShader), RenderPriority = -1 };
+        mat.SetShaderParameter("strength", 0f); mat.SetShaderParameter("dark", SandDeep.Darkened(0.75f));
+        var mark = new MeshInstance3D { Name = "CaveSweepMark", TopLevel = true, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, MaterialOverride = mat,
+            Mesh = new QuadMesh { Size = Vector2.One, Orientation = PlaneMesh.OrientationEnum.Y } };
+        parent.AddChild(mark);
+        return mark;
+    }
+    /// <summary>The sweep's mark put where it belongs: its middle on the sand at <paramref name="at"/> (where he stands), turned the way he
+    /// faces (<paramref name="yawDeg"/>), <paramref name="reach"/> metres to its rim; the paler part from <paramref name="inner"/> metres
+    /// out, the dark band from <paramref name="band"/> metres out; the slice from <paramref name="fromDeg"/> to <paramref name="toDeg"/>
+    /// (degrees from straight ahead of him, + = to his left; either way round); <paramref name="strength"/> 0 (not there) .. 1.</summary>
+    public static void SweepMarkSet(MeshInstance3D mark, Vector3 at, float yawDeg, float reach, float inner, float band, float fromDeg, float toDeg, float strength)
+    {
+        if (mark == null || !GodotObject.IsInstanceValid(mark)) return;
+        reach = Mathf.Max(reach, 0.5f);
+        mark.GlobalPosition = new Vector3(at.X, at.Y + BlotLift, at.Z);
+        mark.Rotation = new Vector3(0f, Mathf.DegToRad(yawDeg), 0f);
+        mark.Scale = new Vector3(2f * reach, 1f, 2f * reach);
+        mark.Visible = strength > 0.005f;
+        if (mark.MaterialOverride is not ShaderMaterial m) return;
+        m.SetShaderParameter("a_from", Mathf.DegToRad(Mathf.Min(fromDeg, toDeg)));
+        m.SetShaderParameter("a_to", Mathf.DegToRad(Mathf.Max(fromDeg, toDeg)));
+        m.SetShaderParameter("r_in", Mathf.Clamp(inner / reach, 0f, 1f));
+        m.SetShaderParameter("r_band", Mathf.Clamp(band / reach, 0f, 1f));
+        m.SetShaderParameter("strength", Mathf.Clamp(strength, 0f, 1f));
+    }
+
     /// <summary>350: A DARK PATCH flat on the sand -- the shadow of something over it, or where something is about to come down. The caller puts
     /// it where it belongs (its middle ON the sand: it is drawn a little over it), sizes it (its Scale is its width in metres), darkens it
     /// (<see cref="BlotAlpha"/>) and frees it. How dark: the floor's pools of light are far brighter than the picture can show, so a patch

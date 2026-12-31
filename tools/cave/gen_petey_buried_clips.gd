@@ -51,6 +51,8 @@ const SPIT_EVERY := 0.42              # ... and the second and third this long a
 const SPIT_COUNT := 3
 const GULP_SHUT := 0.10               # gulp (352): his jaws are shut over Mario from here ...
 const GULP_SPIT := 1.45               # ... and here he spits him out
+# (353, the cages: CAGE_HAUL_UP, CAGE_WIND, CAGE_SWEEP, CAGE_SWEEP_FROM / CAGE_SWEEP_TO, CAGE_LIFT and CAGE_FALL stand with their
+# clips below, and are copied into CaveClipMarks as these are)
 
 var _skel: Skeleton3D
 var _rest: Array = []                 # each bone's rest in its parent
@@ -380,6 +382,145 @@ func _spin(t: float) -> Dictionary:
 		"leaf_r": Vector3(SPIN_LEAF_DOWN + 4.0 * sin(TAU * 2.0 * c + 1.3), SPIN_LEAF_TRAIL, 0.0),
 	}
 
+# ---- 353, THE CAGES: on his feet on the sand, a cage of his own vines hanging on a vine from the tip of each leaf. The GAME hangs the
+# cages there and swings them (SmsPeteyCaveBoss, SmsPeteyCage); a clip is his body and his two leaves. A leaf's foot is 3.5 m up and
+# its tip 4.6 m from it: -40 holds the tip 5.7 m up and 4.6 m out to his side (a cage 4.2 m tall hangs under it clear of the sand and
+# of him), 36 puts it into the sand 3.8 m out, 20 holds it a metre over the sand.
+# A clip for a cage is written for his RIGHT one (s = 1) and mirrored for his left (s = -1).
+const CAGE_LEAF_HOLD := -40.0
+const CAGE_LEAF_REACH := 36.0
+const CAGE_LEAF_LOW := 20.0
+
+# HE HOLDS THEM: a cage hanging from each leaf, held out to his sides; he sways under their weight and snarls. A loop of 1.2 s.
+const CAGEHOLD_LEN := 1.2
+func _cagehold(t: float) -> Dictionary:
+	var c := t / CAGEHOLD_LEN
+	return {
+		"root": Vector3(0.0, 0.08 * sin(TAU * c), 0.0),
+		"spine": Vector3(3.0, 0.0, 2.0 * sin(TAU * c)),
+		"neck": Vector3(-4.0, 0.0, 0.0),
+		"head": Vector3(-6.0 + 2.0 * sin(TAU * 2.0 * c), 4.0 * sin(TAU * c), 0.0),
+		"jaw_l": 12.0 + 3.0 * sin(TAU * 2.0 * c),
+		"jaw_u": 7.0 + 2.0 * sin(TAU * 2.0 * c),
+		"fold": -6.0,
+		"wave": Vector3(6.0, 2.0 * c, 0.6),
+		"leaf_l": Vector3(CAGE_LEAF_HOLD + 3.0 * sin(TAU * c), 0.0, 0.0),
+		"leaf_r": Vector3(CAGE_LEAF_HOLD + 3.0 * sin(TAU * c + 1.2), 0.0, 0.0),
+	}
+
+# HE HAULS THEM UP: he bends and drives both leaves into the sand at his sides, strains, and heaves them up and out with a bellow --
+# the game brings a cage up out of the sand under each leaf from CAGE_HAUL_UP. Ends as the hold begins.
+const CAGEHAUL_LEN := 1.3
+const CAGE_HAUL_UP := 0.74
+func _cagehaul(t: float) -> Dictionary:
+	var reach := _ss(0.0, 0.42, t)
+	var up := _eout(CAGE_HAUL_UP, 1.12, t)
+	var bent := reach * (1.0 - up)
+	var strain := _bump(0.36, 0.86, t)
+	var bellow := _bump(CAGE_HAUL_UP, 1.26, t)
+	var down := CAGE_LEAF_REACH * reach + (CAGE_LEAF_HOLD - CAGE_LEAF_REACH) * up
+	var p := {
+		"root": Vector3(0.0, -0.55 * bent + 0.22 * bellow, 0.0),
+		"spine": Vector3(24.0 * bent - 9.0 * bellow, 0.0, 3.0 * strain * sin(TAU * 6.0 * t)),
+		"neck": Vector3(8.0 * bent - 10.0 * bellow, 0.0, 0.0),
+		"head": Vector3(12.0 * bent - 14.0 * bellow, 0.0, 4.0 * strain * sin(TAU * 6.0 * t + 0.7)),
+		"jaw_l": 5.0 + 30.0 * bellow,
+		"jaw_u": 3.0 + 18.0 * bellow,
+		"fold": -4.0 - 22.0 * bellow,
+		"wave": Vector3(6.0, 4.0 * t, 1.0),
+		"leaf_l": Vector3(down, 6.0 * bent, 0.0),
+		"leaf_r": Vector3(down, 6.0 * bent, 0.0),
+	}
+	return _mix(p, _cagehold(0.0), _ss(CAGEHAUL_LEN - 0.2, CAGEHAUL_LEN, t))
+
+# THE SWEEP: he twists away and draws one cage back (the wind-up: CAGE_WIND), then turns and flings his leaf across his front, low --
+# the game runs the cage along the sand round him from CAGE_SWEEP_FROM to CAGE_SWEEP_TO, as far round as the leaf's tip is (its
+# bearing from his front is his twist - 90 - the leaf's sweep back: it goes evenly with the same ease as the game's) -- and gathers
+# himself again. Ends as the hold begins.
+const CAGESWING_LEN := 1.75
+const CAGE_WIND := 0.70
+const CAGE_SWEEP := 0.60
+const CAGE_SWEEP_FROM := -115.0       # where the cage is round him as the sweep begins, degrees from his front (+ = to his left) ...
+const CAGE_SWEEP_TO := 50.0           # ... and as it ends (his left cage: the mirror of both)
+func _cageswing(t: float, s: float) -> Dictionary:
+	var w := _ss(0.0, CAGE_WIND * 0.85, t)
+	var k := _ss(CAGE_WIND, CAGE_WIND + CAGE_SWEEP, t)
+	var r := _ss(CAGE_WIND + CAGE_SWEEP + 0.08, CAGESWING_LEN, t)
+	var low := _ss(CAGE_WIND - 0.08, CAGE_WIND + 0.12, t)
+	var roar := _bump(CAGE_WIND - 0.1, CAGE_WIND + CAGE_SWEEP + 0.25, t)
+	# his twist and the leaf's sweep back, wound up (-30, -5: the tip at -115) and at the sweep's end (55, -85: the tip at 50)
+	var twist := (-30.0 * w * (1.0 - k) + 55.0 * k) * (1.0 - r)
+	var back := (-5.0 * w * (1.0 - k) - 85.0 * k) * (1.0 - r)
+	var down := CAGE_LEAF_HOLD + 15.0 * w + (CAGE_LEAF_LOW - CAGE_LEAF_HOLD - 15.0) * low - (CAGE_LEAF_LOW - CAGE_LEAF_HOLD) * r
+	var swing := Vector3(down, back, 0.0)
+	var other := Vector3(CAGE_LEAF_HOLD + 6.0 * k * (1.0 - r), 14.0 * w * (1.0 - r), 0.0)
+	var p := {
+		"root": Vector3(0.0, -0.15 * w * (1.0 - k) + 0.18 * roar, 0.0),
+		"twist": s * twist,
+		"spine": Vector3(4.0 + 7.0 * k * (1.0 - r), 0.0, s * (6.0 * w * (1.0 - k) - 9.0 * k) * (1.0 - r)),
+		"neck": Vector3(-4.0, 0.0, 0.0),
+		"head": Vector3(-6.0 - 6.0 * roar, s * (-12.0 * w * (1.0 - k) + 14.0 * k) * (1.0 - r), 0.0),
+		"jaw_l": 12.0 + 24.0 * roar,
+		"jaw_u": 7.0 + 14.0 * roar,
+		"fold": -6.0 - 20.0 * roar,
+		"wave": Vector3(6.0, 4.0 * t, 1.0),
+		"leaf_l": other if s > 0.0 else swing,
+		"leaf_r": swing if s > 0.0 else other,
+	}
+	return _mix(p, _cagehold(0.0), _ss(CAGESWING_LEN - 0.22, CAGESWING_LEN, t))
+
+# THE SMASH: he rears back and swings one cage up over his shoulder (CAGE_LIFT: the game takes the cage up over him), then throws
+# his leaf forward and down with all of him behind it (CAGE_FALL: the cage comes down on the sand in front of him). Ends as the tug
+# begins: bent forward over the vine.
+const CAGESMASH_LEN := 1.55
+const CAGE_LIFT := 0.90
+const CAGE_FALL := 0.32
+func _cagesmash(t: float, s: float) -> Dictionary:
+	var a := _ss(0.0, CAGE_LIFT * 0.8, t)
+	var f := _ein(CAGE_LIFT, CAGE_LIFT + CAGE_FALL, t)
+	var up := a * (1.0 - f)
+	# (pointing straight up, which way a leaf points round him does not show: it is turned to his front there)
+	var turn := _ss(CAGE_LIFT * 0.7, CAGE_LIFT, t)
+	var roar := _bump(CAGE_LIFT - 0.15, CAGESMASH_LEN - 0.1, t)
+	var swing := Vector3(CAGE_LEAF_HOLD - 62.0 * a + 100.0 * f, -80.0 * turn, 0.0)
+	var other := Vector3(CAGE_LEAF_HOLD + 8.0 * f, 16.0 * up - 10.0 * f, 0.0)
+	var p := {
+		"root": Vector3(0.0, 0.30 * up - 0.30 * f, -0.25 * up + 0.45 * f),
+		"twist": s * (-14.0 * up + 6.0 * f),
+		"spine": Vector3(-13.0 * up + 22.0 * f, 0.0, s * 4.0 * up),
+		"neck": Vector3(-8.0 * up + 8.0 * f, 0.0, 0.0),
+		"head": Vector3(-14.0 * up + 12.0 * f, 0.0, 0.0),
+		"jaw_l": 12.0 + 30.0 * roar,
+		"jaw_u": 7.0 + 18.0 * roar,
+		"fold": -6.0 - 26.0 * roar,
+		"wave": Vector3(6.0, 5.0 * t, 1.0),
+		"leaf_l": other if s > 0.0 else swing,
+		"leaf_r": swing if s > 0.0 else other,
+	}
+	return _mix(p, _cagetug(0.0, s), _ss(CAGE_LIFT + CAGE_FALL + 0.06, CAGESMASH_LEN, t))
+
+# THE TUG: the cage is fast in the sand in front of him. Bent over the vine, he throws himself back and hauls at it, once in every
+# loop of a second, and it does not come.
+const CAGETUG_LEN := 1.0
+func _cagetug(t: float, s: float) -> Dictionary:
+	var c := t / CAGETUG_LEN
+	var heave := _bump(0.12, 0.78, t)
+	var swing := Vector3(-2.0 - 7.0 * heave, -80.0, 0.0)
+	var other := Vector3(CAGE_LEAF_HOLD + 8.0 + 5.0 * heave, -10.0 + 14.0 * heave, 0.0)
+	return {
+		"root": Vector3(0.0, -0.30 + 0.05 * sin(TAU * 2.0 * c) + 0.10 * heave, 0.45 - 0.40 * heave),
+		"twist": s * (6.0 - 5.0 * heave),
+		"spine": Vector3(22.0 - 30.0 * heave, 0.0, s * 3.0 * sin(TAU * c)),
+		"neck": Vector3(8.0 - 14.0 * heave, 0.0, 0.0),
+		"head": Vector3(12.0 - 20.0 * heave, 0.0, 3.0 * sin(TAU * 2.0 * c)),
+		"jaw_l": 12.0 + 16.0 * heave,
+		"jaw_u": 7.0 + 9.0 * heave,
+		"fold": -6.0 - 14.0 * heave,
+		"wave": Vector3(6.0, 3.0 * c, 1.0),
+		"leaf_l": other if s > 0.0 else swing,
+		"leaf_r": swing if s > 0.0 else other,
+	}
+
 # ------------------------------------------------------------------------------------------------ the writer
 func _b(n: String) -> int:
 	return _skel.find_bone(n)
@@ -532,6 +673,14 @@ func _run() -> void:
 	_write(lib, "gape", GAPE_LEN, true, _gape)
 	_write(lib, "gulp", GULP_LEN, false, _gulp)
 	_write(lib, "spin", SPIN_LEN, true, _spin)
+	_write(lib, "cagehold", CAGEHOLD_LEN, true, _cagehold)
+	_write(lib, "cagehaul", CAGEHAUL_LEN, false, _cagehaul)
+	_write(lib, "cageswing_r", CAGESWING_LEN, false, func(t: float) -> Dictionary: return _cageswing(t, 1.0))
+	_write(lib, "cageswing_l", CAGESWING_LEN, false, func(t: float) -> Dictionary: return _cageswing(t, -1.0))
+	_write(lib, "cagesmash_r", CAGESMASH_LEN, false, func(t: float) -> Dictionary: return _cagesmash(t, 1.0))
+	_write(lib, "cagesmash_l", CAGESMASH_LEN, false, func(t: float) -> Dictionary: return _cagesmash(t, -1.0))
+	_write(lib, "cagetug_r", CAGETUG_LEN, true, func(t: float) -> Dictionary: return _cagetug(t, 1.0))
+	_write(lib, "cagetug_l", CAGETUG_LEN, true, func(t: float) -> Dictionary: return _cagetug(t, -1.0))
 	var err := ResourceSaver.save(lib, OUT, ResourceSaver.FLAG_COMPRESS)
 	print("[CLIPS] saved ", OUT, ": ", err, " (0 = ok), ", FileAccess.get_file_as_bytes(OUT).size(), " bytes")
 	quit(0 if err == OK else 1)
