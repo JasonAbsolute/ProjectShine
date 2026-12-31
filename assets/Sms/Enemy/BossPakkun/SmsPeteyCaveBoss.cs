@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 363: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 364: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -167,6 +167,18 @@ using System.Collections.Generic;
 ///      second (18 in round 3) -- one on Mario, the ring round him, and 8 more (11) to even bearings all over the cave, 9.5 to
 ///      24 m from him, on the ledge's top where they reach it; no two marks nearer than 5 m, so there is sand to stand on
 ///      between them. Then he sinks back to where he lies dazed, out of breath.
+///  18. THE SPIN'S ARMS (364. Jaysonn: "for the spin attack lets turn his arms and make them strigheter so that it look smore like
+///      hes trying to grab you"). Only its look again: what the spin does (10) is as it was. His two leaves were as they are at
+///      rest -- an arch that droops to its tip -- lowered a little and bent BACK from the way they go, as a pinwheel's arms
+///      trail: limp. Now, in the clip spin, each is an ARM HELD OUT TO GRAB: STRAIGHTENED (its joints turned back by four
+///      fifths of their bend); HELD OUT, 20 degrees below level, from 3.6 m up at its foot to 2.0 m up at its tip, 4.8 m out
+///      -- and his lean the way he goes (14: 7 to 17 degrees) brings the one coming at Mario down across Mario's body, 0.5
+///      to 1.4 m up at its tip; REACHING AHEAD of his turning (28 degrees: it comes at Mario tip first); and TURNED about its
+///      own length (65 degrees), the flat of the blade toward what it is coming at as an open hand is, its tip cupped that
+///      way. They clutch as he goes. The whirl's smear (14) lies on the surface the new leaves sweep (SmsCaveSandFx:
+///      LeafSweep, LeafLead). The numbers are the generator's (tools/cave/gen_petey_buried_clips.gd: SPIN_LEAF_DOWN,
+///      SPIN_LEAF_REACH, SPIN_LEAF_TURN, SPIN_LEAF_STRAIGHT, by its new pose keys: leaf_straight, and the third number of
+///      leaf_l and leaf_r).
 ///
 /// HOW. His clips in the sand are his own: twenty-five new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next eight 353's: cagehold,
@@ -607,7 +619,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS363_PETEY_CAVE_BLOCKS_HIGH_IN_THE_ARENA_FLIPS_ROCKS_SPAT_EVERYWHERE";
+    public const string CaveBuildMarker = "SMS364_PETEY_CAVE_THE_SPINS_ARMS_STRAIGHT_AND_REACHING_TO_GRAB";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;

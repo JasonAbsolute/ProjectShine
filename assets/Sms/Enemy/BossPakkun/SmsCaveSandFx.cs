@@ -412,11 +412,15 @@ public static class SmsCaveSandFx
 
     // ------------------------------------------------------------------------------------------------------------------ 357: the spin's whirl
     public const string SpinWhirlShader = Dir + "CaveSpinWhirl.gdshader";
-    /// <summary>What his two leaves sweep as he spins (the clip "spin", read off his skeleton by the drive spin357): metres out from his
-    /// upright axis and metres over his feet, from a little way out along a leaf to past its tip.</summary>
-    private static readonly Vector2[] LeafSweep = { new(1.3f, 3.6f), new(2.26f, 3.36f), new(2.92f, 2.96f), new(3.52f, 2.36f), new(4.07f, 1.67f), new(4.53f, 1.38f), new(5.0f, 1.15f) };
-    /// <summary>How far round from his front his LEFT leaf lies as he spins (turns; his right leaf is half a turn on): 71 degrees.</summary>
-    private const float LeafLead = 0.197f;
+    /// <summary>What his two leaves sweep as he spins (the clip "spin", read off his skeleton joint by joint, the mean of both leaves
+    /// over the clip): metres out from his upright axis and metres over his feet, from a little way out along a leaf to past its
+    /// tip. 364: his leaves are straightened arms held out, 20 degrees below level (they were a drooping arch): the surface is
+    /// all but a shallow cone, from 1.3 m out to one piece past the tip.</summary>
+    private static readonly Vector2[] LeafSweep = { new(1.3f, 3.33f), new(2.16f, 3.02f), new(2.85f, 2.77f), new(3.58f, 2.49f), new(4.32f, 2.2f), new(4.8f, 2.02f), new(5.28f, 1.84f) };
+    /// <summary>How far round from his front his LEFT leaf lies as he spins (turns; his right leaf is half a turn on): 116 degrees.
+    /// 364: it reaches AHEAD of his turning, past his side toward his back (its joints lie 103 to 115 degrees round; it trailed,
+    /// at 71).</summary>
+    private const float LeafLead = 0.322f;
     /// <summary>The wind round him, foot to top: wide where his leaves' tips sweep the air over the sand, drawn in at his neck, out again
     /// round his head and its petals (his head's middle is 8 m up, its petals 3 m out from it).</summary>
     private static readonly Vector2[] WindBell = { new(5.3f, 0.35f), new(4.5f, 1.5f), new(3.3f, 3.0f), new(2.4f, 4.6f), new(2.7f, 6.0f), new(3.6f, 7.4f), new(3.9f, 8.8f), new(3.4f, 10.2f) };

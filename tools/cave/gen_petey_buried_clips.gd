@@ -22,8 +22,14 @@ extends SceneTree
 #   fold        degrees every petal lies BACK from his face (+) or flares FORWARD round it (-)
 #   wave        Vector3(degrees, cycles, lag): a ripple running round the petals on top of fold: its size, where it is in its cycle
 #               (0..1, a clip gives time x rate), and how far it lags from petal to petal (0 = all together, 1 = once round)
-#   leaf_l leaf_r   Vector3(down, back, 0) degrees (352): each of his two leaves, at its foot (jnt_Lhand1, jnt_Rhand1), LOWERED (its tip
-#               toward the sand) and swept BACK (- = forward). Buried they are under the sand; on his feet (the spin) they are seen
+#   leaf_l leaf_r   Vector3(down, back, turn) degrees (352): each of his two leaves, at its foot (jnt_Lhand1, jnt_Rhand1), LOWERED (its
+#               tip toward the sand) and swept BACK (- = forward). Buried they are under the sand; on his feet (the spin) they are seen.
+#               364: and TURNED about its own length, as a screw driven from its foot toward its tip turns (a leaf is a flat blade,
+#               its faces up and down at rest: 90 stands it on edge. The same number on both leaves is the same turn going round
+#               him, as a propeller's blades have; opposite numbers are a mirror image)
+#   leaf_straight   0..1 (364): his leaves STRAIGHTENED. At rest a leaf is an arch -- it rises 0.3 m from its foot, then droops 1.2 m
+#               to its tip, 4.8 m along -- held by seven joints (jnt_Lhand1..7): each joint after the first is turned back by this
+#               much of its bend, so that at 1 the whole leaf lies along its first piece, straight as an arm held out
 # WHAT THE GAME READS FROM A CLIP is its name and its length; the moments inside it that matter to the fight (when the bite shuts, how
 # long the mouth is open) are the constants named MARKS below and are copied by hand into SmsPeteyCaveBoss (CaveClipMarks).
 
@@ -60,6 +66,9 @@ var _grest: Array = []                # each bone's rest in the skeleton
 var _petal_dir: Array = []            # each petal's own direction (its bone's x), in his axes
 var _petal_turn: Array = []           # where each petal is round his face, 0..1
 var _held := {}                       # bones the GAME's clips hold somewhere other than their rest (HELD): bone -> that place
+var _leaf_way := {}                   # 364: "L" / "R" -> the way a leaf's first piece points at rest, in his axes (what it is TURNED about)
+var _leaf_unbend := {}                # 364: a leaf's joint after its first -> [axis, degrees]: the turn, in his axes, that lines the
+                                      # piece of leaf from that joint up with the piece before it (leaf_straight)
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -344,15 +353,28 @@ func _gulp(t: float) -> Dictionary:
 	q["jaw_u"] = float(g["jaw_u"]) * (1.0 - shut) + float(p["jaw_u"]) * shut
 	return _mix(q, _idle(0.0), _ss(GULP_LEN - 0.35, GULP_LEN, t))
 
-# 352, THE SPIN: on his feet on the sand, his two leaves held out low so that their tips sweep the sand round him -- each bent back
-# from the way it goes, as a pinwheel's arms are (he turns to his LEFT: his left leaf trails toward his front, his right toward his
-# back) -- his head thrown back, his mouth open, his petals blown flat, rocking as a top rocks. The GAME turns him round; the clip is
-# what does not turn. A loop of 0.8 s.
-# (His leaves at their rest hang down his sides. Looked at from the front: -25 holds them level, 3.4 m up, over Mario's head; 6 puts
-# their tips as high as his head, 3.8 m out; 14 a metre over the sand -- across his body.)
+# 352, THE SPIN: on his feet on the sand, his two leaves held out so that they sweep the air over the sand round him, his head thrown
+# back, his mouth open, his petals blown flat, rocking as a top rocks. The GAME turns him round; the clip is what does not turn. A
+# loop of 0.8 s.
+# 364 (Jaysonn: "for the spin attack lets turn his arms and make them strigheter so that it look smore like hes trying to grab
+# you"): HIS LEAVES ARE ARMS HELD OUT TO GRAB. 352 had them as they are at rest -- an arch that droops to its tip -- lowered a
+# little, and bent BACK from the way they go, as a pinwheel's arms trail: limp. Now each is STRAIGHTENED (SPIN_LEAF_STRAIGHT),
+# an arm HELD OUT: its foot is 3.6 m up, and it is lowered SPIN_LEAF_DOWN from the way its first piece points at rest, which
+# slopes it 20 degrees below level and puts its tip 2.0 m over the sand and 4.8 m out. The GAME leans him 7 to 17 degrees the
+# way he goes as he spins (SpinLeanDeg, SpinWobbleDeg): that brings the leaf on the side he is going to -- the one coming at
+# Mario -- down to 0.5 to 1.4 m over the sand at its tip, across Mario's body, and lifts the other to 3 m. (48 put the tip at
+# Mario's height with him upright: leaning, it went into the sand, and the two leaves hung round his feet like a skirt.) Each
+# REACHES AHEAD of his turning (SPIN_LEAF_REACH: he turns to his LEFT, so his left leaf is swept toward his back and his right
+# toward his front): it comes at Mario tip first. And each is TURNED about its own length (SPIN_LEAF_TURN), its underside toward
+# what it is coming at, as an open hand's palm is -- and what is left of its droop then cups its tip that way. They clutch as he
+# goes (the straightening eases and tightens twice a loop). SmsCaveSandFx.LeafSweep and LeafLead say where these leaves are, for
+# the whirl's smear: change them with these numbers (LeafSweep: the mean of both leaves' joints over the loop, metres out from
+# his axis and metres up, from 1.3 m out to one piece past the tip; LeafLead: how far round from his front the left one's tip is).
 const SPIN_LEN := 0.8
-const SPIN_LEAF_DOWN := 14.0
-const SPIN_LEAF_TRAIL := 22.0
+const SPIN_LEAF_DOWN := 38.0
+const SPIN_LEAF_REACH := 28.0
+const SPIN_LEAF_TURN := 65.0
+const SPIN_LEAF_STRAIGHT := 0.8
 func _spin(t: float) -> Dictionary:
 	var c := t / SPIN_LEN
 	return {
@@ -364,8 +386,9 @@ func _spin(t: float) -> Dictionary:
 		"jaw_u": 15.0 + 3.0 * sin(TAU * 2.0 * c),
 		"fold": 30.0 + 6.0 * sin(TAU * 2.0 * c),
 		"wave": Vector3(9.0, 2.0 * c, 0.4),
-		"leaf_l": Vector3(SPIN_LEAF_DOWN + 4.0 * sin(TAU * 2.0 * c), -SPIN_LEAF_TRAIL, 0.0),
-		"leaf_r": Vector3(SPIN_LEAF_DOWN + 4.0 * sin(TAU * 2.0 * c + 1.3), SPIN_LEAF_TRAIL, 0.0),
+		"leaf_l": Vector3(SPIN_LEAF_DOWN + 3.0 * sin(TAU * 2.0 * c), SPIN_LEAF_REACH, SPIN_LEAF_TURN),
+		"leaf_r": Vector3(SPIN_LEAF_DOWN + 3.0 * sin(TAU * 2.0 * c + 1.3), -SPIN_LEAF_REACH, SPIN_LEAF_TURN),
+		"leaf_straight": SPIN_LEAF_STRAIGHT + 0.14 * sin(TAU * 2.0 * c + 0.6),
 	}
 
 # ---- 353, THE CAGES: on his feet on the sand, a cage of his own vines hanging on a vine from the tip of each leaf. The GAME hangs the
@@ -622,12 +645,20 @@ func _pose_rotations(p: Dictionary) -> Dictionary:
 		out[b] = _turned(b, Basis(axis.normalized(), deg_to_rad(ang)))
 	# 352: his leaves, each at its foot. In his own axes his left leaf points along +x: a turn about z by -down lowers its tip, a turn
 	# about y by +back sweeps it behind him; his right leaf is the mirror of it
+	# 364: a leaf is first TURNED about its own length (the way its first piece points at rest), then lowered and swept
 	if p.has("leaf_l"):
 		var ll: Vector3 = p["leaf_l"]
-		out[_b("jnt_Lhand1")] = _turned(_b("jnt_Lhand1"), _euler(Vector3(0.0, ll.y, -ll.x)))
+		out[_b("jnt_Lhand1")] = _turned(_b("jnt_Lhand1"), _euler(Vector3(0.0, ll.y, -ll.x)) * Basis(_leaf_way["L"], deg_to_rad(ll.z)))
 	if p.has("leaf_r"):
 		var lr: Vector3 = p["leaf_r"]
-		out[_b("jnt_Rhand1")] = _turned(_b("jnt_Rhand1"), _euler(Vector3(0.0, -lr.y, lr.x)))
+		out[_b("jnt_Rhand1")] = _turned(_b("jnt_Rhand1"), _euler(Vector3(0.0, -lr.y, lr.x)) * Basis(_leaf_way["R"], deg_to_rad(lr.z)))
+	# 364: and STRAIGHTENED: each joint along it turned back by that much of its bend at rest (a joint's turn carries all the leaf
+	# beyond it, so the pieces line up one after another on the first)
+	if p.has("leaf_straight"):
+		var straight := clampf(float(p["leaf_straight"]), 0.0, 1.0)
+		for b in _leaf_unbend:
+			var ub: Array = _leaf_unbend[b]
+			out[b] = _turned(b, Basis(ub[0] as Vector3, deg_to_rad(float(ub[1]) * straight)))
 	return out
 
 func _write(lib: AnimationLibrary, clip_name: String, length: float, loops: bool, fn: Callable) -> void:
@@ -726,6 +757,19 @@ func _run() -> void:
 			var keep := bone_name in HELD
 			if keep: _held[b] = held
 			print("[CLIPS] ", HELD_FROM, " holds ", bone_name, " ", off, ": ", "KEPT" if keep else "not kept (these clips use its rest)")
+	# 364, his leaves: the way each one's first piece points, and for every joint after the first the turn that undoes its bend
+	for side in ["L", "R"]:
+		var before := Vector3.ZERO
+		_leaf_way[side] = Vector3(1.0 if side == "L" else -1.0, 0.0, 0.0)
+		for k in range(1, 8):
+			var jb := _b("jnt_%shand%d" % [side, k])
+			var jn := _b("jnt_%shand%d" % [side, k + 1])
+			if jb < 0 or jn < 0: break
+			var piece: Vector3 = ((_grest[jn] as Transform3D).origin - (_grest[jb] as Transform3D).origin).normalized()
+			if k == 1: _leaf_way[side] = piece
+			elif piece.cross(before).length() > 1e-4: _leaf_unbend[jb] = [piece.cross(before).normalized(), rad_to_deg(piece.angle_to(before))]
+			before = piece
+	print("[CLIPS] his leaves: the left one's first piece points ", _leaf_way["L"], ", the right one's ", _leaf_way["R"], "; ", _leaf_unbend.size(), " joints along them can be straightened")
 	# his petals: which way each points, and where it is round his face (0 = straight up, going round to his left)
 	for pn in PETALS:
 		var g: Transform3D = _grest[_b(pn)]
