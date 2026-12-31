@@ -76,6 +76,14 @@ using Godot.Collections;
 /// the look-at and the solved eye -- at once going in, eased coming out -- and, where even a boom HullNear long does not fit (his back
 /// to the wall), the boom is tilted up about the look-at, its bearing kept (the stick's directions hang on the bearing). The occlusion
 /// ray starts from the drawn eye. With no hull in the tree the world is asked nothing and nothing changes.
+///
+/// PASS 363, A LOOK UP AT SOMETHING HIGH OVER HIM (not the game's: Petey's cave asks for it). The game's camera looks down at Mario from
+/// 7 m behind him: what is 13 m up and 26 m off is over the top of the picture. Petey calls a row of blocks up there and goes along it
+/// (Jaysonn's picture of Partners in Time: the blocks high over the arena, Mario far below). While someone asks (SmsLookUpAt, every
+/// physics frame, with the top of what is to be seen) the frame is DRAWN tilted up until that top is in the picture, and from further
+/// back, level, along the eye's own bearing, until Mario is in it too -- as far as the asker allows, a room's hull lets it, and not
+/// into the asker himself. As with the hull, the game's camera runs untouched and only Apply's posing of the Camera3D changes, so the
+/// stick means what it did. Nobody asking, nothing is computed.
 /// </summary>
 public partial class SunshineCamera : Node3D
 {
@@ -367,6 +375,7 @@ public partial class SunshineCamera : Node3D
         for (int i = 0; i < n; i++)
             Tick(lEdge && i == 0);
         _applyDt = dt;
+        LookUpTick(dt);
         Apply();
         if (_md.Debug)
         {
@@ -502,6 +511,9 @@ public partial class SunshineCamera : Node3D
         GlobalPosition = M(_atU);
         _pivot.GlobalRotation = new Vector3(0f, _finalYaw * SmsUnits.BamToRad, 0f); // global: Mario.cs rotates the stick by the body's basis and then by this yaw
         Vector3 dir = atM - eyeM;
+        // 363: asked to show something high over him (SmsLookUpAt), the drawn eye is taken back and the view tilted up; a demo's is its own
+        if (_demo == null && _lookW > 0f) LookUpView(ref eyeM, ref dir, _applyDt);
+        else { _lookUp = 0f; _lookBack = 0f; _lookShort = 0f; }
         if (_demo == null) { _viewUp = Vector3.Up; _viewFov = _deadDemo && !_hellDemo ? _deadFov : _p.Fovy; _viewNearU = _p.NearClip; }   // mUp = CLBConstUpVec, mFovy / mNear the kind's (the demo writes its own; 216: the normal dead demo keeps its closing fovy)
         if (dir.LengthSquared() > 1e-10f)
         {
@@ -512,6 +524,101 @@ public partial class SunshineCamera : Node3D
         }
         _camera.Fov = _viewFov;
         _camera.Near = M(_viewNearU);
+    }
+
+    // ============================================================ 363: a look up at something high over him
+    /// <summary>363: something high over him is worth seeing (the cave's Petey up on his row of blocks under the roof: the game's
+    /// camera looks DOWN at Mario, and what is more than a few metres up a little way off is over the top of the picture). Whoever
+    /// wants it shown asks EVERY physics frame it is wanted and names its top, <paramref name="highM"/>. The frame is then drawn so
+    /// that BOTH are in the picture: the view is tilted up about the eye until that top is LookUpTopMargin under the picture's upper
+    /// edge, and the eye is taken BACK, level, along its own bearing until Mario's feet are LookUpFootMargin over the lower edge --
+    /// no farther than <paramref name="backMost"/> metres, than a room's hull lets it (354), nor into the upright post named (its
+    /// foot, radius and height: whoever asks, should he stand behind the eye). Eased in; eased back once nobody has asked for
+    /// LookUpLapse seconds; and let go by as much as the player turns the picture away from it (LookUpAside to LookUpAhead). Only
+    /// the picture changes: the solved camera, its bearing (the stick's meaning) and the hull are as they are, and a demo's camera
+    /// is never touched.</summary>
+    public void SmsLookUpAt(Vector3 highM, float backMost, Vector3 postFootM = default, float postRadius = 0f, float postHeight = 0f)
+    {
+        _lookHigh = highM; _lookBackMost = MathF.Max(0f, backMost);
+        _lookPost = postFootM; _lookPostR = MathF.Max(0f, postRadius); _lookPostH = MathF.Max(0f, postHeight);
+        _lookAsked = true; _lookLapse = LookUpLapse;
+    }
+    /// <summary>363, for the drives: how far the drawn view is tilted up now (degrees), and how far back the eye is drawn from (metres).</summary>
+    public float LookUpDegrees => _lookUp;
+    public float LookUpBackMetres => _lookBack;
+    /// <summary>Seconds after the last asking that the look up lets go; how fast it eases (a share of what is left, a second); the
+    /// most the view tilts; how far under the picture's upper edge the top named is kept, and how far over its lower edge Mario's
+    /// feet (radians); and the cosines of how far round from the eye's bearing that top may be for the whole of it (35 degrees),
+    /// and beyond which there is none of it (60: the player has turned away).</summary>
+    private const float LookUpLapse = 0.2f, LookUpEase = 4.5f, LookUpMost = 60f * MathF.PI / 180f,
+        LookUpTopMargin = 3f * MathF.PI / 180f, LookUpFootMargin = 4f * MathF.PI / 180f, LookUpAhead = 0.819f, LookUpAside = 0.5f;
+    private float _lookUp, _lookBack, _lookW, _lookLapse, _lookShort, _lookBackMost, _lookPostR, _lookPostH;
+    private bool _lookAsked;
+    private Vector3 _lookHigh, _lookPost, _lookEyeM;
+    private void LookUpTick(float dt)
+    {
+        if (_lookLapse > 0f) _lookLapse -= dt; else _lookAsked = false;
+        _lookW += ((_lookAsked ? 1f : 0f) - _lookW) * (1f - MathF.Exp(-LookUpEase * dt));
+        if (!_lookAsked && _lookW < 0.004f) _lookW = 0f;
+    }
+    /// <summary>How far up from level a point is, seen from an eye whose bearing is <paramref name="ahead"/> (radians): by its depth
+    /// along the bearing, which is what places it up and down in the picture however far to the side it is.</summary>
+    private static float LookRise(Vector3 eyeM, Vector3 ahead, Vector3 pointM)
+        => MathF.Atan2(pointM.Y - eyeM.Y, MathF.Max(0.5f, (pointM - eyeM).Dot(ahead)));
+    /// <summary>363: the eye and the view of a frame that is asked to show something high over him (SmsLookUpAt has the rules).</summary>
+    private void LookUpView(ref Vector3 eyeM, ref Vector3 dir, float dt)
+    {
+        _lookUp = 0f; _lookBack = 0f;
+        Vector3 flat = new(dir.X, 0f, dir.Z);
+        float flatLen = flat.Length();
+        if (flatLen < 0.05f) { _lookShort = 0f; return; }     // (a boom the hull has stood on end looks straight down: no bearing to go back along)
+        Vector3 ahead = flat / flatLen;
+        Vector3 toHigh = new(_lookHigh.X - eyeM.X, 0f, _lookHigh.Z - eyeM.Z);
+        float off = toHigh.Length();
+        float w = _lookW * Mathf.Clamp(((off > 0.5f ? ahead.Dot(toHigh / off) : 0f) - LookUpAside) / (LookUpAhead - LookUpAside), 0f, 1f);
+        if (w <= 0f) { _lookShort = 0f; return; }
+        float half = Mathf.DegToRad(0.5f * _p.Fovy), room = 2f * half - LookUpTopMargin - LookUpFootMargin;
+        Vector3 feetM = M(_md.PosU);
+        // how far back the eye has to go for the two to be in one picture: not at all if they are, else the least that does it (seen
+        // from farther back the angle between them only closes), as far as it may
+        float want = 0f;
+        if (_lookBackMost > 0f && LookRise(eyeM, ahead, _lookHigh) - LookRise(eyeM, ahead, feetM) > room)
+        {
+            float lo = 0f, hi = _lookBackMost;
+            Vector3 far = eyeM - ahead * hi;
+            if (LookRise(far, ahead, _lookHigh) - LookRise(far, ahead, feetM) <= room)
+                for (int i = 0; i < 12; i++)
+                {
+                    float mid = 0.5f * (lo + hi);
+                    Vector3 at = eyeM - ahead * mid;
+                    if (LookRise(at, ahead, _lookHigh) - LookRise(at, ahead, feetM) > room) lo = mid; else hi = mid;
+                }
+            want = hi * w;
+        }
+        // ... no farther than the room's hull lets it, nor into the post behind it: in at once, out eased, as the hull's own boom is
+        float allowed = want;
+        if (want > 0f)
+        {
+            var space = IsInsideTree() ? GetWorld3D()?.DirectSpaceState : null;
+            if (space != null) allowed = MathF.Max(0f, HullReach(space, eyeM, -ahead, want, out _, out _));
+            if (_lookPostR > 0f && eyeM.Y > _lookPost.Y - 1f && eyeM.Y < _lookPost.Y + _lookPostH + 1f)
+            {
+                // where the eye's way back meets the post: |o - ahead t| = its radius, o the eye from its foot
+                Vector3 o = new(eyeM.X - _lookPost.X, 0f, eyeM.Z - _lookPost.Z);
+                float along = o.Dot(ahead), c = o.LengthSquared() - _lookPostR * _lookPostR;
+                if (c <= 0f) allowed = 0f;                                         // (the eye stands in it as it is)
+                else if (along > 0f && along * along > c) allowed = MathF.Min(allowed, along - MathF.Sqrt(along * along - c));
+            }
+        }
+        _lookShort = MathF.Max(want - allowed, _lookShort - HullEaseOut * dt);
+        _lookBack = MathF.Max(0f, want - _lookShort);
+        eyeM -= ahead * _lookBack;
+        // the view: up from its own elevation (never down) until the top is its margin under the picture's upper edge
+        float own = MathF.Atan2(dir.Y, flatLen);
+        float tilt = Mathf.Clamp(LookRise(eyeM, ahead, _lookHigh) + LookUpTopMargin - half - own, 0f, LookUpMost) * w;
+        _lookUp = Mathf.RadToDeg(tilt);
+        dir = ahead * MathF.Cos(own + tilt) + Vector3.Up * MathF.Sin(own + tilt);
+        _lookEyeM = eyeM;
     }
 
     // ============================================================ 354: a room's hull for the drawn eye
@@ -748,8 +855,9 @@ public partial class SunshineCamera : Node3D
         // eye crossed the wall at once and read Mario as hidden through the whole fight, so his silhouette (263) lay deep blue over every part of
         // him behind another part -- the FLUDD through his cap, his arm through his body (Jaysonn: "blue hollow points mario has while fighting casino").
         // 354: from the DRAWN eye where a room's hull holds it in (the solved eye may stand behind a trunk the drawn one is in front of).
+        // 363: and from where a look up at something has taken it back to (SmsLookUpAt).
         {
-            Vector3 eyeM = _hullHeld ? _hullEyeM : M(_posU), waistM = M(_md.PosU + new Vector3(0f, 80f, 0f));
+            Vector3 eyeM = _lookBack > 0f ? _lookEyeM : _hullHeld ? _hullEyeM : M(_posU), waistM = M(_md.PosU + new Vector3(0f, 80f, 0f));
             Vector3 toWaist = waistM - eyeM;
             float reach = toWaist.Length(), nearM = M(_viewNearU);
             _occluded = reach > nearM && RayHits(eyeM + toWaist * (nearM / reach), waistM);

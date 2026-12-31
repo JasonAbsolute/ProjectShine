@@ -189,7 +189,13 @@ public partial class SmsPeteyRock : Node3D
     {
         var skip = new Godot.Collections.Array<Rid>();
         if (Mario != null && IsInstanceValid(Mario)) skip.Add(Mario.GetRid());
-        if (Boss != null && IsInstanceValid(Boss)) skip.Add(Boss.GetRid());
+        if (Boss != null && IsInstanceValid(Boss))
+        {
+            skip.Add(Boss.GetRid());
+            // (363: a rock he spits leaves his mouth inside the ball of his buried head, and is not stopped by it)
+            Rid head = Boss.HeadBlockRid;
+            if (head.IsValid) skip.Add(head);
+        }
         return skip;
     }
 
