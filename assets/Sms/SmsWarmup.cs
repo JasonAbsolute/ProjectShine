@@ -214,6 +214,19 @@ public partial class SmsWarmup : Node
             if (seed != null) { _stage.AddChild(seed); seed.GlobalPosition = at + Vector3.Right * 0.3f; CodeEffectsWarmed++; }
         }
         catch (Exception ex) { _skippedNames.Add($"the cave Petey's dive ({ex.GetType().Name})"); Skipped++; }
+        // 352: his pit's whirl of sand (CaveSandWhirl on a disc that only darkens the floor, grains running in from its rim) and the sand
+        // his spin throws up
+        try
+        {
+            Vector3 at = Place();
+            Node3D whirl = SmsCaveSandFx.Whirl(_stage);
+            if (whirl != null) { SmsCaveSandFx.WhirlSet(whirl, at, 0.3f, 1f); CodeEffectsWarmed++; }
+            var top = new Node3D { Name = "SpinDustWarm" };
+            _stage.AddChild(top); top.GlobalPosition = at;
+            Node3D dust = SmsCaveSandFx.SpinDust(top, 0.3f);
+            if (dust != null) { SmsCaveSandFx.SpinDustOn(dust, true); CodeEffectsWarmed++; }
+        }
+        catch (Exception ex) { _skippedNames.Add($"the cave Petey's pit and spin ({ex.GetType().Name})"); Skipped++; }
 
         var quad = new QuadMesh { Size = new Vector2(0.6f, 0.6f) };
         foreach (string dir in ShaderDirs) foreach (string path in ListFiles(dir, ".gdshader", true))

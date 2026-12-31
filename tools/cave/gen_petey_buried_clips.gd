@@ -22,6 +22,8 @@ extends SceneTree
 #   fold        degrees every petal lies BACK from his face (+) or flares FORWARD round it (-)
 #   wave        Vector3(degrees, cycles, lag): a ripple running round the petals on top of fold: its size, where it is in its cycle
 #               (0..1, a clip gives time x rate), and how far it lags from petal to petal (0 = all together, 1 = once round)
+#   leaf_l leaf_r   Vector3(down, back, 0) degrees (352): each of his two leaves, at its foot (jnt_Lhand1, jnt_Rhand1), LOWERED (its tip
+#               toward the sand) and swept BACK (- = forward). Buried they are under the sand; on his feet (the spin) they are seen
 # WHAT THE GAME READS FROM A CLIP is its name and its length; the moments inside it that matter to the fight (when the bite shuts, how
 # long the mouth is open) are the constants named MARKS below and are copied by hand into SmsPeteyCaveBoss (CaveClipMarks).
 
@@ -47,6 +49,8 @@ const SQUASH_HIT := 0.05              # squash: the cap is at its flattest from 
 const SPIT_FIRST := 0.50              # spit (351): the first seed leaves his mouth here ...
 const SPIT_EVERY := 0.42              # ... and the second and third this long after the one before
 const SPIT_COUNT := 3
+const GULP_SHUT := 0.10               # gulp (352): his jaws are shut over Mario from here ...
+const GULP_SPIT := 1.45               # ... and here he spits him out
 
 var _skel: Skeleton3D
 var _rest: Array = []                 # each bone's rest in its parent
@@ -88,7 +92,7 @@ func _mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:  # pose a on it
 	return out
 func _zero(n: String):
 	if n == "stretch": return Vector3.ONE
-	if n in ["root", "spine", "neck", "head", "wave"]: return Vector3.ZERO
+	if n in ["root", "spine", "neck", "head", "wave", "leaf_l", "leaf_r"]: return Vector3.ZERO
 	return 0.0
 
 # ------------------------------------------------------------------------------------------------ THE CLIPS
@@ -304,6 +308,78 @@ func _spit(t: float) -> Dictionary:
 	}
 	return _mix(p, _idle(0.0), _ss(SPIT_LEN - 0.3, SPIT_LEN, t))
 
+# 352, THE PIT: awake, he throws his head back and lays his LOWER JAW OUT FLAT on the sand in front of him, his upper jaw standing over
+# it like a lid: a scoop the sand runs into, and Mario with it. (His head back by as much as his lower jaw opens: the jaw lies level.)
+# He breathes in -- his jaws working, his petals rippling inward. A loop of 1.6 s; the game sinks him until the jaw is on the sand.
+const GAPE_LEN := 1.6
+func _gape(t: float) -> Dictionary:
+	var c := t / GAPE_LEN
+	return {
+		"root": Vector3(0.0, 0.05 * sin(TAU * 2.0 * c), 0.0),
+		"twist": 3.0 * sin(TAU * c),
+		"neck": Vector3(-22.0 + 1.5 * sin(TAU * c), 0.0, 2.0 * sin(TAU * c + 0.7)),
+		"head": Vector3(-34.0 + 2.0 * sin(TAU * 2.0 * c), 0.0, 2.0 * sin(TAU * c)),
+		"jaw_l": 56.0 + 2.0 * sin(TAU * 2.0 * c),
+		"jaw_u": 40.0 + 3.0 * sin(TAU * 2.0 * c + 0.8),
+		"stretch": Vector3(1.0 + 0.02 * sin(TAU * 2.0 * c), 1.0, 1.0 + 0.03 * sin(TAU * 2.0 * c + 1.0)),
+		# (his petals lie BACK: flared forward, those of his lower jaw stood up out of the sand in front of his lip, one by one, as blocks)
+		"fold": 24.0 + 5.0 * sin(TAU * 2.0 * c),
+		"wave": Vector3(6.0, 3.0 * c, 1.0),
+	}
+
+# 352, THE GULP: his jaws SHUT over Mario -- out of the gape, or on his feet at the end of his spin -- and his head comes level; he
+# chews three times with his cheeks out; then he rears back and SPITS him out in front of him. Starts as the gape, ends as the idle
+# begins. (The game hides Mario from GULP_SHUT and throws him at GULP_SPIT.)
+const GULP_LEN := 2.2
+func _gulp(t: float) -> Dictionary:
+	var shut := _eout(0.0, GULP_SHUT, t)
+	var level := _ss(0.04, 0.36, t)
+	var chew := 0.0
+	for i in 3:
+		chew = maxf(chew, _bump(0.42 + 0.30 * i, 0.68 + 0.30 * i, t))
+	var rear := _ss(1.22, GULP_SPIT - 0.04, t) * (1.0 - _ss(GULP_SPIT, GULP_SPIT + 0.12, t))
+	var spit := _eout(GULP_SPIT - 0.04, GULP_SPIT + 0.02, t) * (1.0 - _ss(GULP_SPIT + 0.10, GULP_SPIT + 0.42, t))
+	var g := _gape(0.0)
+	var p := {
+		"root": Vector3(0.0, 0.12 * chew - 0.25 * rear + 0.30 * spit, -0.35 * rear + 0.55 * spit),
+		"neck": Vector3(4.0 * chew - 14.0 * rear + 16.0 * spit, 0.0, 3.0 * sin(TAU * 3.3 * t) * (1.0 - spit)),
+		"head": Vector3(6.0 * chew - 22.0 * rear + 20.0 * spit, 0.0, 5.0 * sin(TAU * 3.3 * t + 0.6) * (1.0 - rear)),
+		"jaw_l": 9.0 * chew + 44.0 * spit,
+		"jaw_u": 5.0 * chew + 28.0 * spit,
+		"stretch": Vector3(1.0 - 0.05 * chew + 0.06 * spit, 1.0 + 0.04 * chew, 1.0 + 0.10 * chew - 0.05 * spit),
+		"fold": 16.0 - 10.0 * chew - 30.0 * rear - 44.0 * spit,
+		"wave": Vector3(5.0 + 4.0 * chew, 6.0 * t, 1.0),
+	}
+	# (his jaws shut at once; his head comes level after them)
+	var q := _mix(g, p, level)
+	q["jaw_l"] = float(g["jaw_l"]) * (1.0 - shut) + float(p["jaw_l"]) * shut
+	q["jaw_u"] = float(g["jaw_u"]) * (1.0 - shut) + float(p["jaw_u"]) * shut
+	return _mix(q, _idle(0.0), _ss(GULP_LEN - 0.35, GULP_LEN, t))
+
+# 352, THE SPIN: on his feet on the sand, his two leaves held out low so that their tips sweep the sand round him -- each bent back
+# from the way it goes, as a pinwheel's arms are (he turns to his LEFT: his left leaf trails toward his front, his right toward his
+# back) -- his head thrown back, his mouth open, his petals blown flat, rocking as a top rocks. The GAME turns him round; the clip is
+# what does not turn. A loop of 0.8 s.
+# (His leaves at their rest hang down his sides. Looked at from the front: -25 holds them level, 3.4 m up, over Mario's head; 6 puts
+# their tips as high as his head, 3.8 m out; 14 a metre over the sand -- across his body.)
+const SPIN_LEN := 0.8
+const SPIN_LEAF_DOWN := 14.0
+const SPIN_LEAF_TRAIL := 22.0
+func _spin(t: float) -> Dictionary:
+	var c := t / SPIN_LEN
+	return {
+		"root": Vector3(0.0, 0.10 * absf(sin(TAU * c)), 0.0),
+		"spine": Vector3(5.0 + 2.0 * sin(TAU * 2.0 * c), 0.0, 3.0 * sin(TAU * c)),
+		"neck": Vector3(-8.0, 0.0, 4.0 * sin(TAU * c + 0.5)),
+		"head": Vector3(-16.0 + 3.0 * sin(TAU * 2.0 * c), 0.0, 5.0 * sin(TAU * c + 1.0)),
+		"jaw_l": 26.0 + 5.0 * sin(TAU * 2.0 * c),
+		"jaw_u": 15.0 + 3.0 * sin(TAU * 2.0 * c),
+		"fold": 30.0 + 6.0 * sin(TAU * 2.0 * c),
+		"wave": Vector3(9.0, 2.0 * c, 0.4),
+		"leaf_l": Vector3(SPIN_LEAF_DOWN + 4.0 * sin(TAU * 2.0 * c), -SPIN_LEAF_TRAIL, 0.0),
+		"leaf_r": Vector3(SPIN_LEAF_DOWN + 4.0 * sin(TAU * 2.0 * c + 1.3), SPIN_LEAF_TRAIL, 0.0),
+	}
+
 # ------------------------------------------------------------------------------------------------ the writer
 func _b(n: String) -> int:
 	return _skel.find_bone(n)
@@ -336,6 +412,14 @@ func _pose_rotations(p: Dictionary) -> Dictionary:
 		if axis.length() < 0.05: continue
 		var ang := fold + wave.x * sin(TAU * (wave.y - wave.z * float(_petal_turn[i])))
 		out[b] = _turned(b, Basis(axis.normalized(), deg_to_rad(ang)))
+	# 352: his leaves, each at its foot. In his own axes his left leaf points along +x: a turn about z by -down lowers its tip, a turn
+	# about y by +back sweeps it behind him; his right leaf is the mirror of it
+	if p.has("leaf_l"):
+		var ll: Vector3 = p["leaf_l"]
+		out[_b("jnt_Lhand1")] = _turned(_b("jnt_Lhand1"), _euler(Vector3(0.0, ll.y, -ll.x)))
+	if p.has("leaf_r"):
+		var lr: Vector3 = p["leaf_r"]
+		out[_b("jnt_Rhand1")] = _turned(_b("jnt_Rhand1"), _euler(Vector3(0.0, -lr.y, lr.x)))
 	return out
 
 func _write(lib: AnimationLibrary, clip_name: String, length: float, loops: bool, fn: Callable) -> void:
@@ -445,6 +529,9 @@ func _run() -> void:
 	_write(lib, "swell", SWELL_LEN, true, _swell)
 	_write(lib, "digout", DIGOUT_LEN, false, _digout)
 	_write(lib, "spit", SPIT_LEN, false, _spit)
+	_write(lib, "gape", GAPE_LEN, true, _gape)
+	_write(lib, "gulp", GULP_LEN, false, _gulp)
+	_write(lib, "spin", SPIN_LEN, true, _spin)
 	var err := ResourceSaver.save(lib, OUT, ResourceSaver.FLAG_COMPRESS)
 	print("[CLIPS] saved ", OUT, ": ", err, " (0 = ok), ", FileAccess.get_file_as_bytes(OUT).size(), " bytes")
 	quit(0 if err == OK else 1)

@@ -343,6 +343,71 @@ public static class SmsCaveSandFx
         return p;
     }
 
+    // ------------------------------------------------------------------------------------------------------------------ 352: the pit, the spin
+    public const string WhirlShader = Dir + "CaveSandWhirl.gdshader";
+    /// <summary>352: THE SAND RUNNING IN to his open mouth -- his pit. A flat disc over the floor that darkens it in arms winding in to the
+    /// middle (CaveSandWhirl: the floor, its pools of light and any goop on it show through), and loose grains breaking off all round its
+    /// rim and running in. The caller owns it: <see cref="WhirlSet"/> every frame (where it is, how wide, how strong), and frees it. It is
+    /// only the look: the pull is the caller's, on the same radius -- the rim is where the pull begins.</summary>
+    public static Node3D Whirl(Node parent)
+    {
+        if (parent == null || !parent.IsInsideTree()) return null;
+        var root = new Node3D { Name = "CaveSandWhirl" };
+        parent.AddChild(root);
+        var mat = new ShaderMaterial { Shader = GD.Load<Shader>(WhirlShader), RenderPriority = -1 };
+        mat.SetShaderParameter("strength", 0f); mat.SetShaderParameter("dark", SandDeep.Darkened(0.75f));
+        var disc = new MeshInstance3D { Name = "Disc", CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, MaterialOverride = mat, Visible = false,
+            Mesh = new QuadMesh { Size = Vector2.One, Orientation = PlaneMesh.OrientationEnum.Y } };
+        root.AddChild(disc);
+        Color lit = SandDeep.Lerp(SandPale, 0.55f), shadow = lit.Darkened(0.32f);
+        var grains = Thrown("WhirlGrains", Kind.Speck, 1400, 0.8f, 0f, 1f, 0.8f, 2.2f, 34f, -6.5f, -2.5f, 0.035f, 0.09f, shadow, lit, 40f);
+        grains.OneShot = false;
+        root.AddChild(grains);
+        grains.Emitting = false;
+        return root;
+    }
+    /// <summary>The pit's whirl put where it is now: its middle on the sand at <paramref name="at"/>, <paramref name="radius"/> metres to its
+    /// rim, <paramref name="strength"/> 0 (not there) .. 1.</summary>
+    public static void WhirlSet(Node3D whirl, Vector3 at, float radius, float strength)
+    {
+        if (whirl == null || !GodotObject.IsInstanceValid(whirl)) return;
+        whirl.GlobalPosition = new Vector3(at.X, at.Y + BlotLift, at.Z);
+        float wide = 2f * Mathf.Max(radius, 0.05f);
+        if (whirl.GetNodeOrNull<MeshInstance3D>("Disc") is MeshInstance3D disc)
+        {
+            disc.Scale = new Vector3(wide, 1f, wide);
+            disc.Visible = strength > 0.005f;
+            if (disc.MaterialOverride is ShaderMaterial m) m.SetShaderParameter("strength", Mathf.Clamp(strength, 0f, 1f));
+        }
+        if (whirl.GetNodeOrNull<GpuParticles3D>("WhirlGrains") is GpuParticles3D g && g.ProcessMaterial is ParticleProcessMaterial pm)
+        {
+            pm.EmissionRingRadius = radius; pm.EmissionRingInnerRadius = Mathf.Max(0f, radius - 0.7f);
+            g.Emitting = strength > 0.3f && radius > 1.5f;
+        }
+    }
+
+    /// <summary>352: THE SAND HIS SPIN THROWS UP -- grains and small lumps flung out from a ring round his feet (<paramref name="radius"/>:
+    /// where his leaves' tips sweep the sand) for as long as he turns. Made a child of <paramref name="rider"/> at its feet; what it has
+    /// thrown stays where it was thrown. The caller switches it on and off (Emitting) and frees it.</summary>
+    public static Node3D SpinDust(Node3D rider, float radius)
+    {
+        if (rider == null || !rider.IsInsideTree()) return null;
+        var root = new Node3D { Name = "CaveSpinDust" };
+        rider.AddChild(root);
+        root.Position = new Vector3(0f, 0.1f, 0f);
+        Color lit = SandDeep.Lerp(SandPale, 0.55f), shadow = lit.Darkened(0.32f), lumpDark = lit.Darkened(0.14f), lumpPale = lit.Darkened(0.04f);
+        var grains = Thrown("SpinGrains", Kind.Speck, 2600, 0.8f, 0f, radius, 2.5f, 7f, 38f, 2f, 7f, 0.04f, 0.11f, shadow, lit, 14f);
+        var lumps = Thrown("SpinLumps", Kind.Gout, 90, 0.7f, 0f, radius, 2.5f, 5f, 26f, 2f, 5f, 0.3f, 0.7f, lumpDark, lumpPale, 14f);
+        foreach (var p in new[] { grains, lumps }) { p.OneShot = false; root.AddChild(p); p.Emitting = false; }
+        return root;
+    }
+    /// <summary>The spin's sand on or off.</summary>
+    public static void SpinDustOn(Node3D dust, bool on)
+    {
+        if (dust == null || !GodotObject.IsInstanceValid(dust)) return;
+        foreach (Node n in dust.GetChildren()) if (n is GpuParticles3D p) p.Emitting = on;
+    }
+
     /// <summary>350: A DARK PATCH flat on the sand -- the shadow of something over it, or where something is about to come down. The caller puts
     /// it where it belongs (its middle ON the sand: it is drawn a little over it), sizes it (its Scale is its width in metres), darkens it
     /// (<see cref="BlotAlpha"/>) and frees it. How dark: the floor's pools of light are far brighter than the picture can show, so a patch
