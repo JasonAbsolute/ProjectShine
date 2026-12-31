@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 357: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 358: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -40,14 +40,19 @@ using System.Collections.Generic;
 ///   7. HE DIVES INTO THE SAND AND THROWS ROCKS UP OUT OF IT (351. Jaysonn: "yeah do the next ones! you can imeplement them all 351,352,353,354,";
 ///      Partners in Time's Petey "dives into the sand and ejects rocks"). From round DiveFromRound the dive is one of his attacks from the air --
 ///      the dive, the balls, the slam, turn about, begun again with each round, so a round opens with the dive. HOW HE DIVES TELLS HOW THE ROCKS
-///      COME, turn about, the high one first:
-///      HIGH -- he climbs to DiveHighHeight, hangs head down (DiveHangSeconds) and plunges straight in: the rocks are LOBBED, each onto a dark
-///      patch on the sand (as the goop balls are): get off the patch.
-///      LOW -- he gathers himself just over the sand (DiveGatherSeconds) and ploughs into it at a slant: the rocks ROLL over the floor at Mario,
-///      a furrow of sand behind each: JUMP them (a rock is 2 x RockRadius tall), or be on the ledge, where they break.
-///      Under the sand a heap of it runs with him toward Mario and stops TunnelStopShort from him (he backs off if he is nearer); there the rocks
-///      come up (SmsPeteyRock: DiveRocks of them, DiveRocksLast with one hit point left; every other one is thrown ahead of a Mario who is
-///      moving). The rocks thrown, he comes up there OUT OF BREATH: stuck and dazed for DiveBreathSeconds -- the pound's opening, without FLUDD.
+///      COME (358: the blocks, and the two dives; 351's two were a high plunge, its rocks lobbed one after another, and a low plough,
+///      its rocks rolled one after another). HE CALLS UP WOODEN BLOCKS, a stair of DiveBlocks (the game's own wooden cube) that goes
+///      up ACROSS Mario's view, so that he is seen from the side as he turns over and comes down no nearer Mario than he was;
+///      hops up them -- each bursts under his push as he leaves it -- and LEAPS off the top one, turn about, the flip first:
+///      THE FRONT FLIP -- curled up, he goes head over heels one and a half times: A SPREAD of rocks will come, DiveRocks of them
+///      (DiveRocksLast in round 3) all but at once, each LOBBED onto a dark patch on the sand, the first where Mario is and the rest
+///      on a ring round that spot: get out from among the patches.
+///      THE SAILOR DIVE -- stiff as a pole, his leaves pinned to his sides, he goes up and tips over once: ONE rock will come, big and
+///      fast, ROLLING along the sand at where Mario will be: JUMP it (it is 2 x AimedRockRadius tall), or be on the ledge, where it breaks.
+///      Either way he hangs head down a moment and goes into the sand head first. Under the sand a heap of it runs with him toward Mario
+///      and stops TunnelStopShort from him (AimedStopShort after a sailor dive; he backs off if he is nearer); there the rocks come up
+///      (SmsPeteyRock) -- the one after the sand has heaved over him for AimedRockHeaveSeconds, the cue to jump by. The rocks thrown, he
+///      comes up there OUT OF BREATH: stuck and dazed for DiveBreathSeconds -- the pound's opening, without FLUDD.
 ///   8. HE SPITS SEEDS (351; Partners in Time's Petey spits seeds that sprout). Awake in the sand, from round SeedsFromRound, once each time he
 ///      wakes (SeedsAfterSeconds in, before his first roar) he tips his head back and spits SeedsPerSpit seeds (SmsPeteySeed: the fixed piranha's
 ///      own seed, large) onto the sand round Mario, SeedNearest to SeedFarthest from him and a piranha's width apart, each landing marked by a
@@ -118,9 +123,9 @@ using System.Collections.Generic;
 ///      turns. The dark patch under him turns as well: it is a SWIRL of dark arms on the sand (SmsCaveSandFx.Swirl), its rim still
 ///      where his leaves catch Mario. All of it follows his turning: it thins as he runs down and is gone the moment the spin ends.
 ///
-/// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
-/// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the last eight 353's: cagehold,
-/// cagehaul, and cageswing, cagesmash and cagetug for his right leaf and for his left), added to his AnimationPlayer as the library "cave" and to the bck table after the game's 30, and cross-faded
+/// HOW. His clips in the sand are his own: twenty-five new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
+/// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next eight 353's: cagehold,
+/// cagehaul, and cageswing, cagesmash and cagetug for his right leaf and for his left; the last three 358's: hop, tuck and sailor), added to his AnimationPlayer as the library "cave" and to the bck table after the game's 30, and cross-faded
 /// (SetBckBlend). A clip only poses him; his depth while it plays is moved here (he comes up as he wakes, sinks as he goes limp). The base's two
 /// hand-over points are named here (IdleNerve = the take-off, DieNerve = the burst). Flying and under the floor he is off the base's binder (no
 /// gravity; under the floor his body meets nothing). While he hovers a tall hit body (FlyHit, on the hose's own layer) takes the drops; stuck, his
@@ -141,7 +146,8 @@ using System.Collections.Generic;
 /// Knobs: the groups "The cave fight (348)", "Stuck in the sand (349)", "FLUDD's two boxes (349)", "His attacks from the air (350)" (AirAttacks
 /// off = 349's loop alone; OnlyAttack = one of them, to look at it; 354: AttackAfterSeconds, AttackAfterSeconds2 and AttackAfterSeconds3,
 /// each round's hover before he attacks), "His dive and its rocks (351)" (DiveFromRound; DiveKinds = one of the two
-/// dives, to look at it), "His seeds (351)" (SeedsFromRound), "His pit in the sand (352)" (PitFromRound), "His leaf spin (352)"
+/// dives, to look at it; 358: DiveBlocks, DiveBlockStep, DiveBlockRise, DiveHopSeconds, DiveLeapHeight, DiveLeapMetres,
+/// DiveLeapSeconds, DiveRocks, RockSpreadRadius, RockLobHeight, AimedRockRadius, RockRollSpeed, AimedRockLead), "His seeds (351)" (SeedsFromRound), "His pit in the sand (352)" (PitFromRound), "His leaf spin (352)"
 /// (SpinFromRound; OnlyAttack = SpinOnly to look at it in any round; 355: FLUDD's line HintSpin, and HintWornOut in the dive's group;
 /// 357, its look: SpinTurnsPerSecond, SpinCoilDeg, SpinLeanDeg, SpinWobbleDeg) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
 /// CagesOnly to look at them in any round). Readouts for the drives: NerveNameNow (the
@@ -150,7 +156,7 @@ using System.Collections.Generic;
 /// SnapSpotNow / HeadSpotNow, HeadHintsSaid / HintBoxNow (and the base's HintsShown / LastHint; of 355 BreathHintsSaid, SpinHintsSaid), MusicStarted; and of 350 RoundNow, Spits,
 /// BallsLaunched / BallsLanded / BallsBlocked / BallsOnMario / BallsLost / BallsHurt, Puddles, LastBallSpot / LastBallEnding / LastBallTarget,
 /// MouthSpotNow, GoopDegree / GoopAt, Slams, SlamPhaseNow, SlamHits, ShadowOn / ShadowSpotNow, RingRadiusNow / RingSpotNow, RingHits, RingsCleared;
-/// and of 351 Dives, DivePhaseNow, DiveHighNow, TunnellingNow, RocksThrown / RocksLanded / RocksBroken / RocksOnMario / RocksSpent / RocksHurt,
+/// and of 351 Dives, DivePhaseNow, DiveFlipNow, TunnellingNow (358: BlocksCalled / BlocksNow / BlocksBurst, DiveHops, DivePitchNow, BlockTop), RocksThrown / RocksLanded / RocksBroken / RocksOnMario / RocksSpent / RocksHurt,
 /// LastRockSpot / LastRockEnding / LastRockTarget, SeedSpits, SeedsThrown / SeedsLanded / SeedsLost, LastSeedSpot, PiranhasNow / PiranhasPlanted /
 /// PiranhasCleared, PiranhaAt; and of 352 Pits, PitsRunOut, PitPhaseNow, PitRadiusNow, PitSpotNow, PitPullingNow, PitPulledMetres, Gulps,
 /// MarioHeldNow, Spins, SpinPhaseNow, SpinWayNow, SpinCatches, SpinCrashes, LastCrashSpot, SpinsRunOut (and the base's HipDrops,
@@ -305,44 +311,67 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [ExportGroup("His dive and its rocks (351)")]
     /// <summary>THE DIVE joins his attacks from the air from this round on (1 = from the start; 4 = never). A round is a hit point off him.</summary>
     [Export(PropertyHint.Range, "1,4,1")] public int DiveFromRound = 2;
-    public enum DiveKind { Both, HighOnly, LowOnly }
-    /// <summary>How he dives, which is how the rocks come: HIGH -- he climbs, hangs and plunges straight down -- and the rocks are LOBBED onto
-    /// marked spots; LOW -- he gathers himself low over the sand and ploughs into it at a slant -- and the rocks ROLL over the floor, to be
-    /// jumped. Both = turn about, the high one first.</summary>
+    public enum DiveKind { Both, FlipOnly, SailorOnly }
+    /// <summary>358 (Jaysonn: "depedning if he does a front flips going into the ground its a spread rock attack. if he sailor dives (stright
+    /// dive) then it should be one rock targeted at mario"). How he dives off his blocks says how the rocks come. A FRONT FLIP -- curled
+    /// up, head over heels one and a half times -- and a SPREAD of rocks is thrown up, each onto a marked spot. A SAILOR DIVE -- stiff as
+    /// a pole, tipped over once -- and ONE rock comes, big and fast, along the sand at Mario. Both = turn about, the flip first.</summary>
     [Export] public DiveKind DiveKinds = DiveKind.Both;
-    /// <summary>The high dive: how high he climbs (his feet over the sand, metres) and how long he hangs there head down before he plunges.
-    /// The low dive: how long he gathers himself, and how fast he goes forward into the sand (metres a second).</summary>
-    [Export(PropertyHint.Range, "5,16,0.5")] public float DiveHighHeight = 9f;
-    [Export(PropertyHint.Range, "0.1,2,0.05")] public float DiveHangSeconds = 0.45f;
-    [Export(PropertyHint.Range, "0.1,2,0.05")] public float DiveGatherSeconds = 0.55f;
-    [Export(PropertyHint.Range, "4,25,0.5")] public float DiveLowSpeed = 13f;
-    /// <summary>Under the sand he goes for Mario, a heap of sand running over him: metres a second, how far from Mario he stops (the rocks
-    /// come out there, and there he comes up), and the least and the most seconds he is on his way.</summary>
+    /// <summary>358, THE BLOCKS (Jaysonn: "him spawning blocks for him to jump off of like in parthners in time"): how many wooden blocks
+    /// he calls up, a stair that goes up across Mario's view; a block's size (metres); how far each is beyond the one before, and above
+    /// it; seconds between two appearing; seconds a hop takes (its flight, and a moment on the block), and how high it arcs.</summary>
+    [Export(PropertyHint.Range, "1,5,1")] public int DiveBlocks = 3;
+    [Export(PropertyHint.Range, "1.5,5,0.1")] public float DiveBlockSize = 3.2f;
+    [Export(PropertyHint.Range, "0,6,0.1")] public float DiveBlockStep = 3.2f;
+    [Export(PropertyHint.Range, "0,4,0.1")] public float DiveBlockRise = 1.7f;
+    [Export(PropertyHint.Range, "0.05,1,0.01")] public float DiveBlockEverySeconds = 0.16f;
+    [Export(PropertyHint.Range, "0.15,1.5,0.01")] public float DiveHopSeconds = 0.42f;
+    [Export(PropertyHint.Range, "0,4,0.1")] public float DiveHopArc = 1.2f;
+    /// <summary>THE LEAP off the top block: how high over it he goes and how far forward (metres); seconds he is in the air turning over
+    /// (the tell: the flip, or the stiff tip); seconds he hangs head down at the top before he plunges.</summary>
+    [Export(PropertyHint.Range, "1,10,0.5")] public float DiveLeapHeight = 3.5f;
+    [Export(PropertyHint.Range, "0,14,0.5")] public float DiveLeapMetres = 6f;
+    [Export(PropertyHint.Range, "0.4,3,0.05")] public float DiveLeapSeconds = 0.95f;
+    [Export(PropertyHint.Range, "0,2,0.05")] public float DiveHangSeconds = 0.25f;
+    /// <summary>Under the sand he goes for Mario, a heap of sand running over him: metres a second; how far from Mario he stops after a
+    /// flip (the rocks come out there, and there he comes up) and after a sailor dive (farther: the one rock needs room to be seen
+    /// coming); the least and the most seconds he is on his way.</summary>
     [Export(PropertyHint.Range, "2,20,0.5")] public float TunnelSpeed = 8f;
     [Export(PropertyHint.Range, "3,16,0.5")] public float TunnelStopShort = 8f;
+    [Export(PropertyHint.Range, "3,20,0.5")] public float AimedStopShort = 11f;
     [Export(PropertyHint.Range, "0.2,4,0.1")] public float TunnelLeastSeconds = 1.0f;
     [Export(PropertyHint.Range, "1,10,0.1")] public float TunnelMostSeconds = 4.0f;
-    /// <summary>THE ROCKS: how many with 2 hit points left (or more) and with 1; seconds between two that are lobbed, and between two that roll
-    /// (a rolled one has to be jumped: a second apart leaves time to land).</summary>
-    [Export(PropertyHint.Range, "1,10,1")] public int DiveRocks = 4;
-    [Export(PropertyHint.Range, "1,10,1")] public int DiveRocksLast = 6;
-    [Export(PropertyHint.Range, "0.15,2,0.05")] public float RockLobEverySeconds = 0.45f;
-    [Export(PropertyHint.Range, "0.3,3,0.05")] public float RockRollEverySeconds = 1.1f;
-    /// <summary>A lobbed rock's flight (the time to get off its mark) and how far round its landing it hurts; a rolled rock's speed (metres a
-    /// second: Mario sprints at 12.9); a rock's radius (a rolled one is twice that tall: a held jump clears 3 m).</summary>
+    /// <summary>THE SPREAD, after a flip: how many rocks in rounds 1 and 2 and in round 3; how far from the spot Mario is on the others
+    /// come down (a ring round it: the first comes down on him); seconds between two leaving the sand; a rock's flight (the time to
+    /// get out from among the marks), how far round its landing it hurts, and its radius.</summary>
+    [Export(PropertyHint.Range, "1,12,1")] public int DiveRocks = 5;
+    [Export(PropertyHint.Range, "1,12,1")] public int DiveRocksLast = 7;
+    [Export(PropertyHint.Range, "2,10,0.1")] public float RockSpreadRadius = 5f;
+    [Export(PropertyHint.Range, "0,0.5,0.01")] public float RockSpreadEverySeconds = 0.07f;
     [Export(PropertyHint.Range, "0.5,3,0.05")] public float RockLobSeconds = 1.25f;
+    /// <summary>358: how high over the straight line to its mark a lobbed rock goes (metres). High, it comes down steeply on its mark;
+    /// on a flat arc a rock bound for a mark beyond Mario went through him on its way there (driven: on the ledge, between the marks).</summary>
+    [Export(PropertyHint.Range, "2,16,0.5")] public float RockLobHeight = 9f;
     [Export(PropertyHint.Range, "0.5,5,0.1")] public float RockHurtRadius = 1.8f;
-    [Export(PropertyHint.Range, "3,25,0.5")] public float RockRollSpeed = 11f;
     [Export(PropertyHint.Range, "0.3,1.6,0.05")] public float RockRadius = 0.8f;
+    /// <summary>THE ONE, after a sailor dive: its radius (it is twice that tall: a held jump clears 3.4 m), its speed (metres a second:
+    /// Mario sprints at 12.9), how much of the way it is aimed ahead of a Mario who is moving (1 = where he will be when it gets
+    /// there), and seconds the sand heaves over him before it comes out (the cue to jump by).</summary>
+    [Export(PropertyHint.Range, "0.5,2,0.05")] public float AimedRockRadius = 1.2f;
+    [Export(PropertyHint.Range, "3,25,0.5")] public float RockRollSpeed = 14f;
+    [Export(PropertyHint.Range, "0,1,0.05")] public float AimedRockLead = 0.9f;
+    [Export(PropertyHint.Range, "0.1,2,0.05")] public float AimedRockHeaveSeconds = 0.5f;
     /// <summary>The rocks thrown, he comes up where he is OUT OF BREATH: stuck and dazed, as after a knock-down, for this long -- the opening.</summary>
     [Export(PropertyHint.Range, "1,20,0.5")] public float DiveBreathSeconds = 6f;
     /// <summary>355: what FLUDD says the first time he comes up out of breath after a dive, on the HUD's balloon; empty = nothing.
     /// Round 2 opens with the dive and its hover is too short for the hose (354): this is the round's way in, said at the moment it is
     /// there. Said once, and never on top of FLUDD's two boxes about his head (which come again by their own rule if he is left).</summary>
     [Export(PropertyHint.MultilineText)] public string HintWornOut = "He's worn out!\nGo for the\nhead!";
-    /// <summary>The sounds of it, from the game's own bank (empty = none): his voice as he sets himself to dive, each rock he throws up, and a
-    /// rock breaking (his own landing's thud, played higher and softer).</summary>
+    /// <summary>The sounds of it, from the game's own bank (empty = none): his voice as he calls up his blocks, each rock he throws up, and a
+    /// rock breaking (his own landing's thud, played higher and softer). 358: a block appearing (his leaves' swish, played high) and a
+    /// block bursting under his push (the same thud, higher still).</summary>
     [Export] public string DiveSe = "MSD_SE_BS_BSPAKU_VO_KOMIAGE", RockSe = "MSD_SE_BS_BSPAKU_SWING", RockBreakSe = "MSD_SE_BS_BSPAKU_FALL_END";
+    [Export] public string BlockSe = "MSD_SE_BS_BSPAKU_SWING", BlockBreakSe = "MSD_SE_BS_BSPAKU_FALL_END";
 
     [ExportGroup("His seeds (351)")]
     /// <summary>THE SEEDS: awake in the sand he spits them from this round on (1 = from the start; 4 = never), once each time he wakes.</summary>
@@ -467,7 +496,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS357_PETEY_CAVE_SPIN_LOOK";
+    public const string CaveBuildMarker = "SMS358_PETEY_CAVE_BLOCKS_AND_DIVES";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f;
@@ -503,13 +532,14 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     // ------------------------------------------------------------------------------------------------------------------ the buried clips
     private const string ClipLibrary = "res://assets/Sms/Enemy/BossPakkun/PeteyCaveClips.res", ClipLibraryName = "cave";
     private static readonly string[] CaveClips = { "idle", "dazed", "wake", "snap", "snapup", "roar", "choke", "squash", "swell", "digout", "spit", "gape", "gulp", "spin",
-        "cagehold", "cagehaul", "cageswing_r", "cageswing_l", "cagesmash_r", "cagesmash_l", "cagetug_r", "cagetug_l" };
+        "cagehold", "cagehaul", "cageswing_r", "cageswing_l", "cagesmash_r", "cagesmash_l", "cagetug_r", "cagetug_l", "hop", "tuck", "sailor" };
     /// <summary>The buried clips in his bck table: after the game's 30 (BckCave = 30 = the game's count), in CaveClips' order. (353: of a
     /// cage's clips the one for his RIGHT cage is named; the one for his left is the next.)</summary>
     public const int BckCave = 30, BckCaveIdle = BckCave, BckCaveDazed = BckCave + 1, BckCaveWake = BckCave + 2, BckCaveSnap = BckCave + 3, BckCaveSnapUp = BckCave + 4,
         BckCaveRoar = BckCave + 5, BckCaveChoke = BckCave + 6, BckCaveSquash = BckCave + 7, BckCaveSwell = BckCave + 8, BckCaveDigOut = BckCave + 9, BckCaveSpit = BckCave + 10,
         BckCaveGape = BckCave + 11, BckCaveGulp = BckCave + 12, BckCaveSpin = BckCave + 13,
-        BckCaveCageHold = BckCave + 14, BckCaveCageHaul = BckCave + 15, BckCaveCageSwing = BckCave + 16, BckCaveCageSmash = BckCave + 18, BckCaveCageTug = BckCave + 20;
+        BckCaveCageHold = BckCave + 14, BckCaveCageHaul = BckCave + 15, BckCaveCageSwing = BckCave + 16, BckCaveCageSmash = BckCave + 18, BckCaveCageTug = BckCave + 20,
+        BckCaveHop = BckCave + 22, BckCaveTuck = BckCave + 23, BckCaveSailor = BckCave + 24;   // (358: on a block of his; the front flip; the sailor dive)
     private string[] _names; private int[] _frames; private bool[] _loops;
     protected override string[] BckNames => _names ?? base.BckNames;
     protected override int[] BckFrames => _frames ?? base.BckFrames;
@@ -607,14 +637,23 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public Vector3 RingSpotNow => _ringAt;
     public int RingHits { get; private set; }
     public int RingsCleared { get; private set; }
-    /// <summary>351, the dive: his dives; where it is at (0 setting himself, 1 hanging or gathering, 2 going in, 3 under the sand on his way, 4
-    /// throwing the rocks up; -1 = none); whether the one under way (or the last) was the HIGH one; whether he is under the sand on his way.
+    /// <summary>351, the dive: his dives; where it is at (358: 0 calling up his blocks, 1 hopping up them, 2 the leap, turning over, 3
+    /// hanging head down and going in, 4 under the sand on his way, 5 throwing the rocks up; -1 = none); whether the one under way (or
+    /// the last) was the FRONT FLIP (the spread) and not the sailor dive (the one rock); whether he is under the sand on his way.
+    /// 358: the blocks he has called up in all, those standing now, those burst under his push; the hops he has made; how far he is
+    /// turned head over heels now (degrees); where the top of block <c>i</c> of this dive is.
     /// The rocks: those thrown; how each ended -- on the ground, broken against something upright, on Mario, rolled out; those that hurt
     /// Mario; where the last ended, how, and where it was sent.</summary>
     public int Dives { get; private set; }
     public int DivePhaseNow => _cur == NerveCaveDive ? _divePhase : -1;
-    public bool DiveHighNow => _diveHigh;
+    public bool DiveFlipNow => _diveFlip;
     public bool TunnellingNow => _tunnel;
+    public int BlocksCalled { get; private set; }
+    public int BlocksNow { get { int n = 0; foreach (Node3D b in _blocks) if (b != null && IsInstanceValid(b)) n++; return n; } }
+    public int BlocksBurst { get; private set; }
+    public int DiveHops { get; private set; }
+    public float DivePitchNow => _divePitch;
+    public Vector3 BlockTop(int i) => _stairFoot + _diveDir * (DiveBlockStep * i) + Vector3.Up * (DiveBlockRise * i);
     public int RocksThrown { get; private set; }
     public int RocksLanded { get; private set; }
     public int RocksBroken { get; private set; }
@@ -748,13 +787,23 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     private MeshInstance3D _shadow; private Vector3 _ringAt; private float _ringSpeed;
     // 351: the dive, its rocks, the seeds
     private const string DefaultPiranha = "res://assets/Sms/Enemy/StayPakkun/StayPakkun.tscn";
-    /// <summary>The low dive: his feet over the sand while he gathers himself, metres a second he comes down to that, and metres a second he
-    /// sinks as he ploughs in. Seconds a piranha of his lies under a clean spot before it is cleared away.</summary>
-    private const float DiveLowHeight = 0.9f, DiveSettleSpeed = 5f, DiveLowSink = 6.5f, PiranhaClearSeconds = 2.0f;
+    /// <summary>Seconds a piranha of his lies under a clean spot before it is cleared away.</summary>
+    private const float PiranhaClearSeconds = 2.0f;
+    /// <summary>358, the blocks and the leap. The game's own wooden block (the secret levels' cube: 200 of the game's units to a side,
+    /// its middle its origin). How far over his feet the first block's top comes up, a step along from him, and how far over the
+    /// sand its underside is at the least; how far over his feet the point is that the leap turns him about (his middle); how high his feet are, head down, when his head meets the sand; how much
+    /// of the leap the sailor dive goes up stiff before he tips; seconds a block takes to swell to its size; a block's wood, dark
+    /// and pale, as it is seen, for its splinters.</summary>
+    private const string BlockModel = "res://models/Sms/Map/woodblockcube/woodblockcube.glb";
+    private const float BlockModelUnits = 200f, BlockOverFeet = 0.9f, BlockOverSand = 0.8f, DivePivot = 5f, DiveHeadUnder = 0.8f, SailorStiff = 0.4f, BlockSwellSeconds = 0.12f;
+    private static readonly Color WoodDark = new(0.36f, 0.22f, 0.1f), WoodPale = new(0.74f, 0.54f, 0.3f);
     private int _rosterRound, _divePhase, _diveT, _diveCount, _rocksLeft, _rockT, _rocksOfDive, _seedsLeft, _seedsOfSpit;
-    private bool _diveHigh, _tunnel, _dropJoin, _seededThisWake;
-    private float _dazedNext;
-    private Vector3 _diveDir;
+    private int _blockUp, _hop;                                 // 358: the blocks called up in this dive so far; the block he is hopping onto
+    private bool _diveFlip, _tunnel, _dropJoin, _seededThisWake;
+    private float _dazedNext, _divePitch, _leapFromH, _spreadTurn;
+    private Vector3 _diveDir = new(0f, 0f, 1f), _stairFoot, _hopFrom, _hopTo, _spreadAt;
+    private readonly List<Node3D> _blocks = new();
+    private static PackedScene _blockScene;
     private readonly List<SmsStayPakkun> _piranhas = new(); private readonly List<float> _piranhaIdle = new();
     // 352: the pit, the gulp, the spin
     /// <summary>MEASURED on the gape clip at 7.2 m (buried349.gd, B349_MEASURE=1): his head is thrown back, and the inside of his open mouth
@@ -880,6 +929,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         DropShadow();                                           // (his shadow on the sand is the level's child, not his)
         ReleaseMario();                                         // (352: a Mario he has in his mouth is never left hidden and held)
         if (_whirl != null && IsInstanceValid(_whirl)) _whirl.QueueFree();
+        BlocksOff();                                            // (358: his blocks are the level's children too)
         // 353: his cages are the level's children: one that is whole goes with him (a burst one stays until its prisoner is down)
         CageMarksOff();
         foreach (SmsPeteyCage c in _cages) if (c != null && IsInstanceValid(c) && c.Now != SmsPeteyCage.State.Broken) c.QueueFree();
@@ -916,6 +966,12 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         {
             _whirlWind = 0f; _whirlSmear = 0f; _spinCoil = 0f;
             if (_spinLean != Vector3.Zero) _spinLean = _spinLean.MoveToward(Vector3.Zero, SpinLeanOffDegPerSecond / SmsUnits.TicksPerSecond);
+        }
+        // 358: and nothing of the dive's -- he is upright, and no block of his is left standing
+        if (_cur != NerveCaveDive)
+        {
+            _divePitch = 0f;
+            if (_blocks.Count > 0) BlocksOff();
         }
         // flat on the sand after a slam his body is solid to Mario -- once Mario is clear of it (never switched on round him)
         if (_solidPending && _mario != null && Flat(_mario.GlobalPosition - FloorSpot).Length() > SlamRadius + 0.8f) { SolidBody(true); _solidPending = false; }
@@ -1116,68 +1172,107 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 if (_time == 0)
                 {
                     ChangeBck(BckFly); OffBinder(); Weak = WeakPoint.None; Dives++;
-                    _diveHigh = DiveKinds == DiveKind.HighOnly || (DiveKinds == DiveKind.Both && _diveCount % 2 == 0);
+                    _diveFlip = DiveKinds == DiveKind.FlipOnly || (DiveKinds == DiveKind.Both && _diveCount % 2 == 0);
                     _diveCount++;
                     _divePhase = 0; _diveT = 0; _dropV = 0f; _splashed = false; _tunnel = false; _rocksOfDive = 0;
+                    _divePitch = 0f; _blockUp = 0; _hop = 0;
+                    BlocksOff();                                                      // (none of an earlier dive's is left standing)
+                    // his stair goes up ACROSS Mario's view, not at him: he is seen from the side as he turns over (the tell), and he comes
+                    // down no nearer Mario than he was. To whichever side ends nearer the cave's middle.
+                    Vector3 toMario = _mario != null ? Flat(_mario.GlobalPosition - GlobalPosition) : Fwd;
+                    Vector3 way = toMario.LengthSquared() > 0.25f ? toMario.Normalized() : Fwd;
+                    Vector3 across = new Vector3(way.Z, 0f, -way.X);
+                    float run = DiveBlockStep * DiveBlocks + DiveLeapMetres;
+                    _diveDir = Flat(FloorSpot + across * run - ArenaCentre).LengthSquared() <= Flat(FloorSpot - across * run - ArenaCentre).LengthSquared() ? across : -across;
+                    // (the top of the first block: a step along from him, a little over his feet -- and high enough for the block to hang
+                    // clear of the sand)
+                    _stairFoot = GlobalPosition + _diveDir * DiveBlockStep;
+                    _stairFoot.Y = MathF.Max(GlobalPosition.Y + BlockOverFeet, _floorY + DiveBlockSize + BlockOverSand);
                     PlaySe(DiveSe);
-                    if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: DIVES ({(_diveHigh ? "HIGH: the rocks will be lobbed" : "LOW: the rocks will roll")}) from {GlobalPosition} (round {RoundNow})");
+                    if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: DIVES ({(_diveFlip ? "a FRONT FLIP: a spread of rocks" : "a SAILOR DIVE: one rock, aimed")}) from {GlobalPosition}, his blocks toward {_diveDir} (round {RoundNow})");
                 }
                 switch (_divePhase)
                 {
-                    case 0:                                                           // he sets himself: up high, or low over the sand
+                    case 0:                                                           // 358, THE BLOCKS: he calls them up one after another, a stair before him
                     {
-                        TurnToMario(2.5f);
-                        float goal = _diveHigh ? DiveHighHeight : DiveLowHeight;
-                        float h = Mathf.MoveToward(HeightNow, goal, (_diveHigh ? SlamClimbSpeed * 1.2f : DiveSettleSpeed) / tps);
-                        SetHeight(h);
-                        if (MathF.Abs(goal - h) < 0.01f) { _divePhase = 1; _diveT = 0; SetBck(BckFallStart); }
+                        Turn(YawOf(_diveDir), 4f);
+                        int every = Math.Max(1, (int)(DiveBlockEverySeconds / Haste * tps));
+                        if (_blockUp < DiveBlocks && _diveT % every == 0) BlockUp(_blockUp++);
+                        if (++_diveT < every * DiveBlocks + (int)(0.2f * tps)) break;
+                        _divePhase = 1; _diveT = 0; _hop = 0;
+                        HopTo(0);
                         break;
                     }
-                    case 1:                                                           // THE TELL: he hangs head down (high), or gathers himself (low)
-                        if (!_diveHigh) TurnToMario(1.5f);
-                        if (++_diveT < (int)((_diveHigh ? DiveHangSeconds : DiveGatherSeconds) / Haste * tps)) break;
-                        _divePhase = 2; _diveT = 0; _dropV = 0f;
-                        // (the low one goes in the way he faces -- at Mario -- unless that would take him to the ledge: then toward the middle)
-                        _diveDir = Flat(FloorSpot + Fwd * 11f - ArenaCentre).Length() <= FlyRadius + 5f ? Fwd
-                            : Flat(ArenaCentre - FloorSpot).LengthSquared() > 1f ? Flat(ArenaCentre - FloorSpot).Normalized() : Fwd;
-                        break;
-                    case 2:                                                           // in
+                    case 1:                                                           // UP THE STAIR: onto each block in turn, the one he leaves bursting under his push
                     {
-                        if (IsBck(BckFallStart) && BckEnded()) SetBck(BckFallLoop);
-                        float h;
-                        if (_diveHigh)
-                        {
-                            _dropV -= SlamGravity / tps;
-                            h = HeightNow + _dropV / tps;
-                        }
-                        else
-                        {
-                            // forward and down at a slant, the sand thrown up in a furrow as he goes in (he goes forward until he is under:
-                            // five metres or so)
-                            h = HeightNow - (HeightNow > -1.6f ? DiveLowSink : 3f * DiveLowSink) / tps;
-                            if (h > -1.6f) _lin = _diveDir * (DiveLowSpeed * Haste / tps) * U;
-                            if (h < 0.5f && h > -1.6f && _diveT % 12 == 0 && SandFx) SmsCaveSandFx.Sandy(FxParent, FloorSpot, 0.7f, 40, false);
-                        }
+                        Turn(YawOf(_diveDir), 6f);
+                        // a hop is its flight and then a moment on the block, sunk into his stem
+                        int hopT = Math.Max(3, (int)(DiveHopSeconds / Haste * tps)), flightT = Math.Max(1, (int)(hopT * 0.62f));
                         _diveT++;
+                        if (_diveT <= flightT)
+                        {
+                            float k = (float)_diveT / flightT;
+                            _lin = Flat(_hopTo - _hopFrom) / flightT * U;
+                            SetHeight(Mathf.Lerp(_hopFrom.Y, _hopTo.Y, k) + DiveHopArc * 4f * k * (1f - k) - _floorY);   // (an arc over the straight way)
+                            if (_diveT < flightT) break;
+                            // down on it: the block shudders under him
+                            SetBck(BckCaveHop); Hasten(); DiveHops++;
+                            Shake(ShakeTumble); RumblePad(0); PlaySe(RockBreakSe, -9f, 1.9f);
+                            break;
+                        }
+                        if (_diveT < hopT) break;
+                        // off it: the block he leaves bursts under his push -- on to the next, or, from the top one, the leap
+                        if (_hop + 1 < Math.Min(DiveBlocks, _blocks.Count)) { BlockBurst(_hop); HopTo(_hop + 1); _diveT = 0; break; }
+                        _divePhase = 2; _diveT = -(int)(0.5f * hopT); _leapFromH = HeightNow;   // (on the top block he gathers himself half a hop longer)
+                        break;
+                    }
+                    case 2:                                                           // THE LEAP, and the tell: head over heels curled up, or tipped over once stiff as a pole
+                    {
+                        if (_diveT < 0) { _diveT++; break; }
+                        if (_diveT == 0)
+                        {
+                            BlockBurst(_hop);
+                            SetBckBlend(_diveFlip ? BckCaveTuck : BckCaveSailor, 0.1f);
+                            PlaySe(SpinSe, -2f, _diveFlip ? 1.25f : 0.85f);
+                            if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: LEAPS off his top block ({(_diveFlip ? "the front flip" : "the sailor dive")}) from {GlobalPosition}");
+                        }
+                        float leapTicks = MathF.Max(1f, DiveLeapSeconds / Haste * tps);
+                        float k = Mathf.Clamp(++_diveT / leapTicks, 0f, 1f);
+                        SetHeight(_leapFromH + DiveLeapHeight * (1f - (1f - k) * (1f - k)));      // up fast, slowing to the top
+                        _lin = _diveDir * (DiveLeapMetres / leapTicks) * U;
+                        // the flip turns from the moment he leaves the block; the sailor dive goes up stiff and only then tips over
+                        float t = _diveFlip ? k : Mathf.Clamp((k - SailorStiff) / (1f - SailorStiff), 0f, 1f);
+                        float was = _divePitch;
+                        _divePitch = (_diveFlip ? 540f : 180f) * t * t * (3f - 2f * t);
+                        if (_diveFlip && (int)(was / 180f) != (int)(_divePitch / 180f)) PlaySe(SpinTurnSe, -6f, 1.4f);
+                        if (k < 1f) break;
+                        _divePhase = 3; _diveT = 0; _dropV = 0f;
+                        break;
+                    }
+                    case 3:                                                           // head down: he hangs a moment, and goes in
+                    {
+                        if (++_diveT <= (int)(DiveHangSeconds / Haste * tps)) break;
+                        _dropV -= SlamGravity / tps;
+                        float h = HeightNow + _dropV / tps;
                         if (h < 0.6f) CollisionMask = 0;                              // through the floor
-                        if (!_splashed && h < -0.4f)
+                        if (!_splashed && h < DiveHeadUnder)
                         {
                             _splashed = true;
-                            SandBurst(_diveHigh ? 1.7f : 1.2f, _diveHigh ? 130 : 90); Shake(ShakeLand); RumblePad(2); PlaySe(PlungeSe);
+                            SandBurst(_diveFlip ? 1.9f : 1.3f, _diveFlip ? 150 : 90); Shake(ShakeLand); RumblePad(2); PlaySe(PlungeSe);
                         }
-                        if (h <= -RiseDepth) { h = -RiseDepth; _divePhase = 3; _diveT = 0; _tunnel = true; }
+                        if (h <= -RiseDepth) { h = -RiseDepth; _divePhase = 4; _diveT = 0; _tunnel = true; _divePitch = 0f; SetBck(BckFallLoop); }
                         SetHeight(h);
                         break;
                     }
-                    case 3:                                                           // under the sand, at Mario: the heap of sand over him runs across the floor
+                    case 4:                                                           // under the sand, at Mario: the heap of sand over him runs across the floor
                     {
                         _diveT++;
-                        // his goal: TunnelStopShort from Mario, on the side he is on -- after him if he runs, and BACK from him if he is nearer
-                        // than that (a rock that comes up at Mario's feet is no rock to dodge)
+                        // his goal: TunnelStopShort from Mario (after a sailor dive AimedStopShort), on the side he is on -- after him if he
+                        // runs, and BACK from him if he is nearer than that (a rock that comes up at Mario's feet is no rock to dodge)
                         Vector3 m = _mario != null ? _mario.GlobalPosition : GlobalPosition;
                         Vector3 side = Flat(FloorSpot - m);
                         side = side.LengthSquared() > 0.04f ? side.Normalized() : -Fwd;
-                        Vector3 to = InRoom(m + side * TunnelStopShort) - FloorSpot; to.Y = 0f;
+                        Vector3 to = InRoom(m + side * (_diveFlip ? TunnelStopShort : AimedStopShort)) - FloorSpot; to.Y = 0f;
                         float step = TunnelSpeed * Haste / tps;
                         bool there = to.Length() <= MathF.Max(step, 0.25f);
                         if (!there) { _lin = to.Normalized() * MathF.Min(step, to.Length()) * U; Turn(YawOf(to), 3f); }
@@ -1185,20 +1280,23 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                         bool least = _diveT >= (int)(TunnelLeastSeconds / Haste * tps);
                         if ((there && least) || _diveT >= (int)(TunnelMostSeconds * tps))
                         {
-                            _divePhase = 4; _diveT = 0; _rockT = (int)(0.25f * tps);
-                            _rocksLeft = RoundNow >= 3 ? DiveRocksLast : DiveRocks;
+                            // 358: a spread after the flip (a quarter of a second, and they all come); the one after the sailor dive, the sand
+                            // heaving over him first -- the cue to jump by
+                            _divePhase = 5; _diveT = 0;
+                            _rocksLeft = !_diveFlip ? 1 : RoundNow >= 3 ? DiveRocksLast : DiveRocks;
+                            _rockT = (int)((_diveFlip ? 0.25f : AimedRockHeaveSeconds) * tps);
+                            if (!_diveFlip) { SandBurst(0.9f, 60); RumblePad(1); PlaySe(DiveSe, -4f, 1.3f); }
                         }
                         break;
                     }
-                    case 4:                                                           // the rocks come up out of the sand over him, one after another
+                    case 5:                                                           // the rocks come up out of the sand over him: the spread all but at once, or the one
                     {
                         TurnToMario(4f);
                         if (_rocksLeft > 0)
                         {
+                            if (!_diveFlip && _rockT % 14 == 7 && SandFx) SmsCaveSandFx.Sandy(FxParent, FloorSpot, 0.5f, 26, false);   // (the heave)
                             if (_rockT-- > 0) break;
-                            // (the lobs come faster with the rounds; the rolling ones keep their gap -- each has to be jumped, and a jump takes
-                            // what it takes -- and only roll faster)
-                            _rockT = (int)((_diveHigh ? RockLobEverySeconds / Haste : RockRollEverySeconds) * tps);
+                            _rockT = (int)(RockSpreadEverySeconds * tps);
                             _rocksLeft--;
                             ThrowRock();
                             break;
@@ -2203,26 +2301,38 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         if (d.Length() > most) d = d.Normalized() * most;
         return new Vector3(ArenaCentre.X + d.X, p.Y, ArenaCentre.Z + d.Y);
     }
-    /// <summary>A rock comes up out of the sand over him: after a HIGH dive it is lobbed at Mario -- every other one ahead of him, at where he
-    /// will be if he keeps on as he goes -- and after a LOW one it is sent rolling at him over the floor.</summary>
+    /// <summary>A rock comes up out of the sand over him (358). After a FRONT FLIP it is one of THE SPREAD, lobbed onto a marked spot: the
+    /// first where Mario is, the rest evenly round a ring RockSpreadRadius from that spot (the ring turned another way each dive). After
+    /// a SAILOR DIVE it is THE ONE: bigger, sent rolling fast along the sand at where Mario will be when it gets there.</summary>
     private void ThrowRock()
     {
         if (_mario == null || !IsInstanceValid(_mario)) return;
         Vector3 m = _mario.GlobalPosition, from = FloorSpot;
-        var rock = new SmsPeteyRock { Name = "PeteyRock", Boss = this, Mario = _mario, FloorY = _floorY, Radius = RockRadius, HurtRadius = RockHurtRadius, RoomCentre = ArenaCentre };
+        var rock = new SmsPeteyRock { Name = "PeteyRock", Boss = this, Mario = _mario, FloorY = _floorY, Radius = _diveFlip ? RockRadius : AimedRockRadius, HurtRadius = RockHurtRadius, RoomCentre = ArenaCentre };
         FxParent.AddChild(rock);
-        if (_diveHigh)
+        if (_diveFlip)
         {
-            float seconds = RockLobSeconds / Haste;
-            Vector3 lead = _rocksOfDive % 2 == 1 ? Flat(_mario.Velocity) * (seconds * 0.8f) : Vector3.Zero;
-            Vector3 target = InCave(new Vector3(m.X + lead.X, _mario.IsOnFloor() ? MathF.Max(m.Y, _floorY) : _floorY, m.Z + lead.Z));
-            rock.Lob(from + Vector3.Up * 0.2f, target, seconds);
+            int ring = (RoundNow >= 3 ? DiveRocksLast : DiveRocks) - 1;
+            Vector3 target;
+            if (_rocksOfDive == 0 || ring <= 0)
+            {
+                _spreadAt = InCave(new Vector3(m.X, _mario.IsOnFloor() ? MathF.Max(m.Y, _floorY) : _floorY, m.Z));
+                _spreadTurn = Rand() * Mathf.Tau;
+                target = _spreadAt;
+            }
+            else
+            {
+                float a = _spreadTurn + Mathf.Tau * (_rocksOfDive - 1) / ring;
+                target = InCave(new Vector3(_spreadAt.X + MathF.Cos(a) * RockSpreadRadius, _floorY, _spreadAt.Z + MathF.Sin(a) * RockSpreadRadius));
+                target.Y = GroundUnder(target, _spreadAt.Y);
+            }
+            rock.Lob(from + Vector3.Up * 0.2f, target, RockLobSeconds / Haste, RockLobHeight);
             LastRockTarget = target;
         }
         else
         {
             float speed = RockRollSpeed * Haste;
-            Vector3 lead = _rocksOfDive % 2 == 1 ? Flat(_mario.Velocity) * (Flat(m - from).Length() / speed * 0.8f) : Vector3.Zero;
+            Vector3 lead = Flat(_mario.Velocity) * (Flat(m - from).Length() / speed * AimedRockLead);
             Vector3 aim = new Vector3(m.X + lead.X, _floorY, m.Z + lead.Z);
             Vector3 dir = Flat(aim - from);
             dir = dir.LengthSquared() > 0.04f ? dir.Normalized() : Fwd;
@@ -2230,9 +2340,65 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             LastRockTarget = aim;
         }
         RocksThrown++; _rocksOfDive++;
-        if (SandFx) SmsCaveSandFx.Sandy(FxParent, from, 0.8f, 46, false);
+        if (SandFx) SmsCaveSandFx.Sandy(FxParent, from, _diveFlip ? 0.8f : 1.3f, _diveFlip ? 46 : 90, false);
         Shake(ShakeTumble); RumblePad(1); PlaySe(RockSe);
-        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: THROWS UP rock {RocksThrown} ({(_diveHigh ? "lobbed" : "rolling")}) from {from} at {LastRockTarget} (round {RoundNow})");
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: THROWS UP rock {RocksThrown} ({(_diveFlip ? "of the spread, lobbed" : "the one, rolling")}) from {from} at {LastRockTarget} (round {RoundNow})");
+    }
+    /// <summary>How high the ground is at a spot: the sand, or the ledge's top where the spot is on it (no higher than <paramref name="most"/>,
+    /// the ground Mario is on: a stone's top is not ground).</summary>
+    private float GroundUnder(Vector3 at, float most)
+    {
+        if (most <= _floorY + 0.3f) return _floorY;
+        var ray = PhysicsRayQueryParameters3D.Create(new Vector3(at.X, most + 0.6f, at.Z), new Vector3(at.X, _floorY - 0.5f, at.Z), 1);
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(ray);
+        return hit.Count > 0 && ((Vector3)hit["normal"]).Y > 0.7f ? MathF.Max(((Vector3)hit["position"]).Y, _floorY) : _floorY;
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ 358: his blocks
+    /// <summary>A wooden block comes up before him, the <paramref name="i"/>th step of his stair (the game's own wooden cube, DiveBlockSize to
+    /// a side): it swells to its size with a few splinters and his leaves' swish. The level's child, not his: he puts it nowhere again.</summary>
+    private void BlockUp(int i)
+    {
+        _blockScene ??= ResourceLoader.Exists(BlockModel) ? GD.Load<PackedScene>(BlockModel) : null;
+        Vector3 top = BlockTop(i);
+        Node3D block = _blockScene?.Instantiate<Node3D>();
+        if (block == null)
+        {
+            // (no model: a plain box of the wood's colour, so that he still has something under him)
+            block = new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One * BlockModelUnits }, MaterialOverride = new StandardMaterial3D { AlbedoColor = WoodPale, Roughness = 1f } };
+        }
+        block.Name = "PeteyBlock";
+        FxParent.AddChild(block);
+        float full = DiveBlockSize / BlockModelUnits;
+        block.GlobalTransform = new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(YawOf(_diveDir))).Scaled(Vector3.One * (0.3f * full)), top - Vector3.Up * (0.5f * DiveBlockSize));
+        block.CreateTween().TweenProperty(block, "scale", Vector3.One * full, BlockSwellSeconds).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        while (_blocks.Count <= i) _blocks.Add(null);
+        _blocks[i] = block;
+        BlocksCalled++;
+        SmsCaveSandFx.Burst(FxParent, top - Vector3.Up * (0.5f * DiveBlockSize), 0.5f, 14, WoodDark, WoodPale, false, 1.4f);
+        PlaySe(BlockSe, -5f, 1.5f + 0.12f * i);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: CALLS UP block {i + 1} of {DiveBlocks}, its top at {top}");
+    }
+    /// <summary>Block <paramref name="i"/> bursts under his push: it is gone, in splinters of its own wood.</summary>
+    private void BlockBurst(int i)
+    {
+        if (i < 0 || i >= _blocks.Count || _blocks[i] == null || !IsInstanceValid(_blocks[i])) return;
+        Vector3 at = _blocks[i].GlobalPosition;
+        _blocks[i].QueueFree(); _blocks[i] = null;
+        BlocksBurst++;
+        SmsCaveSandFx.Burst(FxParent, at, 0.55f + 0.3f * DiveBlockSize, 60, WoodDark, WoodPale, false, 2.2f);
+        Shake(ShakeTumble); RumblePad(1); PlaySe(BlockBreakSe, -5f, 2.1f);
+    }
+    /// <summary>Every block of his that is still standing is gone, without a sound (a dive that was cut short; the level left).</summary>
+    private void BlocksOff()
+    {
+        foreach (Node3D b in _blocks) if (b != null && IsInstanceValid(b)) b.QueueFree();
+        _blocks.Clear();
+    }
+    /// <summary>He sets off for block <paramref name="i"/>'s top from where he is.</summary>
+    private void HopTo(int i)
+    {
+        _hop = i; _hopFrom = GlobalPosition; _hopTo = BlockTop(i);
     }
     /// <summary>A rock of his has ended (the rock calls this): on the ground, broken against something upright, on Mario, or rolled out.</summary>
     public void RockEnded(Vector3 at, SmsPeteyRock.Kind kind, SmsPeteyRock.Ending how, bool hurt)
@@ -2436,6 +2602,14 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             if (_spinCoil != 0f) b = new Basis(Vector3.Up, Mathf.DegToRad(-_spinCoil)) * b;
             if (lean > 0.01f) b = new Basis(Vector3.Up.Cross(_spinLean / lean).Normalized(), Mathf.DegToRad(lean)) * b;
             _model.GlobalTransform = new Transform3D(b, stood.Origin);
+        }
+        if (_divePitch != 0f)
+        {
+            // 358: head over heels, forward, about his middle (the leap off his blocks; he goes into the sand head first)
+            Transform3D stood = _model.GlobalTransform;
+            Vector3 pivot = stood.Origin + Vector3.Up * DivePivot;
+            Basis over = new Basis(stood.Basis.X.Normalized(), Mathf.DegToRad(_divePitch));
+            _model.GlobalTransform = new Transform3D(over * stood.Basis, pivot + over * (stood.Origin - pivot));
         }
         if (_spinWhirl != null && IsInstanceValid(_spinWhirl) && (_spinWhirl.Visible || _whirlWind > 0f || _whirlSmear > 0f))
             SmsCaveSandFx.SpinWhirlSet(_spinWhirl, new Transform3D(_model.GlobalTransform.Basis.Orthonormalized(), _model.GlobalTransform.Origin), _whirlWind, _whirlSmear);

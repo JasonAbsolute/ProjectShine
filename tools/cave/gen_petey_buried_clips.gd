@@ -521,6 +521,67 @@ func _cagetug(t: float, s: float) -> Dictionary:
 		"leaf_r": swing if s > 0.0 else other,
 	}
 
+# ---- 358, THE BLOCKS AND THE TWO DIVES (Jaysonn: "the rock attack should be him spawning blocks for him to jump off of like in
+# parthners in time and then depedning if he does a front flips going into the ground its a spread rock attack. if he sailor dives
+# (stright dive) then it should be one rock targeted at mario"). The GAME moves him from block to block, throws him up and turns him
+# head over heels (SmsPeteyCaveBoss); a clip is his body.
+
+# HE COMES DOWN ON A BLOCK AND SPRINGS OFF IT: he sinks into his stem, his leaves thrown down for balance, and straightens with his
+# leaves flung up. Once, 0.42 s (the game plays it faster in the later rounds).
+const HOP_LEN := 0.42
+func _hop(t: float) -> Dictionary:
+	var k := t / HOP_LEN
+	var dip := _bump(0.0, 0.72, k)                    # sunk, at its most a third of the way in
+	var spring := _ss(0.5, 1.0, k)
+	return {
+		"root": Vector3(0.0, -0.5 * dip, 0.0),
+		"spine": Vector3(11.0 * dip - 5.0 * spring, 0.0, 0.0),
+		"neck": Vector3(9.0 * dip - 7.0 * spring, 0.0, 0.0),
+		"head": Vector3(10.0 * dip - 9.0 * spring, 0.0, 0.0),
+		"jaw_l": 5.0 + 12.0 * spring,
+		"jaw_u": 3.0 + 7.0 * spring,
+		"stretch": Vector3(1.0 - 0.08 * dip + 0.04 * spring, 1.0 + 0.05 * dip, 1.0 + 0.05 * dip),
+		"fold": 12.0 * dip - 6.0 * spring,
+		"wave": Vector3(5.0, 2.0 * k, 0.5),
+		"leaf_l": Vector3(26.0 * dip - 34.0 * spring, 0.0, 0.0),
+		"leaf_r": Vector3(26.0 * dip - 34.0 * spring, 0.0, 0.0),
+	}
+
+# THE FRONT FLIP: curled into a ball -- his stem bent over, his chin on his chest, his leaves wrapped forward round him, his petals
+# laid back, his mouth shut. A loop of 0.3 s (he shivers with the speed). The game turns him head over heels.
+const TUCK_LEN := 0.3
+func _tuck(t: float) -> Dictionary:
+	var c := t / TUCK_LEN
+	return {
+		"spine": Vector3(40.0 + 2.0 * sin(TAU * c), 0.0, 0.0),
+		"neck": Vector3(32.0, 0.0, 0.0),
+		"head": Vector3(30.0, 0.0, 0.0),
+		"jaw_l": 2.0,
+		"jaw_u": 1.0,
+		"fold": 42.0,
+		"wave": Vector3(4.0, c, 0.3),
+		"leaf_l": Vector3(38.0, -72.0, 0.0),
+		"leaf_r": Vector3(38.0, -72.0, 0.0),
+	}
+
+# THE SAILOR DIVE: stiff as a pole -- his stem and his neck in one line, his head tipped right back so that his shut mouth points
+# along it (straight down at the sand once the game has tipped him over), his petals laid flat back, his leaves pinned down his
+# sides. A loop of 0.5 s (a shiver). The game tips him over once and drops him.
+const SAILOR_LEN := 0.5
+func _sailor(t: float) -> Dictionary:
+	var c := t / SAILOR_LEN
+	return {
+		"spine": Vector3(-2.0, 0.0, 1.0 * sin(TAU * c)),
+		"neck": Vector3(-8.0, 0.0, 0.0),
+		"head": Vector3(-62.0, 0.0, 0.0),
+		"jaw_l": 0.0,
+		"jaw_u": 0.0,
+		"fold": 64.0,
+		"wave": Vector3(3.0, 2.0 * c, 0.2),
+		"leaf_l": Vector3(64.0, 6.0, 0.0),
+		"leaf_r": Vector3(64.0, 6.0, 0.0),
+	}
+
 # ------------------------------------------------------------------------------------------------ the writer
 func _b(n: String) -> int:
 	return _skel.find_bone(n)
@@ -681,6 +742,9 @@ func _run() -> void:
 	_write(lib, "cagesmash_l", CAGESMASH_LEN, false, func(t: float) -> Dictionary: return _cagesmash(t, -1.0))
 	_write(lib, "cagetug_r", CAGETUG_LEN, true, func(t: float) -> Dictionary: return _cagetug(t, 1.0))
 	_write(lib, "cagetug_l", CAGETUG_LEN, true, func(t: float) -> Dictionary: return _cagetug(t, -1.0))
+	_write(lib, "hop", HOP_LEN, false, _hop)
+	_write(lib, "tuck", TUCK_LEN, true, _tuck)
+	_write(lib, "sailor", SAILOR_LEN, true, _sailor)
 	var err := ResourceSaver.save(lib, OUT, ResourceSaver.FLAG_COMPRESS)
 	print("[CLIPS] saved ", OUT, ": ", err, " (0 = ok), ", FileAccess.get_file_as_bytes(OUT).size(), " bytes")
 	quit(0 if err == OK else 1)

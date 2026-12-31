@@ -4,11 +4,12 @@ using System;
 /// <summary>
 /// SMS 351: A ROCK the cave's Petey throws up out of the sand after he has dived into it (the remade fight, <see cref="SmsPeteyCaveBoss"/>;
 /// Partners in Time's Petey "dives into the sand and ejects rocks", and how he dives tells which way they come). Built here: a lump of the
-/// cave's own stone (the ledge's boulders' shape and their material, Cave/CaveStone.tres). Two ways, as his dive was:
-///   LOBBED (he plunged from high up): thrown high from where he is under the sand to a spot that is marked on the floor by a dark patch
+/// cave's own stone (the ledge's boulders' shape and their material, Cave/CaveStone.tres). Two ways, as his dive was (358: the front
+/// flip's spread is lobbed, the sailor dive's one rock is rolled):
+///   LOBBED: thrown high from where he is under the sand to a spot that is marked on the floor by a dark patch
 ///   from the moment it leaves. It comes down there, breaks, and hurts Mario within HurtRadius of the spot. Anything upright in its way
 ///   (a trunk, a stone's side) breaks it in the air.
-///   ROLLED (he skimmed in low): it comes up out of the sand and rolls over the floor the way it was sent, a furrow of grains behind it.
+///   ROLLED: it comes up out of the sand and rolls over the floor the way it was sent, a furrow of grains behind it.
 ///   It hurts Mario it runs into unless his feet are over it (a jump clears it), and it breaks against the ledge or any stone -- or
 ///   crumbles when it has rolled RollMetres.
 /// Made and sent by SmsPeteyCaveBoss (ThrowRock), which is told how it ended; it frees itself. It has no body of its own: each physics
@@ -36,7 +37,7 @@ public partial class SmsPeteyRock : Node3D
     public bool Ended { get; private set; }
 
     private Vector3 _vel, _dir, _spinAxis = Vector3.Right;
-    private float _age, _flight = 1f, _rolled, _spin;
+    private float _age, _flight = 1f, _rolled, _spin, _gravity = Gravity;
     private MeshInstance3D _rock, _blot;
     private GpuParticles3D _trail;
     private static readonly ArrayMesh[] _meshes = new ArrayMesh[3];
@@ -95,14 +96,18 @@ public partial class SmsPeteyRock : Node3D
         _made++;
     }
 
-    /// <summary>LOBBED from <paramref name="from"/> to come down at <paramref name="target"/> after <paramref name="seconds"/>. Call once, after it is in the tree.</summary>
-    public void Lob(Vector3 from, Vector3 target, float seconds)
+    /// <summary>LOBBED from <paramref name="from"/> to come down at <paramref name="target"/> after <paramref name="seconds"/>, going
+    /// <paramref name="height"/> metres over the straight line between them on its way (358: a spread goes up HIGH and comes down steeply
+    /// on its mark -- on a flat arc a rock bound for a mark beyond Mario went through him on its way there; 0 = as high as the game's
+    /// gravity takes it in that time). Call once, after it is in the tree.</summary>
+    public void Lob(Vector3 from, Vector3 target, float seconds, float height = 0f)
     {
         How = Kind.Lob;
         _flight = MathF.Max(0.3f, seconds);
+        _gravity = height > 0.1f ? 8f * height / (_flight * _flight) : Gravity;
         Target = target;
         GlobalPosition = from;
-        _vel = (target - from) / _flight + Vector3.Up * (0.5f * Gravity * _flight);
+        _vel = (target - from) / _flight + Vector3.Up * (0.5f * _gravity * _flight);
         _spinAxis = new Vector3(_vel.Z, 0f, -_vel.X).LengthSquared() > 0.01f ? new Vector3(_vel.Z, 0f, -_vel.X).Normalized() : Vector3.Right;
         Dress();
         _blot = SmsCaveSandFx.Blot(GetParent(), 0f);
@@ -133,7 +138,7 @@ public partial class SmsPeteyRock : Node3D
     private void LobStep(float dt)
     {
         Vector3 from = GlobalPosition;
-        _vel.Y -= Gravity * dt;
+        _vel.Y -= _gravity * dt;
         Vector3 to = from + _vel * dt;
         _spin += 5.5f * dt;
         _rock.Rotation = Vector3.Zero; _rock.Rotate(_spinAxis, _spin);
