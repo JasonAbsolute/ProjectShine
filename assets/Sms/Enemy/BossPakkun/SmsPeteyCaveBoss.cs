@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 354: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 355: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -97,6 +97,10 @@ using System.Collections.Generic;
 ///      balls' turn. ROUND 3 (1.6 s; the spin, the cages, the dive, the balls, the slam): it opens with the LEAF SPIN -- be on the ledge or
 ///      lead him into it and he lies on his back -- and his cages follow. Before 354 the one wait (3.0 s) was only shortened by
 ///      RoundSpeedUp, to 2.7 and 2.4 s: whether the hose or his attack came first in rounds 2 and 3 hung on a few drops.
+///      FLUDD SAYS EACH ROUND'S WAY IN (355. Jaysonn: "yeah do fludd"): the first time he comes up out of breath after a dive, "He's worn
+///      out! Go for the head!" (HintWornOut); as he begins to come down for his first spin, "He can't stop when he spins! Get up on the
+///      ledge!" (HintSpin). Each is one box. The spin's is said again when HintAgainAfterMisses spins have ended without his meeting
+///      anything; the dive's is said once, and never on top of the two boxes about his head, which come again by their own rule.
 ///
 /// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the last eight 353's: cagehold,
@@ -122,11 +126,11 @@ using System.Collections.Generic;
 /// off = 349's loop alone; OnlyAttack = one of them, to look at it; 354: AttackAfterSeconds, AttackAfterSeconds2 and AttackAfterSeconds3,
 /// each round's hover before he attacks), "His dive and its rocks (351)" (DiveFromRound; DiveKinds = one of the two
 /// dives, to look at it), "His seeds (351)" (SeedsFromRound), "His pit in the sand (352)" (PitFromRound), "His leaf spin (352)"
-/// (SpinFromRound; OnlyAttack = SpinOnly to look at it in any round) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
+/// (SpinFromRound; OnlyAttack = SpinOnly to look at it in any round; 355: FLUDD's line HintSpin, and HintWornOut in the dive's group) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
 /// CagesOnly to look at them in any round). Readouts for the drives: NerveNameNow (the
 /// base), Rises, Hovers, Falls, Burials, Wakes, Snaps, SnapUps, Bites, Roars, Chokes, HeadPounds, Sinks, DigOuts, ClearThrows, HasBurst, FlyHitsNow /
 /// FlyHitsTotal, HeadDrops / ChokeDropsNow, HeightNow, BuriedNow, DazedLeftSeconds, AwakeForSeconds, MoundNow, HeadBlocks, CapSpotNow / BiteSpotNow /
-/// SnapSpotNow / HeadSpotNow, HeadHintsSaid / HintBoxNow (and the base's HintsShown / LastHint), MusicStarted; and of 350 RoundNow, Spits,
+/// SnapSpotNow / HeadSpotNow, HeadHintsSaid / HintBoxNow (and the base's HintsShown / LastHint; of 355 BreathHintsSaid, SpinHintsSaid), MusicStarted; and of 350 RoundNow, Spits,
 /// BallsLaunched / BallsLanded / BallsBlocked / BallsOnMario / BallsLost / BallsHurt, Puddles, LastBallSpot / LastBallEnding / LastBallTarget,
 /// MouthSpotNow, GoopDegree / GoopAt, Slams, SlamPhaseNow, SlamHits, ShadowOn / ShadowSpotNow, RingRadiusNow / RingSpotNow, RingHits, RingsCleared;
 /// and of 351 Dives, DivePhaseNow, DiveHighNow, TunnellingNow, RocksThrown / RocksLanded / RocksBroken / RocksOnMario / RocksSpent / RocksHurt,
@@ -303,6 +307,10 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [Export(PropertyHint.Range, "0.3,1.6,0.05")] public float RockRadius = 0.8f;
     /// <summary>The rocks thrown, he comes up where he is OUT OF BREATH: stuck and dazed, as after a knock-down, for this long -- the opening.</summary>
     [Export(PropertyHint.Range, "1,20,0.5")] public float DiveBreathSeconds = 6f;
+    /// <summary>355: what FLUDD says the first time he comes up out of breath after a dive, on the HUD's balloon; empty = nothing.
+    /// Round 2 opens with the dive and its hover is too short for the hose (354): this is the round's way in, said at the moment it is
+    /// there. Said once, and never on top of FLUDD's two boxes about his head (which come again by their own rule if he is left).</summary>
+    [Export(PropertyHint.MultilineText)] public string HintWornOut = "He's worn out!\nGo for the\nhead!";
     /// <summary>The sounds of it, from the game's own bank (empty = none): his voice as he sets himself to dive, each rock he throws up, and a
     /// rock breaking (his own landing's thud, played higher and softer).</summary>
     [Export] public string DiveSe = "MSD_SE_BS_BSPAKU_VO_KOMIAGE", RockSe = "MSD_SE_BS_BSPAKU_SWING", RockBreakSe = "MSD_SE_BS_BSPAKU_FALL_END";
@@ -376,6 +384,10 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>The sounds of it, from the game's own bank (empty = none): his voice as he winds up, each turn of his leaves, and his
     /// meeting the stone.</summary>
     [Export] public string SpinSe = "MSD_SE_BS_BSPAKU_FLY_NVOICE", SpinTurnSe = "MSD_SE_BS_BSPAKU_SWING", CrashSe = "MSD_SE_BS_BSPAKU_FALL_END";
+    /// <summary>355: what FLUDD says as he begins to come down for his first spin (and again after HintAgainAfterMisses spins have ended
+    /// without his meeting anything: they caught Mario or ran down), on the HUD's balloon; empty = nothing. Round 3 opens with the spin
+    /// (354): this is the round's way in.</summary>
+    [Export(PropertyHint.MultilineText)] public string HintSpin = "He can't stop\nwhen he spins!\nGet up on the\nledge!";
 
     [ExportGroup("His cages (353)")]
     /// <summary>THE CAGES join his attacks from the air from this round on (1 = from the start; 4 = never), after the spin: the second
@@ -419,7 +431,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS354_PETEY_CAVE_ROUNDS";
+    public const string CaveBuildMarker = "SMS355_PETEY_CAVE_FLUDD_LINES";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f;
@@ -661,6 +673,9 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     private SmsPeteyCage CageAt(int i) => i >= 0 && i < _cages.Length && _cages[i] != null && IsInstanceValid(_cages[i]) ? _cages[i] : null;
     /// <summary>The times FLUDD said his two boxes, and the box that is up now ("" = none).</summary>
     public int HeadHintsSaid { get; private set; }
+    /// <summary>355, for the drives: how many times FLUDD has said the dive's line (HintWornOut) and the spin's (HintSpin).</summary>
+    public int BreathHintsSaid { get; private set; }
+    public int SpinHintsSaid { get; private set; }
     public string HintBoxNow => _boxUp ? _boxText : "";
     public bool MusicStarted => _musicStarted;
     public Vector3 FlyGoalNow => _flyGoal;
@@ -673,6 +688,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     private float _floorY, _riseFrom, _dropV, _moundNow, _dazedFor, _swell;
     private int _hiddenTicks, _flyHits, _flyHitTimer, _dropPhase, _dropT, _dazedTicks, _awakeTicks, _roarFrom, _snapFrom, _chokeDrops, _missedBurials;
     private bool _buried, _splashed, _musicStarted, _bit, _headPoundCounted, _roarFirst;
+    private int _missedSpins;                               // 355: the spins that have ended without his meeting anything since FLUDD's line for them was last said
     private Vector3 _flyGoal, _flyFrom, _snapAt;
     private readonly Queue<string> _boxes = new(); private bool _boxUp; private string _boxText = ""; private float _boxLeft;
     // 350: the attacks from the air
@@ -1243,6 +1259,12 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 if (_time == 0)
                 {
                     SetBck(BckTornado); OffBinder(); Weak = WeakPoint.None; Spins++;
+                    // 355: FLUDD says how to meet it as he begins to come down for his first spin, and again when spins have gone by unused
+                    if (ShowHints && !string.IsNullOrEmpty(HintSpin) && (SpinHintsSaid == 0 || (HintAgainAfterMisses > 0 && _missedSpins >= HintAgainAfterMisses)))
+                    {
+                        SpinHintsSaid++; _missedSpins = 0;
+                        _boxes.Enqueue(HintSpin);
+                    }
                     CollisionMask = 0;                                                // (down on the sand he is where the nerve puts him; what he meets there is looked for: SpinMeets)
                     _spinPhase = 0; _spinT = 0; _spinRate = 0f; _spinTurned = 0f; _spinDir = Fwd;
                     DropShadow();
@@ -1294,7 +1316,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                         if (SpinCatchesMario())
                         {
                             // a leaf has him: swept up off the sand to the mouth as the spin runs down
-                            _spinPhase = 3; _spinT = 0; SpinCatches++; _scoopFrom = _mario.GlobalPosition;
+                            _spinPhase = 3; _spinT = 0; SpinCatches++; _missedSpins++; _scoopFrom = _mario.GlobalPosition;
                             HoldMario();
                             SmsCaveSandFx.SpinDustOn(_spinDust, false);
                             if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS LEAVES CATCH Mario at {_scoopFrom} ({Flat(_scoopFrom - FloorSpot).Length():F1} m from his middle)");
@@ -1303,7 +1325,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                         if (SpinMeets(out _crashAt)) { SpinCrash(); return true; }
                         if (_spinT >= (int)(SpinSeconds * tps))
                         {
-                            _spinPhase = 2; _spinT = 0; SpinsRunOut++;
+                            _spinPhase = 2; _spinT = 0; SpinsRunOut++; _missedSpins++;
                             SmsCaveSandFx.SpinDustOn(_spinDust, false);
                             if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS SPIN RUNS DOWN (nothing met in {SpinSeconds:F1} s)");
                         }
@@ -1617,9 +1639,18 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 Burials++; _awakeTicks = 0;
                 // (the first time of the fight the opening is the long one whatever buried him: FLUDD's two boxes take 5 s of it)
                 _dazedFor = Burials == 1 ? FirstDazedSeconds : _dazedNext > 0f ? _dazedNext : DazedSeconds;
+                bool outOfBreath = _dazedNext > 0f;                                   // (355: he is here after a dive, not knocked down)
                 _dazedNext = 0f;
                 Shake(ShakeTumble); RumblePad(0);
                 if (ShowHints && (HeadHintsSaid == 0 || (HintAgainAfterMisses > 0 && _missedBurials >= HintAgainAfterMisses))) { SayHeadHint(); _missedBurials = 0; }
+                // 355: out of breath after a dive, FLUDD says that this is the opening. Once: left unused, every such opening is a burial
+                // gone by without a pound, and the two boxes above come again by their own rule and end with the same advice (it is
+                // never said on top of them).
+                else if (ShowHints && outOfBreath && BreathHintsSaid == 0 && !string.IsNullOrEmpty(HintWornOut))
+                {
+                    BreathHintsSaid++;
+                    _boxes.Enqueue(HintWornOut);
+                }
                 if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: STUCK AND DAZED at {GlobalPosition} for {_dazedFor:F1} s (burial {Burials})");
                 PushAfterCurrent(NerveCaveDazed);
                 return true;
@@ -2355,7 +2386,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     private void SpinCrash()
     {
         SpinEnd();
-        SpinCrashes++; LastCrashSpot = _crashAt;
+        SpinCrashes++; LastCrashSpot = _crashAt; _missedSpins = 0;
         _crashDownSeconds = SpinDownSeconds; _crashChips = true;
         if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS SPIN MEETS STONE at {_crashAt} ({Flat(_crashAt - ArenaCentre).Length():F1} m from the cave's middle): he goes over onto his back");
         PushAfterCurrent(NerveCaveCrash);
