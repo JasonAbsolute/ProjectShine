@@ -20082,3 +20082,52 @@ puddle 7 m wide (5 m), and from 10 m a ball lands 0.75 s after it leaves him (1.
 **Left.** From his notes: the spin made to look like spinning; the rocks as in Partners in Time; a swinging piranha head; the
 game's own ending; the cages, once their design is settled with him.
 
+### 357 -- Petey's spin looks like a spin: a coil, a whip round, a lean, and a whirl round him (2026-12-31 PST)
+
+**Jaysonn**, in his first playtest notes (quoted whole under 355): "the spin attack should look more like hes spinning". The third
+of his seven notes; six hits and the bigger goop balls were 356.
+
+**What it looked like.** His model turned round 1.8 times a second, upright, his leaves hanging, a few specks of sand at his feet.
+Six frames one after another, taken from the side, barely differ, and in any one of them he is Petey standing on the sand.
+
+**What it is now** (`SmsPeteyCaveBoss`, `SmsCaveSandFx`; only the look -- what the spin does, catches and crashes on is as it was).
+- THE TELL. As he comes down he COILS back against the way he will turn, 80 degrees (`SpinCoilDeg`), so that Mario sees the back
+  of his head, and the wind begins to gather round him: a few short pale streaks.
+- THE SPIN. He lets go and WHIPS ROUND: at his full turning a third of a second later (it took half a second), and that is 3 turns
+  a second (`SpinTurnsPerSecond`; it was 1.8). He LEANS the way he goes, 12 degrees (`SpinLeanDeg`), and ROCKS another 5 round and
+  round as a top does (`SpinWobbleDeg`).
+- THE WHIRL round him (`SmsCaveSandFx.SpinWhirl`, the new shader `Cave/CaveSpinWhirl.gdshader`). A streak is a comet that lies
+  round him, a head and a thinning tail. Three sets: the SMEAR his two leaves leave behind them, green, on the surface the leaves
+  sweep; his BLUR, broad streaks of his own colours round his body and his head (green to his neck, his head's red and his
+  petals' orange over it), going round with him; and the WIND, thin pale streaks a little farther out that run round faster
+  than he turns.
+- THE SWIRL under him (`SmsCaveSandFx.Swirl`). The dark patch that shows how far his leaves reach was a plain round patch. It is
+  four dark arms now that go round the way he turns, bent back as a pinwheel's are, the sand in them running out to the rim. Its
+  rim is still where his leaves catch Mario. (It is the pit's whirl with other numbers, not a new shader.)
+- All of it follows his turning: it thins as he runs down, and it is gone the moment the spin ends -- caught, crashed or run down.
+
+**Found on the way.**
+- A leaf's smear is all but invisible from the sand: the surface a leaf sweeps is seen edge on by a camera that stands on the
+  floor. It shows from the ledge and from above. The blur and the wind, which stand upright round him, carry the look from below.
+- He is 11 m to the top of his petals, his head's middle 8 m up (read off his skeleton): the whirl is built to that.
+- The swirl is faint where a pool of light lies on the sand, as every dark patch in the cave is.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), his spin the only attack from the air (the scene's knob OnlyAttack).
+- A new drive, `spin357`, reads how the spin LOOKS and takes its pictures in ROWS, one a drawn frame, since one still cannot show
+  a spin: 13 / 0 headless (run g) and 13 / 0 windowed (run f).
+  - THE TELL: he coils back 80 of the knob's 80 degrees; the whirl is drawn at 0.44 of its strength; he does not lean yet.
+  - THE SPIN: 3.00 turns a second 0.35 s after he lets go, nothing of the coil left. He leans 7.0 to 17.0 degrees (12, rocking 5);
+    his model's own upright axis is read as well: 17.0 degrees off the world's, never more than 25 degrees round from his way.
+    The wind's streaks and his leaves' smear are at 1.00. He turns round 4.5 times in the 1.53 s before his leaves catch Mario.
+  - ITS END, three ways: caught (a Mario who stands), crashed (Mario on the ledge) and run down (a spin cut short): each time the
+    whirl is gone and not drawn, and his model stands upright (0.0 degrees). Running down, the smear follows his turning exactly.
+- Pictures looked at (windowed): before, 12 frames (run before, the 356 build); after, 12 frames of run f and the frames of runs
+  b, c and d as the look was built up. Through the game's own camera: white streaks round his stem and his leaves, red bands across
+  his head, the pale smear beside his leaves, the sand at his feet. From the side: he leans toward Mario, and the bands stand
+  somewhere else in each of six frames. From the ledge: the swirl's dark arms on the sand round him. At the crash: nothing left.
+- The drives the spin is in, each run by itself, headless: `fight352` 39 / 0 (its catch, its crash, the navel, the last hit),
+  `fight354` part W, the whole six-hit fight, 19 / 0, and part H 10 / 0.
+
+**Left.** From his notes: the rocks as in Partners in Time; a swinging piranha head; the game's own ending; the cages, once their
+design is settled with him.
+

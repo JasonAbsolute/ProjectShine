@@ -3167,3 +3167,18 @@ SMS 356 (same branch; 2026-12-30, pushed by Kiro): six hits, and goop balls twic
   NEXT from his notes: the spin made to look like spinning; the rocks as in Partners in Time; a swinging piranha head; the game's
   own ending; the cages, once he has picked how they should work.
 
+SMS 357 (same branch; 2026-12-31, pushed by Kiro): Petey's spin looks like a spin.
+  Jaysonn, from his first playtest: "the spin attack should look more like hes spinning".
+  THE TELL: coming down he coils back against the way he will turn (you see the back of his head) while the wind gathers round him.
+  THE SPIN: he whips round 3 times a second (it was 1.8), leans the way he goes and rocks as a top does. Round him a WHIRL: the
+  smear his leaves leave, a blur of his own colours (green to his neck, red and orange round his head) and the wind's pale streaks.
+  Under him the dark patch is a SWIRL of dark arms going round; its rim is still where his leaves catch Mario.
+  Only the look is changed: what the spin catches and what stops it are as they were. It is all gone the moment the spin ends.
+  To tune (select Petey in PeteyCave.tscn, the group "His leaf spin (352)"): SpinTurnsPerSecond, SpinCoilDeg, SpinLeanDeg,
+  SpinWobbleDeg. To look at the spin alone: OnlyAttack = SpinOnly in "His attacks from the air (350)".
+  Commits: `SMS 357` (changed: SmsPeteyCaveBoss.cs, SmsCaveSandFx.cs, PeteyCaveBoss.tscn; new: Cave/CaveSpinWhirl.gdshader and
+  its .uid) and the log commit with this file.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first.
+  NEXT from his notes: the rocks as in Partners in Time; a swinging piranha head; the game's own ending; the cages, once he has
+  picked how they should work.
+
