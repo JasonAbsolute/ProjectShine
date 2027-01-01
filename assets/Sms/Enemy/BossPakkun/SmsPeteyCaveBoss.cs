@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 369: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 370: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -150,7 +150,8 @@ using System.Collections.Generic;
 ///      (HangBlockHeight), and stays in the air. Under it hangs a small piranha's head by its own long pink tongue, stuck to
 ///      the block (SmsPeteyHangHead, which builds the model). It drops out and SWINGS, a pendulum low over the sand, HangSwings
 ///      times (HangSwingsLast in the last round), a pass in HangSwingSeconds; the block drifts after Mario (HangFollowSpeed),
-///      and the line the head swings along -- kept across the way from Petey to the block -- is marked on the sand by a long
+///      and the line the head swings along -- 362: kept across the way from Petey to the block; 370: each pass has its own,
+///      see 24 -- is marked on the sand by a long
 ///      dark patch. The head hurts Mario and throws him: JUMP IT as it goes by, or be off its line (or on the ledge: the block
 ///      stays over the sand). FLUDD says "Jump that head when it swings at you!" the first time (HintHang). Petey hovers and
 ///      watches while it swings, and THEN FLUDD can knock him down -- not while he is curled up to spit, and the water that was
@@ -232,6 +233,19 @@ using System.Collections.Generic;
 ///      same: 7 m high and 1.6 s in the air round Mario (RockLobHeight, RockLobSeconds; they were 9 m and 1.25 s, twice the
 ///      weight), and one that is longer in the air goes higher by that same weight. What it does and where is as 366 made it:
 ///      one landing on the row's middle, the leap at Mario, the rocks out as his head meets the sand.
+///  24. HIS HANGING HEAD SWINGS IN ALL DIRECTIONS (370. Jaysonn, from the same message: "the swinging attack with the head should
+///      be able to swing in all directions"). 362's head went to and fro on one line, kept across the way from Petey to its
+///      block. Now only its first pass is that. AT THE END OF EACH PASS, at the top of its swing, THE LINE OF THE NEXT IS
+///      CHOSEN: through the spot under the block and where Mario stands just then -- it comes at him from whatever side he
+///      is on -- or, with Mario under the block and nothing to aim at, a step round from the line before (HangStepDeg 60),
+///      so that it still comes from a new side each time. The head GOES ROUND at the top of its swing to the nearer end of
+///      that line (a quarter turn at the most, HangTurnDegPerSecond 120) and comes down along it. The dark patch swings to
+///      the new line the moment it is chosen: the warning is the going round and half a pass, a second and more. Once
+///      chosen a line does not turn: BE OFF IT, or JUMP the head as it goes by, or be on the ledge -- as before. It never
+///      goes through Petey: a line that would bring it within 4.2 m of him is turned aside by the least it takes, so close
+///      before him -- where the hose reaches him -- is where it cannot come straight at Mario; and where he hovers in the
+///      head's shorter way round to a line, it goes THE OTHER WAY ROUND, the long way, to that line's other end
+///      (SmsPeteyHangHead: Aim, ClearOfBoss, PastBoss).
 ///
 /// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
@@ -267,7 +281,7 @@ using System.Collections.Generic;
 /// 357, its look: SpinTurnsPerSecond, SpinCoilDeg, SpinLeanDeg, SpinWobbleDeg) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
 /// CagesOnly to look at them in any round; 365, the throw: CageFlySeconds, CageLandRadius, CageTumbleSpeed, CageTumbleMetres,
 /// CageTumbleTurnDegPerSecond, CageClear; FLUDD's line HintThrow) and "His hanging head (362)" (HangFromRound; OnlyAttack = HangOnly to look at it in any
-/// round; HangSwings, HangSwingSeconds, HangBlockHeight, HangFollowSpeed; FLUDD's line HintHang). Readouts for the drives: NerveNameNow (the
+/// round; HangSwings, HangSwingSeconds, HangBlockHeight, HangFollowSpeed; 370: HangTurnDegPerSecond, HangStepDeg; FLUDD's line HintHang). Readouts for the drives: NerveNameNow (the
 /// base), Rises, Hovers, Falls, Burials, Wakes, Snaps, SnapUps, Bites, Roars, Chokes, HeadPounds, Sinks, DigOuts, ClearThrows, IsGone, FlyHitsNow /
 /// FlyHitsTotal, HeadDrops / ChokeDropsNow, HeightNow, BuriedNow, DazedLeftSeconds, AwakeForSeconds, MoundNow, HeadBlocks, CapSpotNow / BiteSpotNow /
 /// SnapSpotNow / HeadSpotNow, HeadHintsSaid / HintBoxNow (and the base's HintsShown / LastHint; of 355 BreathHintsSaid, SpinHintsSaid), MusicStarted; and of 350 RoundNow, Spits,
@@ -285,7 +299,9 @@ using System.Collections.Generic;
 /// PrisonersSettled, CageHintsSaid, CageStateOf / CageModeOf / CageSpotOf / CageTopOf / CageSolidOf / CageRolledOf / CageLandHitOf /
 /// CageRollHitOf / CageStoppedOf / CagePrisonerOf / FreedPrisoner, ThrowMarkOn, ThrowSpotNow / ThrowLeadNow, ThrowLaneOn /
 /// ThrowLaneFromNow, ThrowHintsSaid, MarioSpotNow; and of 362
-/// Hangs, HangPhaseNow, HangBlockNow / HangFootNow / HangHeadNow, HangAngleNow, HangWayNow, HangLaneHalfNow, HangCordNow,
+/// Hangs, HangPhaseNow, HangBlockNow / HangFootNow / HangHeadNow, HangAngleNow, HangWayNow (370: HangLineNow, HangAimsNow, HangRoundsNow,
+/// HangRoundingNow, HangRoundDegNow, HangAimedNow, HangAimOffNow, HangTurnedForBossNow, HangGaveWayNow, HangLongWaysNow),
+/// HangLaneHalfNow, HangCordNow,
 /// HangMarkOn, HangPassesNow / HangPasses, HangHits, HangsEnded, HangHintsSaid, HangNode.
 /// </summary>
 public partial class SmsPeteyCaveBoss : SmsBossPakkun
@@ -684,12 +700,20 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [Export(PropertyHint.Range, "1,4,0.05")] public float HangSwingSeconds = 1.9f;
     [Export(PropertyHint.Range, "20,80,1")] public float HangSwingDeg = 58f;
     /// <summary>The block drifts after Mario: metres a second (he runs at 12.9); how far from the cave's middle it goes at most (its
-    /// head's swing stays over the sand, short of the ledge: on the ledge Mario is out of its reach). How fast the line of the swing
-    /// turns to stay across the way from Petey to the block (degrees a second). How hard a hit throws Mario (the game's units a
-    /// tick, as the bite's throw).</summary>
+    /// head's swing stays over the sand, short of the ledge: on the ledge Mario is out of its reach). How hard a hit throws Mario
+    /// (the game's units a tick, as the bite's throw).
+    /// 370, IT SWINGS IN ALL DIRECTIONS (Jaysonn: "the swinging attack with the head should be able to swing in all directions"):
+    /// at the end of each pass the line of the next is chosen -- through the spot under the block and where Mario stands then,
+    /// never through Petey -- and the head goes round to it at the top of its swing (a quarter turn at the most; the other way
+    /// round, up to half a turn, where Petey hovers in the shorter way). HangTurnDegPerSecond is how fast it goes
+    /// round (degrees a second: it was the rate at which 362's one line crept round to stay across Petey's way, 45); and
+    /// HangStepDeg how far round from the line before the next lies when Mario is under the block and there is nothing to aim
+    /// at (degrees: 60 takes it through three lines and back to the first; 0 = over a Mario who stands under it, it keeps
+    /// the one line).</summary>
     [Export(PropertyHint.Range, "0,12,0.5")] public float HangFollowSpeed = 4.5f;
     [Export(PropertyHint.Range, "5,30,0.5")] public float HangRoom = 25f;
-    [Export(PropertyHint.Range, "0,180,5")] public float HangTurnDegPerSecond = 45f;
+    [Export(PropertyHint.Range, "20,360,5")] public float HangTurnDegPerSecond = 120f;
+    [Export(PropertyHint.Range, "0,90,5")] public float HangStepDeg = 60f;
     [Export(PropertyHint.Range, "4,60,1")] public float HangThrowSpeed = 30f;
     /// <summary>What FLUDD says as he spits the block up for the first time, on the HUD's balloon; empty = nothing.</summary>
     [Export(PropertyHint.MultilineText)] public string HintHang = "Jump that head\nwhen it swings\nat you!";
@@ -708,7 +732,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS369_PETEY_CAVE_THE_DIVE_AND_ITS_ROCKS_AT_A_NATURAL_PACE";
+    public const string CaveBuildMarker = "SMS370_PETEY_CAVE_HIS_HANGING_HEAD_SWINGS_IN_ALL_DIRECTIONS";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -1044,6 +1068,21 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public Vector3 HangHeadNow => HangUp ? _hang.HeadSpot : Vector3.Zero;
     public float HangAngleNow => HangUp ? _hang.AngleDeg : 0f;
     public Vector3 HangWayNow => HangUp ? _hang.Way : Vector3.Zero;
+    /// <summary>370: the line of the pass it is on or is going round to (HangWayNow is where the head itself hangs, between two
+    /// lines while it goes round); the lines chosen so far and how many the head had to go round to; whether it is going round
+    /// now, and how far the last choice sent it (degrees, signed); whether the last line was aimed at Mario (not a step round),
+    /// how far from him it passed as it was chosen (-1 = none yet), and whether it was turned aside for Petey; how far in all
+    /// a chosen line gave way to him as the block drifted, and the times the head went the long way round to keep clear of him.</summary>
+    public Vector3 HangLineNow => HangUp ? _hang.Line : Vector3.Zero;
+    public int HangAimsNow => HangUp ? _hang.Aims : 0;
+    public int HangRoundsNow => HangUp ? _hang.Rounds : 0;
+    public bool HangRoundingNow => HangUp && _hang.Rounding;
+    public float HangRoundDegNow => HangUp ? _hang.LastRoundDeg : 0f;
+    public bool HangAimedNow => HangUp && _hang.AimedAtMario;
+    public float HangAimOffNow => HangUp ? _hang.AimOff : -1f;
+    public bool HangTurnedForBossNow => HangUp && _hang.TurnedForBoss;
+    public float HangGaveWayNow => HangUp ? _hang.GaveWay : 0f;
+    public int HangLongWaysNow => HangUp ? _hang.LongWays : 0;
     public float HangLaneHalfNow => HangUp ? _hang.LaneHalf : 0f;
     public float HangCordNow => HangUp ? _hang.CordMetres : 0f;
     public bool HangMarkOn => HangUp && _hang.MarkOn;
@@ -3725,8 +3764,9 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
 
     // ------------------------------------------------------------------------------------------------------------------ 362: his hanging head
     /// <summary>The block leaves his mouth for its place high over Mario, the small piranha's head tucked under it (SmsPeteyHangHead:
-    /// the level's child, it runs itself and tells him of each pass, each hit and its end). The line it will swing along lies across
-    /// the way from him to Mario, so that Mario sees it from the side and it goes by between the two of them.</summary>
+    /// the level's child, it runs itself and tells him of each pass, each hit and its end). The line of its FIRST pass lies across
+    /// the way from him to Mario, so that Mario sees it from the side and it goes by between the two of them; 370: every pass
+    /// after it has its own line, chosen by the head itself at the top of its swing (at Mario; never through Petey).</summary>
     private void SpitBlock()
     {
         if (_mario == null || !IsInstanceValid(_mario)) return;
@@ -3734,7 +3774,8 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         float yaw = Wrap360((toMario.LengthSquared() > 0.25f ? YawOf(toMario) : _yaw) + 90f);
         _hang = new SmsPeteyHangHead { Name = "PeteyHangHead", Boss = this, Mario = _mario, FloorY = _floorY, RoomCentre = ArenaCentre, BlockSize = HangBlockSize,
             PivotHeight = HangBlockHeight, HeadRadius = HangHeadRadius, HurtRadius = HangHurtRadius, Skim = HangSkim, SwingDeg = HangSwingDeg,
-            SwingSeconds = HangSwingSeconds / Haste, FlySeconds = HangBlockSeconds / Haste, FollowSpeed = HangFollowSpeed * Haste, TurnDegPerSecond = HangTurnDegPerSecond,
+            SwingSeconds = HangSwingSeconds / Haste, FlySeconds = HangBlockSeconds / Haste, FollowSpeed = HangFollowSpeed * Haste, TurnDegPerSecond = HangTurnDegPerSecond * Haste,
+            StepDeg = HangStepDeg,
             Room = HangRoom, ThrowSpeed = HangThrowSpeed, Swings = RoundNow >= 3 ? HangSwingsLast : HangSwings };
         FxParent.AddChild(_hang);
         _hang.Spit(from, new Vector3(m.X, _floorY, m.Z), yaw);

@@ -11,9 +11,19 @@ using System.Collections.Generic;
 /// Mario, and stays in the air. Under it hangs THE LITTLE THING STUCK TO IT -- a small piranha's head, hanging by its own long pink
 /// TONGUE, which is stuck fast to the block's underside. It drops out and SWINGS: a pendulum, to and fro low over the sand under
 /// the block, Swings times. The block drifts after Mario (FollowSpeed), and the line the head swings along is marked on the sand
-/// by a long dark patch: where a Mario who stands on the sand is caught. The line stays ACROSS the way from Petey to the block, so
-/// the head goes by between the two of them and never through Petey. It hurts Mario it meets and throws him the way it is going.
+/// by a long dark patch: where a Mario who stands on the sand is caught. It hurts Mario it meets and throws him the way it is going.
 /// JUMP IT as it goes by (its top is 2.05 m over the sand at its lowest), or be off its line. Nothing knocks it back: an obstacle.
+/// 370 (Jaysonn: "the swinging attack with the head should be able to swing in all directions"): IT SWINGS IN ALL DIRECTIONS.
+/// 362 kept its line ACROSS the way from Petey to the block for every pass: to and fro on the one line. Now only its first pass
+/// is that. At the end of each pass, at the top of its swing, THE LINE OF ITS NEXT PASS IS CHOSEN: through the spot under the
+/// block and WHERE MARIO STANDS just then, so that it comes at him from whatever side he is on; with Mario under the block
+/// (nothing to aim at) a step round from the line before (StepDeg), so that it still comes from a new side each time. The head
+/// GOES ROUND at the top of its swing to the nearer end of that line -- a quarter turn at the most, at TurnDegPerSecond -- and
+/// comes down along it. The dark patch turns to the new line the moment it is chosen: the warning is the going round and half
+/// a pass. Once chosen a line does not turn (it still drifts with the block): be off it, or jump the head as it goes by.
+/// It never goes through Petey: a line whose swing would come within BossClear of him is turned aside by the least it takes
+/// (right by him that is across, as 362 had it), so close before him is where it cannot come; and where he hovers in the
+/// head's way round to a line, it goes the other way round, the long way, to that line's other end.
 /// When it has swung its swings -- or Petey is knocked out of the air first -- its tongue pulls it back up into the block, and
 /// block and head burst.
 /// THE MODEL is built here: two red jaws with white spots (a picture painted here, round spots on a ball), white lips, teeth, the
@@ -39,10 +49,14 @@ public partial class SmsPeteyHangHead : Node3D
     /// The head: its radius; how near its middle Mario's body has to be to be hurt; how far over the sand its underside is at its
     /// lowest. The swing: how far to each side the tongue goes from straight down (degrees), and the seconds one pass takes, end
     /// to end. Seconds the block takes up from his mouth, and the head to come out. Metres a second the block drifts after Mario;
-    /// degrees a second the line of the swing turns; how far from the room's middle the block goes at most; how hard a hit
-    /// throws Mario (the game's units a tick, as his bite's throw).</summary>
+    /// 370: degrees a second the head goes round at the top of its swing to the line of its next pass, and how far round from
+    /// the line before that line lies when Mario is under the block (degrees); how far from the room's middle the block goes
+    /// at most; how hard a hit throws Mario (the game's units a tick, as his bite's throw).</summary>
     public float FloorY, BlockSize = 2.2f, PivotHeight = 13f, HeadRadius = 0.9f, HurtRadius = 1.05f, Skim = 0.25f, SwingDeg = 58f, SwingSeconds = 1.9f,
-        FlySeconds = 0.7f, OutSeconds = 0.5f, FollowSpeed = 4.5f, TurnDegPerSecond = 45f, Room = 25f, ThrowSpeed = 30f;
+        FlySeconds = 0.7f, OutSeconds = 0.5f, FollowSpeed = 4.5f, TurnDegPerSecond = 120f, StepDeg = 60f, Room = 25f, ThrowSpeed = 30f;
+    /// <summary>370: how far from the spot under the block Mario has to be for a pass to be aimed at him (nearer, there is no way to
+    /// him to speak of); and how far from Petey's middle the head's swing stays (his body, the head's own, and a little).</summary>
+    public const float AimBeyond = 1.5f, BossClear = 4.2f;
     /// <summary>How many times it goes by before it is pulled back up.</summary>
     public int Swings = 4;
     public Vector3 RoomCentre;
@@ -63,9 +77,31 @@ public partial class SmsPeteyHangHead : Node3D
     public float CordMetres => (Pivot - _headAt).Length();
     public float LaneHalf { get { float l = CordFull, h = PivotHeight - MarioTall - HurtRadius; return l > h ? MathF.Sqrt(l * l - h * h) : 0f; } }
     public bool MarkOn => _mark != null && IsInstanceValid(_mark) && _mark.Visible;
+    /// <summary>370: THE LINE of the pass it is on, or is going round to (a direction on the sand, and as a yaw: the dark patch lies
+    /// along it; Way is where the head itself hangs, which is between two lines while it goes round). The lines chosen so far
+    /// (one at the end of each pass but the last), and how many of them the head had to go round to; whether it is going round
+    /// now, and how far round the last choice sent it (degrees, signed). Whether the last line was aimed at Mario (not a step
+    /// round); how far from him it passed as it was chosen (metres; -1 = none yet); whether it had to be turned aside for Petey.</summary>
+    public Vector3 Line => new(MathF.Sin(Mathf.DegToRad(_lineYaw)), 0f, MathF.Cos(Mathf.DegToRad(_lineYaw)));
+    public float LineYaw => _lineYaw;
+    public int Aims { get; private set; }
+    public int Rounds { get; private set; }
+    public bool Rounding => _rounding;
+    public float LastRoundDeg { get; private set; }
+    public bool AimedAtMario { get; private set; }
+    public float AimOff { get; private set; } = -1f;
+    public bool TurnedForBoss { get; private set; }
+    /// <summary>How far in all a chosen line has been turned aside for Petey as the block drifted toward him (degrees); and the
+    /// times the head went the long way round to a line's other end, Petey being in the shorter way.</summary>
+    public float GaveWay { get; private set; }
+    public int LongWays { get; private set; }
 
     private Vector3 _foot, _from, _blockAt, _headAt, _headWas;
     private float _yaw, _angle, _t, _age, _len, _lenFrom, _angleFrom;
+    // 370: the line of its next pass; how many passes are behind it (a whole number at the top of its swing); its going round
+    private float _lineYaw, _markYaw, _phase, _roundFrom, _roundBy, _roundT, _roundSeconds;
+    private bool _rounding;
+    private const float MarkTurnDegPerSecond = 480f;
     private Node3D _block, _head, _jawA, _jawB;
     private readonly List<Node3D> _leaves = new();
     private MeshInstance3D _cord, _mark;
@@ -327,7 +363,7 @@ public partial class SmsPeteyHangHead : Node3D
     /// sand), the head tucked under it; the line it will swing along lies <paramref name="yaw"/> round. Call once, in the tree.</summary>
     public void Spit(Vector3 from, Vector3 foot, float yaw)
     {
-        _from = from; _foot = InRoom(foot); _yaw = yaw;
+        _from = from; _foot = InRoom(foot); _yaw = yaw; _lineYaw = yaw; _markYaw = yaw; _phase = 0f; _rounding = false;
         _blockScene ??= ResourceLoader.Exists(BlockModel) ? GD.Load<PackedScene>(BlockModel) : null;
         _block = _blockScene?.Instantiate<Node3D>()
             ?? new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One * BlockModelUnits }, MaterialOverride = new StandardMaterial3D { AlbedoColor = WoodPale, Roughness = 1f } };
@@ -383,21 +419,40 @@ public partial class SmsPeteyHangHead : Node3D
                 Follow(dt);
                 float k = Mathf.Clamp(_t / MathF.Max(0.05f, OutSeconds), 0f, 1f), e = k * k * (3f - 2f * k);
                 _len = Mathf.Lerp(CordShort, CordFull, e); _angle = SwingDeg * e;
-                if (k >= 1f) { Now = Phase.Swinging; _t = 0f; }
+                if (k >= 1f) { Now = Phase.Swinging; _t = 0f; _phase = 0f; _rounding = false; }
                 break;
             }
             case Phase.Swinging:
             {
                 Follow(dt);
-                float turns = _t / MathF.Max(0.2f, SwingSeconds);
-                _len = CordFull; _angle = SwingDeg * MathF.Cos(MathF.PI * turns);
-                int passed = (int)MathF.Floor(turns + 0.5f);
+                _len = CordFull;
+                if (_rounding)
+                {
+                    // 370: at the top of its swing it GOES ROUND to the end of the line of its next pass (eased at both ends)
+                    _roundT += dt;
+                    float k = Mathf.Clamp(_roundT / _roundSeconds, 0f, 1f), e = k * k * (3f - 2f * k);
+                    _yaw = Mathf.Wrap(_roundFrom + _roundBy * e, 0f, 360f);
+                    if (k >= 1f) _rounding = false;
+                    break;
+                }
+                float was = _phase;
+                _phase += dt / MathF.Max(0.2f, SwingSeconds);
+                int ends = (int)MathF.Floor(_phase);
+                if (ends > (int)MathF.Floor(was))                                  // the end of a pass: it is at the top of its swing
+                {
+                    _phase = ends;
+                    _angle = SwingDeg * MathF.Cos(MathF.PI * _phase);
+                    if (ends >= Swings) { Now = Phase.Back; _t = 0f; _lenFrom = _len; _angleFrom = _angle; }
+                    else Aim();                                                    // (370: the line of the next one, and round to it)
+                    break;
+                }
+                _angle = SwingDeg * MathF.Cos(MathF.PI * _phase);
+                int passed = (int)MathF.Floor(_phase + 0.5f);
                 if (passed > Passes && Passes < Swings)
                 {
                     Passes = passed;
                     if (Boss != null && IsInstanceValid(Boss)) Boss.HangPassed(this);
                 }
-                if (turns >= Swings) { Now = Phase.Back; _t = 0f; _lenFrom = _len; _angleFrom = _angle; }
                 break;
             }
             case Phase.Back:
@@ -413,18 +468,102 @@ public partial class SmsPeteyHangHead : Node3D
         if (Now == Phase.Out || Now == Phase.Swinging) Catch(dt);
     }
 
-    /// <summary>The block drifts after Mario over the sand, inside its room; and the line of the swing turns to lie across the way
-    /// from Petey to the block (it is a line: the nearer of its two ways round).</summary>
+    /// <summary>The block drifts after Mario over the sand, inside its room. 370: the line of a pass does not turn as it goes (it
+    /// is chosen at the top of the swing: Aim) -- but it GIVES WAY TO PETEY. The spot under the block, which the head's lowest
+    /// point is over, comes no nearer him than BossClear; and as the block drifts toward him a line that would now bring the
+    /// swing within BossClear of him is turned aside by the least it takes, pass or no pass. (Driven: chosen clear of him, a
+    /// line drifted with the block -- 4.5 m a second, after a Mario the head had thrown -- until the head went by a metre
+    /// from Petey's middle.)</summary>
     private void Follow(float dt)
     {
         if (Mario != null && IsInstanceValid(Mario))
-            _foot = _foot.MoveToward(InRoom(Mario.GlobalPosition), FollowSpeed * dt);
-        if (Boss == null || !IsInstanceValid(Boss)) return;
-        Vector3 from = _foot - Boss.GlobalPosition; from.Y = 0f;
-        if (from.LengthSquared() < 1f) return;
-        float want = Mathf.RadToDeg(MathF.Atan2(from.Z, -from.X)), d = Mathf.Wrap(want - _yaw, -180f, 180f);
+        {
+            Vector3 to = InRoom(Mario.GlobalPosition);
+            if (Boss != null && IsInstanceValid(Boss))
+            {
+                Vector3 off = to - Boss.GlobalPosition; off.Y = 0f;
+                float far = off.Length();
+                if (far < BossClear)
+                {
+                    Vector3 away = off;
+                    if (far <= 0.1f) { away = _foot - Boss.GlobalPosition; away.Y = 0f; }     // (Mario right under him: the way the block is from him)
+                    Vector3 out_ = away.LengthSquared() > 1e-4f ? away.Normalized() : Vector3.Forward;
+                    to = InRoom(new Vector3(Boss.GlobalPosition.X, FloorY, Boss.GlobalPosition.Z) + out_ * BossClear);
+                }
+            }
+            _foot = _foot.MoveToward(to, FollowSpeed * dt);
+        }
+        float keep = ClearOfBoss(_lineYaw, out bool turned);
+        if (!turned) return;
+        float d = Mathf.Wrap(keep - _lineYaw, -180f, 180f);
         if (d > 90f) d -= 180f; else if (d < -90f) d += 180f;
-        _yaw = Mathf.Wrap(_yaw + Mathf.Clamp(d, -TurnDegPerSecond * dt, TurnDegPerSecond * dt), 0f, 360f);
+        _lineYaw = Mathf.Wrap(_lineYaw + d, 0f, 360f);
+        if (_rounding) _roundBy += d; else _yaw = Mathf.Wrap(_yaw + d, 0f, 360f);
+        GaveWay += MathF.Abs(d);
+    }
+
+    /// <summary>370, at the top of its swing: THE LINE OF ITS NEXT PASS. Through the spot under the block and where Mario stands now
+    /// -- it comes at him, from whatever side he is on; with him under the block, a step round from the line before. Never
+    /// through Petey (ClearOfBoss). The head is at one end of its old line: it goes round to the nearer end of the new one, a
+    /// quarter turn at the most, before it comes down (Rounding) -- unless Petey hovers in that way round (PastBoss): then it
+    /// goes the other way round, the long way, to the line's other end.</summary>
+    private void Aim()
+    {
+        float want = _lineYaw + StepDeg;
+        AimedAtMario = false; AimOff = -1f;
+        bool live = Mario != null && IsInstanceValid(Mario);
+        Vector3 to = live ? Mario.GlobalPosition - _foot : Vector3.Zero;
+        to.Y = 0f;
+        if (live && to.Length() > AimBeyond) { want = Mathf.RadToDeg(MathF.Atan2(to.X, to.Z)); AimedAtMario = true; }
+        want = ClearOfBoss(want, out bool turned);
+        TurnedForBoss = turned;
+        _lineYaw = Mathf.Wrap(want, 0f, 360f);
+        Aims++;
+        if (live) AimOff = MathF.Abs(to.X * Line.Z - to.Z * Line.X);
+        float end = _angle >= 0f ? _yaw : _yaw + 180f;          // (where the head hangs now, round from the block)
+        float d = Mathf.Wrap(_lineYaw - end, -180f, 180f);
+        if (d > 90f) d -= 180f; else if (d < -90f) d += 180f;   // (a line has two ends: the nearer)
+        if (MathF.Abs(d) >= 1.5f && PastBoss(end, d)) { d -= MathF.Sign(d) * 180f; LongWays++; }   // (Petey is in that way: the other way round)
+        LastRoundDeg = d;
+        if (MathF.Abs(d) < 1.5f) { _yaw = Mathf.Wrap(_yaw + d, 0f, 360f); return; }
+        _rounding = true; _roundFrom = _yaw; _roundBy = d; _roundT = 0f;
+        _roundSeconds = MathF.Max(0.15f, MathF.Abs(d) / MathF.Max(10f, TurnDegPerSecond));
+        Rounds++;
+    }
+
+    /// <summary>370: whether the head, going round at the top of its swing from <paramref name="end"/> (where it hangs now, degrees
+    /// round from the block) by <paramref name="by"/> degrees, would go PAST PETEY: he hovers that way round, and near enough
+    /// the ring it goes round on (the tongue's reach to the side at the top of its swing) for it to come within BossClear of
+    /// him. Both ends of a way round are ends of lines kept clear of him, so he is either between them or well aside. (Driven,
+    /// before this was asked: a step round from a line 25 degrees to one side of him to a line 35 degrees to his other side
+    /// took the head round through him, a metre from his middle.)</summary>
+    private bool PastBoss(float end, float by)
+    {
+        if (Boss == null || !IsInstanceValid(Boss)) return false;
+        Vector3 p = Boss.GlobalPosition - _foot; p.Y = 0f;
+        float far = p.Length(), ring = CordFull * MathF.Sin(Mathf.DegToRad(SwingDeg));
+        if (MathF.Abs(far - ring) >= BossClear) return false;
+        float toHim = Mathf.Wrap(Mathf.RadToDeg(MathF.Atan2(p.X, p.Z)) - end, -180f, 180f);
+        return by > 0f ? toHim > 0f && toHim < by : toHim < 0f && toHim > by;
+    }
+
+    /// <summary>370: the line <paramref name="yaw"/> round, turned aside by the least it takes for the head's whole swing along it
+    /// to stay BossClear from Petey's middle (he hovers within its reach, and it is not to go through him). Right by him that is
+    /// across the way from him to the block, as 362 had every pass.</summary>
+    private float ClearOfBoss(float yaw, out bool turned)
+    {
+        turned = false;
+        if (Boss == null || !IsInstanceValid(Boss)) return yaw;
+        Vector3 p = Boss.GlobalPosition - _foot; p.Y = 0f;
+        float far = p.Length(), reach = CordFull * MathF.Sin(Mathf.DegToRad(SwingDeg)) + HeadRadius;
+        if (far < 0.5f || far > reach + BossClear) return yaw;
+        float toHim = Mathf.RadToDeg(MathF.Atan2(p.X, p.Z));
+        float off = Mathf.Wrap(yaw - toHim, -180f, 180f);
+        if (off > 90f) off -= 180f; else if (off < -90f) off += 180f;             // (the line's angle from the way to him)
+        float least = far <= BossClear ? 90f : Mathf.RadToDeg(MathF.Asin(BossClear / far));
+        if (MathF.Abs(off) >= least) return yaw;
+        turned = true;
+        return toHim + (off >= 0f ? least : -least);
     }
 
     private Vector3 InRoom(Vector3 p)
@@ -467,8 +606,14 @@ public partial class SmsPeteyHangHead : Node3D
         if (_mark == null || !IsInstanceValid(_mark)) return;
         _mark.Visible = marked;
         if (!marked) return;
-        // (a long dark patch along the line of the swing: darker as the head comes down toward it)
-        var turnTo = new Basis(Vector3.Up, Mathf.DegToRad(_yaw));
+        // (a long dark patch along the line of the swing: darker as the head comes down toward it. 370: along the line CHOSEN --
+        // it swings round to the next pass's line the moment that is chosen, in an eighth of a second, while the head is still
+        // going round to it up at the top of its swing)
+        float md = Mathf.Wrap(_lineYaw - _markYaw, -180f, 180f);
+        if (md > 90f) md -= 180f; else if (md < -90f) md += 180f;
+        float most = MarkTurnDegPerSecond / Engine.PhysicsTicksPerSecond;
+        _markYaw = Mathf.Wrap(_markYaw + Mathf.Clamp(md, -most, most), 0f, 360f);
+        var turnTo = new Basis(Vector3.Up, Mathf.DegToRad(_markYaw));
         float near = 1f - MathF.Abs(_angle) / MathF.Max(1f, SwingDeg), grown = Now == Phase.Out ? Mathf.Clamp(_t / MathF.Max(0.05f, OutSeconds), 0f, 1f) : 1f;
         _mark.GlobalTransform = new Transform3D(new Basis(turnTo.X * (2f * (HurtRadius + 0.2f) / SmsCaveSandFx.BlotEdge), turnTo.Y,
             turnTo.Z * (2f * LaneHalf / SmsCaveSandFx.BlotEdge * (0.4f + 0.6f * grown))), new Vector3(_foot.X, FloorY + SmsCaveSandFx.BlotLift, _foot.Z));
