@@ -3338,3 +3338,17 @@ SMS 366 (same branch; 2026-12-31, pushed by Kiro): Petey's dive is QUICK -- the 
   PeteyCaveClips.res, SmsPeteyRock.cs, PeteyCaveBoss.tscn) and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first.
 
+SMS 367 (same branch; 2026-12-31, pushed by Kiro): Petey's GOOP BALLS are bigger again, and a little faster.
+  Jaysonn, from the same playtest: "i feel like the goo balls need to be bigger also and alittle faster."
+  The ball is 2.4 m in radius (it was 1.7): as wide as his whole head as it leaves his mouth. It hurts within 4.4 m of where
+  it lands (3.2), and its dark patch is that wide. Its puddle is 9.7 m wide (7). It is in the air 0.65 s from 10 m (0.75).
+  To dodge, as before: it is sent at where Mario stands as it leaves his mouth -- run off the patch as it leaves. A Mario who
+  runs at once is a metre clear; one who stands is hit.
+  NEW TO KNOW: the ledge no longer shelters Mario from the goop balls. A ball covers the ledge's depth; hop down and run on
+  the sand while the volley comes, then go back up.
+  To look at them alone: on Petey (PeteyCave.tscn), OnlyAttack = GoopBallsOnly.
+  To tune (group "His attacks from the air (350)"): BallRadius 2.4, BallHurtRadius 4.4, BallPuddleUnits 720 (74 to the
+  metre), BallSeconds 0.45 (more is slower: more time to get off the patch).
+  Commits: `SMS 367` (changed: SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first.
+

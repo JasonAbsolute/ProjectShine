@@ -20717,3 +20717,57 @@ items 7, 17 and 20), `SunshineCamera.cs` (`LookUpView`: Mario's feet stay in), `
 
 **Left.** From his note: 367 the goop balls bigger and a little faster; 368 Goobles and piranha plants as in the normal fight.
 
+### 367 -- Petey's goop balls: bigger again, and a little faster (2026-12-31 PST)
+
+**Jaysonn**, from the same playtest (`notes/playtest3_notes.md` in the workspace): "i feel like the goo balls need to be bigger
+also and alittle faster."
+
+**What they were** (356, his first "alot bigger and faster"): a ball 1.7 m in radius, hurting within 3.2 m of where it lands,
+leaving a puddle 7 m wide, and 0.75 s in the air from 10 m.
+
+**Now**: about four tenths bigger each way, and a tenth of a second off every throw.
+- THE BALL is 2.4 m in radius: as wide as his whole head as it leaves his mouth, four to five Marios across.
+- IT HURTS within 4.4 m of where it lands (it was 3.2); the dark patch that shows the place is that wide.
+- ITS PUDDLE is 9.7 m wide (it was 7): three balls leave 442 of goop on the floor where they left 248. One ball now dirties a
+  real piece of the cave -- what 368's Goobles and piranhas are to come out of, and what FLUDD is there to keep clean.
+- IT IS IN THE AIR 0.65 s from 10 m (it was 0.75): `BallSeconds` 0.45, was 0.55. The part that grows with the distance
+  (`BallSecondsPerMetre` 0.02) is as it was.
+- THE DODGE is what it was: each ball is sent at where Mario stands as it leaves his mouth, onto a marked patch -- be off it.
+  A Mario who runs as the ball leaves is 5.4 m from where it lands, a metre clear. One who stands is hit.
+- THE LEDGE NO LONGER SHELTERS MARIO FROM THEM. It is 6.5 m deep and a ball hurts 4.4 m round where it lands: from a standing
+  start up there he does not get clear along it (tried in the drive: hit, then caught behind a stone). To keep his health he
+  hops down and runs on the sand while the volley comes, and goes back up after it. If that is more than is wanted, the knobs
+  are `BallSeconds` (more time to move) and `BallHurtRadius`.
+- Rejected: a quarter bigger (he has asked twice now: it must be seen at once); faster than 0.45 (a Mario who starts to run
+  as the ball leaves must still get clear).
+
+**Knobs** (on Petey in `PeteyCave.tscn`, group "His attacks from the air (350)"): `BallRadius` 2.4 (was 1.7; the slider goes to 4
+now), `BallHurtRadius` 4.4 (was 3.2; to 8), `BallPuddleUnits` 720 (was 520; to 1200; 74 to the metre), `BallSeconds` 0.45 (was
+0.55). To look at the balls alone: `OnlyAttack` = `GoopBallsOnly`.
+
+**Files**: `SmsPeteyCaveBoss.cs` (the four knobs and their ranges; header item 21), `PeteyCaveBoss.tscn` (its note).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `fight350`, the drive of his attacks from the air (in the workspace): 28 / 0 (3m26s).
+  - A Mario who STANDS is hit by the first ball (health 8 -> 7). Three balls leave 442 of goop on the floor (248 before).
+  - RUN FROM with the stick as each leaves his mouth: all three come down on the sand, the nearest 5.4 m from Mario as it
+    lands (it hurts within 4.4): a metre to spare. (Before: 6.8 m against 3.2.)
+  - Washed off the floor by the hose, and stopped by a stone between him and Mario, as before.
+  - Round 2's first ball leaves him 1.27 s into his spit (round 1: 1.41 s); a volley in round 3 is five.
+- The fight with it in. `fight354` part W, the whole six-hit fight as the scene has it: 20 / 0 in 144.1 s (366: 141.0).
+  - First the drive's Mario, on the ledge for hit 4, ran along the ledge out of each ball's way: 9 / 1. He was hit, then
+    caught behind a stone, and his pound missed. The ledge is not a way out of them any more.
+  - Now he hops down as Petey begins to spit, runs round the cave on the sand while the balls come, and goes back up when
+    the last is down: no ball touches him, Mario's health 8 -> 8 over the whole fight, off the ledge once.
+- `fight351`, the dive and the seeds (the balls are in his turn about in its rounds 2 and 3): 37 / 0 (3m38s), as it was.
+- Pictures looked at (windowed, 1600x900), beside one of the old ball taken from the same place:
+  - The ball just out of his mouth: as wide as his whole head, four to five Marios across; the old one was about three.
+  - Over Mario's shoulder as it comes: it fills the top of the picture, and the dark patch round his feet is wider than a
+    step takes him out of.
+  - It lands: the burst in the goop's own brown and cream, Mario thrown; then the puddle, some six Marios across, with him
+    goop-coloured in its middle.
+  - Run from: the puddle's edge behind him, Mario clear.
+- Not run: `fight353` (the cages: no goop ball in it).
+
+**Left.** From his note: 368 Goobles and piranha plants as in the normal fight.
+
