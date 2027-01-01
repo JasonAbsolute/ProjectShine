@@ -20771,3 +20771,93 @@ now), `BallHurtRadius` 4.4 (was 3.2; to 8), `BallPuddleUnits` 720 (was 520; to 1
 
 **Left.** From his note: 368 Goobles and piranha plants as in the normal fight.
 
+### 368 -- Goobles and piranha plants come up out of Petey's goop, as in the normal fight (2026-12-31 PST)
+
+**Jaysonn**, from the same playtest (`notes/playtest3_notes.md` in the workspace): "and should spawn gooble and prihrna plants like
+in the normal fight. fludd is mainly used in this fight to keep a hold on keeping the battle clean and manageable"
+
+**What the goop was in the cave**: a puddle where a ball had landed, which cost a Mario who stood in it some health; and the
+few piranhas his seeds planted from round 2. Nothing came out of it, so there was little reason to hose it.
+
+**Now the goop is alive, by his room's own rules.**
+- GOOBLES. The cave has the node his room has (`GoopEnemies`, an `SmsPollutionSpawner` with `Gooble.tscn`) with the room's own
+  numbers: every 2.5 s a spot 2.7 to 13.4 m from Mario is picked, and IF GOOP LIES THERE a Gooble pops up out of it. It turns
+  to Mario, marches at him and leaps: a Mario who stands is hurt. One that has leapt, or has lived out its 17 s, BURSTS INTO
+  A PUDDLE 6.4 m wide -- so goop left alone breeds more goop, and more Goobles. Water MELTS one and leaves nothing. Stomped
+  while FLUDD's tank is under half it leaves a water bottle (the game's own way of filling up in this fight).
+- PIRANHA PLANTS. A goop ball that comes down on the sand and MISSES Mario plants one of the game's fixed piranhas in its
+  puddle: up to three in the cave (`MaxPiranhas`), none nearer another than 4.5 m, none within 3 m of Mario, none under
+  Petey. It comes up out of its goop when Mario is within about 10 m and spits three seeds at him, again and again. WATER OR
+  A STOMP DUCKS IT UNDER: it cleans its own spot and is cleared away, and a later ball can plant another. A ball that hits
+  Mario plants nothing. (His seeds, from round 2, plant them as before.)
+- FLUDD says the game's own line the first time goop lies on the sand: "Be careful of that sludge! Spray it!" (`HintSludge`).
+- WITH THE FLOOR CLEAN NOTHING COMES: no goop, no Goobles; and a piranha whose spot is clean does not come up.
+- WHERE THEY COME: near Mario. The game's rule brings a Gooble up only within 13.4 m of him and a piranha only when he is
+  within about 10 m. A player who keeps away from the puddles is left alone by them; one who fights on top of them is not.
+- So FLUDD has here the second job it has in his room: the knock-down, and KEEPING THE CAVE CLEAN. Hosed away, the fight is
+  his attacks alone. Left, it fills: with three puddles round Mario a Gooble came up on a third to a half of the picks (one
+  every 5 to 8 s), and a Mario who stood among them lost a health every 4 to 7 s.
+- THE FLUDD SENTENCE is read as the reason for all this, not as an ask to take FLUDD's knock-down away: that is as it was.
+- With his last hit point gone the spawner is switched off and its Goobles go with him, as his piranhas do.
+
+**What had to be true for it** (all of these bodies are on the one physics layer).
+- His body and a Gooble's pass through one another: a Gooble under him as he came down would have held him up (352's fault
+  with his piranhas).
+- His goop balls, rocks, seeds and cages do not stop at a Gooble, and his spin does not crash on one. His balls and rocks do
+  not stop at his own piranhas either: one of his plants beside Mario is no shield. (A seed still bursts on one, as it did.)
+
+**Knobs.** On the level's node `GoopEnemies` (`PeteyCave.tscn`): `Enabled` (off = no Goobles), `GenerateTime` 300 (ticks between
+picks: more = fewer Goobles), `Probability` 1.2 (the chance that a pick on goop gives one: 0.5 = half of them), `Capacity` 8
+(seven is the most that can be out: one lives 2000 ticks and one comes every 300 at most). On Petey, group "His seeds (351)":
+`BallPiranhas` (off = only his seeds plant them), `MaxPiranhas` 3, `BallPiranhaApart` 4.5, `BallPiranhaClear` 3. FLUDD's line:
+`HintSludge`, with the game's Petey's own knobs (empty = none).
+
+**Files**: `SmsPeteyCaveBoss.cs` (`BallEnded`, `PlantPiranha` taken out of `SeedEnded`, `BallPiranhaFits`, `SmallFryTick`,
+`SkipSmallFry`, `StopSmallFry`, `SaySludge`; header item 22), `SmsPollutionSpawner.cs` (the readout `Bodies`), `SmsPeteyGoopBall.cs`,
+`SmsPeteyRock.cs` and `SmsPeteySeed.cs` (what their rays skip), `PeteyCave.tscn` (the node `GoopEnemies`), `PeteyCaveBoss.tscn` (its
+note).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `fight368`, a new drive for this (in the workspace), parts A to G: 16 / 0 (1m00s).
+  - THE SPAWNER: the cave loads with `GoopEnemies`; Petey has found it and the 8 Goobles of its pool, none out; each is on his
+    body's list of what it does not collide with, and he on theirs (8 of 8).
+  - A CLEAN FLOOR BREEDS NOTHING: four picks (one every 2.5 s), goop 0, Goobles 0. And again later, the floor cleaned: four
+    more picks, none.
+  - A volley of three goop balls run from: three puddles (goop on the floor 960). FLUDD'S LINE is on the balloon in the frame
+    goop first lies on the sand, once: "Be careful of that sludge! Spray it!"
+  - A GOOBLE POPS UP OUT OF THE GOOP 4.0 s after that, 4.2 m from Mario as it came (the rule: 2.7 to 13.4 m), on goop.
+  - IT GOES FOR HIM AND LEAPS, 1.8 m off the sand at the top: a Mario who stands is hurt (health 8 -> 7), and it bursts into
+    more goop (960 -> 1014).
+  - FLUDD'S WATER MELTS ONE: Mario runs at the next, stands 3.8 m from it, R held 1.5 s, and it is melting; it never had him.
+  - THE PIRANHA PLANTS: of three balls run from, two plant a piranha in their puddle (7.0 m apart), each under goop; no ball
+    hurt him. One is coming up within 0.8 s of the volley's end and spits its seeds 3.1 s after it. R held 0.1 s from 5 m:
+    it ducks under, its spot is clean, and 4.5 s later it is cleared away (2 -> 1 in the cave).
+  - A volley on a Mario who STANDS hurts him and plants nothing.
+  - FLUDD's tank after all of it: 9858 of 10000. Water is not short for this.
+  - Over its runs: with three puddles round Mario a Gooble came up on a third to a half of the picks; a Mario who stood among
+    them lost 3 health in 21 s in one run and 4 in 17 s in another.
+- `fight354` part W, the whole six-hit fight as the scene has it, the small fry on: 20 / 0 in 141.8 s, Mario's health 8 -> 8.
+  The volley of hit 4 planted three piranhas, and at his end the spawner was switched off. Nothing of the small fry touched
+  this Mario: he went back up on the ledge 27 m from the nearest puddle, and they come only near him.
+- `fight351` (the dive, the seeds, the last pounds), the small fry off but for his end: 38 / 0 (3m34s). New in it: before the
+  last pound the spawner is put on again and one of its Goobles set out on the far side of the cave; as the pound lands THE
+  SPAWNER IS SWITCHED OFF AND THE GOOBLE IS GONE. His seeds plant their three piranhas as before (the planting is one
+  function now), and they are washed and stomped away as before.
+- `fight350` (his attacks from the air), the small fry off: 28 / 0 (3m28s), as it was.
+- `fight353` fight 1 (the cages thrown, round 3 to its end by the navel), the small fry off: 31 / 0 (3m03s), as it was.
+- Pictures looked at (windowed, 1600x900): FLUDD's balloon with the line over the water tank as Mario runs from the next
+  ball; a blue see-through Gooble at Mario's shoulder; a white one in the air in its leap; one stretched tall and white
+  under the hose; three puddles grown into one, from above, with a yellow one on them; a piranha's red bud coming up out of
+  a puddle; two plants up before Mario, through the game's camera.
+- The drives' own faults met on the way, each mended in the drive and none of them the game's:
+  - `fight368`: its ring to run round lay behind Mario, and he ran back in under the next ball; Petey's attacks were let go
+    before Mario was on his mark; the hose was turned on a Gooble that was wandering out of its reach; the first Gooble
+    was measured from where Mario stood later, not where he was as it came; the picture of FLUDD's line was taken after its
+    box had closed.
+  - `fight351`: its step out from under the dive's first rock went blind, away from Petey, and for the first time in six
+    runs a mark of the ring lay that way (the ring is turned a different way each dive): he now looks at the marks. And
+    four frames added before the last pound let Petey wake as it came down: nothing waits there now.
+- The other drives switch the small fry off as they begin, and say so: each tests what it was written for.
+
+**Left.** His playtest of 366, 367 and 368. The Shine's pickup and the way out of the cave have still never been driven.
+

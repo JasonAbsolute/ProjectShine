@@ -3352,3 +3352,22 @@ SMS 367 (same branch; 2026-12-31, pushed by Kiro): Petey's GOOP BALLS are bigger
   Commits: `SMS 367` (changed: SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first.
 
+SMS 368 (same branch; 2026-12-31, pushed by Kiro): GOOBLES AND PIRANHA PLANTS come up out of Petey's goop in the cave, as in
+  the normal fight.
+  Jaysonn, from the same playtest: "and should spawn gooble and prihrna plants like in the normal fight. fludd is mainly used
+  in this fight to keep a hold on keeping the battle clean and manageable"
+  GOOBLES: the cave has the node his room has (GoopEnemies in PeteyCave.tscn). Every 2.5 s a spot 2.7 to 13.4 m from Mario is
+  picked; if goop lies there a Gooble pops up out of it, comes for Mario and leaps at him. One that has leapt or lived out its
+  time bursts into more goop. Water melts it. Stomped with the tank under half it leaves a water bottle.
+  PIRANHA PLANTS: a goop ball that lands on the sand and misses Mario plants one in its puddle (three in the cave at most). It
+  comes up when Mario is within about 10 m and spits seeds. Water or a stomp ducks it under and it is cleared away.
+  FLUDD says the game's line at the first puddle: "Be careful of that sludge! Spray it!"
+  With the floor clean nothing comes. They come only near Mario: keep away from the puddles and they leave you alone.
+  At his end the Goobles go with him and no more come.
+  Read of the FLUDD sentence: it is the reason for this (goop gives FLUDD its job). FLUDD's knock-down is as it was.
+  To tune: on GoopEnemies, Enabled (off = no Goobles), GenerateTime 300 (more = fewer), Probability 1.2 (0.5 = half of them).
+  On Petey (group "His seeds (351)"): BallPiranhas (off = none from balls), MaxPiranhas 3.
+  Commits: `SMS 368` (changed: SmsPeteyCaveBoss.cs, SmsPollutionSpawner.cs, SmsPeteyGoopBall.cs, SmsPeteyRock.cs,
+  SmsPeteySeed.cs, PeteyCave.tscn, PeteyCaveBoss.tscn) and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first.
+
