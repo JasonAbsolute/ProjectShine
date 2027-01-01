@@ -3386,3 +3386,15 @@ SMS 368b (same branch; 2026-12-31, pushed by Kiro): Jaysonn's MUSIC for the cave
   on disk, choose Reload.
   Commits: `SMS 368b` (changed: PeteyCave.tscn; new: M&L2 Boss Battle Theme.mp3 and its .import) and the log commit.
 
+SMS 369 (same branch; 2027-01-01, pushed by Kiro): Petey's DIVE and its rocks go at a natural pace.
+  Jaysonn, seeing 366's dive as built for the first time: "his dive rock attack can slow down it looks unnautral."
+  366 had made every part as fast as it would go: up 13 m in 0.6 s, and down 16 m in 0.77 s by his body slam's weight, three
+  times what took him up. Now: the blocks come one after another; he flies up at 16 m a second (1.2 s); he is on the row
+  0.6 s; he goes up off it 0.6 s and comes down BY THE SAME WEIGHT (1.25 s). 3.7 s from the call to the rocks (366: 2.4).
+  The rocks round Mario go 7 m high and are 1.6 s in the air (9 m and 1.25 s before): thrown, not shot.
+  What the dive does is unchanged: one landing on the middle block, the leap at Mario, the rocks out as he hits the sand.
+  To tune (group "His dive and its rocks (351)"): DiveFlyUpSpeed 16, DiveRowSeconds 0.6, DiveFallGravity 20 (new: higher =
+  he comes down faster), RockLobSeconds 1.6, RockLobHeight 7.
+  Commits: `SMS 369` (changed: SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
+

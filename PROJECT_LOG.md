@@ -20893,3 +20893,65 @@ scene was changed on disk, take the one on disk (Reload).
 **Verified** on the Mac: the cave loads with the theme and no error (`fight368` part A, 4 / 0: 130.1 s long, loop false, -4.0 dB
 in play).
 
+### 369 -- Petey's dive and its rocks at a natural pace (2027-01-01 PST)
+
+**Jaysonn**, the first time he saw 366's dive as it was built (until 368b his own scene had held the old numbers): "ok his dive
+rock attack can slow down it looks unnautral." (His message was cut off after a second ask, 370, at "and the".)
+
+**What was unnatural.** 366 made the dive quick by making every part of it as fast as it would go, and the parts no longer
+agreed with one another.
+- He flew up onto the row at 30 m a second: 13 m up in six tenths of a second, faster at the middle of it than anything else
+  in the cave.
+- Off the row he went up 3.5 m in 0.6 s, slowing as a thrown thing slows (a weight of 19 m a second squared). Then he came
+  DOWN by his body slam's weight, 55: 16 m in three quarters of a second. Thrown up, shot down.
+- The rocks the same: 9 m high and down again in 1.25 s is a weight of 46.
+
+**Now each part moves as a heavy thing does.** What the dive does is 366's, untouched: one landing on the row's middle, the leap
+at Mario, the rocks out as his head meets the sand.
+- The blocks come one after another, 0.14 s apart (`DiveBlockEverySeconds`; 366: 0.06).
+- He flies up at 16 m a second: 1.2 s (`DiveFlyUpSpeed`; 366: 30).
+- He is on the row 0.6 s: seen to land and gather himself (`DiveRowSeconds`; 366: 0.4).
+- He goes up off it 0.6 s as before, and COMES DOWN BY THE SAME WEIGHT THAT SLOWED HIM GOING UP: the new knob `DiveFallGravity`,
+  20. One throw of him: a second and a quarter down.
+- From his calling the blocks to the rocks: 3.7 s. (366: 2.4. 363: 9.5.)
+- THE ROCKS are thrown by that weight too: the ones round Mario go 7 m high and are 1.6 s in the air (`RockLobHeight`,
+  `RockLobSeconds`; 9 m and 1.25 s before). One bound for the far side of the cave is longer in the air and goes higher by the
+  same weight, half as high again at the most.
+- The dodge is what it was, with a third of a second more for it: step out from under the mark on you and stand between the
+  marks; jump the rolling rock, or be on the ledge.
+
+**Knobs** (on Petey in `PeteyCave.tscn`, group "His dive and its rocks (351)"). To make it quicker again: raise `DiveFlyUpSpeed`
+(16) and `DiveFallGravity` (20), lower `DiveRowSeconds` (0.6) and `RockLobSeconds` (1.6). To make it slower still: the other way.
+`RockLobHeight` (7) with `RockLobSeconds` sets how heavy the rocks look: 8 x the height over the square of the seconds is
+their weight, and about 20 looks like a thing thrown.
+
+**Files**: `SmsPeteyCaveBoss.cs` (the knobs; the dive's fall and the flips' time by `DiveFallGravity`; the rocks' height by their
+time in the air, in `ThrowRock`; header item 23), `PeteyCaveBoss.tscn` (its note).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `fight351`, the drive of the dive (in the workspace), its parts A to E: 22 / 1 headless, then part A again windowed 12 / 0.
+  The one fail was a bound of the drive's own new rock check (below).
+  - AT A NATURAL PACE: 3.68 s from his calling the blocks to his head's meeting the sand and the rocks' coming out -- 1.21 s
+    up onto the row, 0.60 s on it, 0.60 s up in his leap, 1.27 s down. `DiveFallGravity` 20 gives 1.25 s from 16.5 m; what
+    slowed him going up was 19.4.
+  - What it does is as it was: one landing, three blocks burst, in 8.3 m short of a Mario who stands and 0.14 m from the
+    patch that has lain there 1.86 s; all 13 rocks out 0.00 s after his head meets the sand; dazed 0.71 s after.
+  - THE ROCKS: the one on Mario meets him 1.47 s after they came out (`RockLobSeconds` 1.6 to the sand); the last, bound for
+    the far side, is down at 1.93 s; the highest went 11.3 m over the sand. (The new check had asked 11.1 m at the most: the
+    cap is half as high again over the line to a rock's mark, and a mark on the ledge is 1.9 m up. Its bound was mended.)
+  - THE DODGE: stepped 2.7 m out from under the first mark, the nearest rock 7.0 m off, 4.7 s of the opening left as the last
+    rock lands; the pound counts. The sailor dive 3.50 s (round 2), its rock run into, jumped (feet 2.25 m) and broken on
+    the ledge.
+  - THE CAMERA: up 21 degrees, back 9.5 m; Petey and Mario in the picture in 147 of 147 frames; level at the splash.
+- The whole six-hit fight, `fight354` part W: 20 / 0 in 147.9 s (368: 141.8). Hit 3, by the dive: the pound 9.6 s after he
+  stopped (it was 7.8). Mario's health 8 -> 8.
+- Pictures looked at (windowed, 1600x900), the dive through the game's camera a quarter of a second apart: he flies up
+  beside the row; on its middle, facing Mario; the leap, a red spotted ball over the cloud of splinters, still high a
+  second after he left the row, the dark patch on the sand by Mario; coming down, bigger; his head in the sand in a burst
+  with the marks round Mario; and from above the marks all over the cave with the rocks in the air.
+  - Seen in them: at the spot this run stood Mario, a big crystal of the ledge stands in the left third of the picture
+    while the camera is drawn back. It hides neither Petey, Mario nor the patch. Not of this pass.
+
+**Left.** From the same message: 370, his hanging head to swing in all directions; and whatever followed "and the", where the
+message was cut off.
+
