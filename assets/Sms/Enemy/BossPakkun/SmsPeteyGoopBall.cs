@@ -9,7 +9,9 @@ using System;
 ///   ON THE SAND it bursts and leaves a puddle on the level's goop layer (the level's Pollution node: Mario slips in it, FLUDD washes it away),
 ///   and Mario within HurtRadius of the spot is hurt.
 ///   AGAINST ANYTHING ELSE of the map -- the ledge, a stone, a trunk -- it bursts there and leaves nothing, and hurts no one: stone blocks it.
-///   ON MARIO in the air it bursts on him (and the puddle is left under him when he is near the sand).
+///   ON MARIO in the air it bursts on him (and the puddle is left under him when he is near the sand) -- 374: OVER ITS PATCH only.
+///   The patch is its tell: a Mario within its reach in the air but outside the patch is gone by (with Petey's hanging head
+///   swinging while he spits, Mario has to jump; driven, a jump 7 m from the patch met the ball 3 m up on its way down).
 ///   372, SPRAYED BACK: it comes down on a Mario whose spray nozzle is running, turned its way -- and the water THROWS IT BACK: it
 ///   flies back into Petey's mouth in BackSeconds, bursts there and leaves no puddle, and he chokes on it
 ///   (SmsPeteyCaveBoss.BallCameBack). It hurts no one on its way back. FLUDD's drops on it in the air do the same, BackDrops of
@@ -42,6 +44,10 @@ public partial class SmsPeteyGoopBall : Node3D
     /// and how far to each side of the way to it his facing may be for that (degrees).</summary>
     public bool MetSpray { get; private set; }
     public const float SprayTurnDeg = 60f;
+    /// <summary>374: in the air it has gone by a Mario who was within its reach but not over its patch (it tells Petey, once).</summary>
+    public bool WentBy { get; private set; }
+    /// <summary>374: whether a point is over its patch -- within HurtRadius of where it will come down, level with the sand.</summary>
+    private bool OverPatch(Vector3 p) => new Vector2(p.X - Target.X, p.Z - Target.Z).Length() <= HurtRadius;
     /// <summary>The water's own colours, for the splash as it is turned round.</summary>
     private static readonly Color WaterDeep = new(0.55f, 0.8f, 0.98f), WaterPale = new(0.95f, 0.99f, 1f);
 
@@ -139,8 +145,16 @@ public partial class SmsPeteyGoopBall : Node3D
         _vel.Y -= Gravity * dt;
         Vector3 to = from + _vel * dt;
         Place(_age);
-        // Mario in its way
-        if (Mario != null && IsInstanceValid(Mario) && (Mario.GlobalPosition + Vector3.Up * 0.9f - to).Length() < Radius + 0.55f)
+        // Mario in its way -- OVER ITS OWN PATCH (374: the patch on the sand is its tell, and where it hurts as it lands. Driven, his
+        // hanging head swinging while he spits: Mario has to jump the head, and a jump 7 m from the patch, under the ball's
+        // way, met the ball 3 m up. Outside its patch it goes by him; on the sand he is under its reach only inside the patch)
+        bool near = Mario != null && IsInstanceValid(Mario) && (Mario.GlobalPosition + Vector3.Up * 0.9f - to).Length() < Radius + 0.55f;
+        if (near && !OverPatch(Mario.GlobalPosition))
+        {
+            if (!WentBy) { WentBy = true; if (Boss != null && IsInstanceValid(Boss)) Boss.BallWentBy(this); }
+            near = false;
+        }
+        if (near)
         {
             // 372: it comes down on a Mario whose hose is SPRAYING ITS WAY -- the water throws it back (the game's own rule for what
             // he touches while he sprays: it is sprayed). His plain stream runs low and a ball comes down from over him: it is at
