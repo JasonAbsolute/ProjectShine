@@ -94,7 +94,8 @@ public partial class SmsPeteySeed : Node3D
         var ray = PhysicsRayQueryParameters3D.Create(from, to + _vel.Normalized() * (0.4f * Length), 1);
         var skip = new Godot.Collections.Array<Rid>();
         if (Mario != null && IsInstanceValid(Mario)) skip.Add(Mario.GetRid());
-        if (Boss != null && IsInstanceValid(Boss)) { skip.Add(Boss.GetRid()); if (Boss.HeadBlockRid.IsValid) skip.Add(Boss.HeadBlockRid); }
+        // (368: nor a Gooble; it still bursts on a piranha already planted, as it did)
+        if (Boss != null && IsInstanceValid(Boss)) { skip.Add(Boss.GetRid()); if (Boss.HeadBlockRid.IsValid) skip.Add(Boss.HeadBlockRid); Boss.SkipSmallFry(skip, false); }
         ray.Exclude = skip;
         var hit = GetWorld3D().DirectSpaceState.IntersectRay(ray);
         if (hit.Count > 0)

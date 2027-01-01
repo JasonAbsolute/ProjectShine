@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 367: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 368: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -208,6 +208,20 @@ using System.Collections.Generic;
 ///      be bigger also and alittle faster"). BallRadius 2.4 m (it was 1.7), hurting within 4.4 m of where one lands (3.2), a
 ///      puddle 9.7 m wide (7); and a tenth of a second off every throw: 0.65 s from 10 m (0.75). The dodge is what it was:
 ///      each is sent at where Mario stands as it leaves his mouth, on a marked patch -- be off it.
+///  22. GOOBLES AND PIRANHA PLANTS, AS IN THE NORMAL FIGHT (368. Jaysonn, from the same playtest: "and should spawn gooble and
+///      prihrna plants like in the normal fight. fludd is mainly used in this fight to keep a hold on keeping the battle clean
+///      and manageable"). THE GOOBLES are the level's: PeteyCave.tscn has the node GoopEnemies, an SmsPollutionSpawner as his
+///      room has one, with the room's own rule -- every 2.5 s a point 2.7 to 13.4 m from Mario is picked, and if goop lies
+///      there a Gooble pops up out of it. It stalks Mario and leaps at him; one that has leapt, or has lived out its 17 s,
+///      bursts into a puddle 6.4 m wide, so goop left alone breeds more goop. Water melts one and leaves nothing; a stomp on
+///      one with FLUDD's tank under half leaves a water bottle (the game's own). THE PIRANHA PLANTS: a goop ball that comes
+///      down on the sand and misses Mario plants one of the game's fixed piranhas in its puddle (BallPiranhas; his seeds plant
+///      them too: 8), at most MaxPiranhas in the cave. It comes up out of its goop when Mario is near and spits its three
+///      seeds at him; water or a stomp ducks it under, it cleans its own spot, and it is cleared away. FLUDD says the game's
+///      own line at the first puddle of the fight (the base's HintSludge). His body and the Goobles' pass through one another,
+///      and his balls, rocks, seeds and cages do not stop at them (SmallFryTick); with his last hit point gone the spawners
+///      are switched off and their Goobles go with him (StopSmallFry). So the goop is what FLUDD is for here, besides the
+///      knock-down: hosed away, the fight is his attacks alone; left, the cave fills with Goobles and piranhas.
 ///
 /// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
@@ -237,7 +251,8 @@ using System.Collections.Generic;
 /// dives, to look at it; 358: DiveBlocks, DiveBlockStep, DiveBlockRise, DiveLeapHeight,
 /// DiveLeapSeconds, DiveRocks, RockSpreadRadius, RockLobHeight, AimedRockRadius, RockRollSpeed, AimedRockLead; 363: DiveBlockHeight,
 /// DiveBlockAway, DiveFlyUpSpeed, DiveCameraShows, DiveCameraBack, DiveFlips, DiveRocksWide, DiveRocksWideLast, RockWideFrom,
-/// RockWideTo, RockSecondsPerMetre; 366: DiveRowSeconds, DiveLandShort, AimedLandShort, DiveLandRadius), "His seeds (351)" (SeedsFromRound), "His pit in the sand (352)" (PitFromRound), "His leaf spin (352)"
+/// RockWideTo, RockSecondsPerMetre; 366: DiveRowSeconds, DiveLandShort, AimedLandShort, DiveLandRadius), "His seeds (351)" (SeedsFromRound;
+/// 368: BallPiranhas, BallPiranhaApart, BallPiranhaClear -- the Goobles' own knobs are on the level's node GoopEnemies), "His pit in the sand (352)" (PitFromRound), "His leaf spin (352)"
 /// (SpinFromRound; OnlyAttack = SpinOnly to look at it in any round; 355: FLUDD's line HintSpin, and HintWornOut in the dive's group;
 /// 357, its look: SpinTurnsPerSecond, SpinCoilDeg, SpinLeanDeg, SpinWobbleDeg) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
 /// CagesOnly to look at them in any round; 365, the throw: CageFlySeconds, CageLandRadius, CageTumbleSpeed, CageTumbleMetres,
@@ -251,7 +266,8 @@ using System.Collections.Generic;
 /// and of 351 Dives, DivePhaseNow, DiveFlipNow (358: BlocksCalled / BlocksNow / BlocksBurst, DivePitchNow, BlockTop; 363: DiveWayNow, DiveRowNow, DiveShownNow, DiveTopNow, RocksWide, SpreadSpotNow;
 /// 366: DiveLandings, DiveLandSpotNow, DiveTipNow, DiveLandOffNow, DiveLandHits, RocksFromNow, RocksOfDiveNow / RockTargetOf), RocksThrown / RocksLanded / RocksBroken / RocksOnMario / RocksSpent / RocksHurt,
 /// LastRockSpot / LastRockEnding / LastRockTarget, SeedSpits, SeedsThrown / SeedsLanded / SeedsLost, LastSeedSpot, PiranhasNow / PiranhasPlanted /
-/// PiranhasCleared, PiranhaAt; and of 352 Pits, PitsRunOut, PitPhaseNow, PitRadiusNow, PitSpotNow, PitPullingNow, PitPulledMetres, Gulps,
+/// PiranhasCleared, PiranhaAt (368: BallPiranhasPlanted, LastPiranhaSpot, SludgeHintsSaid, GoopSpawners, GooblesInPool / GooblesNow /
+/// GooblesSpawned, GoobleAt, SmallFryStopped); and of 352 Pits, PitsRunOut, PitPhaseNow, PitRadiusNow, PitSpotNow, PitPullingNow, PitPulledMetres, Gulps,
 /// MarioHeldNow, Spins, SpinPhaseNow, SpinWayNow, SpinCatches, SpinCrashes, LastCrashSpot, SpinsRunOut (and the base's HipDrops,
 /// NavelPosMetres, WeakPointNow for the pound on his navel; of 357, the spin's look: SpinRateNow, SpinTurnsNow, SpinCoilNow,
 /// SpinLeanNow, SpinWhirlNow, SpinSmearNow, SpinWhirlShown); and of 353 and 365 CageAttacks, CagePhaseNow, CageNow, CagesLeft,
@@ -513,6 +529,14 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>What a seed plants: the game's fixed piranha (it comes up out of goop when Mario is near, spits three seeds, and ducks under at
     /// water or a stomp, cleaning its spot).</summary>
     [Export] public PackedScene PiranhaScene;
+    /// <summary>368, PIRANHA PLANTS OUT OF HIS GOOP, AS IN THE NORMAL FIGHT (Jaysonn: "should spawn gooble and prihrna plants like in
+    /// the normal fight"): a goop ball that comes down on the sand and misses Mario plants a piranha in its puddle, as a seed
+    /// does (off = only his seeds plant them). Not with MaxPiranhas in the cave already; not nearer another of them than
+    /// BallPiranhaApart (metres), nor nearer Mario than BallPiranhaClear (it comes up solid). The Goobles are not his: they are
+    /// the level's node GoopEnemies (an SmsPollutionSpawner, as his room has), with their own knobs there.</summary>
+    [Export] public bool BallPiranhas = true;
+    [Export(PropertyHint.Range, "2,12,0.5")] public float BallPiranhaApart = 4.5f;
+    [Export(PropertyHint.Range, "1,8,0.5")] public float BallPiranhaClear = 3f;
     /// <summary>The sounds of it, from the game's own bank (empty = none): each spit (the game's own for his goop ball), and a seed going into
     /// the sand (the fixed piranha's own seed sinking).</summary>
     [Export] public string SeedSe = "MSD_SE_BS_BSPAKU_SHOOT", SeedLandSe = "MSD_SE_EN_PAKKUN_SEED_SINK";
@@ -660,7 +684,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS367_PETEY_CAVE_HIS_GOOP_BALLS_ARE_BIGGER_AGAIN_AND_A_LITTLE_FASTER";
+    public const string CaveBuildMarker = "SMS368_PETEY_CAVE_GOOBLES_AND_PIRANHA_PLANTS_COME_UP_OUT_OF_HIS_GOOP";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -875,6 +899,19 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public int PiranhasCleared { get; private set; }
     public Vector3 LastSeedSpot { get; private set; }
     public Node3D PiranhaAt(int i) => i >= 0 && i < _piranhas.Count ? _piranhas[i] : null;
+    /// <summary>368, the goop's small fry: the piranhas his goop balls have planted (of PiranhasPlanted) and where the last one of
+    /// either kind was planted; the times FLUDD has said the game's line about the sludge; the level's goop spawners he has
+    /// found, the Goobles in their pools, those alive now and those that have popped up in all; the i-th Gooble's node (null =
+    /// none), for a drive; whether he has switched the spawners off (his end).</summary>
+    public int BallPiranhasPlanted { get; private set; }
+    public Vector3 LastPiranhaSpot { get; private set; }
+    public int SludgeHintsSaid { get; private set; }
+    public int GoopSpawners => _spawners.Count;
+    public int GooblesInPool => _fry.Count;
+    public int GooblesNow { get { int n = 0; foreach (SmsSmallEnemy e in _fry) if (e != null && IsInstanceValid(e) && !e.IsDead) n++; return n; } }
+    public int GooblesSpawned { get { int n = 0; foreach (SmsPollutionSpawner s in _spawners) if (s != null && IsInstanceValid(s)) n += s.Spawned; return n; } }
+    public Node3D GoobleAt(int i) => i >= 0 && i < _fry.Count ? _fry[i] : null;
+    public bool SmallFryStopped { get; private set; }
     /// <summary>352, the pit: the times he opened it, and the times it ran its time out with nobody taken; where it is at (0 opening, 1
     /// pulling, 2 dying away; -1 = none); how far out its rim is now (0 = none) and its middle on the sand; whether the sand is carrying
     /// Mario now, and how far it has carried him in all. The gulp: the times he took Mario in his mouth; whether he has hold of him now.</summary>
@@ -1043,6 +1080,11 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     private readonly List<Node3D> _blocks = new();
     private static PackedScene _blockScene;
     private readonly List<SmsStayPakkun> _piranhas = new(); private readonly List<float> _piranhaIdle = new();
+    // 368: the level's goop spawners and the Goobles of their pools (found once the pools are filled), their bodies' ids for his rays;
+    // and the room a piranha's body needs where a goop ball would plant it
+    private readonly List<SmsPollutionSpawner> _spawners = new(); private readonly List<SmsSmallEnemy> _fry = new();
+    private readonly List<Rid> _fryRids = new(); private bool _fryFound; private int _fryLooked;
+    private CylinderShape3D _piranhaRoom;
     // 352: the pit, the gulp, the spin
     /// <summary>MEASURED on the gape clip at 7.2 m (buried349.gd, B349_MEASURE=1): his head is thrown back, and the inside of his open mouth
     /// runs from 0.8 m ahead of where he stands to 4.4 m behind it -- its middle on the sand is PitBack BEHIND him. The ball the hose meets
@@ -1202,6 +1244,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         MoundTick((float)delta);
         HeadBlockTick();
         PiranhaTick((float)delta);
+        SmallFryTick();
         PitTick((float)delta);
         CageTick();
     }
@@ -2135,7 +2178,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                     if (SandFx) SmsCaveSandFx.Sandy(FxParent, CapSpot, 1.2f, 90);
                     Shake(ShakeGetUp); RumblePad(2);
                     PlaySe(_hp > 0 ? PoundSe : LastPoundSe);
-                    if (_hp == 0) { KillSmallEnemies(); ClearPiranhas(); MusicDrop(); }   // the game's PreDie: the room's small fry go (his own piranhas too), the music dips
+                    if (_hp == 0) { StopSmallFry(); ClearPiranhas(); MusicDrop(); }   // the game's PreDie: the goop's small fry go (368: and no more come), his own piranhas too, the music dips
                 }
                 if (!BckEnded()) return false;
                 PushAfterCurrent(_hp > 0 ? NerveCaveSink : NerveCaveLastOut);
@@ -2202,6 +2245,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 if (_time == 0)
                 {
                     ClearPiranhas();                                                  // (the game's PreDie clears the room's small fry, not these)
+                    StopSmallFry();                                                   // (368: and the goop breeds no more Goobles -- his end by the navel comes here without the squash)
                     FreeCages();                                                      // (353: his cages burst, and whoever was in them is free)
                     CloseHintBoxes(); HangOff(); _block = BlockKind.None; SetBuried(false);
                     if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS END BEGINS at {FloorSpot} (the game's own: PreDie, then Die on the end model)");
@@ -2376,9 +2420,12 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             default: BallsLost++; break;
         }
         if (hurt) BallsHurt++;
-        if (puddle) Puddles++;
+        if (puddle) { Puddles++; SaySludge(); }
         if (how != SmsPeteyGoopBall.Ending.Lost) PlaySe(BallSe);
-        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: a ball ends {how} at {at}{(hurt ? ", Mario is hurt" : "")}{(puddle ? ", a puddle" : "")}");
+        // 368: one that came down on the sand and missed him plants a piranha in its puddle, as in his room the goop raises them
+        bool planted = BallPiranhas && puddle && !hurt && how == SmsPeteyGoopBall.Ending.Sand && BallPiranhaFits(at) && PlantPiranha(at);
+        if (planted) BallPiranhasPlanted++;
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: a ball ends {how} at {at}{(hurt ? ", Mario is hurt" : "")}{(puddle ? ", a puddle" : "")}{(planted ? $", and piranha {PiranhasPlanted} is planted in it ({_piranhas.Count} in the cave)" : "")}");
     }
 
     // ------------------------------------------------------------------------------------------------------------------ 350: the body slam
@@ -2843,12 +2890,20 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         if (!onSand) { SeedsLost++; if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: a seed bursts at {at} (not the sand: nothing is planted)"); return; }
         SeedsLanded++;
         PlaySe(SeedLandSe);
-        if (_piranhas.Count >= MaxPiranhas || _dead) return;
+        SaySludge();                                                  // (368: a seed's goop is goop of his as well)
+        if (PlantPiranha(at) && DebugPrint) GD.Print($"[SMS petey cave] {Name}: a seed goes into the sand at {at}: piranha {PiranhasPlanted} is planted ({_piranhas.Count} in the cave)");
+    }
+    /// <summary>One of the game's fixed piranhas planted under the sand at <paramref name="at"/>, where goop of his has just been
+    /// left (a seed's, or -- 368 -- a goop ball's): it comes up out of that goop when Mario is near. False when there are
+    /// MaxPiranhas in the cave already, or he is at his end, or there is no piranha to plant.</summary>
+    private bool PlantPiranha(Vector3 at)
+    {
+        if (_piranhas.Count >= MaxPiranhas || _dead || _hp <= 0) return false;
         PackedScene scene = PiranhaScene ?? (ResourceLoader.Exists(DefaultPiranha) ? GD.Load<PackedScene>(DefaultPiranha) : null);
         if (scene == null || scene.Instantiate() is not SmsStayPakkun piranha)
         {
             GD.PushWarning($"[SMS petey cave] {Name}: no piranha to plant (PiranhaScene is empty and {DefaultPiranha} is missing or is not a SmsStayPakkun)");
-            return;
+            return false;
         }
         piranha.Name = $"PeteyPiranha{PiranhasPlanted + 1}";
         piranha.StartHidden = true;
@@ -2859,8 +2914,73 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         // for good -- and a slam, a dive or a fall out of the air onto one would have hung there the same way)
         AddCollisionExceptionWith(piranha); piranha.AddCollisionExceptionWith(this);
         _piranhas.Add(piranha); _piranhaIdle.Add(0f);
-        PiranhasPlanted++;
-        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: a seed goes into the sand at {at}: piranha {PiranhasPlanted} is planted ({_piranhas.Count} in the cave)");
+        PiranhasPlanted++; LastPiranhaSpot = piranha.GlobalPosition;
+        return true;
+    }
+    /// <summary>368: whether a goop ball's puddle at <paramref name="at"/> is a place for a piranha -- clear of Mario (it comes up
+    /// solid), of his other piranhas and of where Petey himself is over the sand, and with room for its body among the cave's
+    /// stones (a ball can come down on the sand right beside one).</summary>
+    private bool BallPiranhaFits(Vector3 at)
+    {
+        if (_mario != null && IsInstanceValid(_mario) && Flat(at - _mario.GlobalPosition).Length() < BallPiranhaClear) return false;
+        if (Flat(at - FloorSpot).Length() <= 6.5f) return false;
+        foreach (SmsStayPakkun p in _piranhas) if (p != null && IsInstanceValid(p) && Flat(at - p.GlobalPosition).Length() < BallPiranhaApart) return false;
+        var q = new PhysicsShapeQueryParameters3D { Shape = _piranhaRoom ??= new CylinderShape3D { Radius = 1.0f, Height = 2.0f },
+            Transform = new Transform3D(Basis.Identity, new Vector3(at.X, _floorY + 1.3f, at.Z)), CollisionMask = 1, Exclude = NotTheMap() };
+        return GetWorld3D().DirectSpaceState.IntersectShape(q, 1).Count == 0;
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ 368: the goop's small fry
+    /// <summary>The level's goop spawners (the group sms_namekuri_manager: PeteyCave.tscn's GoopEnemies) and the Goobles of their
+    /// pools, found once -- a spawner fills its pool a frame after it is ready. His body and a Gooble's pass through one another
+    /// (one under him as he came down would have held him up, as his own piranhas did: 352), and the bodies' ids are kept for
+    /// his rays and his projectiles' (SkipSmallFry). A level with no spawner: looked for for two seconds, then left alone.</summary>
+    private void SmallFryTick()
+    {
+        if (_fryFound || _fryLooked > 120) return;
+        _fryLooked++;
+        var found = GetTree().GetNodesInGroup("sms_namekuri_manager");
+        if (found.Count == 0) return;
+        foreach (Node n in found) if (n is SmsPollutionSpawner w && w.EnemyScene != null && w.PoolCount == 0) return;   // (a pool not filled yet)
+        foreach (Node n in found)
+        {
+            if (n is not SmsPollutionSpawner s) continue;
+            _spawners.Add(s);
+            foreach (SmsSmallEnemy e in s.Bodies)
+            {
+                if (e == null || !IsInstanceValid(e)) continue;
+                _fry.Add(e); _fryRids.Add(e.GetRid());
+                AddCollisionExceptionWith(e); e.AddCollisionExceptionWith(this);
+            }
+        }
+        _fryFound = true;
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: the goop's small fry: {_spawners.Count} spawner(s), {_fry.Count} Goobles in their pools (his body and theirs pass through one another)");
+    }
+    /// <summary>What a ray of his, or of a ball, a rock or a seed of his, is not to stop at besides the map's own exceptions: the
+    /// Goobles' bodies -- and, for his balls and rocks (<paramref name="piranhas"/>), his piranhas' too (one of his plants is
+    /// no shield from them; a seed still bursts on one, as it did).</summary>
+    public void SkipSmallFry(Godot.Collections.Array<Rid> skip, bool piranhas)
+    {
+        foreach (Rid r in _fryRids) skip.Add(r);
+        if (!piranhas) return;
+        foreach (SmsStayPakkun p in _piranhas) if (p != null && IsInstanceValid(p)) skip.Add(p.GetRid());
+    }
+    /// <summary>His last hit point gone: the goop's spawners are switched off and their Goobles go with him. (The game's PreDie
+    /// kills the room's Goobles; here the goop that would breed more still lies on the sand, so the spawners stop as well.)</summary>
+    private void StopSmallFry()
+    {
+        foreach (Node n in GetTree().GetNodesInGroup("sms_namekuri_manager"))
+            if (n is SmsPollutionSpawner s) { s.Enabled = false; s.KillChildren(); }
+        if (DebugPrint && !SmallFryStopped) GD.Print($"[SMS petey cave] {Name}: the goop's spawners are switched off and their Goobles go with him");
+        SmallFryStopped = true;
+    }
+    /// <summary>The game's own line about his goop (the base's HintSludge: "Be careful of that sludge! Spray it!"), on FLUDD's
+    /// balloon the first time goop of his lies on the sand: once a fight. From 368 the goop is worth a word -- Goobles and
+    /// piranhas come up out of it.</summary>
+    private void SaySludge()
+    {
+        if (!ShowHints || string.IsNullOrEmpty(HintSludge) || SludgeHintsSaid > 0) return;
+        SludgeHintsSaid++; _boxes.Enqueue(HintSludge);
     }
     /// <summary>His piranhas, each physics frame: one that has ducked under and whose spot is clean will never come up again (the game's rule:
     /// it comes up out of goop) -- after PiranhaClearSeconds of that it is cleared away.</summary>
@@ -3021,6 +3141,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         if (_headNode != null) skip.Add(_headNode.GetRid());
         if (_flyHit != null) skip.Add(_flyHit.GetRid());
         foreach (SmsStayPakkun p in _piranhas) if (p != null && IsInstanceValid(p)) skip.Add(p.GetRid());
+        foreach (Rid r in _fryRids) skip.Add(r);                 // (368: a Gooble in his way is not a wall to crash on)
         var space = GetWorld3D().DirectSpaceState;
         Vector3 from = FloorSpot + Vector3.Up;
         float way = YawOf(_spinDir);
@@ -3120,6 +3241,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         if (_flyHit != null) skip.Add(_flyHit.GetRid());
         foreach (SmsStayPakkun p in _piranhas) if (p != null && IsInstanceValid(p)) skip.Add(p.GetRid());
         foreach (SmsPeteyCage c in _cages) if (c != null && IsInstanceValid(c) && c.SolidBody != null) skip.Add(c.SolidBody.GetRid());
+        foreach (Rid r in _fryRids) skip.Add(r);                 // (368: nor the goop's Goobles)
         return skip;
     }
     /// <summary>365, A THROW begins with his i-th cage: he swings it up over him, and the sand is marked where it will come down -- on

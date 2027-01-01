@@ -70,7 +70,8 @@ public partial class SmsPeteyGoopBall : Node3D
         var ray = PhysicsRayQueryParameters3D.Create(from, to + _vel.Normalized() * (0.6f * Radius), 1);
         var skip = new Godot.Collections.Array<Rid>();
         if (Mario != null && IsInstanceValid(Mario)) skip.Add(Mario.GetRid());
-        if (Boss != null && IsInstanceValid(Boss)) skip.Add(Boss.GetRid());
+        // (368: nor the goop's Goobles and his own piranhas -- one of his plants beside Mario is no shield from his goop)
+        if (Boss != null && IsInstanceValid(Boss)) { skip.Add(Boss.GetRid()); Boss.SkipSmallFry(skip, true); }
         ray.Exclude = skip;
         var hit = GetWorld3D().DirectSpaceState.IntersectRay(ray);
         if (hit.Count > 0)

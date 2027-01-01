@@ -195,6 +195,7 @@ public partial class SmsPeteyRock : Node3D
             // (363, 366: a rock leaves the sand where his head goes in, inside the ball of his buried head, and is not stopped by it)
             Rid head = Boss.HeadBlockRid;
             if (head.IsValid) skip.Add(head);
+            Boss.SkipSmallFry(skip, true);                       // (368: nor by the goop's Goobles and his own piranhas: they are no shield)
         }
         return skip;
     }

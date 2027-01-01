@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" uid="uid://rf7c3ys445xy" path="res://assets/Sms/Enemy/BossPakkun/PeteyCaveBoss.tscn" id="10_caveboss"]
 [ext_resource type="Script" path="res://assets/Sms/SmsPollutionLayer.cs" id="11_goop"]
 [ext_resource type="Texture2D" path="res://models/Sms/BiancoBoss/h_ma_rak.png" id="12_rak"]
+[ext_resource type="Script" path="res://assets/Sms/Enemy/Spawn/SmsPollutionSpawner.cs" id="13_spawner"]
+[ext_resource type="PackedScene" path="res://assets/Gooble.tscn" id="14_gooble"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_goop350"]
 size = Vector2(72, 72)
@@ -50,6 +52,17 @@ TexelSize = 32.0
 InitialPaint = 0
 GoopTexture = ExtResource("12_rak")
 metadata/_sms_note = "350: THE CAVE'S GOOP LAYER (the game's TPollutionLayer, as Petey's room has one): a sheet over the whole sand floor, 6 cm above it (the sand as drawn swells up to 5 cm), CLEAN at the start. Petey's goop balls paint their puddles on it where they land (SmsPeteyGoopBall); Mario slips in the goop and gets dirty, and FLUDD's water washes it away, as on any goop of the game. Type 2 is the ordinary slippery goop; GoopTexture is what it is painted with, and the balls and their splashes take their colour from it. It covers 72 x 72 m (the floor is 72 m across): what falls outside the round floor lies inside the ledge and is not seen. Nothing here needs to be touched to tune the attack: the puddle's size is Petey's BallPuddleUnits."
+
+[node name="GoopEnemies" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+script = ExtResource("13_spawner")
+EnemyScene = ExtResource("14_gooble")
+Capacity = 8
+GenerateTime = 300
+RadiusUnits = 2700.0
+HeightUnits = 2500.0
+Probability = 1.2
+metadata/_sms_note = "368: THE GOOP'S GOOBLES, AS IN THE NORMAL FIGHT (Jaysonn: should spawn gooble and prihrna plants like in the normal fight. fludd is mainly used in this fight to keep a hold on keeping the battle clean and manageable). This is the node Petey's room has as NamekuriArea (PeteyFight.tscn, 271: the game's TConductor::generateEnemy), with the room's own numbers: every GenerateTime ticks (300 = 2.5 s) a point 2.7 to 13.4 m from Mario is picked, and if goop lies on the sand there a Gooble pops up out of it (Probability 1.2 = every pick on goop). The cylinder is the whole sand floor (its base a metre under the sand, RadiusUnits 2700 = 36 m). Capacity 8 is all that can be alive at once in any case: a Gooble lives 2000 ticks and one comes every 300 at most (the room's 20 are never all out). A Gooble stalks Mario and leaps at him; one that has leapt or lived out its time bursts into a puddle 6.4 m wide, so goop left alone breeds more goop; water melts it and leaves nothing; stomped with the tank under half it leaves a water bottle. With the floor clean nothing comes. Petey finds this node by its group (sms_namekuri_manager): his body and the Goobles' pass through one another, his balls, rocks, seeds and cages do not stop at them, and with his last hit point gone he switches it off and its Goobles go with him. Enabled off = no Goobles (the piranha plants are his own knob, BallPiranhas)."
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("7_bgm_boss")

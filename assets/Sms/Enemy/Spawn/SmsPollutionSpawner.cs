@@ -11,7 +11,8 @@ using System;
 /// SMS 271. The pool is <see cref="SmsEnemyPool"/>'s (the generators' and launchers' way); killChildren (Petey's PreDie: killSmallEnemies) through
 /// <see cref="KillChildren"/> -- the node is in the group sms_namekuri_manager for it.
 /// Knobs: EnemyScene, Capacity, GenerateTime, RadiusMinUnits / RadiusMaxUnits, Prop, the cylinder (this node's position, RadiusUnits, HeightUnits,
-/// Probability), RecycleDistance, Enabled, DebugPrint. Readouts: Spawned, Picks, Alive, LastSpawn.
+/// Probability), RecycleDistance, Enabled, DebugPrint. Readouts: Spawned, Picks, Alive, LastSpawn, Bodies (368: the pool's bodies, for the cave's
+/// Petey -- his body and theirs pass through one another, and his rays do not stop at them).
 /// </summary>
 [GlobalClass]
 public partial class SmsPollutionSpawner : Node3D
@@ -39,6 +40,7 @@ public partial class SmsPollutionSpawner : Node3D
     public int Picks { get; private set; }
     public int Alive => _pool.Alive;
     public int PoolCount => _pool.Count;
+    public System.Collections.Generic.IReadOnlyList<SmsSmallEnemy> Bodies => _pool.Bodies;
     public Vector3 LastSpawn { get; private set; }
 
     private readonly SmsEnemyPool _pool = new();
