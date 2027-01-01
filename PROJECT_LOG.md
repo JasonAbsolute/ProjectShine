@@ -20861,3 +20861,35 @@ note).
 
 **Left.** His playtest of 366, 367 and 368. The Shine's pickup and the way out of the cave have still never been driven.
 
+### 368b -- Jaysonn's music for the cave carried into the branch, and the knobs his scene had frozen (2026-12-31 PST)
+
+**Found** as 368 was sent to the PC: the fast-forward was refused. `PeteyCave.tscn` there had an edit of Jaysonn's own that was
+in no commit, and 368 changes that file.
+
+**What was in it** (read on the PC, copied to the Mac, compared with `pc_scene_check.py` in the workspace).
+- HIS: the cave's music. The boss battle theme of Mario & Luigi: Partners in Time (`M&L2 Boss Battle Theme.mp3`, beside the
+  scene) in place of the game's `MSD_BGM_BOSS`, and `volume_db` -17.933 on the `Music` node.
+- NOT HIS: every exported value of Petey written into the scene, 193 of them. The editor does that when it saves a scene
+  while the C# is not built: it does not know the script's defaults then, so it writes them all down. All 184 that can be
+  compared are the defaults of the 362 build; none is tuning of his.
+- WHAT THOSE DID. A value written in the scene outranks the code's, so on his PC ever since:
+  - `DiveBlockRise` 1.7: 363's row of blocks still stood AS STAIRS. That is what his third playtest saw and said ("he
+    shoulding be walking up the blocks like stairs"). On the Mac they had been side by side since 363.
+  - `DiveBlockEverySeconds` 0.16, `DiveLeapSeconds` 0.95: 366's dive slower than it was built.
+  - `BallRadius` 1.7, `BallHurtRadius` 3.2, `BallPuddleUnits` 520, `BallSeconds` 0.55: 367's goop balls not there at all.
+
+**Done.** His music and his `volume_db` are in the branch's scene now, with the mp3 and the `.import` his editor wrote, byte
+for byte; nothing else of that file is. On the PC his own version of the scene was put aside in a git stash (and a copy is in
+the workspace: `notes/pc_PeteyCave_local_20261231.tscn`), and the branch's taken.
+
+**Two things about the music as it stands**, left as he has them:
+- The mp3 is imported with LOOP OFF and is 130 s long: it plays once and stops. (Import dock, Loop.)
+- `SmsStageMusic`'s `ActorSoundLevel` is on, so in play the music is at the music slots' level (-4.0 dB) and the `volume_db`
+  he set is not used. Unticked on the `Music` node, his -17.9 dB counts.
+
+**So that it does not happen again**: after an update that changes C#, press Build BEFORE saving any scene. If Godot says a
+scene was changed on disk, take the one on disk (Reload).
+
+**Verified** on the Mac: the cave loads with the theme and no error (`fight368` part A, 4 / 0: 130.1 s long, loop false, -4.0 dB
+in play).
+

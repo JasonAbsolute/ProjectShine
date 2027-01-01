@@ -3371,3 +3371,18 @@ SMS 368 (same branch; 2026-12-31, pushed by Kiro): GOOBLES AND PIRANHA PLANTS co
   SmsPeteySeed.cs, PeteyCave.tscn, PeteyCaveBoss.tscn) and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first.
 
+SMS 368b (same branch; 2026-12-31, pushed by Kiro): Jaysonn's MUSIC for the cave is in the branch, and the knobs his scene
+  had frozen are free again.
+  The PC would not take 368: PeteyCave.tscn there had an edit of his own in no commit. It held his music (the Partners in
+  Time boss theme, M&L2 Boss Battle Theme.mp3, volume_db -17.933) -- and every knob of Petey written out at the 362 build's
+  values. The editor does that when it saves a scene while the C# is not built. Written in the scene they outrank the code:
+  the dive's blocks still stood as STAIRS on the PC (DiveBlockRise 1.7 -- what the third playtest saw), 366's dive was
+  slower than built, and 367's bigger goop balls were not there at all.
+  Now: his music and volume are in the branch's scene with his mp3; nothing else of that file is. His own version of the
+  scene is kept (a git stash on the PC).
+  About the music as it stands: the mp3 is imported with loop off and is 130 s long, so it stops after one pass (Import
+  dock, Loop); and the volume set on the Music node is not used while its ActorSoundLevel is ticked.
+  So that it does not happen again: after an update, press Build BEFORE saving a scene; and if Godot says a scene changed
+  on disk, choose Reload.
+  Commits: `SMS 368b` (changed: PeteyCave.tscn; new: M&L2 Boss Battle Theme.mp3 and its .import) and the log commit.
+
