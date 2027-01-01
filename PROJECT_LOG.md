@@ -20630,3 +20630,90 @@ band removed), `SmsWarmup.cs` (its warm-up removed), `Cave/CaveSweepMark.gdshade
 **Left.** His answer to 355-360 is built, all five of its asks (361 to 365). Not driven yet: picking the Shine up in the cave
 and the way out of it.
 
+### 366 -- Petey's dive, quick: the three blocks, he jumps off, and the rocks come out as he hits the ground (2026-12-31 PST)
+
+**Jaysonn**, having played 361 to 365 (his whole note: `notes/playtest3_notes.md` in the workspace; the rest of it is 367 and 368):
+"ok when petery dives he shoulding be walking up the blocks like stairs it should just be the 3 blocks then his jumps off and when
+he hits the groud the rocks come out not later. should be quick also."
+
+**What the dive was** (363): he called up his row of three blocks, flew up to its first block, hopped along all three -- each
+bursting as he left it -- leapt off its end, went into the sand, went on UNDER it for Mario for 2.4 s, came up to his chin and
+spat his thirteen rocks out one after another. Nine and a half seconds from his calling the blocks to his last rock.
+
+**The dive now**: two and a half seconds to the rocks.
+- THE BLOCKS come up all but at once (0.06 s apart), the same row in the same place: three side by side, 13 m over the sand,
+  26 m from Mario where the player is looking.
+- He is already FLYING UP onto the row's MIDDLE as they come (30 m a second; it was 18), comes down on it ONCE and is on it 0.4 s,
+  turning to Mario. He does not go along it.
+- HE LEAPS OFF IT AT MARIO, and the whole row bursts under his push. Up 3.5 m in 0.6 s (it was 0.95), going a little toward
+  Mario; then DOWN AT HIM ON A STRAIGHT LINE, faster and faster, turning over all the way (the front flips: two and a half
+  times) or stiff as a pole and tipped over until he points down that line (the sailor dive).
+- He goes into the sand head first 8 m short of where Mario stood as he leapt (12 m for the sailor dive: its rock needs room
+  to be seen coming). A DARK PATCH lies on that spot from the moment he leaps. A Mario within 3 m of it as his head meets the
+  sand is hurt and thrown clear; one who stands still never is.
+- AS HIS HEAD MEETS THE SAND THE ROCKS COME OUT OF IT, there and then. After the flips all thirteen at once (eighteen in round
+  3), each lobbed onto its own dark mark: one on Mario, four on a ring round him, the rest all over the cave. After the sailor
+  dive the one big rock, rolling at where Mario is going.
+- Where he went in he comes up OUT OF BREATH half a second later, stuck and dazed for six seconds: the pound's opening.
+- THE DODGE is what it was: step out from under the mark on you and stand between the marks; jump the rolling rock, or be on
+  the ledge, where it breaks.
+- THE GAME'S CAMERA, which looks up to show him on his row, now follows him down and is level again as he hits the sand. And
+  it never tilts Mario out of the picture: where there is no room behind it to draw back (Mario near the wall), it is the top
+  of Petey that is cut off for a moment at the height of his leap, not Mario and the patch before him.
+
+**Gone with it** (nothing of it is kept): his hops along the row (`DiveHopSeconds`, `DiveHopArc`), his way under the sand to Mario
+(`TunnelSpeed`, `TunnelStopShort`, `AimedStopShort`, `TunnelLeastSeconds`, `TunnelMostSeconds`), `DiveLeapMetres`, the gap between
+two rocks (`RockSpreadEverySeconds`), the sand's heaving before the one rock (`AimedRockHeaveSeconds`), and the clip `spew` (his
+head out of the sand, spitting): `PeteyCaveClips.res` has 22 clips, it had 23. No scene had set any of these knobs.
+
+**Knobs** (on Petey in `PeteyCave.tscn`, group "His dive and its rocks (351)"). New: `DiveRowSeconds` 0.4 (how long he is on the
+row), `DiveLandShort` 8 and `AimedLandShort` 12 (how far short of Mario he comes down, after the flips and after the sailor
+dive), `DiveLandRadius` 3 (how far round it he hurts). Changed: `DiveFlyUpSpeed` 30 (was 18), `DiveLeapSeconds` 0.6 (was 0.95),
+`DiveBlockEverySeconds` 0.06 (was 0.16). To look at the dive alone: `OnlyAttack` = `DiveOnly`; `DiveKinds` = `FlipOnly` or
+`SailorOnly` for one kind.
+
+**Files**: `SmsPeteyCaveBoss.cs` (`NerveCaveDive`, `LeapOff`, `LeapAlong`, `LandingPatch`, `DiveLanded`, `ThrowRock`, `PlaceRow`; header
+items 7, 17 and 20), `SunshineCamera.cs` (`LookUpView`: Mario's feet stay in), `tools/cave/gen_petey_buried_clips.gd` and
+`PeteyCaveClips.res`, written by it, `SmsPeteyRock.cs` (a comment), `PeteyCaveBoss.tscn` (its note).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `fight351`, the drive of the dive (in the workspace), its parts A to E written again for this: 37 / 0 (3m40s).
+  - QUICK: 2.40 s from his calling the blocks to his head's meeting the sand and the rocks' coming out -- 0.63 s up onto the
+    row, 0.40 s on it, 0.61 s up in his leap, 0.77 s down. (363's: about 9.5 s to the last rock.)
+  - JUST THE BLOCKS, THEN HE JUMPS OFF: he comes down on the row once (landings: 1), and all three blocks burst as he leaps.
+  - AT MARIO: by the top of his leap he has gone 2.1 m over the sand, then down at him on a straight line, 18.0 m in all; his
+    head meets the sand 7.9 m short of a Mario who has stood still, 0.00 m from the middle of the patch that has lain there
+    for the 1.37 s since he leapt. Mario is not under him.
+  - THE ROCKS: all 13 are out 0.00 s after his head meets the sand, 0.14 m from the patch's middle: the first at where Mario
+    stands, 4 on a ring 5.0 m from that, 8 more 9.5 to 21.9 m from it to all 8 points of the compass; no two marks nearer than
+    5.0 m. Standing still he is hurt by the one on him.
+  - OUT OF BREATH where he went in 0.55 s after: stuck and dazed.
+  - THE DODGE: Mario steps 3.1 m out from under the first mark and stands: the nearest rock comes down 5.3 m from him; 4.9 s
+    of the opening's 6.0 are left as the last rock lands; the pound on his head counts.
+  - THE SAILOR DIVE (round 2, 12 % faster): 2.42 s to the sand; he goes up stiff and tips over until he points down his line
+    (153 degrees; 180 would be straight down); the one rock is out 0.00 s after his head meets the sand, 11.9 m from Mario, and
+    runs into a Mario who stands. Jumped (A, once): it rolls under him, his feet 2.07 m up as it passes (it catches him under
+    2.04). On the ledge it breaks against the ledge's face 1.9 m from him.
+  - The flips with Mario on the ledge: 4 marks on the ledge's top, 9 on the sand, none in the air.
+  - THE CAMERA: it looks up 21 degrees and draws back 9.7 m; from his coming down on the row to his head's meeting the sand
+    Petey's middle is in the picture in 106 of 106 frames and Mario, head and feet, in 106; it is level again (0.0 degrees,
+    0.0 m) as his head meets the sand.
+  - Its other parts are as they were: round 2's four attacks turn about, his seeds and their piranhas, the last pounds.
+- Pictures looked at (windowed, 1600x900).
+  - Through the game's own camera, nine frames a quarter of a second apart: the three blocks side by side high at the left and
+    he on their middle; a red spotted ball over a cloud of splinters, and the dark patch on the sand before Mario; the ball
+    coming down, bigger each frame, over its patch; his head about to meet the patch with the rocks' marks round Mario; the
+    burst of sand, the rocks going up.
+  - The first build went along the way to Mario evenly in time: high and near at once, the camera looked up 31 degrees after
+    him, and with Mario near the wall (4.8 m of room behind him) MARIO AND THE PATCH WERE OUT OF THE PICTURE for the top of the
+    leap (in 32 of 106 frames). Mended twice over: he goes up first and comes down on a straight line (far off while he is
+    high); and the camera never tilts Mario's feet out of the picture -- with no room behind it, it is the top of Petey that
+    is cut off for a third of a second at the height of his leap. At that same spot: Mario in 106 of 106 frames.
+  - The sailor dive from the side of his leap: stiff, tipped over at the top, head low and toward Mario, and down along that
+    line into the patch.
+- The fight with it in. `fight354` part W, the whole six-hit fight as the scene has it: 20 / 0 in 141.0 s (it was 159.5).
+  Hit 3, by the dive: the pound on his head 7.7 s after he stopped (it was 13.9); Mario steps 2.5 m out from under the rock
+  on him and is not touched. Mario's health 8 -> 7 in all: on the ledge a goop ball hit him, who stood still for it.
+
+**Left.** From his note: 367 the goop balls bigger and a little faster; 368 Goobles and piranha plants as in the normal fight.
+

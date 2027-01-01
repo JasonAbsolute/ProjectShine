@@ -3316,3 +3316,25 @@ SMS 365 (same branch; 2026-12-31, pushed by Kiro): Petey THROWS his cages, and t
   and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first.
 
+SMS 366 (same branch; 2026-12-31, pushed by Kiro): Petey's dive is QUICK -- the three blocks, he jumps off, and the rocks
+  come out as he hits the ground.
+  Jaysonn, having played 361 to 365: "when petery dives he shoulding be walking up the blocks like stairs it should just be
+  the 3 blocks then his jumps off and when he hits the groud the rocks come out not later. should be quick also."
+  It was nine and a half seconds from his calling the blocks to his last rock; it is two and a half to all of them. The same
+  row of three blocks comes up high in the arena; he flies up onto its MIDDLE as it comes, is on it 0.4 s, and LEAPS OFF IT AT
+  MARIO -- the whole row bursts under him. He goes up, then comes down at Mario on a straight line, flipping (or stiff: the
+  sailor dive), into the sand head first 8 m short of where Mario stood (a dark patch shows the place from his leap on; under
+  him it hurts). AS HE HITS THE SAND THE ROCKS COME OUT OF IT: all thirteen at once after the flips, the one rolling rock after
+  the sailor dive. He comes up there out of breath half a second later: the opening to pound his head.
+  Gone: his hops along the blocks, his going on under the sand to Mario, his coming up to spit the rocks out one by one.
+  To dodge, as before: step out from under the mark on you and stand between the marks; jump the rolling rock, or be on the
+  ledge.
+  The game's camera follows him down off the blocks, and it no longer tilts Mario out of the picture.
+  To look at it alone: on Petey (PeteyCave.tscn), OnlyAttack = DiveOnly (DiveKinds = FlipOnly or SailorOnly for one kind).
+  To tune (group "His dive and its rocks (351)"): DiveFlyUpSpeed 30, DiveRowSeconds 0.4, DiveLeapSeconds 0.6 (all three:
+  how quick), DiveLandShort 8 and AimedLandShort 12 (how near Mario he comes down), DiveLandRadius 3, RockLobSeconds 1.25
+  (the time to get out from among the marks).
+  Commits: `SMS 366` (changed: SmsPeteyCaveBoss.cs, SunshineCamera.cs, tools/cave/gen_petey_buried_clips.gd,
+  PeteyCaveClips.res, SmsPeteyRock.cs, PeteyCaveBoss.tscn) and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first.
+
