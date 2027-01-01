@@ -17,14 +17,23 @@ using System;
 ///   break, there from the moment it begins to come up: be off it. A bigger rock is longer coming up out of the sand (the 3 m
 ///   one a second; it hurts with as much of it as is out), rocks with longer steps, and breaks into more; and its way is tested for anything upright no higher than
 ///   just under the ledge's top, so that a rock taller than the ledge breaks against the ledge's edge and not inside it.
+///   376 (Jaysonn, of five things put to him: "go and do all of these i like them all"; the fifth: "The huge rock works for
+///   you: Lead it into him for a knock-down, and it flattens Goobles, piranha plants and stuck cages in its lane"): the rolled
+///   one BOUNCES, once (Bounces): off the first upright thing it meets it goes on the way a ball comes off a wall -- its way
+///   turned over in the face it met -- and breaks against the next. BOTH LEGS of its way are marked on the sand from the
+///   moment it begins to come up: the lane to where it will bounce, and the lane back from there (BackFrom, BackWay,
+///   BackMetres). On its way back it is the boss's to use: what it rolls over is told him each frame (RockRollsOver: the
+///   goop's Goobles and his piranhas under it are flattened), and where his head sticks out of the sand in its way it breaks
+///   on it -- a hit, if he lies there dazed (RockMeetsHim; Ending.Boss).
 /// Made and sent by SmsPeteyCaveBoss (ThrowRock), which is told how it ended; it frees itself. It has no body of its own: each physics
 /// frame its way is tested against the map (a ray on the map's layer) and against Mario.
 /// </summary>
 public partial class SmsPeteyRock : Node3D
 {
     public enum Kind { Lob, Roll }
-    /// <summary>How it ended: on the ground (a lob landing), against something upright, on Mario, or rolled out.</summary>
-    public enum Ending { Ground, Stone, Mario, Spent }
+    /// <summary>How it ended: on the ground (a lob landing), against something upright, on Mario, rolled out -- or (376) on Petey's
+    /// own head where he lay dazed in the sand: a hit.</summary>
+    public enum Ending { Ground, Stone, Mario, Spent, Boss }
     /// <summary>Metres a second squared a lobbed rock falls at (a 1.25 s throw rises 5 m over the straight line).</summary>
     public const float Gravity = 26f;
     private const string StoneMaterial = "res://assets/Sms/Enemy/BossPakkun/Cave/CaveStone.tres";
@@ -59,10 +68,24 @@ public partial class SmsPeteyRock : Node3D
     public bool IsUp => How == Kind.Roll && _age >= _rise;
     /// <summary>How long a rolled rock is coming up out of the sand (seconds).</summary>
     public float RiseTakes => _rise;
+    /// <summary>376, a rolled rock BOUNCES once off the first upright thing it meets (set before Roll; off = it breaks there, as it
+    /// did); whether it has. ITS WAY BACK, marked on the sand from the first as its lane is: whether the mark is there now;
+    /// where its middle is as it bounces (on the sand), the way it goes on from there, how far from there its front will get
+    /// -- to the next upright thing, or to where it crumbles -- and how far along that it has rolled. Before it has bounced
+    /// these are where it WILL bounce, as measured when it came up; as it bounces they are measured again from where it did.
+    /// BackOn is false, and the rest nothing, for a rock that will meet nothing upright before it crumbles.</summary>
+    public bool Bounces;
+    public bool Bounced { get; private set; }
+    public bool BackOn => _back != null && IsInstanceValid(_back) && _back.Visible;
+    public Vector3 BackFrom { get; private set; }
+    public Vector3 BackWay { get; private set; }
+    public float BackMetres { get; private set; }
+    public float BackRolled => Bounced ? _legRolled : 0f;
 
     private Vector3 _vel, _dir, _spinAxis = Vector3.Right;
-    private float _age, _flight = 1f, _rolled, _spin, _gravity = Gravity, _rise = RiseSeconds;
-    private MeshInstance3D _rock, _blot, _lane;
+    private float _age, _flight = 1f, _rolled, _legRolled, _spin, _gravity = Gravity, _rise = RiseSeconds;
+    private Quaternion _spinBase = Quaternion.Identity;
+    private MeshInstance3D _rock, _blot, _lane, _back;
     private GpuParticles3D _trail;
     private static readonly ArrayMesh[] _meshes = new ArrayMesh[6];
     private static Material _stone;
@@ -157,9 +180,31 @@ public partial class SmsPeteyRock : Node3D
         _trail = SmsCaveSandFx.Trail(this, Radius);
         // 371: its lane, on the sand from now on
         LaneFrom = new Vector3(from.X, FloorY, from.Z);
-        LaneMetres = WayAhead();
+        LaneMetres = WayAhead(LaneFrom, _dir, RollMetres + Radius, out Vector3 face);
         _lane = SmsCaveSandFx.Band(GetParent(), 0f);
+        // 376: and its way back, where it will bounce: from its middle as its front meets that face, its way turned over in it
+        float toBounce = LaneMetres - FeelAhead;
+        if (Bounces && face != Vector3.Zero && toBounce < RollMetres)
+        {
+            toBounce = MathF.Max(0f, toBounce);
+            BackFrom = LaneFrom + _dir * toBounce;
+            BackWay = TurnedOver(_dir, face);
+            BackMetres = WayAhead(BackFrom, BackWay, RollMetres - toBounce + Radius, out _);
+            _back = SmsCaveSandFx.Band(GetParent(), 0f);
+        }
         PlaceLane();
+    }
+    /// <summary>376: the way <paramref name="way"/> as it comes off a face whose normal is <paramref name="face"/>: turned over in it
+    /// (what goes in square comes straight back), on the sand's plane; never into the face.</summary>
+    private static Vector3 TurnedOver(Vector3 way, Vector3 face)
+    {
+        Vector3 n = new(face.X, 0f, face.Z);
+        if (n.LengthSquared() < 1e-4f) return -way;
+        n = n.Normalized();
+        Vector3 back = way - 2f * way.Dot(n) * n;
+        back.Y = 0f;
+        if (back.LengthSquared() < 1e-4f || back.Normalized().Dot(n) < 0.05f) return n;
+        return back.Normalized();
     }
 
     /// <summary>How high over the sand a rolled rock's way is tested for anything upright, and how far ahead of its middle the rock
@@ -167,41 +212,65 @@ public partial class SmsPeteyRock : Node3D
     private float FeelHeight => MathF.Min(Radius, FeelAtMost);
     private float FeelAhead { get { float under = Radius - FeelHeight; return MathF.Sqrt(MathF.Max(0f, Radius * Radius - under * under)); } }
 
-    /// <summary>371: how far from where it came up a rolled rock's front will get: to the first upright thing in its way (the ledge's
-    /// face, a stone, a trunk), no farther than the floor it rolls on reaches that way, nor than it rolls before it crumbles.</summary>
-    private float WayAhead()
+    /// <summary>371: how far from <paramref name="from"/> (a spot on the sand) a rolled rock's front will get along
+    /// <paramref name="way"/>: to the first upright thing in its way (the ledge's face, a stone, a trunk), no farther than the
+    /// floor it rolls on reaches that way, nor than <paramref name="most"/> (as far as it rolls before it crumbles, and its
+    /// own radius). 376: <paramref name="face"/> is that upright thing's normal -- nothing when it is not a thing of the
+    /// map that ends its way.</summary>
+    private float WayAhead(Vector3 from, Vector3 way, float most, out Vector3 face)
     {
-        float most = RollMetres + Radius;
-        Vector3 at = new(LaneFrom.X, FloorY + FeelHeight, LaneFrom.Z);
-        var ray = PhysicsRayQueryParameters3D.Create(at, at + _dir * most, 1);
+        face = Vector3.Zero;
+        Vector3 at = new(from.X, FloorY + FeelHeight, from.Z);
+        var ray = PhysicsRayQueryParameters3D.Create(at, at + way * most, 1);
         ray.Exclude = Skip();
         var hit = GetWorld3D().DirectSpaceState.IntersectRay(ray);
         if (hit.Count > 0 && ((Vector3)hit["normal"]).Y < 0.7f)
         {
             Vector3 p = (Vector3)hit["position"];
-            most = MathF.Min(most, new Vector2(p.X - at.X, p.Z - at.Z).Length());
+            float far = new Vector2(p.X - at.X, p.Z - at.Z).Length();
+            if (far < most) { most = far; face = (Vector3)hit["normal"]; }
         }
-        Vector2 o = new(LaneFrom.X - RoomCentre.X, LaneFrom.Z - RoomCentre.Z), d = new(_dir.X, _dir.Z);
+        Vector2 o = new(from.X - RoomCentre.X, from.Z - RoomCentre.Z), d = new(way.X, way.Z);
         float b = o.Dot(d), disc = b * b - (o.LengthSquared() - RoomRadius * RoomRadius);
-        if (disc > 0f) most = MathF.Min(most, MathF.Max(0f, -b + MathF.Sqrt(disc)) + Radius);
+        if (disc > 0f)
+        {
+            float edge = MathF.Max(0f, -b + MathF.Sqrt(disc)) + Radius;
+            if (edge < most) { most = edge; face = Vector3.Zero; }
+        }
         return most;
     }
 
     /// <summary>371: the lane on the sand: from the rock, along its way, to where it will break; as wide as it catches (the band's
     /// edge is where it hurts). It comes up with the rock and is shorter as the rock rolls along it. (A band, whole along its
     /// length: as a long dark patch it faded toward its ends and was faintest between the rock and Mario -- seen in the
-    /// pictures of the first build.)</summary>
+    /// pictures of the first build.) 376: with a rock that bounces, the lane to where it will bounce -- gone as it does --
+    /// and the lane back from there, whole until the rock is on it.</summary>
     private void PlaceLane()
     {
-        if (_lane == null || !IsInstanceValid(_lane)) return;
-        float left = LaneMetres - _rolled;
-        _lane.Visible = left > 0.3f;
-        if (!_lane.Visible) return;
-        Vector3 across = new(_dir.Z, 0f, -_dir.X), mid = LaneFrom + _dir * (_rolled + 0.5f * left);
-        _lane.GlobalTransform = new Transform3D(new Basis(across * (2f * LaneHalf / SmsCaveSandFx.BlotEdge), Vector3.Up, _dir * left),
-            new Vector3(mid.X, FloorY + SmsCaveSandFx.BlotLift, mid.Z));
         // (a shadow's darkness from its first moment -- on one of the floor's pools of light anything under 0.85 is pale -- and darker as the rock comes up)
-        SmsCaveSandFx.BlotAlpha(_lane, 0.85f + 0.1f * Mathf.Clamp(_age / _rise, 0f, 1f));
+        float dark = 0.85f + 0.1f * Mathf.Clamp(_age / _rise, 0f, 1f);
+        if (_lane != null && IsInstanceValid(_lane))
+        {
+            float left = LaneMetres - _rolled;
+            _lane.Visible = !Bounced && left > 0.3f;
+            if (_lane.Visible) PlaceBand(_lane, LaneFrom, _dir, _rolled, left, 0f, dark);
+        }
+        if (_back != null && IsInstanceValid(_back))
+        {
+            float left = BackMetres - BackRolled;
+            _back.Visible = left > 0.3f;
+            // (a hair over the other: where the two lie on one another -- a rock that comes straight back -- they are one band, not a flicker)
+            if (_back.Visible) PlaceBand(_back, BackFrom, BackWay, BackRolled, left, 0.015f, dark);
+        }
+    }
+    /// <summary>A lane's band laid on the sand: along <paramref name="way"/> from <paramref name="done"/> metres past
+    /// <paramref name="from"/>, <paramref name="left"/> metres long, as wide as the rock catches.</summary>
+    private void PlaceBand(MeshInstance3D band, Vector3 from, Vector3 way, float done, float left, float lift, float dark)
+    {
+        Vector3 across = new(way.Z, 0f, -way.X), mid = from + way * (done + 0.5f * left);
+        band.GlobalTransform = new Transform3D(new Basis(across * (2f * LaneHalf / SmsCaveSandFx.BlotEdge), Vector3.Up, way * left),
+            new Vector3(mid.X, FloorY + SmsCaveSandFx.BlotLift + lift, mid.Z));
+        SmsCaveSandFx.BlotAlpha(band, dark);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -244,8 +313,10 @@ public partial class SmsPeteyRock : Node3D
         // (it hops a little as it goes: a rock, not a wheel -- 371: a bigger one with longer steps)
         to.Y = FloorY - Radius + 2f * Radius * up * up * (3f - 2f * up) + 0.12f * Radius * MathF.Abs(MathF.Sin(_rolled * 1.9f * RiseRadius / MathF.Max(RiseRadius, Radius)));
         _rolled += step;
+        if (Bounced) _legRolled += step;
         _spin += step / Radius;
-        _rock.Rotation = Vector3.Zero; _rock.Rotate(_spinAxis, _spin);
+        // (376: its turning so far is kept as it comes off a face and turns about a new axle: it does not jump as it bounces)
+        _rock.Quaternion = new Quaternion(_spinAxis, _spin) * _spinBase;
         PlaceLane();
         bool live = Mario != null && IsInstanceValid(Mario);
         // It takes Mario it runs into. 371: AS MUCH OF IT AS IS OUT OF THE SAND does, from the first: a rock that is a second
@@ -254,22 +325,68 @@ public partial class SmsPeteyRock : Node3D
         // the sand, and it goes under him whose feet are over ClearShare of half its height out of the sand (wholly up:
         // its radius and a body to each side, and ClearShare times its radius -- as before)
         float top = to.Y + Radius - FloorY;
+        float under = MathF.Max(0f, FloorY - to.Y), reach = MathF.Sqrt(MathF.Max(0f, Radius * Radius - under * under)) + CatchBeside;
         if (live && top > 0.3f)
         {
             Vector3 m = Mario.GlobalPosition;
             bool down = Mario.stateOfMario == Mario.MarioState.hurt || Mario.stateOfMario == Mario.MarioState.dead;
-            float under = MathF.Max(0f, FloorY - to.Y), reach = MathF.Sqrt(MathF.Max(0f, Radius * Radius - under * under)) + CatchBeside;
             if (!down && new Vector2(m.X - to.X, m.Z - to.Z).Length() < reach && m.Y - FloorY < 0.5f * ClearShare * top) { End(to, Ending.Mario); return; }
         }
+        // 376: what it rolls over is the boss's to flatten (the goop's Goobles, his own piranhas: as wide as it catches Mario);
+        // and once it has bounced, his own head where it sticks out of the sand in its way: it breaks on it -- a hit, if he
+        // lies there dazed
+        if (Boss != null && IsInstanceValid(Boss))
+        {
+            if (top > 0.3f) Boss.RockRollsOver(to, reach, top);
+            if (Bounced)
+            {
+                int met = Boss.RockMeetsHim(to, Radius);
+                if (met != 0) { End(to, met == 2 ? Ending.Boss : Ending.Stone); return; }
+            }
+        }
         // the ledge's face, a stone: anything upright in its way breaks it (371: tested no higher than just under the ledge's top,
-        // and as far ahead as the rock reaches at that height: a rock taller than the ledge meets its edge)
+        // and as far ahead as the rock reaches at that height: a rock taller than the ledge meets its edge) -- 376: the first
+        // such thing it BOUNCES off, if it is one that bounces
         float feel = FloorY + FeelHeight;
         var ray = PhysicsRayQueryParameters3D.Create(new Vector3(from.X, feel, from.Z), new Vector3(to.X, feel, to.Z) + _dir * FeelAhead, 1);
         ray.Exclude = Skip();
         var hit = GetWorld3D().DirectSpaceState.IntersectRay(ray);
-        if (hit.Count > 0 && ((Vector3)hit["normal"]).Y < 0.7f) { End((Vector3)hit["position"], Ending.Stone); return; }
+        if (hit.Count > 0 && ((Vector3)hit["normal"]).Y < 0.7f)
+        {
+            if (!Bounces || Bounced) { End((Vector3)hit["position"], Ending.Stone); return; }
+            BounceOff(from, to, step, (Vector3)hit["position"], (Vector3)hit["normal"]);
+            return;
+        }
         if (_rolled >= RollMetres || new Vector2(to.X - RoomCentre.X, to.Z - RoomCentre.Z).Length() > RoomRadius) { End(to, Ending.Spent); return; }
         GlobalPosition = to;
+    }
+    /// <summary>376: IT BOUNCES off the face it has met at <paramref name="touch"/> (its normal <paramref name="face"/>): its
+    /// middle is put where it is as its front touches -- FeelAhead short of the face along its way, which is where its lane
+    /// ended --, its way is turned over in the face, and it rolls on as fast as it came. Its way back is measured again from
+    /// here (as it was marked from the first, to the width of a hair), the lane it came along is gone, and stone and sand
+    /// fly from where it met the face.</summary>
+    private void BounceOff(Vector3 from, Vector3 to, float step, Vector3 touch, Vector3 face)
+    {
+        Vector3 mid = new Vector3(touch.X, to.Y, touch.Z) - _dir * FeelAhead;
+        // (of this frame's step only as much as brought its middle there is counted as rolled)
+        float came = MathF.Max(0f, new Vector2(mid.X - from.X, mid.Z - from.Z).Dot(new Vector2(_dir.X, _dir.Z)));
+        _rolled += MathF.Min(step, came) - step;
+        Vector3 back = TurnedOver(_dir, face);
+        _spinBase = new Quaternion(_spinAxis, _spin) * _spinBase; _spin = 0f;
+        _dir = back; _spinAxis = new Vector3(_dir.Z, 0f, -_dir.X);
+        Bounced = true; _legRolled = 0f;
+        BackFrom = new Vector3(mid.X, FloorY, mid.Z); BackWay = back;
+        BackMetres = WayAhead(BackFrom, BackWay, MathF.Max(0f, RollMetres - _rolled) + Radius, out _);
+        if (_back == null || !IsInstanceValid(_back)) _back = SmsCaveSandFx.Band(GetParent(), 0f);
+        GlobalPosition = mid;
+        PlaceLane();
+        Node parent = GetParent();
+        if (parent != null)
+        {
+            SmsCaveSandFx.Burst(parent, new Vector3(touch.X, FloorY + FeelHeight, touch.Z), 0.3f + 0.3f * Radius, (int)(18f * MathF.Max(1f, Radius / RiseRadius)), StoneDark, StonePale, false, 1.8f);
+            SmsCaveSandFx.Sandy(parent, new Vector3(touch.X, FloorY, touch.Z), 0.35f * MathF.Max(1f, Radius / RiseRadius), 40, false);
+        }
+        if (Boss != null && IsInstanceValid(Boss)) Boss.RockBounced(BackFrom, touch, Radius);
     }
 
     private Godot.Collections.Array<Rid> Skip()
@@ -317,6 +434,7 @@ public partial class SmsPeteyRock : Node3D
         if (Boss != null && IsInstanceValid(Boss)) Boss.RockEnded(at, How, how, hurt);
         if (_blot != null && IsInstanceValid(_blot)) _blot.QueueFree();
         if (_lane != null && IsInstanceValid(_lane)) _lane.QueueFree();
+        if (_back != null && IsInstanceValid(_back)) _back.QueueFree();
         QueueFree();
     }
 
@@ -324,5 +442,6 @@ public partial class SmsPeteyRock : Node3D
     {
         if (_blot != null && IsInstanceValid(_blot)) _blot.QueueFree();   // (the level left with the rock still in the air)
         if (_lane != null && IsInstanceValid(_lane)) _lane.QueueFree();
+        if (_back != null && IsInstanceValid(_back)) _back.QueueFree();
     }
 }

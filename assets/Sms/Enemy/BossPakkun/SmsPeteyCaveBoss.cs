@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 375: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 376: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -256,10 +256,11 @@ using System.Collections.Generic;
 ///      of the sand in a second (the small one took a quarter), already on its way, and then rolls as fast as
 ///      before. It takes him whose feet are under 5.1 m: NO JUMP CLEARS IT, which was the small one's dodge. So ITS WAY
 ///      IS MARKED: a dark lane on the sand, as wide as the rock catches (3.4 m to each side of its middle), from the rock to
-///      where it will break, there from the moment it begins to come up. BE OFF THE LANE -- or on the ledge, where it breaks
+///      where it will break, there from the moment it begins to come up. BE OFF THE LANE -- or on the ledge, which it meets
 ///      (back from the edge: it leans a little over it). FLUDD says "That rock is too big to jump! Get out of its way!" as he
 ///      leaves the row for the first such dive (HintBigRock). It rolls on until it breaks against the ledge or a stone (a
-///      small one crumbled after 44 m), with his own landing's thud and shake, into more pieces (SmsPeteyRock: the lane --
+///      small one crumbled after 44 m; 376: the first such thing it BOUNCES off, and its way back is marked too -- see 30),
+///      with his own landing's thud and shake, into more pieces (SmsPeteyRock: the lane --
 ///      SmsCaveSandFx.Band --, WayAhead, FeelHeight: a rock taller than the ledge meets the ledge's edge). And with so many
 ///      more marks after the flips, one the wall has turned back is moved along its bearing until it is clear of the others:
 ///      between any two marks there is room to stand (WideSpot, NearestMark, MarkRoom).
@@ -340,6 +341,29 @@ using System.Collections.Generic;
 ///      the pad, sand thrown up over the floor. The game's camera looks up at him for it and draws back, as for his dive's
 ///      row (RoarCameraShows; RoarShown): as played, only his legs were in the picture. He does nothing else and the water
 ///      does nothing to him; then he flies and the new round begins.
+///  30. THE HUGE ROCK WORKS FOR YOU (376; the fifth of the five: "Lead it into him for a knock-down, and it flattens Goobles,
+///      piranha plants and stuck cages in its lane"). The sailor dive's one rock rolled from where he went in, over where
+///      Mario stood, and broke against the ledge: something to get out of the way of, and no more. Now IT BOUNCES, once
+///      (RockBounces): off the first upright thing it meets -- the ledge's face, which is all there is at its height, all
+///      round the floor -- it goes on the way a ball comes off a wall, as fast as it came, and breaks against the next (or
+///      crumbles when it has rolled its 80 m in all). BOTH LEGS OF ITS WAY ARE MARKED on the sand from the moment it begins
+///      to come up: the lane to the ledge, and the lane back from it -- be off both. COMING BACK ONTO HIS HEAD, where he is
+///      stuck and out of breath, IT IS A HIT (RockBackHits): a hit point off him with no pound, felt as a pound is (29), and
+///      he is squashed and sinks as under one. One hit an opening: a Petey already pounded is not there for it, and one it
+///      has hit is not there to be pounded. (He was down already, so "a knock-down" could add nothing: it is the hit
+///      itself.) The cave is round, so its ledge sends a rock straight back only where the rock meets it square on: when
+///      the line from the rock through Mario goes out from the cave's middle, or in through it. So LEAD IT: as he dives, be
+///      toward the ledge where it is nearest him, his patch between you and the cave's middle; step out of the lane; the
+///      rock rolls out over where you stood, comes back off the ledge behind you and over him, a second and a third after
+///      it came up. (The shorter its way to the ledge, the more room the aim has: its stone has to come within 4.9 m of
+///      the middle of his cap.) A Petey who is awake in the sand is not hurt by it: it breaks on his head. AND IT FLATTENS
+///      the goop's Goobles that are out and his own piranha plants that are up, on either leg, as wide as its lane
+///      (RockFlattens): each gone at once in a puff of goop, and NO GOOP LEFT -- a Gooble as the game clears a room of them
+///      (its own kill bursts one into a patch of goop), a plant with its spot cleaned by the game's own stamp. His
+///      cages are never in its way: the sand has taken them back before he dives (CageTick). FLUDD, the first time one
+///      comes back off the ledge: "Back to the ledge! His rock will roll back over him!" (HintRockBack). (SmsPeteyRock:
+///      Bounces, BounceOff, TurnedOver, the way back -- BackFrom, BackWay, BackMetres --, Ending.Boss; here RockBounced,
+///      RockRollsOver, RockMeetsHim, RockHeadReach.)
 ///
 /// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
@@ -382,7 +406,8 @@ using System.Collections.Generic;
 /// LedgeVineTellSeconds, LedgeVineReach; FLUDD's line HintLedgeVines; their sounds VineCreepSe, VineLashSe) and "His attacks overlap (374)"
 /// (HangStaysFromRound, HangWatchSwings, ChainFromRound, ChainHoverSeconds; 4 in either round knob = never) and "The pound felt, his
 /// petals, the round's roar (375)" (PoundFreezeSeconds, PoundFreezeLastSeconds, PoundBurstSize, PoundRingSize, PoundShudder, PoundKick;
-/// PetalsShowHealth; RoundRoar, RoarCameraShows, RoarSeconds, RoarRiseSpeedUp, RoarShakes, RageSe). Readouts for the drives: NerveNameNow (the
+/// PetalsShowHealth; RoundRoar, RoarCameraShows, RoarSeconds, RoarRiseSpeedUp, RoarShakes, RageSe) and "The huge rock works for you
+/// (376)" (RockBounces, RockBackHits, RockFlattens; FLUDD's line HintRockBack). Readouts for the drives: NerveNameNow (the
 /// base), Rises, Hovers, Falls, Burials, Wakes, Snaps, SnapUps, Bites, Roars, Chokes, HeadPounds, Sinks, DigOuts, ClearThrows, IsGone, FlyHitsNow /
 /// FlyHitsTotal, HeadDrops / ChokeDropsNow, HeightNow, BuriedNow, DazedLeftSeconds, AwakeForSeconds, MoundNow, HeadBlocks, CapSpotNow / BiteSpotNow /
 /// SnapSpotNow / HeadSpotNow, HeadHintsSaid / HintBoxNow (and the base's HintsShown / LastHint; of 355 BreathHintsSaid, SpinHintsSaid), MusicStarted; and of 350 RoundNow, Spits,
@@ -410,7 +435,9 @@ using System.Collections.Generic;
 /// VineHits, VineHintsSaid, VinesNode (on the vines themselves: Now, Spot, Grown, Creeps, Lashes, Hits, MarkOn, RingRadius); and
 /// of 374 HangStays, Chains, HangOverNow, HangsLeftUp, HangPassesOver, Chained, ChainNow, HangAtHimHintsSaid, BallsWentBy; and
 /// of 375 PoundFreezes, PoundFrozenNow, PoundHeldSeconds, PoundLeastClock, PoundBurstNow, PoundRingNow, PoundShudderNow,
-/// PoundKicks, PetalsLeftNow, PetalsDropped, PetalsFalling, PetalJointScale, Rages, RageNow, RageDueNow, RageShakes, PoundFxNode.
+/// PoundKicks, PetalsLeftNow, PetalsDropped, PetalsFalling, PetalJointScale, Rages, RageNow, RageDueNow, RageShakes, PoundFxNode; and
+/// of 376 RocksBounced, LastRockBounceSpot, RocksOnHim, RocksBrokenOnHim, GooblesFlattened, PiranhasFlattened, RockBackHintsSaid,
+/// RockHeadReach (and on a rolling rock itself Bounces, Bounced, BackOn, BackFrom, BackWay, BackMetres, BackRolled).
 /// </summary>
 public partial class SmsPeteyCaveBoss : SmsBossPakkun
 {
@@ -452,7 +479,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [Export(PropertyHint.Range, "1,4,1")] public int HitsPerRound
     {
         get => _hitsPerRound;
-        set { _hitsPerRound = Math.Clamp(value, 1, 4); if (_hitsSet && HeadPounds == 0 && HipDrops == 0) _hp = 3 * _hitsPerRound; }
+        set { _hitsPerRound = Math.Clamp(value, 1, 4); if (_hitsSet && HeadPounds == 0 && HipDrops == 0 && RocksOnHim == 0) _hp = 3 * _hitsPerRound; }
     }
     private int _hitsPerRound = 2; private bool _hitsSet;
     /// <summary>The sand he throws up (SmsCaveSandFx) and the heap round his neck while he is stuck.</summary>
@@ -944,6 +971,26 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>The roar's sound, from the game's own bank (empty = none): his own welling-up voice, played low.</summary>
     [Export] public string RageSe = "MSD_SE_BS_BSPAKU_VO_KOMIAGE";
 
+    [ExportGroup("The huge rock works for you (376)")]
+    /// <summary>376, THE HUGE ROCK WORKS FOR YOU (Jaysonn: "go and do all of these i like them all" -- the fifth of the five: "Lead
+    /// it into him for a knock-down, and it flattens Goobles, piranha plants and stuck cages in its lane"). The sailor dive's
+    /// one rock BOUNCES, once: off the first upright thing it meets -- the ledge's face, all round the floor -- it goes on the
+    /// way a ball comes off a wall and breaks against the next (or crumbles, when it has rolled its 80 m in all). BOTH LEGS
+    /// of its way are marked on the sand from the moment it begins to come up. Off = it breaks against the first, as it
+    /// did.</summary>
+    [Export] public bool RockBounces = true;
+    /// <summary>COMING BACK ONTO HIS HEAD, where he is stuck in the sand and out of breath, IT IS A HIT: a hit point off him in
+    /// place of the pound, felt as a pound is (375), and he is squashed and sinks as under one. The cave is round: its ledge
+    /// sends a rock straight back only where the rock meets it square on -- so be at the ledge where it is nearest him as
+    /// he dives, and step out of the lane. Off = it only breaks on his head, as it does on a Petey who is awake.</summary>
+    [Export] public bool RockBackHits = true;
+    /// <summary>IT FLATTENS the goop's Goobles and his own piranha plants that it rolls over, on either leg of its way: as wide as
+    /// its lane. (A plant that is under the sand is not rolled over.) Off = it rolls through them, as it did.</summary>
+    [Export] public bool RockFlattens = true;
+    /// <summary>What FLUDD says the first time a rock of his comes back off the ledge (empty = nothing): how it is led back onto
+    /// him. One box, said once.</summary>
+    [Export(PropertyHint.MultilineText)] public string HintRockBack = "Back to the\nledge! His\nrock will roll\nback over him!";
+
     [ExportGroup("FLUDD's two boxes (349)")]
     /// <summary>What FLUDD says the first time Petey is stuck in the sand, on the HUD's balloon (the base's ShowHints switches all hints off). Jaysonn's
     /// words, with a capital, an apostrophe and a full stop, broken into the balloon's narrow lines as the game's own are.</summary>
@@ -955,7 +1002,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS375_PETEY_CAVE_THE_POUND_FELT_HIS_PETALS_THE_ROAR";
+    public const string CaveBuildMarker = "SMS376_PETEY_CAVE_THE_HUGE_ROCK_WORKS_FOR_YOU";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -1158,6 +1205,24 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public Vector3 LastRockSpot { get; private set; }
     public string LastRockEnding { get; private set; } = "";
     public Vector3 LastRockTarget { get; private set; }
+    /// <summary>376, the rock that works for you: the rocks that have bounced, and where the last one's middle was as it did (on
+    /// the sand); those that came back onto his head where he lay dazed -- each a hit -- and those that only broke on his
+    /// head (he was awake, or RockBackHits is off); the Goobles and the piranhas a rock has flattened; the times FLUDD has
+    /// said HintRockBack; and how near his head a rock of radius <c>r</c> has to roll to meet it (the cap's ball against the
+    /// rock's, on the sand's plane; 0 = his head is not out of the sand).</summary>
+    public int RocksBounced { get; private set; }
+    public Vector3 LastRockBounceSpot { get; private set; }
+    public int RocksOnHim { get; private set; }
+    public int RocksBrokenOnHim { get; private set; }
+    public int GooblesFlattened { get; private set; }
+    public int PiranhasFlattened { get; private set; }
+    public int RockBackHintsSaid { get; private set; }
+    public float RockHeadReach(float r)
+    {
+        if (!_buried || (_blockOn != BlockKind.Cap && _blockOn != BlockKind.Head) || _headBlock == null || _headBall == null) return 0f;
+        float rise = _floorY + r - _headBlock.GlobalPosition.Y, sum = r + _headBall.Radius;
+        return MathF.Sqrt(MathF.Max(0f, sum * sum - rise * rise));
+    }
     /// <summary>351, the seeds: the times he spat them; the seeds thrown, those that went into the sand and those that burst on something
     /// else; his piranhas in the cave now, those planted in all and those cleared away (hit, their spot clean); where the last seed landed;
     /// the i-th piranha's node (null = none), for a drive.</summary>
@@ -1485,6 +1550,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     private readonly List<Node3D> _blocks = new();
     private static PackedScene _blockScene;
     private readonly List<SmsStayPakkun> _piranhas = new(); private readonly List<float> _piranhaIdle = new();
+    private readonly List<Rid> _flatRids = new(); private ulong _flatFrame;
     // 368: the level's goop spawners and the Goobles of their pools (found once the pools are filled), their bodies' ids for his rays;
     // and the room a piranha's body needs where a goop ball would plant it
     private readonly List<SmsPollutionSpawner> _spawners = new(); private readonly List<SmsSmallEnemy> _fry = new();
@@ -1834,7 +1900,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             _poundFx.Drop(root, root - head, _petalsMat);
         }
         // (a petal never grows back in a fight; a drive that sets his hit points again before his first hit has none gone)
-        if (_petalsShown < want && HeadPounds == 0 && HipDrops == 0) { _petalsShown = want; Array.Clear(_petalGone, 0, PetalCount); }
+        if (_petalsShown < want && HeadPounds == 0 && HipDrops == 0 && RocksOnHim == 0) { _petalsShown = want; Array.Clear(_petalGone, 0, PetalCount); }
         // his end: the game's own end model has its petals painted on -- the petal's third of their texture is cut away there
         if (_hp <= 0 && PetalsShowHealth) EndPetalsCut();
     }
@@ -3291,6 +3357,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             Vector3 aim = new Vector3(m.X + lead.X, _floorY, m.Z + lead.Z);
             Vector3 dir = Flat(aim - from);
             dir = dir.LengthSquared() > 0.04f ? dir.Normalized() : Fwd;
+            rock.Bounces = RockBounces;                                   // (376: off the ledge it comes back -- led right, over him)
             rock.Roll(from, dir, speed);
             LastRockTarget = aim;
         }
@@ -3547,6 +3614,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             case SmsPeteyRock.Ending.Ground: RocksLanded++; break;
             case SmsPeteyRock.Ending.Stone: RocksBroken++; break;
             case SmsPeteyRock.Ending.Mario: RocksOnMario++; break;
+            case SmsPeteyRock.Ending.Boss: RocksOnHim++; break;           // (376: it came back onto his head where he lay dazed)
             default: RocksSpent++; break;
         }
         if (hurt) RocksHurt++;
@@ -3555,6 +3623,83 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         else if (how != SmsPeteyRock.Ending.Spent || kind == SmsPeteyRock.Kind.Roll) PlaySe(RockBreakSe, -7f, 1.5f);
         if (how == SmsPeteyRock.Ending.Ground) { Shake(ShakeTumble); RumblePad(0); }
         if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: a rock ({kind}) ends {how} at {at}{(hurt ? ", Mario is hurt" : "")}");
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ 376: the rock that works for you
+    /// <summary>A rolled rock of his has BOUNCED (the rock calls this): its middle was at <paramref name="mid"/> as it met the face at
+    /// <paramref name="touch"/>. Its thud -- the huge one's with his own landing's shake --, and FLUDD's line the first time.</summary>
+    public void RockBounced(Vector3 mid, Vector3 touch, float radius)
+    {
+        RocksBounced++; LastRockBounceSpot = mid;
+        bool big = SmsPeteyRock.ClearShare * radius > HeldJumpClears;
+        PlaySe(RockBreakSe, big ? -3f : -8f, big ? 0.6f : 1.2f); Shake(big ? ShakeLand : ShakeTumble); RumblePad(big ? 2 : 0);
+        if (ShowHints && RockBackHits && RockBackHintsSaid == 0 && !string.IsNullOrEmpty(HintRockBack)) { RockBackHintsSaid++; _boxes.Enqueue(HintRockBack); }
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS ROCK BOUNCES off the face at {touch} (its middle at {mid}, {Flat(mid - FloorSpot).Length():F1} m from him) and rolls on");
+    }
+    /// <summary>What a rolled rock rolls over (the rock calls this each physics frame, with its middle <paramref name="centre"/>, how
+    /// far to each side it catches at the sand -- <paramref name="reach"/>, its lane's half width once it is up -- and how high
+    /// its top is over the sand): the goop's Goobles that are out and his own piranhas that are up are FLATTENED -- each gone at
+    /// once in a puff of goop and none left behind: a Gooble as the game clears a room of them, a piranha with its spot
+    /// cleaned by the game's own stamp for a plant that is hit (as after its ducking).</summary>
+    public void RockRollsOver(Vector3 centre, float reach, float top)
+    {
+        if (!RockFlattens || _dead) return;
+        foreach (SmsSmallEnemy e in _fry)
+        {
+            if (e == null || !IsInstanceValid(e) || e.IsDead) continue;
+            Vector3 p = e.GlobalPosition;
+            if (Flat(p - centre).Length() > reach || p.Y - _floorY >= 0.5f * SmsPeteyRock.ClearShare * top) continue;   // (under it as Mario would be)
+            // (GONE AT ONCE, and no goop left: the way the game clears a room of them, not its kill. A Gooble the kill has taken
+            // is up to three seconds dying, not dead until then -- driven, two that lay under the rock for a dozen frames were
+            // flattened 49 times -- and as it dies it bursts into a patch of goop six metres wide: driven, that lay on the spot
+            // of the plant the same rock had just cleaned. A rock that left goop where it rolled would not be working for you)
+            if (SandFx) SmsCaveSandFx.Burst(FxParent, p + Vector3.Up * 0.4f, 0.6f, 30, _goopDark, _goopPale, false, 2.2f);
+            e.SmsKillByDemo(); GooblesFlattened++;
+            if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS ROCK FLATTENS {e.Name} at {p} ({Flat(p - centre).Length():F1} m from its middle; it catches {reach:F1} m)");
+        }
+        for (int i = _piranhas.Count - 1; i >= 0; i--)
+        {
+            SmsStayPakkun p = _piranhas[i];
+            if (p == null || !IsInstanceValid(p) || p.Hidden) continue;
+            Vector3 at = p.GlobalPosition;
+            if (Flat(at - centre).Length() > reach) continue;
+            // (its spot is cleaned as the game cleans it under a plant that is hit -- the same stamp, here and not by making it
+            // duck: a plant that is still rising out of its goop does not duck, and one flattened then left its goop behind. Driven)
+            SmsPollutionMap.Clean(at, 32f * SmsStayPakkun.Prm.PolluteRange);
+            if (SandFx) SmsCaveSandFx.Burst(FxParent, at + Vector3.Up * 0.8f, 0.8f, 40, _goopDark, _goopPale, false, 2.2f);
+            if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS ROCK FLATTENS {p.Name} at {at} ({Flat(at - centre).Length():F1} m from its middle; it catches {reach:F1} m)");
+            // (its body is in the cave until this frame is over, and it is no longer one of his piranhas: driven, the rock's own ray
+            // met it in the same frame and the rock BOUNCED OFF THE PLANT IT HAD JUST FLATTENED, back onto him. It meets nothing
+            // from now on, and the rock's rays are told of it besides)
+            p.CollisionLayer = 0; p.CollisionMask = 0;
+            _flatRids.Add(p.GetRid()); _flatFrame = Engine.GetPhysicsFrames();
+            p.QueueFree();
+            _piranhas.RemoveAt(i); _piranhaIdle.RemoveAt(i);
+            PiranhasCleared++; PiranhasFlattened++;
+        }
+    }
+    /// <summary>A rolled rock that has bounced, its middle at <paramref name="centre"/> on its way (the rock calls this each physics
+    /// frame): has it met HIS HEAD where it sticks out of the sand -- the ball Mario stands on, against the rock's own? 0 = no
+    /// (he is up, or under, or on his back: nothing of him is in its way). 1 = it breaks on his head and that is all: he is
+    /// awake, or RockBackHits is off. 2 = IT IS A HIT: he lay dazed, and it takes a hit point as a pound on his head does --
+    /// felt as one (PoundFelt), squashed, and down he goes; the rock breaks on him.</summary>
+    public int RockMeetsHim(Vector3 centre, float radius)
+    {
+        float reach = RockHeadReach(radius);
+        if (_dead || reach <= 0f || Flat(centre - _headBlock.GlobalPosition).Length() > reach) return 0;
+        if (!RockBackHits || _hp <= 0 || _cur != NerveCaveDazed)
+        {
+            RocksBrokenOnHim++;
+            if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS ROCK BREAKS ON HIS HEAD at {centre} and that is all ({(RockBackHits ? "he is not dazed" : "RockBackHits is off")})");
+            return 1;
+        }
+        int round = RoundNow;
+        Vector3 cap = CapSpot;
+        _hp = Math.Max(0, _hp - 1); _missedBurials = 0;
+        _stack.Clear(); SetNext(NerveCaveSquash);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS OWN ROCK COMES BACK ONTO HIS HEAD at {centre} ({Flat(centre - cap).Length():F1} m from his cap; it meets it within {reach:F1} m) -- A HIT: hp {_hp}");
+        PoundFelt(new Vector3(cap.X, _floorY + CapTop, cap.Z), round, "head, by his own rock");
+        return 2;
     }
 
     // ------------------------------------------------------------------------------------------------------------------ 351: the seeds, his piranhas
@@ -3673,6 +3818,9 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         foreach (Rid r in _fryRids) skip.Add(r);
         if (!piranhas) return;
         foreach (SmsStayPakkun p in _piranhas) if (p != null && IsInstanceValid(p)) skip.Add(p.GetRid());
+        // (376: and the plants a rock has flattened in the last frames, whose bodies are not gone from the cave yet)
+        if (_flatRids.Count > 0 && Engine.GetPhysicsFrames() > _flatFrame + 3) _flatRids.Clear();
+        foreach (Rid r in _flatRids) skip.Add(r);
     }
     /// <summary>His last hit point gone: the goop's spawners are switched off and their Goobles go with him. (The game's PreDie
     /// kills the room's Goobles; here the goop that would breed more still lies on the sand, so the spawners stop as well.)</summary>
