@@ -10,8 +10,13 @@ using System;
 ///   from the moment it leaves. It comes down there, breaks, and hurts Mario within HurtRadius of the spot. Anything upright in its way
 ///   (a trunk, a stone's side) breaks it in the air.
 ///   ROLLED: it comes up out of the sand and rolls over the floor the way it was sent, a furrow of grains behind it.
-///   It hurts Mario it runs into unless his feet are over it (a jump clears it), and it breaks against the ledge or any stone -- or
-///   crumbles when it has rolled RollMetres.
+///   It hurts Mario it runs into unless his feet are over it (a jump clears a small one), and it breaks against the ledge or any
+///   stone -- or crumbles when it has rolled RollMetres.
+///   371 (Jaysonn: "lets make the one rock huge for the streight dive"): the rolled one is now HUGE, 3 m in radius, and no jump
+///   clears it. So ITS WAY IS MARKED: a dark LANE on the sand, as wide as the rock catches, from the rock to where it will
+///   break, there from the moment it begins to come up: be off it. A bigger rock is longer coming up out of the sand (the 3 m
+///   one a second; it hurts with as much of it as is out), rocks with longer steps, and breaks into more; and its way is tested for anything upright no higher than
+///   just under the ledge's top, so that a rock taller than the ledge breaks against the ledge's edge and not inside it.
 /// Made and sent by SmsPeteyCaveBoss (ThrowRock), which is told how it ended; it frees itself. It has no body of its own: each physics
 /// frame its way is tested against the map (a ray on the map's layer) and against Mario.
 /// </summary>
@@ -32,15 +37,34 @@ public partial class SmsPeteyRock : Node3D
     /// rolls before it crumbles, and the middle and radius of the floor it rolls on (past that it has met the ledge).</summary>
     public float FloorY, Radius = 0.8f, HurtRadius = 1.8f, RollSpeed = 11f, RollMetres = 44f, RoomRadius = 35.6f;
     public Vector3 RoomCentre;
+    /// <summary>371, a ROLLED rock: how much wider than itself it catches Mario to each side (his own body); how high over the sand
+    /// his feet have to be for it to go under him, as a share of its radius; the seconds a rock RiseRadius in radius takes up
+    /// out of the sand (a bigger one longer, by its radius to the power one and a half); the height over the sand, at the most, at which its way
+    /// is tested for anything upright (just under the ledge's top, 1.92 m); and from what radius a rock is built of more
+    /// points (a big one's outline shows its corners).</summary>
+    public const float CatchBeside = 0.42f, ClearShare = 1.7f, RiseSeconds = 0.25f, RiseRadius = 1.2f, FeelAtMost = 1.8f, FineFrom = 2f;
     public Kind How { get; private set; }
     public Vector3 Target { get; private set; }
     public bool Ended { get; private set; }
+    /// <summary>371, a rolled rock's LANE: whether it is marked on the sand now; how far to each side of its middle line it catches
+    /// Mario (the lane's half width); where on the sand it came up, the way it rolls, how far from there it will break (metres),
+    /// and how far it has rolled; how high his feet have to be to clear it; whether it is wholly up out of the sand.</summary>
+    public bool LaneOn => _lane != null && IsInstanceValid(_lane) && _lane.Visible;
+    public float LaneHalf => Radius + CatchBeside;
+    public Vector3 LaneFrom { get; private set; }
+    public Vector3 Way => _dir;
+    public float LaneMetres { get; private set; }
+    public float Rolled => _rolled;
+    public float ClearHeight => ClearShare * Radius;
+    public bool IsUp => How == Kind.Roll && _age >= _rise;
+    /// <summary>How long a rolled rock is coming up out of the sand (seconds).</summary>
+    public float RiseTakes => _rise;
 
     private Vector3 _vel, _dir, _spinAxis = Vector3.Right;
-    private float _age, _flight = 1f, _rolled, _spin, _gravity = Gravity;
-    private MeshInstance3D _rock, _blot;
+    private float _age, _flight = 1f, _rolled, _spin, _gravity = Gravity, _rise = RiseSeconds;
+    private MeshInstance3D _rock, _blot, _lane;
     private GpuParticles3D _trail;
-    private static readonly ArrayMesh[] _meshes = new ArrayMesh[3];
+    private static readonly ArrayMesh[] _meshes = new ArrayMesh[6];
     private static Material _stone;
     private static int _made;
 
@@ -49,12 +73,14 @@ public partial class SmsPeteyRock : Node3D
 
     /// <summary>A lump of rock a metre in radius, one of three: a rounded block (between a ball and a box) with lumps, as the ledge's boulders are
     /// built (tools/cave/gen_petey_cave.gd, build_boulders). Its points carry what CaveRock reads from a mesh: red = how open to the light
-    /// (all of it the same: a rock that turns must not carry a dark side round with it), alpha = its share of the paler colour.</summary>
-    public static ArrayMesh RockMesh(int variant)
+    /// (all of it the same: a rock that turns must not carry a dark side round with it), alpha = its share of the paler colour.
+    /// 371: <paramref name="fine"/> = the same lump of twice as many points each way, for a rock big enough to show its corners.</summary>
+    public static ArrayMesh RockMesh(int variant, bool fine = false)
     {
         variant = ((variant % 3) + 3) % 3;
-        if (_meshes[variant] != null) return _meshes[variant];
-        const int around = 14, up = 9;
+        int slot = variant + (fine ? 3 : 0);
+        if (_meshes[slot] != null) return _meshes[slot];
+        int around = fine ? 28 : 14, up = fine ? 18 : 9;
         float e = 2f / 2.6f, wob = 0.24f;
         var noise = new FastNoiseLite { Seed = 351 + variant * 17, Frequency = 0.9f, NoiseType = FastNoiseLite.NoiseTypeEnum.Simplex };
         Vector3 half = variant switch { 0 => new Vector3(1f, 0.82f, 0.9f), 1 => new Vector3(0.92f, 0.9f, 1f), _ => new Vector3(1f, 0.74f, 0.84f) };
@@ -84,12 +110,12 @@ public partial class SmsPeteyRock : Node3D
                 st.AddIndex(b); st.AddIndex(d); st.AddIndex(c);
             }
         st.GenerateNormals();
-        return _meshes[variant] = st.Commit();
+        return _meshes[slot] = st.Commit();
     }
 
     private void Dress()
     {
-        _rock = new MeshInstance3D { Name = "Rock", Mesh = RockMesh(_made), MaterialOverride = Stone(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        _rock = new MeshInstance3D { Name = "Rock", Mesh = RockMesh(_made, Radius >= FineFrom), MaterialOverride = Stone(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_rock);
         _rock.Scale = Vector3.One * Radius;
         _rock.Rotation = new Vector3(_made * 1.3f, _made * 2.1f, _made * 0.7f);
@@ -123,8 +149,59 @@ public partial class SmsPeteyRock : Node3D
         GlobalPosition = new Vector3(from.X, FloorY - Radius, from.Z);
         _spinAxis = new Vector3(_dir.Z, 0f, -_dir.X);
         Target = from + _dir * RollMetres;
+        // (a bigger rock is longer coming up, and more than in proportion: a six-metre one heaved up in 0.6 s looked shot out of the
+        // sand, and left a Mario who stood on its line 0.75 s to be 3.4 m to the side -- driven: clear by 0.4 m with a player's 0.3 s
+        // to see it. By the radius to the power one and a half it is a second, for the 3 m rock)
+        _rise = RiseSeconds * MathF.Pow(MathF.Max(1f, Radius / RiseRadius), 1.5f);
         Dress();
         _trail = SmsCaveSandFx.Trail(this, Radius);
+        // 371: its lane, on the sand from now on
+        LaneFrom = new Vector3(from.X, FloorY, from.Z);
+        LaneMetres = WayAhead();
+        _lane = SmsCaveSandFx.Band(GetParent(), 0f);
+        PlaceLane();
+    }
+
+    /// <summary>How high over the sand a rolled rock's way is tested for anything upright, and how far ahead of its middle the rock
+    /// reaches at that height (a ball: its own radius at its middle's height, less lower down).</summary>
+    private float FeelHeight => MathF.Min(Radius, FeelAtMost);
+    private float FeelAhead { get { float under = Radius - FeelHeight; return MathF.Sqrt(MathF.Max(0f, Radius * Radius - under * under)); } }
+
+    /// <summary>371: how far from where it came up a rolled rock's front will get: to the first upright thing in its way (the ledge's
+    /// face, a stone, a trunk), no farther than the floor it rolls on reaches that way, nor than it rolls before it crumbles.</summary>
+    private float WayAhead()
+    {
+        float most = RollMetres + Radius;
+        Vector3 at = new(LaneFrom.X, FloorY + FeelHeight, LaneFrom.Z);
+        var ray = PhysicsRayQueryParameters3D.Create(at, at + _dir * most, 1);
+        ray.Exclude = Skip();
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(ray);
+        if (hit.Count > 0 && ((Vector3)hit["normal"]).Y < 0.7f)
+        {
+            Vector3 p = (Vector3)hit["position"];
+            most = MathF.Min(most, new Vector2(p.X - at.X, p.Z - at.Z).Length());
+        }
+        Vector2 o = new(LaneFrom.X - RoomCentre.X, LaneFrom.Z - RoomCentre.Z), d = new(_dir.X, _dir.Z);
+        float b = o.Dot(d), disc = b * b - (o.LengthSquared() - RoomRadius * RoomRadius);
+        if (disc > 0f) most = MathF.Min(most, MathF.Max(0f, -b + MathF.Sqrt(disc)) + Radius);
+        return most;
+    }
+
+    /// <summary>371: the lane on the sand: from the rock, along its way, to where it will break; as wide as it catches (the band's
+    /// edge is where it hurts). It comes up with the rock and is shorter as the rock rolls along it. (A band, whole along its
+    /// length: as a long dark patch it faded toward its ends and was faintest between the rock and Mario -- seen in the
+    /// pictures of the first build.)</summary>
+    private void PlaceLane()
+    {
+        if (_lane == null || !IsInstanceValid(_lane)) return;
+        float left = LaneMetres - _rolled;
+        _lane.Visible = left > 0.3f;
+        if (!_lane.Visible) return;
+        Vector3 across = new(_dir.Z, 0f, -_dir.X), mid = LaneFrom + _dir * (_rolled + 0.5f * left);
+        _lane.GlobalTransform = new Transform3D(new Basis(across * (2f * LaneHalf / SmsCaveSandFx.BlotEdge), Vector3.Up, _dir * left),
+            new Vector3(mid.X, FloorY + SmsCaveSandFx.BlotLift, mid.Z));
+        // (a shadow's darkness from its first moment -- on one of the floor's pools of light anything under 0.85 is pale -- and darker as the rock comes up)
+        SmsCaveSandFx.BlotAlpha(_lane, 0.85f + 0.1f * Mathf.Clamp(_age / _rise, 0f, 1f));
     }
 
     public override void _PhysicsProcess(double delta)
@@ -159,25 +236,35 @@ public partial class SmsPeteyRock : Node3D
 
     private void RollStep(float dt)
     {
-        // up out of the sand over its first quarter of a second, already on its way
-        float up = Mathf.Clamp(_age / 0.25f, 0f, 1f);
+        // up out of the sand over its first quarter of a second (371: a bigger one as much longer as it is bigger), already on its way
+        float up = Mathf.Clamp(_age / _rise, 0f, 1f);
         float step = RollSpeed * dt * (0.35f + 0.65f * up);
         Vector3 from = GlobalPosition;
         Vector3 to = from + _dir * step;
-        // (it hops a little as it goes: a rock, not a wheel)
-        to.Y = FloorY - Radius + 2f * Radius * up * up * (3f - 2f * up) + 0.12f * Radius * MathF.Abs(MathF.Sin(_rolled * 1.9f));
+        // (it hops a little as it goes: a rock, not a wheel -- 371: a bigger one with longer steps)
+        to.Y = FloorY - Radius + 2f * Radius * up * up * (3f - 2f * up) + 0.12f * Radius * MathF.Abs(MathF.Sin(_rolled * 1.9f * RiseRadius / MathF.Max(RiseRadius, Radius)));
         _rolled += step;
         _spin += step / Radius;
         _rock.Rotation = Vector3.Zero; _rock.Rotate(_spinAxis, _spin);
+        PlaceLane();
         bool live = Mario != null && IsInstanceValid(Mario);
-        if (live && up >= 1f)
+        // It takes Mario it runs into. 371: AS MUCH OF IT AS IS OUT OF THE SAND does, from the first: a rock that is a second
+        // coming up is a long way along its lane by then, and one that hurt only when it was wholly up went through a Mario who
+        // stood near where it came up. Its reach is as wide as it is at the sand's height while its middle is still under
+        // the sand, and it goes under him whose feet are over ClearShare of half its height out of the sand (wholly up:
+        // its radius and a body to each side, and ClearShare times its radius -- as before)
+        float top = to.Y + Radius - FloorY;
+        if (live && top > 0.3f)
         {
             Vector3 m = Mario.GlobalPosition;
             bool down = Mario.stateOfMario == Mario.MarioState.hurt || Mario.stateOfMario == Mario.MarioState.dead;
-            if (!down && new Vector2(m.X - to.X, m.Z - to.Z).Length() < Radius + 0.42f && m.Y - FloorY < 1.7f * Radius) { End(to, Ending.Mario); return; }
+            float under = MathF.Max(0f, FloorY - to.Y), reach = MathF.Sqrt(MathF.Max(0f, Radius * Radius - under * under)) + CatchBeside;
+            if (!down && new Vector2(m.X - to.X, m.Z - to.Z).Length() < reach && m.Y - FloorY < 0.5f * ClearShare * top) { End(to, Ending.Mario); return; }
         }
-        // the ledge's face, a stone: anything upright in its way breaks it
-        var ray = PhysicsRayQueryParameters3D.Create(new Vector3(from.X, FloorY + Radius, from.Z), new Vector3(to.X, FloorY + Radius, to.Z) + _dir * Radius, 1);
+        // the ledge's face, a stone: anything upright in its way breaks it (371: tested no higher than just under the ledge's top,
+        // and as far ahead as the rock reaches at that height: a rock taller than the ledge meets its edge)
+        float feel = FloorY + FeelHeight;
+        var ray = PhysicsRayQueryParameters3D.Create(new Vector3(from.X, feel, from.Z), new Vector3(to.X, feel, to.Z) + _dir * FeelAhead, 1);
         ray.Exclude = Skip();
         var hit = GetWorld3D().DirectSpaceState.IntersectRay(ray);
         if (hit.Count > 0 && ((Vector3)hit["normal"]).Y < 0.7f) { End((Vector3)hit["position"], Ending.Stone); return; }
@@ -222,18 +309,20 @@ public partial class SmsPeteyRock : Node3D
                 && Mario.stateOfMario != Mario.MarioState.hurt && Mario.stateOfMario != Mario.MarioState.dead;
         if (parent != null)
         {
-            // it breaks: pieces of stone, and on the floor the sand it throws up
-            SmsCaveSandFx.Burst(parent, at + Vector3.Up * 0.2f, 0.45f + 0.5f * Radius, 44, StoneDark, StonePale, false, 2.2f);
+            // it breaks: pieces of stone (371: a bigger rock into more), and on the floor the sand it throws up
+            SmsCaveSandFx.Burst(parent, at + Vector3.Up * 0.2f, 0.45f + 0.5f * Radius, (int)(44f * MathF.Max(1f, Radius / RiseRadius)), StoneDark, StonePale, false, 2.2f);
             if (how == Ending.Ground && at.Y < FloorY + 0.4f) SmsCaveSandFx.Sandy(parent, new Vector3(at.X, FloorY, at.Z), 0.8f, 46, false);
         }
         if (hurt) Mario.TakeDamage(at, Mario.SmsDamageProfile.EnemyCommon);
         if (Boss != null && IsInstanceValid(Boss)) Boss.RockEnded(at, How, how, hurt);
         if (_blot != null && IsInstanceValid(_blot)) _blot.QueueFree();
+        if (_lane != null && IsInstanceValid(_lane)) _lane.QueueFree();
         QueueFree();
     }
 
     public override void _ExitTree()
     {
         if (_blot != null && IsInstanceValid(_blot)) _blot.QueueFree();   // (the level left with the rock still in the air)
+        if (_lane != null && IsInstanceValid(_lane)) _lane.QueueFree();
     }
 }

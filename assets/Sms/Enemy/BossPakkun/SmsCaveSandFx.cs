@@ -559,6 +559,31 @@ public static class SmsCaveSandFx
         parent.AddChild(blot);
         return blot;
     }
+    /// <summary>371: A DARK BAND flat on the sand -- the way of something that rolls (the huge rock's lane). As <see cref="Blot"/>, but
+    /// whole along its length and soft only at its two sides: a Blot drawn long fades toward both its ends, and the rock's lane
+    /// was faintest just where it mattered, between the rock and Mario. Its own X is across it: the caller scales X to
+    /// 2 x the hurting half width / BlotEdge and Z to its length, darkens it with <see cref="BlotAlpha"/> and frees it.</summary>
+    public static MeshInstance3D Band(Node parent, float alpha)
+    {
+        if (parent == null || !parent.IsInsideTree()) return null;
+        var band = new MeshInstance3D { Name = "CaveBand", TopLevel = true, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Mesh = new QuadMesh { Size = Vector2.One, Orientation = PlaneMesh.OrientationEnum.Y } };
+        band.MaterialOverride = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(SandDeep.Darkened(0.75f), alpha), AlbedoTexture = BandTex(), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled, RenderPriority = -1,
+        };
+        parent.AddChild(band);
+        return band;
+    }
+    private static GradientTexture2D _bandTex;
+    /// <summary>The band's picture: across it (U) gone at each side, whole over the middle -- to the same measure as the round
+    /// patch's, so that BlotEdge is its edge to the eye as well.</summary>
+    private static GradientTexture2D BandTex() => _bandTex ??= new GradientTexture2D
+    {
+        Width = 64, Height = 4, Fill = GradientTexture2D.FillEnum.Linear, FillFrom = new Vector2(0f, 0.5f), FillTo = new Vector2(1f, 0.5f),
+        Gradient = new Gradient { Offsets = new[] { 0f, 0.225f, 0.775f, 1f }, Colors = new[] { new Color(1, 1, 1, 0), Colors.White, Colors.White, new Color(1, 1, 1, 0) } },
+    };
     /// <summary>How dark a patch is: 0 = not there .. 1.</summary>
     public static void BlotAlpha(MeshInstance3D blot, float alpha)
     {
