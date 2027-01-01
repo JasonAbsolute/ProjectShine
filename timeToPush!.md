@@ -3294,3 +3294,25 @@ SMS 364 (same branch; 2026-12-31, pushed by Kiro): in his spin Petey's arms are 
   SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first.
 
+SMS 365 (same branch; 2026-12-31, pushed by Kiro): Petey THROWS his cages, and they tumble on at Mario.
+  Jaysonn, of 353's cages: "the cages need a rework since its so easy to dodge we could have it be like he throws them at
+  mario?"; and of the three ways offered him: "Build cages A: he throws them also".
+  353's two low sweeps and the smash are gone. He hauls his two cages up out of the sand as before, a Pianta in each, then
+  throws them one after the other. A dark patch on the sand shows where a cage will come down; it follows its aim until the
+  cage leaves his leaf, and the cage lands 0.8 s later. The first is thrown at Mario, the second AHEAD OF HIS RUN. Landed, a
+  cage tumbles on at where Mario is (10 m, slowing), then rights itself and is stuck in the sand on its vine.
+  To dodge: run from the first, and TURN as the second leaves his leaf. Standing is hit by the first, stepping off the patch
+  and stopping is run down by its tumbling, running straight on is hit by the second. The ledge is out of their reach.
+  The opening is as it was: while he hauls at the stuck cages (4 s), ground pound one open -- either one now. It bursts, the
+  Pianta is free, and Petey goes over on his back.
+  Shown to the player: as played Mario runs toward the camera and the second patch is out of the picture, so a dark lane
+  lies on the sand from his feet to it, and FLUDD says once a fight "He throws them where you run! Keep turning!".
+  To look at it alone: on Petey (PeteyCave.tscn), OnlyAttack = CagesOnly.
+  To tune (group "His cages (353)"): CageFlySeconds 0.8 (more = easier to get off the patch), CageLandRadius 2.6,
+  CageTumbleSpeed 15, CageTumbleMetres 10, CageTumbleTurnDegPerSecond 50 (0 = it rolls straight on), CageClear 3.3,
+  CageStuckSeconds 4, HintThrow. Gone: CageReach, CageVineClear, CageSmashRadius, CageSmashLockSeconds.
+  Commits: `SMS 365` (changed: SmsPeteyCaveBoss.cs, tools/cave/gen_petey_buried_clips.gd, PeteyCaveClips.res,
+  SmsCaveSandFx.cs, SmsWarmup.cs, SmsPeteyCage.cs, PeteyCaveBoss.tscn; deleted: Cave/CaveSweepMark.gdshader and its .uid)
+  and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first.
+

@@ -20551,3 +20551,82 @@ generator's comment says which). Two new pose keys serve any clip: `leaf_straigh
 
 **Left.** From his answer: 365 the cages thrown (A).
 
+### 365 -- Petey's cages: he throws them, and they tumble on at Mario (2026-12-31 PST)
+
+**Jaysonn.** Of 353's cages, after playing them: "the cages need a rework since its so easy to dodge we could have it be like he
+throws them at mario? idk lets work shop it". Three ways were put to him -- A he throws them, B two flails, C he drags them --
+and his answer (quoted whole under 361) ends: "Build cages A: he throws them also".
+
+**What the cages were** (353): hauled up out of the sand with a Pianta shut in each, he swept each one low round him -- a band
+marked on the sand long before it came -- and then smashed one down within its vine's reach. Both were walked away from.
+
+**The cages now.** The two sweeps and the smash are gone; nothing of them is kept. He hauls his two cages up as before. Then:
+- THE THROW. He swings one up over him (0.9 s) and flings it. A dark patch lies on the sand where it will come down. The patch
+  follows its aim until the cage LEAVES HIS LEAF; then it lies still, and the cage flies 0.8 s to it, turning over as it goes,
+  its vine paying out behind it. Coming down it hurts within 2.6 m of the patch's middle and throws Mario clear.
+- THE FIRST is thrown at Mario. ANY AFTER IT is thrown AHEAD OF HIS RUN: where his own speed carries him in the flight's time
+  (10.3 m at a run; 8.3 m in round 3, where all of it is a quarter faster). Standing still is hit by the first. Running
+  straight on is hit by the second.
+- IT TUMBLES ON. Landed, it rolls on, end over end, at where Mario is then: 15 m a second as it begins, slowing to a stop in
+  10 m, its way bending after him 50 degrees a second. It takes him within 2.05 m of its middle, unless his feet are 3.3 m up
+  (a jump is 3.4) or he stands on something. Stepping off the patch and stopping there is run down.
+- IT STICKS. Where it stops -- or where the cave, the other cage or Petey himself stops it -- it rights itself and is fast in
+  the sand on its vine: solid, its top 2.2 m up. The next one is lifted only when none is in the air: one patch at a time.
+- THE OPENING is as it was. With both fast he hauls at them, turn about, for 4 s. GROUND POUND ONE OPEN -- either one now (it
+  was only the one he hauled at) -- and it bursts, its Pianta leaps to the ledge, and Petey goes over on his back with his
+  navel open. Not pounded, he lets go, the sand takes them back, and he has them for the next time.
+- THE DODGE: run from the first, and as the second leaves his leaf TURN. Its patch was laid on the line he ran; turned, he is
+  16 m from it as it lands and it never gets near him. The ledge is out of their reach: a patch never lies farther out than
+  33 m (the sand is 36), and a cage that tumbles at the ledge is stopped by its face.
+- IT IS SHOWN. As the fight is played Mario runs from Petey, which is toward the camera, and the second patch -- 10 m ahead of
+  him -- lies under the camera, out of the picture: a hit from nowhere. So while a cage thrown ahead is lifted, a dark LANE lies
+  on the sand from Mario's feet to its patch (it goes with him; in flight it lies still with the patch), and the first time
+  he lifts one in a fight FLUDD says "He throws them where you run! Keep turning!".
+
+**One fault found by the drive and mended.** With Mario on the ledge both patches are held in at the rim, and the second was
+then put ON the first cage: the rim's clamp ran after the two cages were kept apart. Now the rim comes first, and a patch
+pushed off a standing cage never goes out past the rim.
+
+**Knobs** (on Petey in `PeteyCave.tscn`, group "His cages (353)"). New: `CageFlySeconds` 0.8 (the time to get off the patch),
+`CageLandRadius` 2.6, `CageTumbleSpeed` 15, `CageTumbleMetres` 10, `CageTumbleTurnDegPerSecond` 50 (0 = straight on), `HintThrow`.
+Kept: `CageHoldSeconds` 0.4 (between throws), `CageClear` 3.3, `CageStuckSeconds` 4, `CageDownSeconds` 7, `HintCage`,
+`CagesFromRound` 3, `Cages` 2. Gone: `CageReach`, `CageVineClear`, `CageSmashRadius`, `CageSmashLockSeconds`; `CageSmashSe` is
+now `CageLandSe`. No scene had set any of them. To look at the attack alone: `OnlyAttack` = `CagesOnly`.
+
+**Files**: `SmsPeteyCaveBoss.cs` (the attack: `NerveCaveCages`, `BeginThrow`, `ThrowTarget`, `ThrownCagesTick`, the lane, the
+readouts; header items 11 and 19), `tools/cave/gen_petey_buried_clips.gd` and `PeteyCaveClips.res`, written by it (the clips
+`cageswing_r` / `_l` removed, `cagesmash_r` / `_l` now `cagethrow_r` / `_l`: 23 clips, were 25), `SmsCaveSandFx.cs` (the sweep's
+band removed), `SmsWarmup.cs` (its warm-up removed), `Cave/CaveSweepMark.gdshader` and its `.uid` (deleted), `SmsPeteyCage.cs`
+(comments), `PeteyCaveBoss.tscn` (its note).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `fight353`, the drive of the cages (in the workspace), written again for the throw: 47 / 0 in its three fights (31, 11, 5).
+  - STANDING: while the cage is lifted (0.91 s) the patch never leaves Mario. The cage flies 0.83 s and comes down on him, 0.00 m
+    from the patch's middle: hurt and thrown clear. It tumbles 9.9 m on in 1.17 s, rights itself, and is fast 0.28 s later,
+    its top 2.23 m up. The second is fast 3.9 m from the first (their middles are kept 3.6 m apart). Not pounded, he hauls at
+    them 4.0 s, lets go, and the sand takes both back: 14.6 s in all, and he still has two cages.
+  - RUNNING STRAIGHT ON: the first comes down 7.6 m behind him and is never nearer him than 7.5 m. The second's patch lies
+    10.3 m ahead of him as the cage leaves the leaf, and he is under it as it lands, 0.21 m from its middle: hurt. The lane
+    begins at his feet and runs the 10.3 m to the patch; the first cage, thrown at where he stood, has none.
+  - THE DODGE: he turns as the second leaves the leaf. It comes down 16.6 m from him and is never nearer than 16.4 m.
+  - STEPPING OFF THE PATCH AND STANDING: it comes down 5.1 m from him, tumbles on and runs him down.
+  - ON THE LEDGE: the patches lie 33.0 and 30.3 m out (never past 33). The cages tumble 1.2 and 0.0 m and are stopped: the
+    first by the ledge's face, the second by the first. Mario is not touched.
+  - ROUND 3 TO HIS END: all of it 24 % faster (lifted in 0.75 s, in the air 0.65 s). Both dodged; a stuck cage pounded open
+    1.7 s after he began to haul; he goes over on his back; the last pound; both Piantas dancing on the ledge; no cage left.
+  - The second fight: left on his back he gets up, and the sand takes his other cage back; with ONE cage left he hauls up one
+    and throws it at Mario; with NONE the attack is gone. The third: his other cage, standing 29.9 m from him, is pounded open
+    too while he lies on his back. A plain jump is enough for a stuck cage (its top is 2.25 m up).
+- Pictures looked at (windowed, 1600x900). The patch dark under Mario as the cage is lifted, and FLUDD's box; the cage high
+  over Petey, turned over, its vine a line from his leaf; the cage on its side where Mario stood, sand flying; rolling after
+  him with its vine trailing; upright and half in the sand, the vine taut; Petey bent over two long vines.
+  - As it is played Mario runs toward the camera, and the second patch was NOT IN THE PICTURE: not fair. The lane was added.
+  - The lane as first drawn (half see-through, 1.6 m wide) was all but lost on the bright sand. Darkened and widened to 2.2 m
+    it is a dark band from Mario's feet down the picture, as wide as he is, that darkens as the cage is lifted.
+- The fight with it in. `fight354` part W, the whole six-hit fight as the scene has it: 20 / 0 in 159.5 s, Mario's health
+  8 -> 8. The last hit is taken from the ledge after his cages (2 thrown) and his dive: no cage touched Mario.
+- `fight351` (the dive: with two clips gone, its own four stand two places earlier in his table): 36 / 0.
+
+**Left.** His answer to 355-360 is built, all five of its asks (361 to 365). Not driven yet: picking the Shine up in the cave
+and the way out of it.
+
