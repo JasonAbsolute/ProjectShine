@@ -3446,3 +3446,18 @@ SMS 372 (same branch; 2027-01-01, pushed by Kiro): EVERY ATTACK of Petey's leave
   Commits: `SMS 372` (changed: SmsPeteyCaveBoss.cs, SmsPeteyHangHead.cs, SmsPeteyGoopBall.cs, PeteyCaveBoss.tscn) and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
 
+SMS 373 (same branch; 2027-01-01, pushed by Kiro): THE LEDGE IS NO PLACE TO WAIT -- its thorny vines come for Mario.
+  Jaysonn: "go and do all of these i like them all" -- the second of the five.
+  Stay on the cave's ledge 5 s while Petey is up and about and the cave's thorny vines come up in a ring round Mario, curl
+  in over him for 1.2 s (a dark patch under them) and lash: he is hurt and thrown down onto the sand. They come again 2 s
+  after they have gone if he is still up there.
+  THE DODGE: hop down (the stick toward the middle, and A), or run out of the ring; a jump at the lash clears them.
+  They never come while he spins, lies on his back or is stuck: the ledge is still where to jump to for the spin and the
+  huge rock, and where to pound his navel from.
+  FLUDD says so the first time.
+  To tune (on Petey in PeteyCave.tscn, the new group "The ledge's vines (373)"): LedgeVineSeconds 5 (0 = they never come),
+  LedgeVineAgainSeconds 2, LedgeVineTellSeconds 1.2, LedgeVineReach 3.5.
+  Commits: `SMS 373` (changed: SmsPeteyCaveBoss.cs, SmsPeteyCage.cs, PeteyCaveBoss.tscn; new: SmsPeteyLedgeVines.cs and its
+  .uid) and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
+

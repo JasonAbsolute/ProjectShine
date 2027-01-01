@@ -21197,3 +21197,76 @@ hover; the knobs, the lines, header item 26; readouts `SlamDowns`, `HangStrikes`
 **Left.** 373 to 376 (the ledge, his attacks overlapping, the round changes and the hits, the huge rock). What followed "and
 the" in Jaysonn's message of two before this, which was cut off there.
 
+### 373 -- The cave's ledge is no place to wait: its thorny vines come for a Mario who stays up there (2027-01-01 PST)
+
+**Jaysonn**: "yeah go and do all of these i like them all" -- the second of the five things put to him after 371 (372 was
+the first). What was put to him: "The ledge stops being a place to wait. After about five seconds the cave's thorny vines
+creep across where Mario stands. The ledge stays a place to jump to for the spin and the huge rock."
+
+**Why.** From the ledge four of his six attacks cannot be reached, and the drive of the whole fight stood on it 40 s at a
+time, untouched, waiting for the attack that leaves him open.
+
+**What.** Petey counts how long Mario has been on the ledge while he is up and about. At 5 s (`LedgeVineSeconds`; 0 = never)
+THE CAVE'S OWN THORNY VINES come for him: eight of them up out of the ledge IN A RING ROUND WHERE HE STANDS, a dark patch
+under them as wide as they will catch (`LedgeVineReach`, 3.5 m). Over 1.2 s (`LedgeVineTellSeconds`) they grow 4.4 m and CURL
+IN OVER HIM like a hand closing. Then they LASH, their tips down on the spot: a Mario still on the ledge within the patch
+is hurt (one hit point) and THROWN DOWN ONTO THE SAND. They go back down. If he is up there still, they come again 2 s
+after they have gone (`LedgeVineAgainSeconds`).
+- The count runs down twice as fast while Mario is off the ledge: hopping down and straight up again does not clear it.
+- THE DODGE: get down -- a hop, the stick toward the cave's middle and A (the ledge's curb is a wall to a running Mario) --
+  or run out of the ring along the ledge; a jump at the moment of the lash clears them too (they take him whose feet are
+  under 1.5 m over the spot).
+- They do NOT come while Petey spins, crashes, lies on his back, or is dropped, stuck and dazed, squashed, sinking, under
+  the sand or at his end. So the ledge is still where to jump to for the spin (which cannot stop, and meets its face) and
+  for the huge rock (which breaks against it), and where to pound his navel from after the spin.
+- FLUDD, the first time: "Thorns on the ledge! Don't stay up there!" (`HintLedgeVines`).
+
+**Two things changed on the way, both from what was seen.**
+- THE LOOK. First built as I had put it to him: six vines creeping flat across the ledge from the wall behind Mario.
+  Looked at through the game's camera, which is behind him: NOTHING of them was to be seen until he was hit. So they come
+  up in a ring and stand up into the player's picture: a third of the way into the tell three of them stand before him
+  as tall as he is. And the ring is turned so that the camera looks in between two of them: on the ledge the camera is
+  3.4 m behind Mario and the ring's feet are 2.9 m out, and one that stood on the camera's line hid him.
+- THE THROW. First flat and straight in toward the cave's middle: twice in the window he met the ledge's curb or a stone
+  and came down on the ledge again. Now steeply, more up than in, by the first way in that is clear for 7 m (straight in,
+  or up to 75 degrees to either side).
+
+**Knobs** (on Petey in `PeteyCave.tscn`, the new group "The ledge's vines (373)"): `LedgeVineSeconds` 5 (0 = they never come),
+`LedgeVineAgainSeconds` 2, `LedgeVineTellSeconds` 1.2, `LedgeVineReach` 3.5, FLUDD's line `HintLedgeVines`, and their two sounds
+(`VineCreepSe`, `VineLashSe`: his leaves' swish from the game's own bank, played low and played high).
+
+**Files**: `SmsPeteyLedgeVines.cs` (new, with its `.uid`: the ring, the curl, the lash and its throw), `SmsPeteyCaveBoss.cs`
+(`LedgeTick`, `VinesCame`, `VinesLashed`; the knobs, the line, header item 27; readouts `LedgeSecondsNow`, `MarioOnLedgeNow`,
+`VinesMindNow`, `VinesPhaseNow`, `VinesSpotNow`, `VinesGrownNow`, `VineCreeps`, `VineLashes`, `VineHits`, `VineHintsSaid`,
+`VinesNode`; 372's knobs and readouts put into the header's lists, where they had been left out), `SmsPeteyCage.cs`
+(`ThornVineMesh`: a metre of the cave's vine with five thorns), `PeteyCaveBoss.tscn` (its note).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `ledge373`, a new drive (in the workspace): 12 / 0 headless; its part A windowed for the pictures (7 / 0).
+  - HE STANDS: set down on the ledge while Petey hovers. The vines come up round him when Petey's own count reads 5.0 s
+    (the knob; 4.54 s after the drive has seen him stand there), a dark patch under them, and lash 1.21 s after that. He is
+    hurt (8 -> 7) and thrown down: on the sand 0.69 s after the lash, 30.0 m from the cave's middle (the ledge's face is at
+    36); the vines are gone 0.98 s after the lash. FLUDD's line once, its box up.
+  - The ring is turned for the camera: the game's camera is 3.4 m from their spot, and the nearest creeper's foot is 22.5
+    degrees round from its line to him: the middle of a gap.
+  - HE GETS DOWN: a hop begun 0.30 s after they begin (a player's eye and thumb). At the lash he is 6.5 m from their spot
+    (they catch 3.5 m): not hurt.
+  - HE JUMPS THE LASH: his feet are 3.25 m over their spot (they take him under 1.5 m): not hurt. He comes down on the
+    ledge, and they come again 2.00 s after they had gone.
+  - ON THE SAND, 8 s: nothing comes; the count stays at nothing.
+  - THROUGH A WHOLE SPIN: Mario on the ledge 19.1 s through the spin, its crash on the ledge's face and the tumble: no vine.
+- `fight351`, the dive, whole: 40 / 0, and no exception in its log. (372's run had two "Handle is not initialized", from my
+  editing a source under the running game. While a drive runs, nothing in the repo is touched now.)
+- `fight354` part W, the whole six-hit fight PLAYED THE OLD WAY: 20 / 0 in 155.6 s. Its Mario waits on the ledge; so this
+  drive and the other old ones that stand him there (`fight350`, `fight351`, `fight352`, `fight353`, `fight368`, `hang362`)
+  set `LedgeVineSeconds` to 0 at their start, and say so. The fight played the new way is driven after 376.
+- Runs on the way, and what they found: the stick alone ran him into the ledge's curb (a player hops; so does the drive
+  now); the flat throw that left him on the ledge; the creeper before the lens (both told above).
+- Pictures looked at (windowed, 1600x900): as played a third of the way into the tell, three creepers standing up before
+  Mario, Petey beyond, FLUDD's box up; from the side, the ring closing over him like a hand; as played nearly grown, the
+  creepers arching over him from both sides and Mario seen between them; the lash from the side, Mario red and leaving,
+  the life meter up; and Mario on the sand as played, bits of vine round him.
+
+**Left.** 374 to 376 (his attacks overlapping, the round changes and the hits, the huge rock). What followed "and the" in
+Jaysonn's message of three before this, which was cut off there.
+
