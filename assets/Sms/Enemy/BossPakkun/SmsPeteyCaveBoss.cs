@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 364: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 365: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -81,22 +81,28 @@ using System.Collections.Generic;
 ///      a stone (SpinBodyRadius) -- and he is knocked ONTO HIS BACK (the game's own down clip), his NAVEL open for SpinDownSeconds: a ground
 ///      pound on it is a hit, by the game's own tumble, pound and hand-over, and the last one is his end where he lies (15). So: lead him into the
 ///      ledge, or be on it. Nothing met in SpinSeconds, he runs down and takes off again.
-///  11. THE CAGES (353; Brawl's Petey holds a cage in each hand and "attacks by swinging the cages"). From round CagesFromRound it is the
-///      second of his attacks from the air -- the spin, the cages, the dive, the balls, the slam. He comes down onto the sand, drives both
-///      leaves into it and HAULS UP TWO CAGES woven of the cave's thorny vine (SmsPeteyCage), one of the island's people shut in each
-///      (CagePrisoner: a Pianta) -- the tell. Then, with each cage in turn, a LOW SWEEP: he twists away and casts it out behind him (the
-///      wind-up, 0.7 s) while its sweep is marked on the sand -- a slice of a ring round him, ruled where only the VINE will pass and dark
-///      in the outer band where the CAGE itself runs -- and it goes round him along the sand (0.6 s). The vine trips a Mario whose feet
-///      are under CageVineClear: JUMP it. The cage takes one under CageClear: a jump at its highest, or be out of the band. Anything
-///      upright in the cage's way -- the ledge's face, a trunk, a stone -- stops the sweep there, and the mark ends there too: be on the
-///      ledge. Then THE SMASH with his first cage: he swings it up over him and brings it down on a round dark patch that is on Mario
-///      until CageSmashLockSeconds before it lands: keep moving. The cage sticks FAST IN THE SAND (solid, its top a jump high) and he
-///      hauls at it for CageStuckSeconds -- the opening: A GROUND POUND ON ITS TOP BURSTS IT. Its prisoner is out, jumps for joy and
-///      leaps to the cave's ledge, where he dances; the cage gives way under Petey's hauling and he goes over ON HIS BACK, his navel open
-///      for CageDownSeconds (the spin's crash, then the game's tumble), and his other cage falls from his leaf and stands in the sand.
-///      Not pounded, he lets go: the sand takes his cages back and he takes off. A burst cage is gone for good: with one left he hauls
-///      up one (one sweep, the smash); with none the attack leaves his list. When he bursts, every cage he has had up bursts with him
-///      and whoever was in it is free. FLUDD says what to do the first time a cage sticks (HintCage).
+///  11. THE CAGES (353; Brawl's Petey holds a cage in each hand. 365: HE THROWS THEM -- see 19; 353's low sweep and its smash are
+///      gone). From round CagesFromRound it is one of his attacks from the air (12). He comes down onto the sand, drives both
+///      leaves into it and HAULS UP TWO CAGES woven of the cave's thorny vine (SmsPeteyCage), one of the island's people shut in
+///      each (CagePrisoner: a Pianta) -- the tell. Then he THROWS them, his right one and then his left: he rears back and swings
+///      the cage up over him while a round dark patch on the sand shows where it will come down -- on Mario for the first; for
+///      the next AHEAD OF HIS RUN, where he will be when it lands if he runs on as he is running -- and the patch follows
+///      until the cage leaves his leaf. A patch held ahead of him is often out of the picture (he runs toward the camera, and
+///      it lies some ten metres on): a dark LANE runs on the sand from his feet to it, and FLUDD says "He throws them where you
+///      run! Keep turning!" the first time (HintThrow). It flies CageFlySeconds, its vine paying out after it, and comes down on its patch (it
+///      hurts CageLandRadius round it): be off it. And it KEEPS TUMBLING, end over end along the sand, at where Mario is as it
+///      lands (CageTumbleSpeed, slowing to a stop in CageTumbleMetres, bending after him no faster than
+///      CageTumbleTurnDegPerSecond): it takes one whose feet are under CageClear. KEEP RUNNING, and TURN when the second patch
+///      runs out ahead of you. Anything upright in its way -- the ledge's face, a trunk, a stone, his other cage, he himself --
+///      stops it there: on the ledge nothing of it reaches. Where it stops it rights itself and is FAST IN THE SAND (solid, its
+///      top a jump high), still on its vine; when all are, he hauls at them, turn about, for CageStuckSeconds -- the opening:
+///      A GROUND POUND ON THE TOP OF ONE BURSTS IT (from the moment it is fast: he need not be hauling yet).
+///      Its prisoner is out, jumps for joy and leaps to the cave's ledge, where he dances; the vine gives under Petey and he
+///      goes over ON HIS BACK, his navel open for CageDownSeconds (the spin's crash, then the game's tumble); a cage still in
+///      his leaf, or in the air, falls where it is and stands in the sand. Not pounded, he lets go: the sand takes his cages
+///      back and he takes off. A burst cage is gone for good: with one left he hauls up one and throws it at Mario; with none
+///      the attack leaves his list. When he bursts, every cage he has had up bursts with him and whoever was in it is free.
+///      FLUDD says what to do the first time a cage sticks (HintCage).
 ///  12. THE ROUNDS (354: the fight tuned round by round). A round is HitsPerRound hits taken off him (13), and each has its own way of bringing him
 ///      down, set by how long he hovers before he attacks (AttackAfterSeconds, AttackAfterSeconds2, AttackAfterSeconds3) against the 2.4 s
 ///      of water FLUDD needs. ROUND 1 (4.5 s; the balls, the slam): FLUDD's -- a player who runs up to him as he stops and holds R has him
@@ -179,10 +185,18 @@ using System.Collections.Generic;
 ///      LeafSweep, LeafLead). The numbers are the generator's (tools/cave/gen_petey_buried_clips.gd: SPIN_LEAF_DOWN,
 ///      SPIN_LEAF_REACH, SPIN_LEAF_TURN, SPIN_LEAF_STRAIGHT, by its new pose keys: leaf_straight, and the third number of
 ///      leaf_l and leaf_r).
+///  19. THE CAGES THROWN (365. Jaysonn's playtest: "the cages need a rework since its so easy to dodge we could have it be like he
+///      throws them at mario? idk lets work shop it"; of the three ways offered him -- A he throws them, B two flails, C he drags
+///      them -- "Build cages A: he throws them"). 353 had a low sweep with each cage, marked on the sand long before it came,
+///      and then a smash within the vine's reach: both were walked away from. Now (11) each cage is THROWN, to anywhere on the
+///      sand, onto a patch that is fixed only as the cage leaves his leaf; it tumbles on after Mario from where it lands; and
+///      the second is thrown ahead of his run. Standing still is hit by the first; stepping off the patch and stopping is run
+///      down by its tumbling; running straight on is hit by the second. The ledge is still out of their reach, and the opening
+///      is as it was: pound a cage that is fast in the sand.
 ///
-/// HOW. His clips in the sand are his own: twenty-five new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
-/// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next eight 353's: cagehold,
-/// cagehaul, and cageswing, cagesmash and cagetug for his right leaf and for his left; the next three 358's: hop, tuck and sailor; the last 363's spew), added to his AnimationPlayer as the library "cave" and to the bck table after the game's 30, and cross-faded
+/// HOW. His clips in the sand are his own: twenty-three new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
+/// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
+/// cagehaul, and cagethrow and cagetug for his right leaf and for his left; the next three 358's: hop, tuck and sailor; the last 363's spew), added to his AnimationPlayer as the library "cave" and to the bck table after the game's 30, and cross-faded
 /// (SetBckBlend). A clip only poses him; his depth while it plays is moved here (he comes up as he wakes, sinks as he goes limp). The base's two
 /// hand-over points are named here (IdleNerve = the take-off; DieNerve is the game's own Die, 360). Flying and under the floor he is off the base's binder (no
 /// gravity; under the floor his body meets nothing). While he hovers a tall hit body (FlyHit, on the hose's own layer) takes the drops; stuck, his
@@ -196,9 +210,11 @@ using System.Collections.Generic;
 /// The cages are the level's nodes, not his (a burst one outlives him while its prisoner leaps), built in code of the cave's vine material
 /// (SmsPeteyCage: the cage, the vine to his leaf, and the prisoner, carried beside it switched off until he is free -- then put down on the
 /// ledge as the islander he is, SmsNpc.SmsPutDown). He puts each where it is every physics frame (the tips of his leaves are the joints
-/// jnt_Rhand8 and jnt_Lhand8). The sweep's mark is Cave/CaveSweepMark.gdshader (SmsCaveSandFx.SweepMark); where the sweep will stop is found
-/// before it begins, with a ray every three degrees. A cage that hangs from his leaf keeps Mario out of itself (he is moved aside; it does
-/// not hurt) -- but not the one he is smashing down; one that stands in the sand is solid to Mario and never to him.
+/// jnt_Rhand8 and jnt_Lhand8) -- in his leaf, and (365) out of it too: a thrown cage is still his to move (ThrownCagesTick: it flies
+/// along an arc, tumbles end over end on the sand with its middle as high as a cage lying that way stands, rights itself and is
+/// stuck), and what is in its way is looked for a tick ahead with a ray. A cage that hangs from his leaf keeps Mario out of itself
+/// (he is moved aside; it does not hurt) -- but not one he is throwing or has thrown; one that stands in the sand is solid to Mario
+/// and never to him.
 /// Place him ON THE SAND where he is to come up (he is hidden in play until then), facing where Mario will be.
 /// Knobs: the groups "The cave fight (348)", "Stuck in the sand (349)", "FLUDD's two boxes (349)", "His attacks from the air (350)" (AirAttacks
 /// off = 349's loop alone; OnlyAttack = one of them, to look at it; 354: AttackAfterSeconds, AttackAfterSeconds2 and AttackAfterSeconds3,
@@ -209,7 +225,8 @@ using System.Collections.Generic;
 /// RockWideTo, RockSecondsPerMetre), "His seeds (351)" (SeedsFromRound), "His pit in the sand (352)" (PitFromRound), "His leaf spin (352)"
 /// (SpinFromRound; OnlyAttack = SpinOnly to look at it in any round; 355: FLUDD's line HintSpin, and HintWornOut in the dive's group;
 /// 357, its look: SpinTurnsPerSecond, SpinCoilDeg, SpinLeanDeg, SpinWobbleDeg) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
-/// CagesOnly to look at them in any round) and "His hanging head (362)" (HangFromRound; OnlyAttack = HangOnly to look at it in any
+/// CagesOnly to look at them in any round; 365, the throw: CageFlySeconds, CageLandRadius, CageTumbleSpeed, CageTumbleMetres,
+/// CageTumbleTurnDegPerSecond, CageClear; FLUDD's line HintThrow) and "His hanging head (362)" (HangFromRound; OnlyAttack = HangOnly to look at it in any
 /// round; HangSwings, HangSwingSeconds, HangBlockHeight, HangFollowSpeed; FLUDD's line HintHang). Readouts for the drives: NerveNameNow (the
 /// base), Rises, Hovers, Falls, Burials, Wakes, Snaps, SnapUps, Bites, Roars, Chokes, HeadPounds, Sinks, DigOuts, ClearThrows, IsGone, FlyHitsNow /
 /// FlyHitsTotal, HeadDrops / ChokeDropsNow, HeightNow, BuriedNow, DazedLeftSeconds, AwakeForSeconds, MoundNow, HeadBlocks, CapSpotNow / BiteSpotNow /
@@ -221,10 +238,11 @@ using System.Collections.Generic;
 /// PiranhasCleared, PiranhaAt; and of 352 Pits, PitsRunOut, PitPhaseNow, PitRadiusNow, PitSpotNow, PitPullingNow, PitPulledMetres, Gulps,
 /// MarioHeldNow, Spins, SpinPhaseNow, SpinWayNow, SpinCatches, SpinCrashes, LastCrashSpot, SpinsRunOut (and the base's HipDrops,
 /// NavelPosMetres, WeakPointNow for the pound on his navel; of 357, the spin's look: SpinRateNow, SpinTurnsNow, SpinCoilNow,
-/// SpinLeanNow, SpinWhirlNow, SpinSmearNow, SpinWhirlShown); and of 353 CageAttacks, CagePhaseNow, CageNow, CagesLeft, CageSweeps,
-/// CageVineHits / CageHits, CageSweepsCut, CageSmashes / CageSmashHits, CagesStuck / CagesBurst / CagesTakenBack, PrisonersFreed /
-/// PrisonersSettled, CageHintsSaid, CageStateOf / CageSpotOf / CageTopOf / CageSolidOf / CagePrisonerOf / FreedPrisoner, SweepMarkOn,
-/// SweepSpotNow / SweepYawNow / SweepFromNow / SweepStopNow / SweepAtNow, SmashSpotNow / SmashLockedNow, MarioSpotNow; and of 362
+/// SpinLeanNow, SpinWhirlNow, SpinSmearNow, SpinWhirlShown); and of 353 and 365 CageAttacks, CagePhaseNow, CageNow, CagesLeft,
+/// CageThrows, CageLandHits / CageRollHits, CageRollsStopped, CagesStuck / CagesBurst / CagesTakenBack, PrisonersFreed /
+/// PrisonersSettled, CageHintsSaid, CageStateOf / CageModeOf / CageSpotOf / CageTopOf / CageSolidOf / CageRolledOf / CageLandHitOf /
+/// CageRollHitOf / CageStoppedOf / CagePrisonerOf / FreedPrisoner, ThrowMarkOn, ThrowSpotNow / ThrowLeadNow, ThrowLaneOn /
+/// ThrowLaneFromNow, ThrowHintsSaid, MarioSpotNow; and of 362
 /// Hangs, HangPhaseNow, HangBlockNow / HangFootNow / HangHeadNow, HangAngleNow, HangWayNow, HangLaneHalfNow, HangCordNow,
 /// HangMarkOn, HangPassesNow / HangPasses, HangHits, HangsEnded, HangHintsSaid, HangNode.
 /// </summary>
@@ -549,18 +567,20 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [Export(PropertyHint.Range, "1,2,1")] public int Cages = 2;
     [Export] public PackedScene CagePrisoner;
     [Export] public bool CagesEmpty = false;
-    /// <summary>THE SWEEP. How far from his middle the cage runs along the sand (metres: the dark band's middle); how high off the sand
-    /// Mario's feet have to be for the vine to go under him as it comes round (metres: a jump is 3.4), and for the cage itself.</summary>
-    [Export(PropertyHint.Range, "7,16,0.5")] public float CageReach = 11f;
-    [Export(PropertyHint.Range, "0.5,3,0.1")] public float CageVineClear = 1.7f;
-    [Export(PropertyHint.Range, "2,6,0.1")] public float CageClear = 3.3f;
-    /// <summary>Seconds he stands with them between one thing and the next, turning to Mario (each round after the first he is
-    /// RoundSpeedUp faster in all of it -- his clips too: the wind-up of a sweep is 0.7 s, the sweep 0.6 s, the lift of the smash 0.9 s).</summary>
+    /// <summary>Seconds he stands with them between one throw and the next, turning to Mario (each round after the first he is
+    /// RoundSpeedUp faster in all of it -- his clips too: the wind-up of a throw is 0.9 s -- and so are a cage's flight and its tumbling).</summary>
     [Export(PropertyHint.Range, "0.1,3,0.05")] public float CageHoldSeconds = 0.4f;
-    /// <summary>THE SMASH. How far round its mark the cage hurts as it comes down (metres: the dark patch's edge), and how long before it
-    /// comes down the patch stops following Mario (seconds: the time to get off it).</summary>
-    [Export(PropertyHint.Range, "1.5,5,0.1")] public float CageSmashRadius = 2.6f;
-    [Export(PropertyHint.Range, "0.2,1.5,0.05")] public float CageSmashLockSeconds = 0.75f;
+    /// <summary>THE THROW (365). Seconds a cage flies from his leaf to its patch on the sand -- the time to get off it: the patch is
+    /// fixed as the cage leaves him -- and how far round the patch's middle it hurts as it comes down (metres: the patch's edge).</summary>
+    [Export(PropertyHint.Range, "0.4,2,0.05")] public float CageFlySeconds = 0.8f;
+    [Export(PropertyHint.Range, "1.5,5,0.1")] public float CageLandRadius = 2.6f;
+    /// <summary>THE TUMBLING (365). Landed, it tumbles on at where Mario is: metres a second as it begins, the metres in which it slows
+    /// to a stop, and how fast its way bends after him (degrees a second: 0 = straight on). And how high off the sand Mario's feet
+    /// have to be for it to go under him (metres: a jump is 3.4; a cage on its side is 3.2 through).</summary>
+    [Export(PropertyHint.Range, "4,30,0.5")] public float CageTumbleSpeed = 15f;
+    [Export(PropertyHint.Range, "2,25,0.5")] public float CageTumbleMetres = 10f;
+    [Export(PropertyHint.Range, "0,180,5")] public float CageTumbleTurnDegPerSecond = 50f;
+    [Export(PropertyHint.Range, "2,6,0.1")] public float CageClear = 3.3f;
     /// <summary>Seconds the cage is fast in the sand and he hauls at it -- the time to GROUND POUND IT OPEN; and, burst under him, how
     /// long he then lies on his back with his navel open (the game's own tumble).</summary>
     [Export(PropertyHint.Range, "1.5,12,0.5")] public float CageStuckSeconds = 4f;
@@ -568,9 +588,11 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>What FLUDD says the first time a cage is fast in the sand (and again after HintAgainAfterMisses of them have gone
     /// unbroken), on the HUD's balloon; empty = nothing.</summary>
     [Export(PropertyHint.MultilineText)] public string HintCage = "That cage is\nstuck in the\nsand. Pound\nit open!";
-    /// <summary>The sounds of it, from the game's own bank (empty = none): his heave as he hauls them up, each sweep, the cage coming
-    /// down, the cage driven into the sand, and a cage bursting.</summary>
-    [Export] public string CageHaulSe = "MSD_SE_BS_BSPAKU_GETUP1", CageSwingSe = "MSD_SE_BS_BSPAKU_SWING", CageSmashSe = "MSD_SE_BS_BSPAKU_FALL_END", CageStickSe = "MSD_SE_OBJ_KUGI_IMPACT", CageBreakSe = "MSD_SE_EN_PAKKUN_RIP";
+    /// <summary>365: what FLUDD says the first time he lifts a cage to throw it (once a fight); empty = nothing.</summary>
+    [Export(PropertyHint.MultilineText)] public string HintThrow = "He throws them\nwhere you run!\nKeep turning!";
+    /// <summary>The sounds of it, from the game's own bank (empty = none): his heave as he hauls them up, each throw, the cage coming
+    /// down, the cage fast in the sand, and a cage bursting.</summary>
+    [Export] public string CageHaulSe = "MSD_SE_BS_BSPAKU_GETUP1", CageSwingSe = "MSD_SE_BS_BSPAKU_SWING", CageLandSe = "MSD_SE_BS_BSPAKU_FALL_END", CageStickSe = "MSD_SE_OBJ_KUGI_IMPACT", CageBreakSe = "MSD_SE_EN_PAKKUN_RIP";
 
     [ExportGroup("His hanging head (362)")]
     /// <summary>THE HANGING HEAD (Jaysonn, with a picture from Partners in Time: "i mean somthing like this where the head is hanging
@@ -619,7 +641,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS364_PETEY_CAVE_THE_SPINS_ARMS_STRAIGHT_AND_REACHING_TO_GRAB";
+    public const string CaveBuildMarker = "SMS365_PETEY_CAVE_HE_THROWS_HIS_CAGES_AND_THEY_TUMBLE_ON_AT_MARIO";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -639,10 +661,9 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         public const int SpitCount = 3;
         /// <summary>352, the gulp: his jaws are shut over Mario from here (he is hidden), and here he spits him out.</summary>
         public const float GulpShut = 0.10f, GulpSpit = 1.45f;
-        /// <summary>353, the cages. The haul: the cages come up out of the sand from here to the clip's end. A sweep: the wind-up, then
-        /// the sweep itself, which takes the cage round him from SweepFrom to SweepTo (degrees from his front, + = to his left: his RIGHT
-        /// cage's; his left cage's are the mirror of them), evenly, eased at both ends. The smash: the lift, then the fall.</summary>
-        public const float HaulUp = 0.74f, HaulEnd = 1.12f, Wind = 0.70f, Sweep = 0.60f, SweepFrom = -115f, SweepTo = 50f, Lift = 0.90f, Fall = 0.32f;
+        /// <summary>353, the cages. The haul: the cages come up out of the sand from here to the clip's end. 365, the throw: the lift
+        /// (the cage is swung up over him), then the fling (the cage leaves his leaf as this begins).</summary>
+        public const float HaulUp = 0.74f, HaulEnd = 1.12f, ThrowLift = 0.90f, ThrowFling = 0.32f;
     }
     // His head in the sand, MEASURED on his skinned mesh in the clips' own poses (tools/projectshine/petey_remake/buried349.gd with B349_MEASURE=1),
     // metres from where he stands, "ahead" along his facing. DAZED at 9.0 m: the top of his head is 2.1 to 2.4 m over the sand and 6.5 m across, its
@@ -655,15 +676,16 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     // ------------------------------------------------------------------------------------------------------------------ the buried clips
     private const string ClipLibrary = "res://assets/Sms/Enemy/BossPakkun/PeteyCaveClips.res", ClipLibraryName = "cave";
     private static readonly string[] CaveClips = { "idle", "dazed", "wake", "snap", "snapup", "roar", "choke", "squash", "digout", "spit", "gape", "gulp", "spin",
-        "cagehold", "cagehaul", "cageswing_r", "cageswing_l", "cagesmash_r", "cagesmash_l", "cagetug_r", "cagetug_l", "hop", "tuck", "sailor", "spew" };
+        "cagehold", "cagehaul", "cagethrow_r", "cagethrow_l", "cagetug_r", "cagetug_l", "hop", "tuck", "sailor", "spew" };
     /// <summary>The buried clips in his bck table: after the game's 30 (BckCave = 30 = the game's count), in CaveClips' order. (353: of a
     /// cage's clips the one for his RIGHT cage is named; the one for his left is the next.)</summary>
     public const int BckCave = 30, BckCaveIdle = BckCave, BckCaveDazed = BckCave + 1, BckCaveWake = BckCave + 2, BckCaveSnap = BckCave + 3, BckCaveSnapUp = BckCave + 4,
         BckCaveRoar = BckCave + 5, BckCaveChoke = BckCave + 6, BckCaveSquash = BckCave + 7, BckCaveDigOut = BckCave + 8, BckCaveSpit = BckCave + 9,
         BckCaveGape = BckCave + 10, BckCaveGulp = BckCave + 11, BckCaveSpin = BckCave + 12,
-        BckCaveCageHold = BckCave + 13, BckCaveCageHaul = BckCave + 14, BckCaveCageSwing = BckCave + 15, BckCaveCageSmash = BckCave + 17, BckCaveCageTug = BckCave + 19,
-        BckCaveHop = BckCave + 21, BckCaveTuck = BckCave + 22, BckCaveSailor = BckCave + 23,   // (358: on a block of his; the front flip; the sailor dive)
-        BckCaveSpew = BckCave + 24;                                                            // (363: he spits his rocks out)
+        BckCaveCageHold = BckCave + 13, BckCaveCageHaul = BckCave + 14, BckCaveCageThrow = BckCave + 15, BckCaveCageTug = BckCave + 17,
+        BckCaveHop = BckCave + 19, BckCaveTuck = BckCave + 20, BckCaveSailor = BckCave + 21,   // (358: on a block of his; the front flip; the sailor dive)
+        BckCaveSpew = BckCave + 22;                                                            // (363: he spits his rocks out)
+    // (365: the clips cageswing_r and cageswing_l, 353's low sweep, went with the sweep; cagesmash is cagethrow)
     // (360: the clip "swell", his swelling before he burst, went with the burst: the fight ends as the game's own does)
     private string[] _names; private int[] _frames; private bool[] _loops;
     protected override string[] BckNames => _names ?? base.BckNames;
@@ -843,12 +865,12 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public float SpinWhirlNow => _whirlWind;
     public float SpinSmearNow => _whirlSmear;
     public bool SpinWhirlShown => _spinWhirl != null && IsInstanceValid(_spinWhirl) && _spinWhirl.Visible;
-    /// <summary>353, the cages: the times he has hauled them up; where the attack is at (0 coming down, 1 hauling them up, 2 standing with
-    /// them, 3 winding up a sweep, 4 sweeping, 5 gathering himself, 6 lifting one for the smash, 7 the cage coming down, 8 the cage fast in
-    /// the sand, 9 letting them go; -1 = none); which cage he is using (0 his right, 1 his left; -1 = none); how many he still has (not
-    /// burst). His sweeps; those the vine caught Mario in, those the cage caught him in, those something upright cut short. His smashes
-    /// and those that came down on Mario. The cages that stuck, those burst open, those the sand took back; the prisoners out of their
-    /// cages and those down on the ledge; the times FLUDD spoke of a stuck cage.</summary>
+    /// <summary>353 and 365, the cages: the times he has hauled them up; where the attack is at (0 coming down, 1 hauling them up, 2
+    /// standing with them, 3 lifting one to throw it, 4 the throw's follow-through, 5 waiting for them to come to rest, 6 hauling at
+    /// those fast in the sand, 7 letting them go; -1 = none); which cage he is using (0 his right, 1 his left; -1 = none); how many
+    /// he still has (not burst). His throws; those that came down on Mario, those that tumbled into him, and those something
+    /// upright stopped. The cages that stuck, those burst open, those the sand took back; the prisoners out of their cages and
+    /// those down on the ledge; the times FLUDD spoke of a stuck cage.</summary>
     public int CageAttacks { get; private set; }
     public int CagePhaseNow => _cur == NerveCaveCages ? _cagePhase : -1;
     public int CageNow => _cur == NerveCaveCages ? _cageNow : -1;
@@ -862,37 +884,42 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             return n;
         }
     }
-    public int CageSweeps { get; private set; }
-    public int CageVineHits { get; private set; }
-    public int CageHits { get; private set; }
-    public int CageSweepsCut { get; private set; }
-    public int CageSmashes { get; private set; }
-    public int CageSmashHits { get; private set; }
+    public int CageThrows { get; private set; }
+    public int CageLandHits { get; private set; }
+    public int CageRollHits { get; private set; }
+    public int CageRollsStopped { get; private set; }
     public int CagesStuck { get; private set; }
     public int CagesBurst { get; private set; }
     public int CagesTakenBack { get; private set; }
     public int PrisonersFreed { get; private set; }
     public int PrisonersSettled { get; private set; }
     public int CageHintsSaid { get; private set; }
-    /// <summary>The i-th cage (0 his right, 1 his left): what it is at ("" = none: never made, or burst and gone), its middle, how high
-    /// its top is over the sand, whether Mario can stand on it, and the prisoner shut in it (null = none, or out). The i-th freed
-    /// prisoner's node (null = none). The sweep's mark on the sand: there or not, its middle, the way he faced, and the slice it marks
-    /// (degrees from that, + = to his left) -- from where the cage starts to where it will stop -- and where the cage is in it now.
-    /// Where the smash is aimed, and whether its mark has stopped following Mario. Where Mario is (for a cage).</summary>
+    /// <summary>The i-th cage (0 his right, 1 his left): what it is at ("" = none: never made, or burst and gone) and, of one he has
+    /// up, where it is with him (Hung in his leaf, Lifted to be thrown, Flying, Tumbling, Planting itself, Fast in the sand); its
+    /// middle, how high its top is over the sand, whether Mario can stand on it, how many metres it has tumbled since it last
+    /// landed, and the prisoner shut in it (null = none, or out). The i-th freed prisoner's node (null = none). The patch a
+    /// throw is marked by: there or not, where it is, and how far ahead of Mario it is held (metres; 0 for the first throw).
+    /// Where Mario is (for a cage).</summary>
+    public string CageModeOf(int i) => i >= 0 && i < _cageMode.Length && CageAt(i) != null ? _cageMode[i].ToString() : "";
+    public float CageRolledOf(int i) => i >= 0 && i < _rolled.Length ? _rolled[i] : 0f;
+    /// <summary>Of the i-th cage's last throw: it came down on Mario; its tumbling ran him down; something upright stopped it.</summary>
+    public bool CageLandHitOf(int i) => i >= 0 && i < _landedOn.Length && _landedOn[i];
+    public bool CageRollHitOf(int i) => i >= 0 && i < _ranDown.Length && _ranDown[i];
+    public bool CageStoppedOf(int i) => i >= 0 && i < _rollStopped.Length && _rollStopped[i];
     public string CageStateOf(int i) => CageAt(i) is SmsPeteyCage c ? c.Now.ToString() : "";
     public Vector3 CageSpotOf(int i) => CageAt(i) is SmsPeteyCage c ? c.Centre : Vector3.Zero;
     public float CageTopOf(int i) => CageAt(i) is SmsPeteyCage c ? c.Top.Y - _floorY : 0f;
     public bool CageSolidOf(int i) => CageAt(i) is SmsPeteyCage c && c.Solid;
     public Node3D CagePrisonerOf(int i) => CageAt(i) is SmsPeteyCage c && !c.PrisonerFreed && c.Prisoner != null && IsInstanceValid(c.Prisoner) ? c.Prisoner : null;
     public Node3D FreedPrisoner(int i) => i >= 0 && i < _freed.Count && IsInstanceValid(_freed[i]) ? _freed[i] : null;
-    public bool SweepMarkOn => _sweepMark != null && IsInstanceValid(_sweepMark) && _sweepMark.Visible;
-    public Vector3 SweepSpotNow => _sweepSpot;
-    public float SweepYawNow => _sweepYaw;
-    public float SweepFromNow => _sweepFrom;
-    public float SweepStopNow => _sweepStop;
-    public float SweepAtNow => _sweepWas;
-    public Vector3 SmashSpotNow => _smashAt;
-    public bool SmashLockedNow => _smashLocked;
+    public bool ThrowMarkOn => _throwBlot != null && IsInstanceValid(_throwBlot) && _throwBlot.Visible;
+    public Vector3 ThrowSpotNow => _throwAt;
+    public float ThrowLeadNow => _throwLeadM;
+    /// <summary>The lane that runs from Mario to a patch held ahead of him: there or not, and where it begins. The times FLUDD spoke
+    /// of the throw.</summary>
+    public bool ThrowLaneOn => _throwLane != null && IsInstanceValid(_throwLane) && _throwLane.Visible;
+    public Vector3 ThrowLaneFromNow => _laneFrom;
+    public int ThrowHintsSaid { get; private set; }
     public Vector3 MarioSpotNow => _mario != null && IsInstanceValid(_mario) ? _mario.GlobalPosition : GlobalPosition;
     private SmsPeteyCage CageAt(int i) => i >= 0 && i < _cages.Length && _cages[i] != null && IsInstanceValid(_cages[i]) ? _cages[i] : null;
     /// <summary>The times FLUDD said his two boxes, and the box that is up now ("" = none).</summary>
@@ -993,30 +1020,40 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     private Vector3 _spinDir = new(0f, 0f, 1f), _scoopFrom, _crashAt, _spinLean;
     private Node3D _whirl, _spinDust, _spinWhirl;
     private Vector3 PitSpot => FloorSpot - Fwd * PitBack;
-    // 353: the cages
+    // 353, 365: the cages
     private const string DefaultPrisoner = "res://assets/Sms/Npc/Pianta.tscn";
-    /// <summary>A cage in his leaf: metres of vine between the leaf's tip and its knot as it hangs; how high off the sand it runs in a
-    /// sweep; half the width of the dark band it runs in (it lies along the vine: half its height, and a little); how near his middle
-    /// the vine begins to trip (under that Mario is against his legs); metres a second he comes down to the sand; how high over him a
-    /// cage goes for the smash; how far from the cave's middle a freed prisoner lands on the ledge; seconds he takes to let them go;
-    /// how far out of a hanging cage Mario is kept; how hard a sweep throws him (the game's units a tick, as the bite's throw); the most
-    /// a smash's mark is from the cave's middle (the cage comes down on the sand, clear of the ledge).</summary>
-    private const float CageHangVine = 0.6f, CageSkim = 0.2f, CageBandHalf = SmsPeteyCage.Height * 0.5f + 0.3f, CageInner = 2.2f, CageLandSpeed = 4f, CageOverhead = 13.5f,
-        CagePerchRadius = 39.5f, CageLetGoSeconds = 0.8f, CageKeepOff = 0.45f, CageThrowSpeed = 36f, CageSmashMostOut = 33f;
+    /// <summary>A cage in his leaf: metres of vine between the leaf's tip and its knot as it hangs; metres a second he comes down to
+    /// the sand; how high over him a cage goes to be thrown; how far from the cave's middle a freed prisoner lands on the ledge;
+    /// seconds he takes to let them go; how far out of a hanging cage Mario is kept; how hard a cage throws him (the game's units a
+    /// tick, as the bite's throw). 365, a thrown cage: the most its patch is from the cave's middle (it comes down on the sand,
+    /// clear of the ledge) and the least from him; how far apart two cages' middles are kept; how many turns it makes in the air;
+    /// the radius it rolls at as it tumbles (between its own and half its height); under how many metres a second it stops and
+    /// rights itself, and in how many seconds; how fast the patch moves after its aim (metres a second); how near his middle a
+    /// tumbling cage stops; the seconds he hauls at one fast cage before he turns to his other; half the width of the lane that
+    /// runs from Mario to a patch held ahead of him.</summary>
+    private const float CageHangVine = 0.6f, CageLandSpeed = 4f, CageOverhead = 13.5f, CagePerchRadius = 39.5f, CageLetGoSeconds = 0.8f, CageKeepOff = 0.45f, CageThrowSpeed = 36f,
+        CageLandMostOut = 33f, CageLandNearest = 6f, CageApart = 2f * SmsPeteyCage.Radius + 0.4f, CageFlyTurns = 1.25f, CageRollRadius = 1.85f, CageRollStop = 1.5f,
+        CagePlantSeconds = 0.28f, CagePatchSpeed = 45f, CageStopsAtHim = SmsPeteyCage.Radius + 2.4f, CageHaulEachSeconds = 2f, CageLaneHalf = 1.1f;
+    /// <summary>365: where a cage he has up is with him.</summary>
+    private enum CageMode { Hung, Lifted, Flying, Tumbling, Planting, Fast }
     private readonly SmsPeteyCage[] _cages = new SmsPeteyCage[2];
     private readonly Vector3[] _cageAt = new Vector3[2], _cageFrom = new Vector3[2], _cageUpFrom = new Vector3[2];
     private readonly bool[] _cageUp = new bool[2];
-    private readonly GpuParticles3D[] _cageTrail = new GpuParticles3D[2];
-    private readonly Node3D[] _cageRider = new Node3D[2];
+    // (365, a cage out of his leaf: its flight from, to and how far through; the way it tumbles, how fast it began, how far it has gone
+    // and how far round it has turned end over end; whether its tumbling has had Mario; where it stands as it plants itself)
+    private readonly CageMode[] _cageMode = new CageMode[2];
+    private readonly Vector3[] _throwFrom = new Vector3[2], _throwTo = new Vector3[2], _rollWay = new Vector3[2], _plantAt = new Vector3[2];
+    private readonly float[] _throwT = new float[2], _rollFrom = new float[2], _rolled = new float[2], _rollAngle = new float[2], _plantT = new float[2];
+    private readonly bool[] _rollHit = new bool[2], _landedOn = new bool[2], _ranDown = new bool[2], _rollStopped = new bool[2];
     private PackedScene _prisonerDefault;
     private readonly List<Vector3> _perches = new();
     private readonly List<Node3D> _freed = new();
     private readonly List<int> _cageSteps = new();
-    private bool _cagesMade, _cageDown, _crashChips = true, _sweepHit, _sweepCut, _cagePoundCounted, _smashLocked;
-    private int _cagePhase, _cageT, _cageStep, _cageNow = -1, _missedCages, _tipBoneR = -1, _tipBoneL = -1;
-    private float _crashDownSeconds = 7f, _sweepFrom, _sweepTo, _sweepStop, _sweepWas, _sweepYaw, _markStrength, _tugWas;
-    private Vector3 _smashAt, _sweepSpot, _cutAt;
-    private MeshInstance3D _sweepMark, _smashBlot;
+    private bool _cagesMade, _cageDown, _crashChips = true, _cagePoundCounted, _throwLead;
+    private int _cagePhase, _cageT, _cageStep, _cageNow = -1, _missedCages, _tipBoneR = -1, _tipBoneL = -1, _haulT;
+    private float _crashDownSeconds = 7f, _tugWas, _throwLeadM;
+    private Vector3 _throwAt, _laneFrom;
+    private MeshInstance3D _throwBlot, _throwLane;
     // 362: his hanging head -- the block with the head under it (the level's child: it runs itself), and whether he has spat it yet
     private SmsPeteyHangHead _hang;
     private bool _hangSpat, _hangOpen;
@@ -1777,7 +1814,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 return true;
             }
 
-            case NerveCaveCages:                                 // 353, THE CAGES: down onto the sand, his cages hauled up out of it, swept low over it and smashed down on it
+            case NerveCaveCages:                                 // 353, 365, THE CAGES: down onto the sand, his cages hauled up out of it and THROWN at Mario; then he hauls at them where they stick
             {
                 float tps = SmsUnits.TicksPerSecond;
                 if (_time == 0)
@@ -1787,13 +1824,13 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                     EnsureCages();
                     _cagePhase = 0; _cageT = 0; _cageStep = 0; _cageNow = -1; _tugWas = 0f;
                     CageMarksOff();
-                    // what he does with them: a sweep with each he has, then the smash with the first (a step under 0 is the smash, with cage ~step)
+                    // what he does with them (365): he throws each he has, his right one first
                     _cageSteps.Clear();
-                    for (int i = 0; i < _cages.Length; i++) { _cageUp[i] = false; if (CageInPlay(i)) _cageSteps.Add(i); }
-                    if (_cageSteps.Count > 0) _cageSteps.Add(~_cageSteps[0]);
+                    for (int i = 0; i < _cages.Length; i++) { _cageUp[i] = false; _cageMode[i] = CageMode.Hung; if (CageInPlay(i)) _cageSteps.Add(i); }
                     if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: COMES DOWN FOR HIS CAGES at {GlobalPosition} ({CagesLeft} left; round {RoundNow})");
                 }
                 float ct = BckFrame() / 60f;                                          // seconds into his clip (it runs faster with the rounds, and the attack with it)
+                ThrownCagesTick();                                                    // (365: those out of his leaf fly, tumble and stick by themselves)
                 switch (_cagePhase)
                 {
                     case 0:                                                           // down onto the sand, facing Mario
@@ -1839,136 +1876,73 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                         TurnToMario(2f);
                         HangCages(-1);
                         if (++_cageT < (int)(CageHoldSeconds / Haste * tps)) break;
-                        if (_cageStep >= _cageSteps.Count) { CageLetGo(); break; }
-                        int step = _cageSteps[_cageStep++];
-                        if (step >= 0) BeginSweep(step); else BeginSmash(~step);
+                        if (_cageStep >= _cageSteps.Count) { _cagePhase = 5; _cageT = 0; break; }   // (all thrown: he waits for them to come to rest)
+                        bool inAir = false;                                           // (one patch at a time: the next is lifted when the last is down)
+                        for (int j = 0; j < _cages.Length; j++) if (_cageMode[j] == CageMode.Flying) inAir = true;
+                        if (inAir) break;
+                        BeginThrow(_cageSteps[_cageStep++]);
                         break;
                     }
-                    case 3:                                                           // THE TELL: he twists away and casts the cage out behind him; its sweep is marked on the sand
+                    case 3:                                                           // THE TELL: he rears back and swings the cage up over him; where it will come down is marked
                     {
                         int i = _cageNow;
-                        float u = Mathf.Clamp(ct / CaveClipMarks.Wind, 0f, 1f), e = u * u * (3f - 2f * u);
-                        _markStrength = e; SweepMarkShow();
-                        _cageAt[i] = _cageFrom[i].Lerp(SweepPoint(_sweepFrom), e) + Vector3.Up * (2.2f * MathF.Sin(MathF.PI * e));
-                        CageAt(i)?.Carry(_cageAt[i], _cageUpFrom[i].Slerp(SweepUp(_sweepFrom), e));
-                        CageAt(i)?.VineFrom(LeafTip(i), 0.3f * (1f - e));
-                        HangCages(i);
-                        if (ct < CaveClipMarks.Wind) break;
-                        _cagePhase = 4; _sweepWas = _sweepFrom;
-                        PlaySe(CageSwingSe); Shake(ShakeGetUp); RumblePad(1);
-                        if (SandFx) SmsCaveSandFx.Sandy(FxParent, OnFloor(_cageAt[i]), 0.7f, 40, false);
-                        CageTrail(i, true);
-                        break;
-                    }
-                    case 4:                                                           // THE SWEEP: the cage runs round him along the sand, the vine low between it and him
-                    {
-                        int i = _cageNow;
-                        float k = Mathf.Clamp((ct - CaveClipMarks.Wind) / CaveClipMarks.Sweep, 0f, 1f), e = k * k * (3f - 2f * k);
-                        float want = _sweepFrom + (_sweepTo - _sweepFrom) * e;
-                        float b = _sweepTo > _sweepFrom ? MathF.Min(want, _sweepStop) : MathF.Max(want, _sweepStop);
-                        if (!_sweepCut && MathF.Abs(b - want) > 0.01f)
-                        {
-                            // something upright is in its way (the ledge's face, a trunk, a stone): it goes no farther
-                            _sweepCut = true; CageSweepsCut++;
-                            CageTrail(i, false);
-                            PlaySe(CrashSe, -3f, 1.15f); Shake(ShakeLand); RumblePad(1);
-                            if (SandFx) SmsCaveSandFx.Burst(FxParent, _cutAt, 0.7f, 44, SmsPeteyRock.StoneDark, SmsPeteyRock.StonePale, false, 2.2f);
-                            if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS CAGE MEETS STONE at {_cutAt}: the sweep stops {MathF.Abs(_sweepStop - _sweepFrom):F0} of {MathF.Abs(_sweepTo - _sweepFrom):F0} degrees round");
-                        }
-                        _cageAt[i] = SweepPoint(b);
-                        if (_cageRider[i] != null && IsInstanceValid(_cageRider[i])) _cageRider[i].GlobalPosition = _cageAt[i];
-                        CageAt(i)?.Carry(_cageAt[i], SweepUp(b));
-                        CageAt(i)?.VineFrom(LeafTip(i), 0f);
-                        HangCages(i);
-                        SweepMarkShow();
-                        SweepHitsMario(_sweepWas, b);
-                        _sweepWas = b;
-                        if (k < 1f) break;
-                        _cagePhase = 5;
-                        _cageFrom[i] = _cageAt[i]; _cageUpFrom[i] = CageAt(i)?.UpAxis ?? Vector3.Up;
-                        CageTrail(i, false);
-                        break;
-                    }
-                    case 5:                                                           // he gathers himself: the cage is reeled in high over the sand to hang from his leaf again
-                    {
-                        int i = _cageNow;
-                        float t0 = CaveClipMarks.Wind + CaveClipMarks.Sweep;
-                        float v = Mathf.Clamp((ct - t0) / MathF.Max(0.1f, ClipSeconds - 0.25f - t0), 0f, 1f), e = v * v * (3f - 2f * v);
-                        _markStrength = MathF.Max(0f, 1f - 4f * v); SweepMarkShow();
-                        Vector3 tip = LeafTip(i);
-                        _cageAt[i] = _cageFrom[i].Lerp(tip + Vector3.Down * (CageHangVine + SmsPeteyCage.Height * 0.5f), e) + Vector3.Up * (3.5f * MathF.Sin(MathF.PI * e));
-                        CageAt(i)?.Carry(_cageAt[i], _cageUpFrom[i].Slerp(Vector3.Up, e));
-                        CageAt(i)?.VineFrom(tip, 0.4f * MathF.Sin(MathF.PI * e));
-                        HangCages(i);
-                        if (!BckEnded()) break;
-                        CageMarksOff();
-                        CageStand();
-                        break;
-                    }
-                    case 6:                                                           // THE TELL: he rears back and swings the cage up over him; where it will come down is marked
-                    {
-                        int i = _cageNow;
-                        float all = CaveClipMarks.Lift + CaveClipMarks.Fall;
-                        float u = Mathf.Clamp(ct / CaveClipMarks.Lift, 0f, 1f), e = u * u * (3f - 2f * u);
-                        if (!_smashLocked)
-                        {
-                            // its mark follows Mario, and he turns with it, until CageSmashLockSeconds before it lands
-                            _smashAt = SmashTarget();
-                            Vector3 to = Flat(_smashAt - FloorSpot);
-                            if (to.LengthSquared() > 0.25f) Turn(YawOf(to), 2f);
-                            if (ct >= all - CageSmashLockSeconds * Haste) _smashLocked = true;
-                        }
-                        SmashBlotShow(ct / all);
+                        float u = Mathf.Clamp(ct / CaveClipMarks.ThrowLift, 0f, 1f), e = u * u * (3f - 2f * u);
+                        // its patch follows its aim -- Mario, or the sand ahead of his run -- and he turns with it, until the cage leaves his leaf
+                        _throwAt = _throwAt.MoveToward(ThrowTarget(i), CagePatchSpeed / tps);
+                        Vector3 to = Flat(_throwAt - FloorSpot);
+                        if (to.LengthSquared() > 0.25f) Turn(YawOf(to), 2f);
+                        ThrowBlotShow(0.6f * u); ThrowLaneShow(0.6f * u, true);
                         Vector3 side = BearingFrom(_yaw, -90f * CageSide(i)), tip = LeafTip(i);
                         _cageAt[i] = _cageFrom[i].Lerp(FloorSpot + Vector3.Up * CageOverhead - Fwd * 1.5f + side * 2.8f, e) + side * (3f * MathF.Sin(MathF.PI * e));
                         Vector3 toTip = tip - _cageAt[i];
                         CageAt(i)?.Carry(_cageAt[i], _cageUpFrom[i].Slerp(toTip.LengthSquared() > 0.01f ? toTip.Normalized() : Vector3.Up, MathF.Min(1f, 2f * e)));
                         CageAt(i)?.VineFrom(tip, 0f);
                         HangCages(i);
-                        if (ct < CaveClipMarks.Lift) break;
-                        _cagePhase = 7; _smashLocked = true;
-                        _cageFrom[i] = _cageAt[i]; _cageUpFrom[i] = CageAt(i)?.UpAxis ?? Vector3.Up;
-                        PlaySe(CageSwingSe, 0f, 0.8f);
+                        if (ct < CaveClipMarks.ThrowLift) break;
+                        ReleaseCage(i);
+                        _cagePhase = 4;
                         break;
                     }
-                    case 7:                                                           // THE SMASH: the cage comes down on its mark
+                    case 4:                                                           // THE THROW: his leaf comes over and down and the cage is on its way (ThrownCagesTick); he stands up again
                     {
-                        int i = _cageNow;
-                        float all = CaveClipMarks.Lift + CaveClipMarks.Fall;
-                        float v = Mathf.Clamp((ct - CaveClipMarks.Lift) / CaveClipMarks.Fall, 0f, 1f);
-                        SmashBlotShow((CaveClipMarks.Lift + CaveClipMarks.Fall * v) / all);
-                        Vector3 rest = _smashAt + Vector3.Up * (SmsPeteyCage.Height * 0.5f - SmsPeteyCage.RestSink);
-                        Vector3 p = _cageFrom[i].Lerp(rest, v);
-                        p.Y = Mathf.Lerp(_cageFrom[i].Y, rest.Y, v * v);
-                        _cageAt[i] = p;
-                        CageAt(i)?.Carry(p, _cageUpFrom[i].Slerp(Vector3.Up, v * v));
-                        CageAt(i)?.VineFrom(LeafTip(i), 0f);
-                        HangCages(i);
-                        if (v < 1f) break;
-                        CageLanded(i);
+                        HangCages(-1);
+                        if (ct < CaveClipMarks.ThrowLift + CaveClipMarks.ThrowFling + 0.12f) break;
+                        CageStand(0.25f);
                         break;
                     }
-                    case 8:                                                           // THE OPENING: the cage is fast in the sand and he hauls at it -- a ground pound on it bursts it (CagePounded)
+                    case 5:                                                           // he waits, his eyes on Mario, until none of his cages is in the air or tumbling
+                    {
+                        TurnToMario(2f);
+                        HangCages(-1);
+                        bool loose = false;
+                        for (int j = 0; j < _cages.Length; j++) if (CageAt(j) != null && _cageMode[j] != CageMode.Hung && _cageMode[j] != CageMode.Fast) loose = true;
+                        if (loose) break;
+                        if (!BeginHaul(-1)) CageLetGo();                              // (none is fast in the sand -- all burst already: he lets go)
+                        break;
+                    }
+                    case 6:                                                           // THE OPENING: his cages are fast in the sand and he hauls at them, turn about -- a ground pound on one bursts it (CagePoundCheck)
                     {
                         int i = _cageNow;
-                        if (IsBck(BckCaveCageSmash + i) && BckEnded()) { SetBckBlend(BckCaveCageTug + i, 0.1f); _tugWas = 0f; }
-                        else if (IsBck(BckCaveCageTug + i))
+                        if (CageAt(i) is not SmsPeteyCage held || held.Now != SmsPeteyCage.State.Stuck) { if (!BeginHaul(i)) CageLetGo(); break; }
+                        Vector3 toCage = Flat(held.Foot - FloorSpot);
+                        if (toCage.LengthSquared() > 0.25f) Turn(YawOf(toCage), 3.5f);
+                        // each heave of his rocks it in the sand
+                        if (_tugWas < 0.4f && ct >= 0.4f)
                         {
-                            // each heave of his rocks it in the sand
-                            if (_tugWas < 0.4f && ct >= 0.4f)
-                            {
-                                CageAt(i)?.Tug(0.045f);
-                                if (SandFx && CageAt(i) is SmsPeteyCage c) SmsCaveSandFx.Sandy(FxParent, OnFloor(c.Foot), 0.45f, 22, false);
-                                Shake(ShakeTumble); RumblePad(0);
-                            }
-                            _tugWas = ct;
+                            held.Tug(0.045f);
+                            if (SandFx) SmsCaveSandFx.Sandy(FxParent, OnFloor(held.Foot), 0.45f, 22, false);
+                            Shake(ShakeTumble); RumblePad(0);
                         }
-                        CageAt(i)?.VineFrom(LeafTip(i), 0f);
-                        HangCages(i);
-                        if (++_cageT < (int)(CageStuckSeconds * tps)) break;
-                        _missedCages++;
-                        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: THE STUCK CAGE WAS NOT BURST in {CageStuckSeconds:F1} s: the sand takes his cages back");
-                        CageLetGo();
+                        _tugWas = ct;
+                        HangCages(-1);
+                        if (++_cageT >= (int)(CageStuckSeconds * tps))
+                        {
+                            _missedCages++;
+                            if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: NO STUCK CAGE WAS BURST in {CageStuckSeconds:F1} s: the sand takes his cages back");
+                            CageLetGo();
+                            break;
+                        }
+                        if (++_haulT >= (int)(CageHaulEachSeconds * tps)) BeginHaul(i);   // (turn about: his other one, if it is fast too)
                         break;
                     }
                     default:                                                          // he lets them go: the sand takes them, and he takes off
@@ -3117,34 +3091,12 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>Every cage he has up hangs from its leaf, but the one he is doing something with (<paramref name="but"/>; -1 = none).</summary>
     private void HangCages(int but)
     {
-        for (int i = 0; i < _cages.Length; i++) if (i != but && _cageUp[i] && CageAt(i) is SmsPeteyCage c && c.Now == SmsPeteyCage.State.Held) CageHang(i);
+        for (int i = 0; i < _cages.Length; i++) if (i != but && _cageUp[i] && _cageMode[i] == CageMode.Hung && CageAt(i) is SmsPeteyCage c && c.Now == SmsPeteyCage.State.Held) CageHang(i);
     }
-    private void CageStand()
+    private void CageStand(float blend = 0.12f)
     {
         _cagePhase = 2; _cageT = 0; _cageNow = -1;
-        SetBckBlend(BckCaveCageHold, 0.12f); Hasten();
-    }
-    /// <summary>Where a cage is in its sweep, <paramref name="deg"/> round from the way he faced as it began: CageReach from where he
-    /// stands, just over the sand; and how it lies there -- along its vine, its knot to him.</summary>
-    private Vector3 SweepPoint(float deg) => _sweepSpot + BearingFrom(_sweepYaw, deg) * CageReach + Vector3.Up * (SmsPeteyCage.Radius + CageSkim);
-    private Vector3 SweepUp(float deg) => (-BearingFrom(_sweepYaw, deg) + Vector3.Up * 0.12f).Normalized();
-    /// <summary>A sweep begins with his i-th cage: where he stands and the way he faces are fixed from here (the mark on the sand does
-    /// not move), and how far round the cage can go before something upright stops it is found now, so that the mark ends there.</summary>
-    private void BeginSweep(int i)
-    {
-        float s = CageSide(i);
-        _cageNow = i; _cagePhase = 3; _sweepHit = false; _sweepCut = false;
-        _sweepYaw = _yaw; _sweepSpot = FloorSpot;
-        _sweepFrom = s * CaveClipMarks.SweepFrom; _sweepTo = s * CaveClipMarks.SweepTo;
-        _sweepStop = SweepStopsAt(out _cutAt);
-        _sweepWas = _sweepFrom;
-        _cageFrom[i] = _cageAt[i]; _cageUpFrom[i] = CageAt(i)?.UpAxis ?? Vector3.Up;
-        SetBckBlend(BckCaveCageSwing + i, 0.12f); Hasten();
-        if (_sweepMark == null || !IsInstanceValid(_sweepMark)) _sweepMark = SmsCaveSandFx.SweepMark(FxParent);
-        _markStrength = 0f;
-        CageSweeps++;
-        PlaySe(SpinSe, -2f, 0.9f);
-        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: WINDS UP A SWEEP with his {(i == 0 ? "right" : "left")} cage, from {_sweepFrom:F0} to {_sweepStop:F0} degrees round (of {_sweepTo:F0})");
+        SetBckBlend(BckCaveCageHold, blend); Hasten();
     }
     /// <summary>What of the map his bodies, Mario, his piranhas and his cages are not: the things a ray of his must not stop at.</summary>
     private Godot.Collections.Array<Rid> NotTheMap()
@@ -3159,129 +3111,293 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         foreach (SmsPeteyCage c in _cages) if (c != null && IsInstanceValid(c) && c.SolidBody != null) skip.Add(c.SolidBody.GetRid());
         return skip;
     }
-    /// <summary>How far round the sweep's cage can go: to its end, or to where something upright -- the ledge's face, a trunk, a stone --
-    /// stands within its reach (a ray every three degrees, a little over a metre up, from near his feet out to the band's rim), less
-    /// the cage's own width. <paramref name="at"/>: where that is.</summary>
-    private float SweepStopsAt(out Vector3 at)
+    /// <summary>365, A THROW begins with his i-th cage: he swings it up over him, and the sand is marked where it will come down -- on
+    /// Mario for the first he throws; for one thrown after it AHEAD OF MARIO'S RUN.</summary>
+    private void BeginThrow(int i)
     {
-        at = Vector3.Zero;
-        var skip = NotTheMap();
-        var space = GetWorld3D().DirectSpaceState;
-        float way = MathF.Sign(_sweepTo - _sweepFrom), half = Mathf.RadToDeg(MathF.Asin(SmsPeteyCage.Radius / CageReach));
-        Vector3 eye = _sweepSpot + Vector3.Up * 1.2f;
-        for (float b = _sweepFrom; way > 0f ? b <= _sweepTo : b >= _sweepTo; b += 3f * way)
-        {
-            Vector3 d = BearingFrom(_sweepYaw, b);
-            var ray = PhysicsRayQueryParameters3D.Create(eye + d * CageInner, eye + d * (CageReach + CageBandHalf), 1);
-            ray.Exclude = skip;
-            var hit = space.IntersectRay(ray);
-            if (hit.Count == 0 || MathF.Abs(((Vector3)hit["normal"]).Y) >= 0.7f) continue;
-            at = (Vector3)hit["position"];
-            float stop = b - way * half;
-            return way > 0f ? MathF.Max(stop, _sweepFrom) : MathF.Min(stop, _sweepFrom);
-        }
-        return _sweepTo;
-    }
-    /// <summary>The sweep's mark on the sand: the slice the cage will run through, to where it will stop.</summary>
-    private void SweepMarkShow()
-    {
-        SmsCaveSandFx.SweepMarkSet(_sweepMark, _sweepSpot, _sweepYaw, CageReach + CageBandHalf, CageInner, CageReach - CageBandHalf, _sweepFrom, _sweepStop, _markStrength);
-    }
-    /// <summary>The sweep goes by Mario: between <paramref name="was"/> and <paramref name="now"/> (degrees round) it has passed where he
-    /// stands. Nearer than the band it is the VINE, low over the sand: it trips him unless his feet are CageVineClear over it. In the
-    /// band it is the CAGE: only CageClear clears that. Hurt, he is thrown the way it was going. Once a sweep.</summary>
-    private void SweepHitsMario(float was, float now)
-    {
-        if (_sweepHit || _mario == null || !IsInstanceValid(_mario)) return;
-        if (_mario.stateOfMario == Mario.MarioState.hurt || _mario.stateOfMario == Mario.MarioState.dead) return;
-        Vector3 m = _mario.GlobalPosition, to = Flat(m - _sweepSpot);
-        float far = to.Length();
-        if (far < CageInner || far > CageReach + CageBandHalf) return;
-        bool cage = far >= CageReach - CageBandHalf;
-        float wide = Mathf.RadToDeg((cage ? SmsPeteyCage.Radius + 0.4f : 0.6f) / far), at = AngleDiff(YawOf(to), _sweepYaw);
-        if (at < MathF.Min(was, now) - wide || at > MathF.Max(was, now) + wide) return;
-        if (m.Y - _floorY >= (cage ? CageClear : CageVineClear)) return;              // it goes under him
-        Vector3 along = BearingFrom(_sweepYaw, now + 90f * MathF.Sign(_sweepTo - _sweepFrom));
-        int hp = _mario.SmsHP;
-        _mario.TakeDamage(m - along, DamageProfile);
-        if (_mario.SmsHP >= hp) return;                                               // (he cannot be hurt just now -- a hit a moment ago: it goes by him)
-        _sweepHit = true;
-        if (cage) CageHits++; else CageVineHits++;
-        _mario.SmsThrowMario(along + Vector3.Up * 0.7f, CageThrowSpeed, this);
-        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: THE {(cage ? "CAGE" : "VINE")} CATCHES Mario {far:F1} m from him, his feet {m.Y - _floorY:F2} m over the sand (HP {_mario.SmsHP})");
-    }
-    /// <summary>The furrow a cage ploughs as it runs along the sand, on or off.</summary>
-    private void CageTrail(int i, bool on)
-    {
-        if (on && SandFx && (_cageTrail[i] == null || !IsInstanceValid(_cageTrail[i])))
-        {
-            // (it rides a point of its own, upright at the cage's middle: the cage itself lies on its side as it runs)
-            _cageRider[i] = new Node3D { Name = $"CageFurrow{i}", TopLevel = true };
-            AddChild(_cageRider[i]);
-            _cageRider[i].GlobalPosition = _cageAt[i];
-            _cageTrail[i] = SmsCaveSandFx.Trail(_cageRider[i], SmsPeteyCage.Radius + CageSkim);
-        }
-        if (_cageTrail[i] != null && IsInstanceValid(_cageTrail[i])) _cageTrail[i].Emitting = on;
-    }
-    /// <summary>The smash begins with his i-th cage.</summary>
-    private void BeginSmash(int i)
-    {
-        _cageNow = i; _cagePhase = 6; _smashLocked = false;
+        _cageNow = i; _cagePhase = 3;
+        _cageMode[i] = CageMode.Lifted;
         _cageFrom[i] = _cageAt[i]; _cageUpFrom[i] = CageAt(i)?.UpAxis ?? Vector3.Up;
-        _smashAt = SmashTarget();
-        SetBckBlend(BckCaveCageSmash + i, 0.12f); Hasten();
-        if (_smashBlot == null || !IsInstanceValid(_smashBlot)) _smashBlot = SmsCaveSandFx.Blot(FxParent, 0.3f);
-        CageSmashes++;
+        _throwLead = _cageStep > 1;
+        _throwAt = ThrowTarget(i);
+        SetBckBlend(BckCaveCageThrow + i, 0.12f); Hasten();
+        if (_throwBlot == null || !IsInstanceValid(_throwBlot)) _throwBlot = SmsCaveSandFx.Blot(FxParent, 0.3f);
+        ThrowBlotShow(0f); ThrowLaneShow(0f, true);
+        CageThrows++;
+        if (ShowHints && !string.IsNullOrEmpty(HintThrow) && ThrowHintsSaid == 0) { ThrowHintsSaid++; _boxes.Enqueue(HintThrow); }
         PlaySe(SpinSe, 0f, 0.8f);
-        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: LIFTS his {(i == 0 ? "right" : "left")} cage for the smash");
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: LIFTS his {(i == 0 ? "right" : "left")} cage to THROW it ({(_throwLead ? "ahead of Mario's run" : "at Mario")})");
     }
-    /// <summary>Where the smash is aimed: where Mario stands -- no nearer him than 6 m, no farther than the vine reaches, and on the
-    /// sand clear of the ledge.</summary>
-    private Vector3 SmashTarget()
+    /// <summary>Where the cage in his leaf is aimed: where Mario stands -- or, thrown after another, where he will be when it lands if he
+    /// runs on as he is running (his speed over the sand, for as long as the cage flies). On the sand, clear of the ledge; no nearer
+    /// Petey than CageLandNearest; not on top of another cage that is out of his leaf; and where there is room for it (nearer him,
+    /// a metre at a time, if a stone or a trunk stands there).</summary>
+    private Vector3 ThrowTarget(int i)
     {
-        Vector3 m = _mario != null && IsInstanceValid(_mario) ? _mario.GlobalPosition : FloorSpot + Fwd * 8f;
-        Vector3 to = Flat(m - FloorSpot);
-        Vector3 p = FloorSpot + (to.LengthSquared() > 0.01f ? to.Normalized() : Fwd) * Mathf.Clamp(to.Length(), 6f, CageReach + 1f);
+        bool there = _mario != null && IsInstanceValid(_mario);
+        Vector3 m = there ? _mario.GlobalPosition : FloorSpot + Fwd * 8f;
+        Vector3 lead = _throwLead && there ? Flat(_mario.Velocity) * (CageFlySeconds / Haste) : Vector3.Zero;
+        _throwLeadM = lead.Length();
+        Vector3 p = OnFloor(m + lead), to = Flat(p - FloorSpot);
+        if (to.Length() < CageLandNearest) p = FloorSpot + (to.LengthSquared() > 0.01f ? to.Normalized() : Fwd) * CageLandNearest;
         Vector3 out0 = Flat(p - ArenaCentre);
-        if (out0.Length() > CageSmashMostOut) p = ArenaCentre + out0.Normalized() * CageSmashMostOut;
-        return new Vector3(p.X, _floorY, p.Z);
+        if (out0.Length() > CageLandMostOut) p = ArenaCentre + out0.Normalized() * CageLandMostOut;
+        for (int j = 0; j < _cages.Length; j++)
+        {
+            // (after the cave's rim, not before: under a Mario on the ledge the rim brings the patch in, onto a cage that stands there)
+            if (j == i || CageAt(j) is not SmsPeteyCage other || _cageMode[j] == CageMode.Hung) continue;
+            Vector3 mid = _cageMode[j] == CageMode.Flying ? _throwTo[j] : OnFloor(other.Centre), off = Flat(p - mid);
+            if (off.Length() >= CageApart) continue;
+            Vector3 dir = off.LengthSquared() > 0.01f ? off.Normalized() : Fwd;
+            p = mid + dir * CageApart;
+            if (Flat(p - ArenaCentre).Length() > CageLandMostOut) p = mid - dir * CageApart;      // (not out toward the ledge: its other side)
+        }
+        p = OnFloor(p);
+        for (int k = 0; k < 8 && !RoomForCage(p); k++) p = p.MoveToward(FloorSpot, 1f);
+        return p;
     }
-    /// <summary>The dark patch where the cage will come down: it grows and darkens as the cage comes (as a lobbed rock's does); its
-    /// edge is where it hurts.</summary>
-    private void SmashBlotShow(float k)
+    /// <summary>A place on the sand has room for a cage to come down on: nothing of the map stands in a ball of its width there.</summary>
+    private bool RoomForCage(Vector3 spot)
     {
-        if (_smashBlot == null || !IsInstanceValid(_smashBlot)) return;
+        var q = new PhysicsShapeQueryParameters3D { Shape = _cageRoom ??= new SphereShape3D { Radius = SmsPeteyCage.Radius * 0.9f },
+            Transform = new Transform3D(Basis.Identity, spot + Vector3.Up * (SmsPeteyCage.Radius + 0.5f)), CollisionMask = 1, Exclude = NotTheMap() };
+        return GetWorld3D().DirectSpaceState.IntersectShape(q, 1).Count == 0;
+    }
+    private SphereShape3D _cageRoom;
+    /// <summary>The dark patch where the thrown cage will come down: it grows and darkens as the cage comes (as a lobbed rock's does);
+    /// its edge is where it hurts.</summary>
+    private void ThrowBlotShow(float k)
+    {
+        if (_throwBlot == null || !IsInstanceValid(_throwBlot)) return;
         k = Mathf.Clamp(k, 0f, 1f);
-        _smashBlot.GlobalPosition = _smashAt + Vector3.Up * SmsCaveSandFx.BlotLift;
-        _smashBlot.Scale = Vector3.One * (2f * CageSmashRadius / SmsCaveSandFx.BlotEdge * (0.55f + 0.45f * k));
-        SmsCaveSandFx.BlotAlpha(_smashBlot, 0.72f + 0.23f * k);
+        _throwBlot.GlobalPosition = _throwAt + Vector3.Up * SmsCaveSandFx.BlotLift;
+        _throwBlot.Scale = Vector3.One * (2f * CageLandRadius / SmsCaveSandFx.BlotEdge * (0.55f + 0.45f * k));
+        SmsCaveSandFx.BlotAlpha(_throwBlot, 0.72f + 0.23f * k);
     }
-    /// <summary>The cage has come down: Mario under it is hurt and thrown clear, the sand flies, and it is FAST in the sand -- solid, and
-    /// his to haul at (the opening). FLUDD says so the first time.</summary>
-    private void CageLanded(int i)
+    /// <summary>365, THE LANE of a cage thrown ahead of Mario's run: a long dark patch on the sand from Mario to where the cage will
+    /// come down. (That patch is often out of the picture -- he runs toward the camera, and it lies some ten metres ahead of him:
+    /// the lane begins at his feet, and he sees it run out ahead of him.) While he lifts the cage it follows Mario
+    /// (<paramref name="follow"/>); from the moment the cage leaves his leaf it lies still. None for a cage thrown at where
+    /// Mario stands, or with less than 3 m between him and the patch.</summary>
+    private void ThrowLaneShow(float k, bool follow)
     {
-        _cagePhase = 8; _cageT = 0;
-        if (_smashBlot != null && IsInstanceValid(_smashBlot)) { _smashBlot.QueueFree(); _smashBlot = null; }
-        Vector3 spot = _smashAt, toHim = Flat(FloorSpot - spot);
+        if (follow) _laneFrom = _mario != null && IsInstanceValid(_mario) ? OnFloor(_mario.GlobalPosition) : _throwAt;
+        Vector3 along = Flat(_throwAt - _laneFrom);
+        float len = along.Length();
+        bool on = _throwLead && len > 3f;
+        if (on && (_throwLane == null || !IsInstanceValid(_throwLane))) _throwLane = SmsCaveSandFx.Blot(FxParent, 0f);
+        if (_throwLane == null || !IsInstanceValid(_throwLane)) return;
+        _throwLane.Visible = on;
+        if (!on) return;
+        Vector3 z = along / len, x = Vector3.Up.Cross(z);
+        _throwLane.GlobalTransform = new Transform3D(new Basis(x * (2f * CageLaneHalf / SmsCaveSandFx.BlotEdge), Vector3.Up, z * (len / SmsCaveSandFx.BlotEdge)),
+            _laneFrom + along * 0.5f + Vector3.Up * SmsCaveSandFx.BlotLift);
+        SmsCaveSandFx.BlotAlpha(_throwLane, 0.72f + 0.23f * Mathf.Clamp(k, 0f, 1f));     // (as dark as the patch it leads to: at 0.68 it was all but lost on the sand)
+    }
+    /// <summary>The cage leaves his leaf: from here its patch is fixed, and it flies to it (ThrownCagesTick).</summary>
+    private void ReleaseCage(int i)
+    {
+        _cageMode[i] = CageMode.Flying;
+        _throwFrom[i] = _cageAt[i]; _throwTo[i] = _throwAt; _throwT[i] = 0f;
+        _cageUpFrom[i] = CageAt(i)?.UpAxis ?? Vector3.Up;
+        _rollHit[i] = false; _landedOn[i] = false; _ranDown[i] = false; _rollStopped[i] = false; _rolled[i] = 0f;
+        PlaySe(CageSwingSe, 0f, 0.8f); Shake(ShakeGetUp); RumblePad(1);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: THROWS his {(i == 0 ? "right" : "left")} cage at {_throwAt} ({Flat(_throwAt - FloorSpot).Length():F1} m from him{(_throwLead ? $", {_throwLeadM:F1} m ahead of Mario" : "")}; {CageFlySeconds / Haste:F2} s in the air)");
+    }
+    /// <summary>A cage tumbling end over end along <paramref name="way"/>, turned <paramref name="angle"/> from upright: the way its top
+    /// points; and how high its middle is over the sand as it lies that way (upright, half its height; on its side, its radius; most
+    /// on a rim).</summary>
+    private static Vector3 TumbledUp(Vector3 way, float angle) => (Vector3.Up * MathF.Cos(angle) + way * MathF.Sin(angle)).Normalized();
+    private static float LyingHeight(float angle) => SmsPeteyCage.Height * 0.5f * MathF.Abs(MathF.Cos(angle)) + SmsPeteyCage.Radius * MathF.Abs(MathF.Sin(angle));
+    /// <summary>365, his cages out of his leaf, each tick of the attack. FLYING: along an arc from over him to its patch, turning end
+    /// over end. Down (CageCameDown), it TUMBLES on at where Mario is, slowing to a stop in CageTumbleMetres, its way bending after
+    /// him, its middle as high over the sand as a cage lying that way stands, hopping at first; it takes him if it meets him
+    /// (RollHitsMario) and stops at anything upright (RollStopsAt). Stopped, it rights itself where it is, sinks in, and is FAST in
+    /// the sand (CageSticks). Its vine runs to his leaf all the while.</summary>
+    private void ThrownCagesTick()
+    {
+        float dt = 1f / SmsUnits.TicksPerSecond;
+        for (int i = 0; i < _cages.Length; i++)
+        {
+            if (CageAt(i) is not SmsPeteyCage c || c.Now == SmsPeteyCage.State.Broken) { _cageMode[i] = CageMode.Hung; continue; }
+            switch (_cageMode[i])
+            {
+                case CageMode.Flying:
+                {
+                    _throwT[i] = MathF.Min(1f, _throwT[i] + dt * Haste / MathF.Max(0.1f, CageFlySeconds));
+                    float u = _throwT[i];
+                    Vector3 way = Flat(_throwTo[i] - _throwFrom[i]);
+                    float far = way.Length();
+                    way = far > 0.05f ? way / far : Fwd;
+                    _rollAngle[i] = Mathf.Tau * CageFlyTurns * u;
+                    Vector3 down = _throwTo[i] + Vector3.Up * LyingHeight(_rollAngle[i]);
+                    Vector3 p = _throwFrom[i].Lerp(down, u);
+                    p.Y = Mathf.Lerp(_throwFrom[i].Y, down.Y, u * u) + (1.5f + 0.08f * far) * 4f * u * (1f - u);
+                    _cageAt[i] = p;
+                    c.Carry(p, _cageUpFrom[i].Slerp(TumbledUp(way, _rollAngle[i]), MathF.Min(1f, 4f * u)));
+                    c.VineFrom(LeafTip(i), 0.6f);
+                    ThrowBlotShow(0.6f + 0.4f * u); ThrowLaneShow(0.6f + 0.4f * u, false);
+                    if (u >= 1f) CageCameDown(i, way);
+                    break;
+                }
+                case CageMode.Tumbling:
+                {
+                    // how fast it goes now (it slows evenly to a stop in CageTumbleMetres), and its way: bent after Mario
+                    float left = 1f - _rolled[i] / MathF.Max(0.5f, CageTumbleMetres);
+                    float v = _rollFrom[i] * MathF.Sqrt(MathF.Max(0f, left));
+                    Vector3 way = _rollWay[i], at = OnFloor(_cageAt[i]);
+                    if (_mario != null && IsInstanceValid(_mario) && CageTumbleTurnDegPerSecond > 0f)
+                    {
+                        Vector3 toM = Flat(_mario.GlobalPosition - at);
+                        float most = CageTumbleTurnDegPerSecond * dt;
+                        if (toM.LengthSquared() > 1f) way = BearingFrom(YawOf(way), Mathf.Clamp(AngleDiff(YawOf(toM), YawOf(way)), -most, most));
+                    }
+                    float step = v * dt;
+                    if (v >= CageRollStop && !RollStopsAt(i, at, way, step))
+                    {
+                        float was = _rolled[i];
+                        _rollWay[i] = way; _rolled[i] += step; _rollAngle[i] += step / CageRollRadius;
+                        float hop = 0.9f * left * MathF.Abs(MathF.Sin(MathF.PI * _rolled[i] / 3.4f));
+                        _cageAt[i] = at + way * step + Vector3.Up * (LyingHeight(_rollAngle[i]) + hop);
+                        c.Carry(_cageAt[i], c.UpAxis.Slerp(TumbledUp(way, _rollAngle[i]), 0.45f));
+                        c.VineFrom(LeafTip(i), 0.4f);
+                        if (SandFx && (int)(_rolled[i] / 1.7f) != (int)(was / 1.7f)) SmsCaveSandFx.Sandy(FxParent, OnFloor(_cageAt[i]), 0.6f, 28, false);
+                        RollHitsMario(i, way);
+                        break;
+                    }
+                    // it has stopped: it rights itself where it is, and sinks in
+                    _cageMode[i] = CageMode.Planting; _plantT[i] = 0f;
+                    _plantAt[i] = at; _cageFrom[i] = _cageAt[i];
+                    _cageUpFrom[i] = c.UpAxis.Y < -0.95f ? (c.UpAxis + way * 0.3f).Normalized() : c.UpAxis;
+                    if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: his {(i == 0 ? "right" : "left")} cage has TUMBLED {_rolled[i]:F1} m and stops at {at}");
+                    break;
+                }
+                case CageMode.Planting:
+                {
+                    _plantT[i] = MathF.Min(1f, _plantT[i] + dt / CagePlantSeconds);
+                    float k = _plantT[i], e = k * k * (3f - 2f * k);
+                    Vector3 toHim = Flat(FloorSpot - _plantAt[i]);
+                    Vector3 restUp = (Vector3.Up + (toHim.LengthSquared() > 1e-6f ? toHim.Normalized() * 0.16f : Vector3.Zero)).Normalized();
+                    _cageAt[i] = _cageFrom[i].Lerp(_plantAt[i] + restUp * (SmsPeteyCage.Height * 0.5f) + Vector3.Down * SmsPeteyCage.RestSink, e);
+                    c.Carry(_cageAt[i], _cageUpFrom[i].Slerp(restUp, e));
+                    c.VineFrom(LeafTip(i), 0.3f);
+                    if (k >= 1f) CageSticks(i);
+                    break;
+                }
+                case CageMode.Fast:
+                    if (c.Now != SmsPeteyCage.State.Stuck) { _cageMode[i] = CageMode.Hung; break; }
+                    c.VineFrom(LeafTip(i), 0.25f);
+                    break;
+            }
+        }
+    }
+    /// <summary>A thrown cage has come down on its patch: Mario under it is hurt and thrown clear, the sand flies, and it tumbles on -- at
+    /// where Mario is now (straight on, if he is under it).</summary>
+    private void CageCameDown(int i, Vector3 way)
+    {
+        Vector3 spot = _throwTo[i], roll = way;
+        CageMarksOff();
         if (_mario != null && IsInstanceValid(_mario) && _mario.stateOfMario != Mario.MarioState.dead)
         {
             Vector3 m = _mario.GlobalPosition, off = Flat(m - spot);
             float far = off.Length();
-            Vector3 away = far > 0.05f ? off / far : -toHim.Normalized();
-            bool under = far <= CageSmashRadius && m.Y - _floorY < 2.6f;
+            if (far > 1f) roll = off / far;
+            bool under = far <= CageLandRadius && m.Y - _floorY < 2.6f;
             if (under && _mario.stateOfMario != Mario.MarioState.hurt)
             {
                 int hp = _mario.SmsHP;
                 _mario.TakeDamage(spot, DamageProfile);
-                if (_mario.SmsHP < hp) { CageSmashHits++; _mario.SmsThrowMario(away + Vector3.Up * 0.8f, CageThrowSpeed, this); }
+                if (_mario.SmsHP < hp) { CageLandHits++; _rollHit[i] = true; _landedOn[i] = true; _mario.SmsThrowMario((far > 0.05f ? off / far : way) + Vector3.Up * 0.8f, CageThrowSpeed, this); }
             }
-            // (never left standing inside what is about to be solid)
-            if (far < SmsPeteyCage.Radius + 0.6f && m.Y - _floorY < SmsPeteyCage.Height) _mario.MoveAndCollide(away * (SmsPeteyCage.Radius + 0.7f - far));
         }
-        CageAt(i)?.Stick(spot, toHim);
-        CagesStuck++;
+        _cageMode[i] = CageMode.Tumbling;
+        _rollWay[i] = roll; _rollFrom[i] = CageTumbleSpeed * Haste; _rolled[i] = 0f;
         if (SandFx) SmsCaveSandFx.Sandy(FxParent, spot, 1.7f, 130);
-        PlaySe(CageSmashSe); PlaySe(CageStickSe, 2f, 0.8f); Shake(ShakeLand); Shake(ShakeTumbleIn); RumblePad(2);
+        PlaySe(CageLandSe); Shake(ShakeLand); Shake(ShakeTumbleIn); RumblePad(2);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS CAGE COMES DOWN at {spot} and tumbles on toward {OnFloor(spot + roll * CageTumbleMetres)} ({_rollFrom[i]:F1} m a second)");
+    }
+    /// <summary>Something upright is in a tumbling cage's way within its next step: the map's (the ledge's face, a trunk, a stone: three
+    /// rays a little over a metre up, as far ahead as its own width), another of his cages on the sand, or he himself.</summary>
+    private bool RollStopsAt(int i, Vector3 at, Vector3 way, float step)
+    {
+        var space = GetWorld3D().DirectSpaceState;
+        var skip = NotTheMap();
+        Vector3 across = way.Cross(Vector3.Up).Normalized(), next = at + way * step, met = Vector3.Zero;
+        bool stops = false, stone = false;
+        for (int k = -1; k <= 1 && !stops; k++)
+        {
+            Vector3 eye = at + Vector3.Up * 1.2f + across * (k * 0.8f * SmsPeteyCage.Radius);
+            var ray = PhysicsRayQueryParameters3D.Create(eye, eye + way * (SmsPeteyCage.Radius + step + 0.15f), 1);
+            ray.Exclude = skip;
+            var hit = space.IntersectRay(ray);
+            if (hit.Count == 0 || MathF.Abs(((Vector3)hit["normal"]).Y) >= 0.7f) continue;
+            stops = true; stone = true; met = (Vector3)hit["position"];
+        }
+        float fromHim = Flat(next - FloorSpot).Length();
+        if (!stops && fromHim < CageStopsAtHim && fromHim < Flat(at - FloorSpot).Length()) { stops = true; met = at + way * SmsPeteyCage.Radius; }
+        for (int j = 0; j < _cages.Length && !stops; j++)
+        {
+            if (j == i || CageAt(j) is not SmsPeteyCage other || _cageMode[j] == CageMode.Hung || _cageMode[j] == CageMode.Lifted || _cageMode[j] == CageMode.Flying) continue;
+            float will = Flat(next - other.Centre).Length();
+            if (will < CageApart && will < Flat(at - other.Centre).Length()) { stops = true; met = at + way * SmsPeteyCage.Radius; }
+        }
+        if (!stops) return false;
+        CageRollsStopped++; _rollStopped[i] = true;
+        PlaySe(CrashSe, -3f, 1.15f); Shake(ShakeLand); RumblePad(1);
+        if (SandFx && stone) SmsCaveSandFx.Burst(FxParent, met, 0.7f, 44, SmsPeteyRock.StoneDark, SmsPeteyRock.StonePale, false, 2.2f);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS CAGE MEETS {(stone ? "STONE" : "something of his")} at {met}: it tumbles no farther ({_rolled[i]:F1} m)");
+        return true;
+    }
+    /// <summary>A tumbling cage meets Mario: within its width of its middle, his feet under CageClear over the sand (higher, it goes under
+    /// him) and not standing on something over it (the ledge, a stone, a cage that is fast). He is hurt and thrown the way it goes.
+    /// Once a throw, and not if it came down on him.</summary>
+    private void RollHitsMario(int i, Vector3 way)
+    {
+        if (_rollHit[i] || _mario == null || !IsInstanceValid(_mario)) return;
+        if (_mario.stateOfMario == Mario.MarioState.hurt || _mario.stateOfMario == Mario.MarioState.dead) return;
+        Vector3 m = _mario.GlobalPosition;
+        float up = m.Y - _floorY;
+        if (Flat(m - _cageAt[i]).Length() > SmsPeteyCage.Radius + 0.45f || up >= CageClear || (up > 1.2f && _mario.IsOnFloor())) return;
+        int hp = _mario.SmsHP;
+        _mario.TakeDamage(m - way, DamageProfile);
+        if (_mario.SmsHP >= hp) return;                                               // (he cannot be hurt just now -- a hit a moment ago: it goes by him)
+        _rollHit[i] = true; _ranDown[i] = true; CageRollHits++;
+        _mario.SmsThrowMario(way + Vector3.Up * 0.7f, CageThrowSpeed, this);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS TUMBLING CAGE RUNS Mario DOWN {_rolled[i]:F1} m from where it landed, his feet {up:F2} m over the sand (HP {_mario.SmsHP})");
+    }
+    /// <summary>He hauls at a cage that is fast in the sand: the next after <paramref name="after"/> (-1: the first), turn about, his
+    /// own again if no other is. False: none is fast.</summary>
+    private bool BeginHaul(int after)
+    {
+        for (int k = 1; k <= _cages.Length; k++)
+        {
+            int i = (after + k + _cages.Length) % _cages.Length;
+            if (CageAt(i) is not SmsPeteyCage c || c.Now != SmsPeteyCage.State.Stuck) continue;
+            bool first = _cagePhase != 6;
+            if (first) { _cagePhase = 6; _cageT = 0; }
+            _haulT = 0;
+            if (first || i != _cageNow) { _cageNow = i; SetBckBlend(BckCaveCageTug + i, 0.2f); _tugWas = 0f; }
+            return true;
+        }
+        return false;
+    }
+    /// <summary>A thrown cage has come to rest and righted itself: it is FAST in the sand -- solid, and on his vine: his to haul at
+    /// (the opening). Mario is never left standing inside it. FLUDD says so the first time.</summary>
+    private void CageSticks(int i)
+    {
+        if (CageAt(i) is not SmsPeteyCage c) return;
+        Vector3 spot = _plantAt[i], toHim = Flat(FloorSpot - spot);
+        if (_mario != null && IsInstanceValid(_mario) && _mario.stateOfMario != Mario.MarioState.dead)
+        {
+            Vector3 m = _mario.GlobalPosition, off = Flat(m - spot);
+            float far = off.Length();
+            if (far < SmsPeteyCage.Radius + 0.6f && m.Y - _floorY < SmsPeteyCage.Height) _mario.MoveAndCollide((far > 0.05f ? off / far : -toHim.Normalized()) * (SmsPeteyCage.Radius + 0.7f - far));
+        }
+        c.Stick(spot, toHim);
+        _cageMode[i] = CageMode.Fast;
+        CagesStuck++;
+        if (SandFx) SmsCaveSandFx.Sandy(FxParent, spot, 1.2f, 80);
+        PlaySe(CageStickSe, 2f, 0.8f); Shake(ShakeTumbleIn); RumblePad(1);
         if (!string.IsNullOrEmpty(HintCage) && (CageHintsSaid == 0 || (HintAgainAfterMisses > 0 && _missedCages >= HintAgainAfterMisses)))
         {
             CageHintsSaid++; _missedCages = 0;
@@ -3289,10 +3405,10 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         }
         if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS CAGE IS FAST IN THE SAND at {spot} ({toHim.Length():F1} m from him), its top {CageTopOf(i):F1} m up");
     }
-    /// <summary>He lets his cages go: the sand takes every one that is out of it, and the marks go.</summary>
+    /// <summary>He lets his cages go: the sand takes every one that is out of it, and the patch goes.</summary>
     private void CageLetGo()
     {
-        _cagePhase = 9; _cageT = 0; _cageNow = -1;
+        _cagePhase = 7; _cageT = 0; _cageNow = -1;
         CageMarksOff();
         TakeCagesBack();
         SetBckBlend(BckCaveCageHold, 0.2f);
@@ -3301,7 +3417,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     {
         for (int i = 0; i < _cages.Length; i++)
         {
-            CageTrail(i, false);
+            _cageMode[i] = CageMode.Hung;
             if (CageAt(i) is not SmsPeteyCage c) continue;
             if (c.Now == SmsPeteyCage.State.Held || c.Now == SmsPeteyCage.State.Stuck || c.Now == SmsPeteyCage.State.Lying || c.Now == SmsPeteyCage.State.Falling) { c.SinkAway(); CagesTakenBack++; }
             _cageUp[i] = false;
@@ -3309,15 +3425,14 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     }
     private void CageMarksOff()
     {
-        _markStrength = 0f;
-        if (_sweepMark != null && IsInstanceValid(_sweepMark)) { _sweepMark.QueueFree(); }
-        _sweepMark = null;
-        if (_smashBlot != null && IsInstanceValid(_smashBlot)) { _smashBlot.QueueFree(); }
-        _smashBlot = null;
+        if (_throwBlot != null && IsInstanceValid(_throwBlot)) { _throwBlot.QueueFree(); }
+        _throwBlot = null;
+        if (_throwLane != null && IsInstanceValid(_throwLane)) { _throwLane.QueueFree(); }
+        _throwLane = null;
     }
     /// <summary>The cages, each physics frame. When he is no longer at them -- not in the attack, nor going over or lying on his back
     /// after one was burst under his hauling -- the sand takes back whatever of them is out of it. A cage that hangs from his leaf
-    /// keeps Mario out of itself (he is moved aside as a body is; it does not hurt); the one he is smashing down does not.</summary>
+    /// keeps Mario out of itself (he is moved aside as a body is; it does not hurt); one he is throwing or has thrown does not.</summary>
     private void CageTick()
     {
         if (!_cagesMade) return;
@@ -3332,13 +3447,12 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         }
         if (_mario == null || !IsInstanceValid(_mario) || _mario.stateOfMario == Mario.MarioState.dead) return;
         Vector3 m = _mario.GlobalPosition;
-        // (not the one he is smashing down: that one is meant to come down ON Mario -- in its last three frames this rule shoved a
-        // Mario who stood on its mark 0.75 m aside, found by 353's drive)
-        int smashing = _cur == NerveCaveCages && (_cagePhase == 6 || _cagePhase == 7) ? _cageNow : -1;
+        // (only one that HANGS in his leaf: one he is throwing or has thrown is meant to come at Mario -- 353's drive found this rule
+        // shoving a Mario who stood on a cage's mark 0.75 m aside in the cage's last three frames)
         for (int i = 0; i < _cages.Length; i++)
         {
             SmsPeteyCage c = _cages[i];
-            if (i == smashing || c == null || !IsInstanceValid(c) || c.Now != SmsPeteyCage.State.Held || c.UpAxis.Y < 0.8f) continue;
+            if (_cageMode[i] != CageMode.Hung || c == null || !IsInstanceValid(c) || c.Now != SmsPeteyCage.State.Held || c.UpAxis.Y < 0.8f) continue;
             Vector3 mid = c.Centre, off = Flat(m - mid);
             float far = off.Length(), reach = SmsPeteyCage.Radius + CageKeepOff;
             if (far >= reach || m.Y > mid.Y + SmsPeteyCage.Height * 0.5f || m.Y + 2.1f < mid.Y - SmsPeteyCage.Height * 0.5f) continue;
@@ -3346,8 +3460,8 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         }
     }
     /// <summary>Mario's ground pound has landed on the top of a cage that stands in the sand: it BURSTS and whoever was in it is out.
-    /// If it is the one he is hauling at, it gives way under him: he goes over backward onto his back (NerveCaveCrash, then the game's
-    /// tumble with his navel open), and the other cage falls from his leaf.</summary>
+    /// If it is one he threw in the attack he is at -- fast on his vine -- it gives way under him: he goes over backward onto his back
+    /// (NerveCaveCrash, then the game's tumble with his navel open), and his other cage falls where it is.</summary>
     private void CagePoundCheck()
     {
         if (!_cagesMade || _cagePoundCounted || _mario == null) return;
@@ -3358,13 +3472,21 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             Vector3 top = c.Top;
             if (m.Y - top.Y < -1.3f || m.Y - top.Y > 1.0f || new Vector2(m.X - top.X, m.Z - top.Z).Length() > SmsPeteyCage.Radius + 0.6f) continue;
             _cagePoundCounted = true;
-            bool hauling = _cur == NerveCaveCages && _cagePhase == 8 && i == _cageNow;
+            // (365: a thrown cage that is fast in the sand is on his vine for as long as the attack lasts -- while he still has his other
+            // in his leaf, while he waits for them, and while he hauls: burst, it gives under him)
+            bool hauling = _cur == NerveCaveCages && c.Now == SmsPeteyCage.State.Stuck;
             Vector3 spot = OnFloor(c.Foot);
             _mario.StompBounce();                               // off its top, as off anything he stomps
             BurstCage(i, true);
-            if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: A POUND ON HIS CAGE at {spot}: it bursts{(hauling ? " under his hauling -- he goes over onto his back" : "")}");
+            if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: A POUND ON HIS CAGE at {spot}: it bursts{(hauling ? " on his vine -- he goes over onto his back" : "")}");
             if (!hauling) return;
-            for (int j = 0; j < _cages.Length; j++) if (j != i && CageAt(j) is SmsPeteyCage other && other.Now == SmsPeteyCage.State.Held) other.Drop();
+            for (int j = 0; j < _cages.Length; j++)
+            {
+                if (j == i || CageAt(j) is not SmsPeteyCage other) continue;
+                // (his other: in his leaf, in the air or tumbling, it falls where it is; fast in the sand, it stands there, off his vine)
+                if (other.Now == SmsPeteyCage.State.Held) other.Drop(); else other.HideVine();
+                _cageMode[j] = CageMode.Hung;
+            }
             CageMarksOff();
             Vector3 toCage = Flat(spot - FloorSpot);
             _spinDir = toCage.LengthSquared() > 0.01f ? toCage.Normalized() : Fwd;     // he was pulling AWAY from it: that is the way he goes over
@@ -3377,7 +3499,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     private void BurstCage(int i, bool cheer)
     {
         if (CageAt(i) is not SmsPeteyCage c || c.Now == SmsPeteyCage.State.Broken) return;
-        CageTrail(i, false);
+        _cageMode[i] = CageMode.Hung;
         Node3D prisoner = c.Prisoner;
         c.Burst(cheer);
         CagesBurst++; _cageUp[i] = false;

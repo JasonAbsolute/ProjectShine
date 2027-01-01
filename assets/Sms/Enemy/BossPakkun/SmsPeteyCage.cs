@@ -6,12 +6,12 @@ using System.Collections.Generic;
 /// SMS 353: ONE OF THE CAGES of the cave's Petey (the remade fight, <see cref="SmsPeteyCaveBoss"/>; Brawl's Petey holds a cage in each
 /// hand and "attacks by swinging the cages"). Built here: a tall round cage woven of the cave's own vine (Cave/CaveVine.tres) -- ten
 /// bars winding up to a knot, three hoops, thorns on the hoops -- with one of the island's people shut in it (PrisonerScene: a Pianta),
-/// and the vine it hangs by. It is his: he hauls it up out of the sand, carries it, swings it and smashes it down, and it does only
-/// what it is told. What it is, by turns:
+/// and the vine it hangs by. It is his: he hauls it up out of the sand, carries it and (365) THROWS it -- it flies, tumbles on along
+/// the sand and rights itself, all as he puts it (<see cref="Carry"/>) -- and it does only what it is told. What it is, by turns:
 ///   UNDER   in the sand, not seen (before he has hauled it up, and when the sand has taken it back).
-///   HELD    in his leaf: he puts it where it is every physics frame (<see cref="Carry"/>) and says where its vine leaves his leaf
-///           (<see cref="VineFrom"/>). It has no body; what it does to Mario is his to decide.
-///   STUCK   driven into the sand by his smash (<see cref="Stick"/>), deep enough that its top can be jumped onto. Solid: Mario stands
+///   HELD    in his leaf, or thrown and not yet at rest: he puts it where it is every physics frame (<see cref="Carry"/>) and says
+///           where its vine leaves his leaf (<see cref="VineFrom"/>). It has no body; what it does to Mario is his to decide.
+///   STUCK   fast in the sand where his throw left it (<see cref="Stick"/>), deep enough that its top can be jumped onto. Solid: Mario stands
 ///           on it. LYING is the same thing, come about another way: let fall as he went over (<see cref="Drop"/>, by way of FALLING).
 ///   SINKING the sand takes it back (<see cref="SinkAway"/>): down out of sight, then UNDER again, its prisoner with it.
 ///   BROKEN  burst open (<see cref="Burst"/>: Mario's ground pound on it while it stands in the sand, or Petey's end): pieces of vine

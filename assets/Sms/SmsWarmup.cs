@@ -227,7 +227,8 @@ public partial class SmsWarmup : Node
             if (dust != null) { SmsCaveSandFx.SpinDustOn(dust, true); CodeEffectsWarmed++; }
         }
         catch (Exception ex) { _skippedNames.Add($"the cave Petey's pit and spin ({ex.GetType().Name})"); Skipped++; }
-        // 353: one of his cages (the cave's vine on a mesh built in code) with a length of its vine, and the mark of a sweep on the sand
+        // 353: one of his cages (the cave's vine on a mesh built in code) with a length of its vine (365: thrown, it is marked by a
+        // dark patch -- the Blot above; the sweep's own mark went with the sweep)
         try
         {
             Vector3 at = Place();
@@ -236,8 +237,6 @@ public partial class SmsWarmup : Node
             var vine = new MeshInstance3D { Mesh = SmsPeteyCage.VineMesh(), MaterialOverride = SmsPeteyCage.Vine() };
             _stage.AddChild(vine); vine.GlobalPosition = at + Vector3.Right * 0.3f; vine.Scale = Vector3.One * 0.3f;
             CodeEffectsWarmed++;
-            MeshInstance3D mark = SmsCaveSandFx.SweepMark(_stage);
-            if (mark != null) { SmsCaveSandFx.SweepMarkSet(mark, at, 0f, 0.4f, 0.05f, 0.25f, -115f, 50f, 1f); CodeEffectsWarmed++; }
         }
         catch (Exception ex) { _skippedNames.Add($"the cave Petey's cages ({ex.GetType().Name})"); Skipped++; }
 
