@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 366: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 367: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -120,7 +120,7 @@ using System.Collections.Generic;
 ///      faster"). A round is HitsPerRound hits (2): six in all, two a round, so each round's attacks and its way of bringing him down
 ///      are met twice. Where this file says "a hit point" of a round, or "with one hit point left", read the round (the last: round
 ///      3). The goop balls are twice the size (BallRadius 1.7 m, hurting within 3.2 m, a puddle 7 m wide) and land 0.75 s after
-///      they leave him from 10 m (it was 1.2 s).
+///      they leave him from 10 m (it was 1.2 s). (367 made them bigger and faster again: 21.)
 ///  14. THE SPIN LOOKS LIKE A SPIN (357. Jaysonn, from the same playtest: "the spin attack should look more like hes spinning". It
 ///      was his model turned round 1.8 times a second, upright, and a little sand at his feet: in any one frame, Petey standing).
 ///      Only its look is changed; what it does (10) is as it was. THE TELL: as he comes down he COILS back against the way he will
@@ -204,6 +204,10 @@ using System.Collections.Generic;
 ///      needs room), on a dark patch that shows the place from the leap on and whose edge is where his coming down hurts.
 ///      The game's camera follows him down and is level again as he hits. Gone with it: his going along the blocks, his way
 ///      under the sand to Mario, the sand's heaving before the one rock, and the clip spew.
+///  21. THE GOOP BALLS BIGGER AGAIN, AND A LITTLE FASTER (367. Jaysonn, from the same playtest: "i feel like the goo balls need to
+///      be bigger also and alittle faster"). BallRadius 2.4 m (it was 1.7), hurting within 4.4 m of where one lands (3.2), a
+///      puddle 9.7 m wide (7); and a tenth of a second off every throw: 0.65 s from 10 m (0.75). The dodge is what it was:
+///      each is sent at where Mario stands as it leaves his mouth, on a marked patch -- be off it.
 ///
 /// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
@@ -367,15 +371,17 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [Export(PropertyHint.Range, "1,9,1")] public int GoopBalls = 3;
     [Export(PropertyHint.Range, "1,9,1")] public int GoopBallsLast = 5;
     /// <summary>A ball's flight, the time the player has to move: seconds for a throw of no length, and seconds more for each metre it has
-    /// to go (10 m: 0.55 + 0.2 = 0.75 s). 356 (Jaysonn: "the balls he spits should be alot bigger and faster"): they were 0.9 and 0.03,
-    /// 1.2 s for 10 m.</summary>
-    [Export(PropertyHint.Range, "0.3,3,0.05")] public float BallSeconds = 0.55f;
+    /// to go (10 m: 0.45 + 0.2 = 0.65 s). 356 (Jaysonn: "the balls he spits should be alot bigger and faster"): they were 0.9 and 0.03,
+    /// 1.2 s for 10 m, and became 0.55 and 0.02, 0.75 s. 367 (Jaysonn: "i feel like the goo balls need to be bigger also and alittle
+    /// faster"): a tenth of a second off every throw.</summary>
+    [Export(PropertyHint.Range, "0.3,3,0.05")] public float BallSeconds = 0.45f;
     [Export(PropertyHint.Range, "0,0.2,0.005")] public float BallSecondsPerMetre = 0.02f;
     /// <summary>The ball's radius (metres); how far round where it lands it hurts; the width of the puddle it leaves, in the game's units (74 to
-    /// the metre: 520 is 7 m). 356: twice the size it was (0.85 m, 2.0 m, 380).</summary>
-    [Export(PropertyHint.Range, "0.3,3,0.05")] public float BallRadius = 1.7f;
-    [Export(PropertyHint.Range, "0.5,6,0.1")] public float BallHurtRadius = 3.2f;
-    [Export(PropertyHint.Range, "64,800,8")] public float BallPuddleUnits = 520f;
+    /// the metre: 720 is 9.7 m). 356: twice the size it was (0.85 m, 2.0 m, 380 became 1.7 m, 3.2 m, 520). 367: bigger again, by
+    /// four tenths each way.</summary>
+    [Export(PropertyHint.Range, "0.3,4,0.05")] public float BallRadius = 2.4f;
+    [Export(PropertyHint.Range, "0.5,8,0.1")] public float BallHurtRadius = 4.4f;
+    [Export(PropertyHint.Range, "64,1200,8")] public float BallPuddleUnits = 720f;
     /// <summary>THE BODY SLAM: how high he climbs (his feet over the sand, metres); how fast he, and his shadow on the sand, follow Mario
     /// (metres a second: Mario sprints at 12.9); for how long once he is up there; and how long he hangs still before he drops.</summary>
     [Export(PropertyHint.Range, "6,20,0.5")] public float SlamHeight = 12f;
@@ -654,7 +660,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS366_PETEY_CAVE_THE_DIVE_IS_QUICK_AND_ITS_ROCKS_COME_OUT_AS_HE_HITS_THE_SAND";
+    public const string CaveBuildMarker = "SMS367_PETEY_CAVE_HIS_GOOP_BALLS_ARE_BIGGER_AGAIN_AND_A_LITTLE_FASTER";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
