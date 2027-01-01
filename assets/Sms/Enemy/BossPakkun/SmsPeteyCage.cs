@@ -221,6 +221,25 @@ public partial class SmsPeteyCage : Node3D
         return _cageMesh = b.Commit();
     }
 
+    /// <summary>373: a length of THORNY vine for the ledge's creepers (SmsPeteyLedgeVines): a rod a metre long standing on the origin,
+    /// thicker than a cage's, with five thorns round it pointing out and a little along it. Made once; its points carry what
+    /// CaveRock reads from a mesh, as the cage's do.</summary>
+    public static ArrayMesh ThornVineMesh()
+    {
+        if (_thornVineMesh != null) return _thornVineMesh;
+        var b = new Builder();
+        Color rod = new(0.86f, 0.12f, 0f, 0.35f), thorn = new(0.95f, 0.12f, 0f, 0.9f);
+        b.Tube(u => new Vector3(0f, u, 0f), 2, 0.16f, 7, Vector3.Right, rod, false);
+        for (int k = 0; k < 5; k++)
+        {
+            float a = Mathf.Tau * (k * 0.382f + 0.1f), y = 0.12f + 0.19f * k;
+            var outward = new Vector3(MathF.Cos(a), 0f, MathF.Sin(a));
+            b.Thorn(outward * 0.13f + Vector3.Up * y, outward * 0.55f + Vector3.Up * (y + 0.14f), 0.1f, thorn);
+        }
+        return _thornVineMesh = b.Commit();
+    }
+    private static ArrayMesh _thornVineMesh;
+
     /// <summary>A length of vine: a rod a metre long standing on the origin (the game stretches and turns one for each part of the vine).</summary>
     public static ArrayMesh VineMesh()
     {

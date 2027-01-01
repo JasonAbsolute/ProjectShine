@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 372: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 373: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -283,6 +283,22 @@ using System.Collections.Generic;
 ///      stuck and dazed, as when the hose alone has him (BallBackDrops, BallBackSeconds; SmsPeteyGoopBall). So on his goop
 ///      balls' turn: stand, face him and hold R, where before the first ball knocked a hosing Mario down. From round 2, as
 ///      he winds up for his first volley, FLUDD says "Spray his goop ball back at him!" (HintBallBack).
+///  27. THE LEDGE IS NO PLACE TO WAIT (373; the second of the five). From the ledge four of his six attacks cannot be
+///      reached, and the drive of the whole fight stood on it 40 s at a time, untouched. Now he counts how long Mario has
+///      been up there while he is up and about (LedgeTick; the count runs down twice as fast while Mario is off it), and at
+///      LedgeVineSeconds (5) THE CAVE'S OWN THORNY VINES come for him (SmsPeteyLedgeVines): eight of them up out of the
+///      ledge IN A RING ROUND WHERE HE STANDS, a dark patch under them as wide as they will catch (LedgeVineReach, 3.5 m).
+///      Over LedgeVineTellSeconds (1.2) they grow 4.4 m and CURL IN OVER HIM like a hand closing -- those before him stand
+///      up into the player's picture within the first third of it (a first build crept them flat across the ledge from the
+///      wall behind him: through the game's camera, which is behind him, nothing of it was to be seen) -- and then they
+///      LASH, their tips down on the spot: a Mario still on the ledge within the patch, his feet under 1.5 m over it, is
+///      hurt and thrown down onto the sand, steeply, by the first way in that is clear. They go back down; if he is up
+///      there still they come again LedgeVineAgainSeconds (2) after they have gone. GET DOWN -- a hop: the ledge's curb is
+///      a wall to a running Mario -- or get out of the ring along the ledge; a jump at the lash clears them too. They do
+///      NOT come while he spins, crashes, lies on his back, or is dropped, dazed, squashed, sinking, hidden or at his end
+///      (VinesMindNow): the ledge stays the spin's answer and the huge rock's, a place to jump to. FLUDD, the first time:
+///      "Thorns on the ledge! Don't stay up there!" (HintLedgeVines). LedgeVineSeconds 0 = they never come (the drives
+///      that stand Mario on the ledge to look at something else set it, and say so).
 ///
 /// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
@@ -319,7 +335,10 @@ using System.Collections.Generic;
 /// 357, its look: SpinTurnsPerSecond, SpinCoilDeg, SpinLeanDeg, SpinWobbleDeg) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
 /// CagesOnly to look at them in any round; 365, the throw: CageFlySeconds, CageLandRadius, CageTumbleSpeed, CageTumbleMetres,
 /// CageTumbleTurnDegPerSecond, CageClear; FLUDD's line HintThrow) and "His hanging head (362)" (HangFromRound; OnlyAttack = HangOnly to look at it in any
-/// round; HangSwings, HangSwingSeconds, HangBlockHeight, HangFollowSpeed; 370: HangTurnDegPerSecond, HangStepDeg; FLUDD's line HintHang). Readouts for the drives: NerveNameNow (the
+/// round; HangSwings, HangSwingSeconds, HangBlockHeight, HangFollowSpeed; 370: HangTurnDegPerSecond, HangStepDeg; FLUDD's line HintHang), "The openings
+/// his attacks leave (372)" (SlamDownSeconds, HangStrikesHim, HangDownSeconds, BallBackDrops, BallBackSeconds; FLUDD's lines HintSlamDown,
+/// HintHangAtHim, HintBallBack) and "The ledge's vines (373)" (LedgeVineSeconds -- 0 = never --, LedgeVineAgainSeconds,
+/// LedgeVineTellSeconds, LedgeVineReach; FLUDD's line HintLedgeVines; their sounds VineCreepSe, VineLashSe). Readouts for the drives: NerveNameNow (the
 /// base), Rises, Hovers, Falls, Burials, Wakes, Snaps, SnapUps, Bites, Roars, Chokes, HeadPounds, Sinks, DigOuts, ClearThrows, IsGone, FlyHitsNow /
 /// FlyHitsTotal, HeadDrops / ChokeDropsNow, HeightNow, BuriedNow, DazedLeftSeconds, AwakeForSeconds, MoundNow, HeadBlocks, CapSpotNow / BiteSpotNow /
 /// SnapSpotNow / HeadSpotNow, HeadHintsSaid / HintBoxNow (and the base's HintsShown / LastHint; of 355 BreathHintsSaid, SpinHintsSaid), MusicStarted; and of 350 RoundNow, Spits,
@@ -341,7 +360,10 @@ using System.Collections.Generic;
 /// Hangs, HangPhaseNow, HangBlockNow / HangFootNow / HangHeadNow, HangAngleNow, HangWayNow (370: HangLineNow, HangAimsNow, HangRoundsNow,
 /// HangRoundingNow, HangRoundDegNow, HangAimedNow, HangAimOffNow, HangTurnedForBossNow, HangGaveWayNow, HangLongWaysNow),
 /// HangLaneHalfNow, HangCordNow,
-/// HangMarkOn, HangPassesNow / HangPasses, HangHits, HangsEnded, HangHintsSaid, HangNode.
+/// HangMarkOn, HangPassesNow / HangPasses, HangHits, HangsEnded, HangHintsSaid, HangNode; and of 372 SlamDowns, HangStrikes,
+/// HangAtBossNow, HangMayStrike, BallsBack, BallsBackAtMario, BallChokes, BallDropsNow, SlamDownHintsSaid, BallBackHintsSaid; and
+/// of 373 LedgeSecondsNow, MarioOnLedgeNow, VinesMindNow, VinesPhaseNow, VinesSpotNow, VinesGrownNow, VineCreeps, VineLashes,
+/// VineHits, VineHintsSaid, VinesNode (on the vines themselves: Now, Spot, Grown, Creeps, Lashes, Hits, MarkOn, RingRadius).
 /// </summary>
 public partial class SmsPeteyCaveBoss : SmsBossPakkun
 {
@@ -801,6 +823,26 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [Export(PropertyHint.MultilineText)] public string HintHangAtHim = "Or make it\nswing into\nhim!";
     [Export(PropertyHint.MultilineText)] public string HintBallBack = "Spray his goop\nball back at\nhim!";
 
+    [ExportGroup("The ledge's vines (373)")]
+    /// <summary>373, THE LEDGE IS NO PLACE TO WAIT (Jaysonn: "go and do all of these i like them all" -- the second of the five).
+    /// From the ledge four of his six attacks cannot be reached, and the drive of the whole fight stood on it 40 s at a time.
+    /// Now a Mario who stays up there has the cave's own thorny vines come for him (SmsPeteyLedgeVines): after this many
+    /// seconds on the ledge -- counted while Petey is up and about, run down twice as fast while Mario is off it; 0 = never
+    /// -- they come up out of the ledge in a ring round where he stands and over LedgeVineTellSeconds curl in over him, a
+    /// dark patch under them (LedgeVineReach round the spot), and LASH: a Mario still on the ledge within the patch is hurt
+    /// and thrown down onto the sand. If he is up there still, they come again LedgeVineAgainSeconds after they have gone.
+    /// They do not come while Petey SPINS (the ledge is the spin's answer), lies on his back or is stuck and dazed (the
+    /// pound's moment), nor after his end. So the ledge is a place to jump to -- for the spin; for the huge rock, which
+    /// breaks against it -- not to sit.</summary>
+    [Export(PropertyHint.Range, "0,30,0.5")] public float LedgeVineSeconds = 5f;
+    [Export(PropertyHint.Range, "0.5,10,0.5")] public float LedgeVineAgainSeconds = 2f;
+    [Export(PropertyHint.Range, "0.4,4,0.1")] public float LedgeVineTellSeconds = 1.2f;
+    [Export(PropertyHint.Range, "1.5,8,0.5")] public float LedgeVineReach = 3.5f;
+    /// <summary>What FLUDD says the first time they come up, on the HUD's balloon; empty = nothing. Their sounds, from the game's
+    /// own bank (empty = none): their coming up (his leaves' swish, played low) and the lash (the same, played high).</summary>
+    [Export(PropertyHint.MultilineText)] public string HintLedgeVines = "Thorns on the\nledge! Don't\nstay up there!";
+    [Export] public string VineCreepSe = "MSD_SE_BS_BSPAKU_SWING", VineLashSe = "MSD_SE_BS_BSPAKU_SWING";
+
     [ExportGroup("FLUDD's two boxes (349)")]
     /// <summary>What FLUDD says the first time Petey is stuck in the sand, on the HUD's balloon (the base's ShowHints switches all hints off). Jaysonn's
     /// words, with a capital, an apostrophe and a full stop, broken into the balloon's narrow lines as the game's own are.</summary>
@@ -812,7 +854,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS372_PETEY_CAVE_EVERY_ATTACK_ITS_OWN_OPENING";
+    public const string CaveBuildMarker = "SMS373_PETEY_CAVE_THE_LEDGE_IS_NO_PLACE_TO_WAIT";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -1189,6 +1231,39 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public int BallDropsNow => _lastBall != null && IsInstanceValid(_lastBall) ? _lastBall.Drops : _lastBallDrops;
     public int SlamDownHintsSaid { get; private set; }
     public int BallBackHintsSaid { get; private set; }
+    /// <summary>373, the ledge's vines: how long Mario has been on the ledge by the count (seconds); whether he is on it now (over
+    /// LedgeLow over the sand, beyond its face); whether Petey minds him there now (the fight on, and he neither spinning,
+    /// on his back, stuck and dazed, under the sand nor at his end); the vines' phase (0 not there, 1 coming up, 2 the lash,
+    /// 3 going), their spot, how far grown they are (0 to 1); the times they have come up, lashed and hurt Mario; the
+    /// times FLUDD has said the line; the thing itself.</summary>
+    public float LedgeSecondsNow => _ledgeT;
+    public bool MarioOnLedgeNow => MarioOnLedge;
+    public bool VinesMindNow => LedgeVineSeconds > 0f && AirAttacks && !_dead && _hp > 0 && Rises > 0
+        && _cur != NerveCaveHidden && _cur != NerveCaveSpin && _cur != NerveCaveCrash && _cur != NerveTumbleIn && _cur != NerveTumble && _cur != NerveTumbleOut
+        && _cur != NerveGetUp && _cur != NerveStompReact && _cur != NerveJumpReact && _cur != NerveCaveDrop && _cur != NerveCaveDazed && _cur != NerveCaveSquash
+        && _cur != NerveCaveSink && _cur != NerveCaveLastOut && _cur != NervePreDie && _cur != NerveDieBP;
+    public int VinesPhaseNow => VinesUp ? (int)_vines.Now : 0;
+    public Vector3 VinesSpotNow => VinesUp ? _vines.Spot : Vector3.Zero;
+    public float VinesGrownNow => VinesUp ? _vines.Grown : 0f;
+    public int VineCreeps { get; private set; }
+    public int VineLashes { get; private set; }
+    public int VineHits { get; private set; }
+    public int VineHintsSaid { get; private set; }
+    public Node3D VinesNode => VinesUp ? _vines : null;
+    private bool VinesUp => _vines != null && IsInstanceValid(_vines);
+    private bool MarioOnLedge
+    {
+        get
+        {
+            if (_mario == null || !IsInstanceValid(_mario)) return false;
+            Vector3 m = _mario.GlobalPosition;
+            return m.Y - _floorY > LedgeLow && Flat(m - ArenaCentre).Length() > LedgeFromRadius;
+        }
+    }
+    /// <summary>The ledge, for its vines: how far from the cave's middle its face is, and how high over the sand Mario's feet have
+    /// to be, beyond that, to be on it (its top is 1.92 m up).</summary>
+    private const float LedgeFromRadius = 35.6f, LedgeLow = 1.2f;
+    private SmsPeteyLedgeVines _vines; private float _ledgeT;
     /// <summary>Whether his hanging head may strike him now: the knob, and he in the air and not at another attack of his own.</summary>
     public bool HangMayStrike => HangStrikesHim && !_dead && (_cur == NerveCaveHang || _cur == NerveCaveHover || _cur == NerveCaveSpit || _cur == NerveCaveFly);
     public Node3D HangNode => HangUp ? _hang : null;
@@ -1389,6 +1464,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         if (_whirl != null && IsInstanceValid(_whirl)) _whirl.QueueFree();
         BlocksOff();                                            // (358: his blocks are the level's children too)
         if (_hang != null && IsInstanceValid(_hang)) _hang.QueueFree();   // (362: and his hanging head, with its block)
+        if (_vines != null && IsInstanceValid(_vines)) _vines.QueueFree();   // (373: and the ledge's vines)
         // 353: his cages are the level's children: one that is whole goes with him (a burst one stays until its prisoner is down)
         CageMarksOff();
         foreach (SmsPeteyCage c in _cages) if (c != null && IsInstanceValid(c) && c.Now != SmsPeteyCage.State.Broken) c.QueueFree();
@@ -1412,6 +1488,47 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         SmallFryTick();
         PitTick((float)delta);
         CageTick();
+        LedgeTick((float)delta);
+    }
+
+    /// <summary>373: the count of Mario's time on the ledge, and the vines sent for him when it is full. It runs while he is on
+    /// the ledge and Petey minds him there (VinesMindNow), and runs down twice as fast when either is not so; while the
+    /// vines are out it stands. Full, with him still up there: they come up round where he stands, and the count is set back
+    /// so that they come again LedgeVineAgainSeconds after they have gone.</summary>
+    private void LedgeTick(float dt)
+    {
+        if (LedgeVineSeconds <= 0f) { _ledgeT = 0f; return; }
+        if (VinesUp && _vines.Now != SmsPeteyLedgeVines.Phase.Idle)
+        {
+            if (!VinesMindNow) _vines.CallOff();                 // (he spins, or is down, or it is his end: no lash to come)
+            return;
+        }
+        bool on = MarioOnLedge, minds = VinesMindNow;
+        _ledgeT = on && minds ? _ledgeT + dt : MathF.Max(0f, _ledgeT - 2f * dt);
+        if (_ledgeT < LedgeVineSeconds || !on || !minds) return;
+        if (!VinesUp)
+        {
+            _vines = new SmsPeteyLedgeVines { Name = "PeteyLedgeVines", Boss = this, Mario = _mario, FloorY = _floorY, ArenaCentre = ArenaCentre };
+            FxParent.AddChild(_vines);
+        }
+        _vines.TellSeconds = LedgeVineTellSeconds; _vines.Reach = LedgeVineReach; _vines.ThrowSpeed = BiteThrowSpeed;
+        if (_vines.Creep(_mario.GlobalPosition)) _ledgeT = MathF.Max(0f, LedgeVineSeconds - LedgeVineAgainSeconds);
+    }
+    /// <summary>The ledge's vines have begun to come up round Mario (they call this): their rustle; FLUDD's line, the first time.</summary>
+    public void VinesCame(SmsPeteyLedgeVines vines)
+    {
+        VineCreeps++;
+        PlaySe(VineCreepSe, -2f, 0.55f);
+        if (ShowHints && VineHintsSaid == 0 && !string.IsNullOrEmpty(HintLedgeVines)) { VineHintsSaid++; _boxes.Enqueue(HintLedgeVines); }
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: THE LEDGE'S VINES come up round Mario at {vines.Spot} ({_ledgeT:F1} s on the ledge by the count; he is in {NerveNameNow})");
+    }
+    /// <summary>They have lashed (they call this).</summary>
+    public void VinesLashed(SmsPeteyLedgeVines vines, bool hit)
+    {
+        VineLashes++;
+        if (hit) VineHits++;
+        PlaySe(VineLashSe, 1f, 1.8f); Shake(ShakeTumble); RumblePad(hit ? 1 : 0);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: THE VINES LASH at {vines.Spot}{(hit ? $": Mario is hurt and thrown off the ledge (HP {(_mario != null ? _mario.SmsHP : 0)})" : ": Mario is not there")}");
     }
 
     /// <summary>The hover's count runs down when the water has stopped.</summary>
