@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 374: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 375: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -320,6 +320,26 @@ using System.Collections.Generic;
 ///      (OnlyAttack) that attack is as it was. FLUDD's second box of the head ("Lead that head into him!") is said
 ///      straight after the first only where he watches the head to its end; where he goes on it is said as his NEXT hang
 ///      begins: the goop balls' own box is due before two could be read.
+///  29. THE POUND FELT, HIS PETALS, THE ROUND'S ROAR (375; the fourth of the five: "At hits 2 and 4 he bursts out roaring and
+///      the cave shakes. Each pound gets a short freeze-frame and a camera kick, and he loses a petal per hit so his health
+///      shows"). A pound took a hit point and the fight went straight on: nothing told of it but his yell.
+///      THE FREEZE: each pound that counts, on his head or on his navel (the base's, seen as its count going up), STOPS THE
+///      GAME for PoundFreezeSeconds (0.16) of the wall clock, the last for PoundFreezeLastSeconds (0.4) -- a true freeze,
+///      King Boo's way, the game's clock at a hundredth and then back at exactly what it was; not a slowing, which reads as
+///      lag. Through it a white burst and a ring go out from the spot and he shudders about his place, all on the wall
+///      clock; as the game runs again the camera is kicked (SmsPeteyPoundFx, his child; PoundFelt).
+///      HIS PETALS are his health: the twelve round his head (the joints jnt_petal0 to 11) come off with his hit points --
+///      with six hits two a hit, in opposite pairs, so that those he has left are the hits he has left twice over -- and
+///      each falls from where it grew, tumbling, in his petals' own material (PetalsSet, PetalsTick: a lost petal's joint
+///      is held next to nothing on top of the clip, as the base swells his belly). One a hit would have left six on a dead
+///      Petey. The game's end model has its petals painted on: its dissolve shader cuts them away (petal_cut).
+///      THE ROUND'S ROAR: the hit that ends a round with hit points left (hits 2 and 4) makes a roar due. The next time he is
+///      up in the air -- out of the sand after a pound on his head, which he then BURSTS out of RoarRiseSpeedUp times as
+///      fast in a bigger burst; or off the sand after a pound on his navel -- he ROARS (the nerve CaveRage: his bellow's
+///      clip, arms wide, a little higher than his hover) for RoarSeconds, and THE CAVE SHAKES RoarShakes times: the camera,
+///      the pad, sand thrown up over the floor. The game's camera looks up at him for it and draws back, as for his dive's
+///      row (RoarCameraShows; RoarShown): as played, only his legs were in the picture. He does nothing else and the water
+///      does nothing to him; then he flies and the new round begins.
 ///
 /// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
@@ -360,7 +380,9 @@ using System.Collections.Generic;
 /// his attacks leave (372)" (SlamDownSeconds, HangStrikesHim, HangDownSeconds, BallBackDrops, BallBackSeconds; FLUDD's lines HintSlamDown,
 /// HintHangAtHim, HintBallBack) and "The ledge's vines (373)" (LedgeVineSeconds -- 0 = never --, LedgeVineAgainSeconds,
 /// LedgeVineTellSeconds, LedgeVineReach; FLUDD's line HintLedgeVines; their sounds VineCreepSe, VineLashSe) and "His attacks overlap (374)"
-/// (HangStaysFromRound, HangWatchSwings, ChainFromRound, ChainHoverSeconds; 4 in either round knob = never). Readouts for the drives: NerveNameNow (the
+/// (HangStaysFromRound, HangWatchSwings, ChainFromRound, ChainHoverSeconds; 4 in either round knob = never) and "The pound felt, his
+/// petals, the round's roar (375)" (PoundFreezeSeconds, PoundFreezeLastSeconds, PoundBurstSize, PoundRingSize, PoundShudder, PoundKick;
+/// PetalsShowHealth; RoundRoar, RoarCameraShows, RoarSeconds, RoarRiseSpeedUp, RoarShakes, RageSe). Readouts for the drives: NerveNameNow (the
 /// base), Rises, Hovers, Falls, Burials, Wakes, Snaps, SnapUps, Bites, Roars, Chokes, HeadPounds, Sinks, DigOuts, ClearThrows, IsGone, FlyHitsNow /
 /// FlyHitsTotal, HeadDrops / ChokeDropsNow, HeightNow, BuriedNow, DazedLeftSeconds, AwakeForSeconds, MoundNow, HeadBlocks, CapSpotNow / BiteSpotNow /
 /// SnapSpotNow / HeadSpotNow, HeadHintsSaid / HintBoxNow (and the base's HintsShown / LastHint; of 355 BreathHintsSaid, SpinHintsSaid), MusicStarted; and of 350 RoundNow, Spits,
@@ -386,7 +408,9 @@ using System.Collections.Generic;
 /// HangAtBossNow, HangMayStrike, BallsBack, BallsBackAtMario, BallChokes, BallDropsNow, SlamDownHintsSaid, BallBackHintsSaid; and
 /// of 373 LedgeSecondsNow, MarioOnLedgeNow, VinesMindNow, VinesPhaseNow, VinesSpotNow, VinesGrownNow, VineCreeps, VineLashes,
 /// VineHits, VineHintsSaid, VinesNode (on the vines themselves: Now, Spot, Grown, Creeps, Lashes, Hits, MarkOn, RingRadius); and
-/// of 374 HangStays, Chains, HangOverNow, HangsLeftUp, HangPassesOver, Chained, ChainNow, HangAtHimHintsSaid, BallsWentBy.
+/// of 374 HangStays, Chains, HangOverNow, HangsLeftUp, HangPassesOver, Chained, ChainNow, HangAtHimHintsSaid, BallsWentBy; and
+/// of 375 PoundFreezes, PoundFrozenNow, PoundHeldSeconds, PoundLeastClock, PoundBurstNow, PoundRingNow, PoundShudderNow,
+/// PoundKicks, PetalsLeftNow, PetalsDropped, PetalsFalling, PetalJointScale, Rages, RageNow, RageDueNow, RageShakes, PoundFxNode.
 /// </summary>
 public partial class SmsPeteyCaveBoss : SmsBossPakkun
 {
@@ -885,6 +909,41 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [Export(PropertyHint.Range, "1,4,1")] public int ChainFromRound = 2;
     [Export(PropertyHint.Range, "0,3,0.1")] public float ChainHoverSeconds = 0.5f;
 
+    [ExportGroup("The pound felt, his petals, the round's roar (375)")]
+    /// <summary>375, THE POUND FELT (Jaysonn: "go and do all of these i like them all" -- the fourth of the five: "At hits 2 and 4
+    /// he bursts out roaring and the cave shakes. Each pound gets a short freeze-frame and a camera kick, and he loses a petal
+    /// per hit so his health shows"). Each pound that counts -- on his head or on his navel -- STOPS THE GAME for this many
+    /// seconds of the wall clock (0 = no freeze), the last pound for PoundFreezeLastSeconds: a true freeze, King Boo's way,
+    /// not a slowing (SmsPeteyPoundFx). Through it a white burst PoundBurstSize metres across and a ring that runs out to
+    /// PoundRingSize go out from the spot, and he shudders PoundShudder metres about his place; as the game runs again the
+    /// camera is kicked PoundKick (the camera's own damage shake, times this; 0 = no kick).</summary>
+    [Export(PropertyHint.Range, "0,0.6,0.01")] public float PoundFreezeSeconds = 0.16f;
+    [Export(PropertyHint.Range, "0,1,0.01")] public float PoundFreezeLastSeconds = 0.4f;
+    [Export(PropertyHint.Range, "0,30,0.5")] public float PoundBurstSize = 11f;
+    [Export(PropertyHint.Range, "0,40,0.5")] public float PoundRingSize = 18f;
+    [Export(PropertyHint.Range, "0,1,0.01")] public float PoundShudder = 0.25f;
+    [Export(PropertyHint.Range, "0,3,0.1")] public float PoundKick = 1.2f;
+    /// <summary>HIS PETALS SHOW HIS HEALTH: the twelve round his head come off with his hit points -- with six hits two a hit, so
+    /// the petals he has left are the hits he has left, twice over; a dead Petey has none. Each falls from where it grew.
+    /// Off = he keeps all twelve.</summary>
+    [Export] public bool PetalsShowHealth = true;
+    /// <summary>THE ROUND'S ROAR: the hit that ends a round, while he has hit points left (hits 2 and 4 of six), makes him angry.
+    /// The next time he is up in the air -- out of the sand after a pound on his head, which he now BURSTS out of
+    /// RoarRiseSpeedUp times as fast in a bigger burst of sand; or off the sand after a pound on his navel -- he ROARS for
+    /// RoarSeconds, arms wide, and THE CAVE SHAKES RoarShakes times: the camera, the pad, and sand thrown up all over the
+    /// floor. He does nothing else while he roars and the water does nothing to him; then he flies, and the new round's
+    /// attacks begin. Off = no roar.</summary>
+    [Export] public bool RoundRoar = true;
+    /// <summary>The game's camera SHOWS HIM while he comes up for a roar and roars: it looks up at the top of him and draws back,
+    /// as for his dive's row of blocks (363; no farther back than DiveCameraBack). Off = the camera is left as it is, and a
+    /// Petey who roars near Mario is over the top of the picture.</summary>
+    [Export] public bool RoarCameraShows = true;
+    [Export(PropertyHint.Range, "0.8,4,0.1")] public float RoarSeconds = 2f;
+    [Export(PropertyHint.Range, "1,3,0.1")] public float RoarRiseSpeedUp = 1.6f;
+    [Export(PropertyHint.Range, "1,12,1")] public int RoarShakes = 6;
+    /// <summary>The roar's sound, from the game's own bank (empty = none): his own welling-up voice, played low.</summary>
+    [Export] public string RageSe = "MSD_SE_BS_BSPAKU_VO_KOMIAGE";
+
     [ExportGroup("FLUDD's two boxes (349)")]
     /// <summary>What FLUDD says the first time Petey is stuck in the sand, on the HUD's balloon (the base's ShowHints switches all hints off). Jaysonn's
     /// words, with a capital, an apostrophe and a full stop, broken into the balloon's narrow lines as the game's own are.</summary>
@@ -896,7 +955,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS374_PETEY_CAVE_HIS_ATTACKS_OVERLAP";
+    public const string CaveBuildMarker = "SMS375_PETEY_CAVE_THE_POUND_FELT_HIS_PETALS_THE_ROAR";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -954,10 +1013,10 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         NerveCaveChoke = NerveSpecies + 32, NerveCaveSquash = NerveSpecies + 33, NerveCaveSink = NerveSpecies + 34, NerveCaveDigOut = NerveSpecies + 35,
         NerveCaveLastOut = NerveSpecies + 36, NerveCaveSpit = NerveSpecies + 37, NerveCaveSlam = NerveSpecies + 38, NerveCaveDive = NerveSpecies + 39,
         NerveCaveSeeds = NerveSpecies + 40, NerveCavePit = NerveSpecies + 41, NerveCaveGulp = NerveSpecies + 42, NerveCaveSpin = NerveSpecies + 43,
-        NerveCaveCrash = NerveSpecies + 44, NerveCaveCages = NerveSpecies + 45, NerveCaveHang = NerveSpecies + 46;
+        NerveCaveCrash = NerveSpecies + 44, NerveCaveCages = NerveSpecies + 45, NerveCaveHang = NerveSpecies + 46, NerveCaveRage = NerveSpecies + 47;
     private static readonly string[] CaveNames = { "CaveHidden", "CaveRise", "CaveTakeOff", "CaveFly", "CaveHover", "CaveDrop", "CaveDazed", "CaveWake", "CaveAwake", "CaveSnap",
         "CaveSnapUp", "CaveRoar", "CaveChoke", "CaveSquash", "CaveSink", "CaveDigOut", "CaveLastOut", "CaveSpit", "CaveSlam", "CaveDive", "CaveSeeds",
-        "CavePit", "CaveGulp", "CaveSpin", "CaveCrash", "CaveCages", "CaveHang" };
+        "CavePit", "CaveGulp", "CaveSpin", "CaveCrash", "CaveCages", "CaveHang", "CaveRage" };
     protected override string NerveName(int n) => n >= NerveCaveHidden && n < NerveCaveHidden + CaveNames.Length ? CaveNames[n - NerveCaveHidden] : base.NerveName(n);
     protected override int DefaultNerve => NerveCaveHidden;
     protected override int IdleNerve => NerveCaveTakeOff;
@@ -1325,6 +1384,42 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public int HangAtHimHintsSaid { get; private set; }
     /// <summary>374: the goop balls that went by a Mario within their reach in the air, but not over their patch.</summary>
     public int BallsWentBy { get; private set; }
+    /// <summary>375, the pound felt: the freezes there have been; whether the game is stopped for one now; how long the last was
+    /// held (the wall clock) and the game's clock at its least in it; the burst's and the ring's width now and how far out of
+    /// his place he is (the shudder); the camera's kicks. His petals: how many he has left; how many have fallen, and how many
+    /// are in the air or on the sand now; the scale of petal i's joint (1 = there, next to nothing = gone). The roar: the
+    /// times he has roared; whether he does now; whether one is due the next time he is up; the times the cave shook in the
+    /// last. And the thing that does the freeze.</summary>
+    public int PoundFreezes => PoundFxUp ? _poundFx.Freezes : 0;
+    public bool PoundFrozenNow => PoundFxUp && _poundFx.Holding;
+    public float PoundHeldSeconds => PoundFxUp ? _poundFx.HeldSeconds : -1f;
+    public float PoundLeastClock => PoundFxUp ? (float)_poundFx.LeastClock : 1f;
+    public float PoundBurstNow => PoundFxUp ? _poundFx.BurstNow : 0f;
+    public float PoundRingNow => PoundFxUp ? _poundFx.RingNow : 0f;
+    public float PoundShudderNow => PoundFxUp ? _poundFx.ShudderNow : 0f;
+    public int PoundKicks => PoundFxUp ? _poundFx.Kicks : 0;
+    public int PetalsLeftNow => _petalsShown;
+    public int PetalsDropped => PoundFxUp ? _poundFx.PetalsDropped : 0;
+    public int PetalsFalling => PoundFxUp ? _poundFx.PetalsFalling : 0;
+    public float PetalJointScale(int i) => i >= 0 && i < PetalCount && _caveSkel != null && _petalBones[i] >= 0 ? _caveSkel.GetBonePoseScale(_petalBones[i]).X : -1f;
+    public int Rages { get; private set; }
+    public bool RageNow => NerveAt == NerveCaveRage;
+    public bool RageDueNow => _rageDue;
+    public int RageShakes { get; private set; }
+    public Node3D PoundFxNode => PoundFxUp ? _poundFx : null;
+    private bool PoundFxUp => _poundFx != null && IsInstanceValid(_poundFx);
+    // 375: his twelve petals' joints, and which have come off -- in opposite pairs, a quarter turn on each time, so that he never
+    // looks lopsided; the joint of his head (a petal falls the way it stood out from it); his petals' own material, for the
+    // ones that fall; a roar is due; the shakes of the one that runs
+    public const int PetalCount = 12;
+    private static readonly int[] PetalOrder = { 0, 6, 3, 9, 1, 7, 4, 10, 2, 8, 5, 11 };
+    private const string PetalsMaterialPath = "res://assets/Sms/Enemy/BossPakkun/PeteyPetals.tres";
+    private readonly int[] _petalBones = new int[PetalCount];
+    private readonly bool[] _petalGone = new bool[PetalCount];
+    private int _petalsShown = PetalCount, _petalHeadBone = -1, _rageShook;
+    private SmsPeteyPoundFx _poundFx;
+    private Material _petalsMat;
+    private bool _rageDue;
     /// <summary>The nerve he is at -- between two (the tick after one has ended, before the next is taken up) the one that has just
     /// ended. (Driven: called back by "he is at nothing of his head's", the head was gone the tick he went on with it up.)</summary>
     private int NerveAt => _cur == NerveNone ? _prev : _cur;
@@ -1471,6 +1566,13 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         // 353: the tips of his two leaves, which his cages hang from; and who is shut in them, loaded now (the cages are made in play)
         if (_caveSkel != null) { _tipBoneR = _caveSkel.FindBone("jnt_Rhand8"); _tipBoneL = _caveSkel.FindBone("jnt_Lhand8"); }
         if (CagePrisoner == null && ResourceLoader.Exists(DefaultPrisoner)) _prisonerDefault = GD.Load<PackedScene>(DefaultPrisoner);
+        // 375: the joints of his twelve petals and of his head; his petals' material, for the ones that fall; and the thing a
+        // pound is felt with (his child: it stops the game's clock and puts it back)
+        for (int i = 0; i < PetalCount; i++) _petalBones[i] = _caveSkel != null ? _caveSkel.FindBone($"jnt_petal{i}") : -1;
+        _petalHeadBone = _caveSkel != null ? _caveSkel.FindBone("jnt_head") : -1;
+        if (ResourceLoader.Exists(PetalsMaterialPath)) _petalsMat = GD.Load<Material>(PetalsMaterialPath);
+        _poundFx = new SmsPeteyPoundFx { Name = "PoundFx", Boss = this, Model = _model, FloorY = _floorY };
+        AddChild(_poundFx);
         // the body the hose's drops meet while he hovers: his legs to his chest (the game: the body's own 80 x 300 u hit actor and the head's)
         _flyHit = new SmsPeteyCaveFlyHit { Name = "FlyHit", Boss = this, SyncToPhysics = false, CollisionLayer = 0, CollisionMask = 0, TopLevel = true };
         _flyHit.AddChild(new CollisionShape3D { Name = "Shape", Shape = new CylinderShape3D { Radius = 2.4f, Height = 8.8f } });
@@ -1525,7 +1627,9 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public override void _Process(double delta)
     {
         base._Process(delta);
-        if (!Engine.IsEditorHint()) HintTick((float)delta);
+        if (Engine.IsEditorHint()) return;
+        HintTick((float)delta);
+        PetalsTick();                                           // (375: the petals that have come off stay off, on top of the clip's pose)
     }
 
     public override void _ExitTree()
@@ -1678,7 +1782,11 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// dust, shake and sound come first, and it is from the landing that he is bounced.)</summary>
     protected override void HitCheckMario()
     {
+        // (375: the base's pound, on his navel, is felt as the cave's own is: it is seen here as its count going up)
+        int hipDrops = HipDrops, round = RoundNow;
+        Vector3 navel = NavelPosMetres;
         base.HitCheckMario();
+        if (HipDrops > hipDrops) PoundFelt(navel, round, "navel");
         if (_mario == null || _dead) return;
         if (_mario.stateOfMario != Mario.MarioState.groundPoundLanding) { _headPoundCounted = false; _cagePoundCounted = false; return; }
         CagePoundCheck();                                       // (353: a cage that stands in the sand, pounded on its top, bursts)
@@ -1691,6 +1799,97 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         _mario.StompBounce();                                   // off the cap, as off anything he stomps (trampleExec's bounce)
         _stack.Clear(); SetNext(NerveCaveSquash);
         if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: A POUND ON HIS HEAD -- hp {_hp}");
+        PoundFelt(new Vector3(cap.X, _floorY + CapTop, cap.Z), round, "head");
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ 375: the pound felt
+    /// <summary>A pound has counted, at <paramref name="at"/> (his head's cap, or his navel), in what was round
+    /// <paramref name="roundWas"/>: the game STOPS for a moment (SmsPeteyPoundFx: a true freeze, with its burst, its ring and his
+    /// shudder, and the camera's kick after it); his petals come off with the hit point; and when the hit has ended a round
+    /// and he has hit points left, a roar is due the next time he is up in the air.</summary>
+    private void PoundFelt(Vector3 at, int roundWas, string where)
+    {
+        bool last = _hp <= 0;
+        float hold = last ? PoundFreezeLastSeconds : PoundFreezeSeconds;
+        if (PoundFxUp) _poundFx.Begin(at, hold, PoundBurstSize, PoundRingSize, PoundShudder, PoundKick);
+        int before = _petalsShown;
+        PetalsSet(true);
+        _rageDue = RoundRoar && !last && RoundNow != roundWas;
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: THE POUND FELT (375, on his {where}): the game stops {hold:F2} s; his petals {before} -> {_petalsShown} (hp {_hp} of {3 * _hitsPerRound}){(_rageDue ? $"; round {roundWas} is over: he will ROAR when he is up" : "")}");
+    }
+
+    /// <summary>His petals as his hit points have them: PetalCount with all of them, none with none. Those he has too many of come
+    /// off, in PetalOrder -- and fall (<paramref name="drop"/>) from where they grew.</summary>
+    private void PetalsSet(bool drop)
+    {
+        int full = Math.Max(1, 3 * _hitsPerRound);
+        int want = PetalsShowHealth ? Mathf.Clamp((int)MathF.Round(PetalCount * _hp / (float)full), 0, PetalCount) : PetalCount;
+        while (_petalsShown > want)
+        {
+            int i = PetalOrder[PetalCount - _petalsShown];
+            _petalsShown--; _petalGone[i] = true;
+            if (!drop || !PoundFxUp || _caveSkel == null || _petalBones[i] < 0) continue;
+            Vector3 root = _caveSkel.GlobalTransform * _caveSkel.GetBoneGlobalPose(_petalBones[i]).Origin;
+            Vector3 head = _petalHeadBone >= 0 ? _caveSkel.GlobalTransform * _caveSkel.GetBoneGlobalPose(_petalHeadBone).Origin : GlobalPosition + Vector3.Up * 6f;
+            _poundFx.Drop(root, root - head, _petalsMat);
+        }
+        // (a petal never grows back in a fight; a drive that sets his hit points again before his first hit has none gone)
+        if (_petalsShown < want && HeadPounds == 0 && HipDrops == 0) { _petalsShown = want; Array.Clear(_petalGone, 0, PetalCount); }
+        // his end: the game's own end model has its petals painted on -- the petal's third of their texture is cut away there
+        if (_hp <= 0 && PetalsShowHealth) EndPetalsCut();
+    }
+    /// <summary>The petals that have come off, every drawn frame: their joints next to nothing, on top of the clip's pose (as the
+    /// base swells his belly's joints).</summary>
+    private void PetalsTick()
+    {
+        if (_caveSkel == null || _petalsShown >= PetalCount) return;
+        for (int i = 0; i < PetalCount; i++)
+            if (_petalGone[i] && _petalBones[i] >= 0) _caveSkel.SetBonePoseScale(_petalBones[i], Vector3.One * 0.001f);
+    }
+    /// <summary>How much higher than his hover he hangs while he roars (metres).</summary>
+    private const float RageLift = 1.4f;
+    /// <summary>His roar is over the top of the game's picture -- up in the air his head is twelve metres over the sand, and the
+    /// camera looks down at Mario (seen: as played only his legs were in the picture, at its upper edge). So, as for his dive's
+    /// row of blocks (363), the camera is asked to look up at the top of him and to draw back, every tick that he comes up for
+    /// a roar and roars (SunshineCamera.SmsLookUpAt: only the picture changes, and it lets go of itself).</summary>
+    private void RoarShown()
+    {
+        if (!RoarCameraShows || _mario == null || !IsInstanceValid(_mario)) return;
+        Vector3 top = new(GlobalPosition.X, _floorY + HoverHeight + RageLift + StandsTall + 0.5f, GlobalPosition.Z);
+        _mario.SmsCamera?.SmsLookUpAt(top, DiveCameraBack, GlobalPosition, DiveCameraPost, StandsTall);
+    }
+    /// <summary>One shake of the cave under his roar: the camera (his landing's shake, and on the odd ones his tumble's as well),
+    /// the pad, and sand thrown up at three spots of the floor -- one by Mario, two anywhere -- as if shaken loose.</summary>
+    private void RageShake(int n)
+    {
+        RageShakes++;
+        Shake(ShakeLand);
+        if ((n & 1) == 1) Shake(ShakeTumbleIn);
+        RumblePad(n == 1 ? 2 : 1);
+        if (!SandFx) return;
+        Vector3 m = _mario != null && IsInstanceValid(_mario) ? _mario.GlobalPosition : ArenaCentre;
+        for (int k = 0; k < 3; k++)
+        {
+            float a = Rand() * Mathf.Tau, r = k == 0 ? 3.5f + 3f * Rand() : 6f + 22f * Rand();
+            Vector3 c = k == 0 ? m : ArenaCentre;
+            SmsCaveSandFx.Sandy(FxParent, InRoom(new Vector3(c.X + MathF.Cos(a) * r, _floorY, c.Z + MathF.Sin(a) * r)), 0.55f + 0.35f * Rand(), 34, false);
+        }
+    }
+    /// <summary>The end model (the game's own, shown as he dies) wears its petals and its leaves as one painted surface: its
+    /// dissolve shader cuts the petal's third of that texture away (petal_cut), so that a Petey who has lost them all does not
+    /// have them back as he melts.</summary>
+    private void EndPetalsCut()
+    {
+        var end = GetNodeOrNull<Node3D>("EndModel");
+        if (end == null) return;
+        foreach (Node n in end.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            var mi = (MeshInstance3D)n;
+            for (int k = 0; k < mi.GetSurfaceOverrideMaterialCount(); k++)
+                if (mi.GetSurfaceOverrideMaterial(k) is ShaderMaterial sm && sm.ResourceName != null && sm.ResourceName.StartsWith("_nuki")
+                    && sm.Shader != null && sm.Shader.ResourcePath.EndsWith("PeteyEndDissolve.gdshader"))
+                    sm.SetShaderParameter("petal_cut", 1f);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------------------------ the spine
@@ -2394,6 +2593,28 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 return true;
             }
 
+            case NerveCaveRage:                                  // 375, THE ROUND'S ROAR: the hit before this ended a round -- up in the air he roars, arms wide, and the cave shakes
+            {
+                if (_time == 0)
+                {
+                    _rageDue = false; Rages++; RageShakes = 0; _rageShook = 0;
+                    SetBckBlend(BckCaveRoar, 0.12f); OffBinder(); Weak = WeakPoint.None;   // (the water does nothing to him while he roars)
+                    PlaySe(RageSe, 3f, 0.72f);
+                    if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HE ROARS (375): round {RoundNow} begins, {_hp} hit point(s) left; {RoarSeconds:F1} s, the cave shakes {RoarShakes} time(s)");
+                }
+                TurnToMario(1.2f);
+                // (he hangs a little higher while he roars)
+                _lin = new Vector3(0f, Mathf.Clamp(HoverHeight + RageLift - HeightNow, -0.03f, 0.03f), 0f) * U;
+                RoarShown();
+                // THE CAVE SHAKES, RoarShakes times while his mouth is wide: the camera, the pad, and sand thrown up over the floor
+                float t = _time / (float)SmsUnits.TicksPerSecond, from = CaveClipMarks.RoarOpenFrom, to = MathF.Max(from + 0.2f, RoarSeconds - 0.3f);
+                int due = t < from ? 0 : Math.Min(RoarShakes, 1 + (int)((t - from) / MathF.Max(0.05f, (to - from) / Math.Max(1, RoarShakes))));
+                while (_rageShook < due) { _rageShook++; RageShake(_rageShook); }
+                if (_time < (int)(RoarSeconds * SmsUnits.TicksPerSecond)) return false;
+                PushAfterCurrent(NerveCaveFly);
+                return true;
+            }
+
             case NerveCaveDrop:                                  // knocked out of the air: head first into the sand, then the top of his head comes up out of it
             {
                 if (_time == 0)
@@ -2696,7 +2917,9 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 }
                 ShowModel();
                 ThrowMarioClear(FloorSpot, 3.8f);
-                SandBurst(1.8f, 150); Shake(ShakeGetUp); RumblePad(2); PlaySe(RiseSe);
+                // (375: with a roar due he BURSTS out -- faster, in a bigger burst of sand, with his landing's shake on top)
+                SandBurst(_rageDue ? 2.7f : 1.8f, _rageDue ? 240 : 150); Shake(ShakeGetUp); RumblePad(2); PlaySe(RiseSe);
+                if (_rageDue) Shake(ShakeLand);
                 if (StartsMusic && !_musicStarted) StartMusic();
             }
             SetBuried(false);
@@ -2705,14 +2928,16 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: {(fromGround ? "TAKES OFF" : $"COMES UP out of the sand from {_riseFrom:F1} m")} at {GlobalPosition}");
         }
         if (IsBck(BckFlyStart) && BckEnded()) { SetBck(BckFly); SolidBody(false); }
+        if (_rageDue) RoarShown();                              // (375: the camera is turning up to him before he roars)
         if (!fromGround || IsBck(BckFly))
         {
-            float h = MathF.Min(HeightNow + (fromGround ? TakeOffSpeed : RiseSpeed) / SmsUnits.TicksPerSecond, HoverHeight);
+            float h = MathF.Min(HeightNow + (fromGround ? TakeOffSpeed : RiseSpeed * (_rageDue ? RoarRiseSpeedUp : 1f)) / SmsUnits.TicksPerSecond, HoverHeight);
             SetHeight(h);
             if (CollisionMask == 0 && h > 0.3f) CollisionMask = 1;
         }
-        // (374: in a chain he does not fly to a new spot first: the hover, cut short, and his next attack from where he is)
-        if (HeightNow >= HoverHeight - 0.001f && IsBck(BckFly)) { PushAfterCurrent(_chain ? NerveCaveHover : NerveCaveFly); return true; }
+        // (374: in a chain he does not fly to a new spot first: the hover, cut short, and his next attack from where he is.
+        // 375: with a roar due -- the hit before this ended a round -- he roars first, up here)
+        if (HeightNow >= HoverHeight - 0.001f && IsBck(BckFly)) { PushAfterCurrent(_rageDue ? NerveCaveRage : _chain ? NerveCaveHover : NerveCaveFly); return true; }
         return false;
     }
 

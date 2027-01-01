@@ -16,6 +16,10 @@ uniform sampler2D choco_tex : filter_linear, repeat_enable;     // B_RAK_choco2 
 uniform sampler2D mask_tex : filter_linear, repeat_enable;      // M_mask (texmap1, UV2): I8, read as its alpha
 uniform float threshold = 0.0;                                   // konst0.a / 255: 0 = all skin, 1 = all goop
 uniform float body_alpha = 1.0;                                  // konst2.a / 255: cut away under 0.5 (GEQUAL 128)
+// SMS 375 (the cave's Petey, whose petals come off with his hit points): 1 = the PETAL's part of pakkun_nuki3 is cut away -- its
+// lower third; the upper two are his leaves -- so that an end model whose petals are painted on has none. 0 (the default, and
+// every other material that wears this shader) = nothing is cut. Set by SmsPeteyCaveBoss.EndPetalsCut on the _nuki surface only.
+uniform float petal_cut = 0.0;
 
 void vertex() {
 	vec3 lit0; float lita; vec3 spec;
@@ -33,5 +37,6 @@ void fragment() {
 	vec3 prev = clamp(tex + mix(s0x, v_spec, 0.5) - 0.5, 0.0, 1.0);
 	ALBEDO = damage_fog(to_linear(prev), VERTEX);   // 274: the hit's red fog (a no-op till the script moves it)
 	ALPHA = body_alpha * skin.a;
+	if (petal_cut > 0.5 && fract(UV.y) > 0.667) ALPHA = 0.0;   // 375: the petal's third of the texture
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 }
