@@ -3417,3 +3417,17 @@ SMS 370 (same branch; 2026-12-31, pushed by Kiro): Petey's HANGING HEAD swings i
   Commits: `SMS 370` (changed: SmsPeteyHangHead.cs, SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
 
+SMS 371 (same branch; 2027-01-01, pushed by Kiro): MORE ROCKS after Petey's front flips, and the sailor dive's ONE ROCK is HUGE.
+  Jaysonn: "lets add more rocks for the fron tflip dive and lets make the one rock huge for the streight dive."
+  After the front flips 22 rocks come out of the sand where 13 did (29 for 18 in round 3): the one on Mario, a ring of six
+  round him (seven in round 3), and fifteen all over the cave (twenty-one). Between any two marks there is still room to
+  stand. To dodge, as before: step out from under the one on you, into the clear band inside the ring.
+  After the sailor dive the one rock is 3 m in radius (it was 1.2): six metres through. It cannot be jumped any more, so
+  its way is marked: a dark lane on the sand from the rock to where it will break, from the moment it begins to come up
+  (it is a second coming up). BE OFF THE LANE -- or on the ledge, back from its edge. FLUDD says so the first time.
+  To look at the dives alone: on Petey (PeteyCave.tscn), OnlyAttack = DiveOnly, and DiveKinds for one of the two.
+  To tune (group "His dive and its rocks (351)"): DiveRocks 7, DiveRocksLast 8 (round Mario), DiveRocksWide 15,
+  DiveRocksWideLast 21 (all over the cave); AimedRockRadius 3 (at 2 and under it can be jumped again), RockRollSpeed 14.
+  Commits: `SMS 371` (changed: SmsPeteyRock.cs, SmsCaveSandFx.cs, SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
+

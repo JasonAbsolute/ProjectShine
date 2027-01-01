@@ -21027,3 +21027,86 @@ without stopping (this pass reads "all directions" as a line of its own for each
 **Corrected here.** 369's entry above was dated 2027-01-01; it was made on 2026-12-31 (PST). Its date is put right there and
 in `timeToPush!.md`.
 
+### 371 -- More rocks after Petey's front flips, and the sailor dive's one rock huge (2027-01-01 PST)
+
+**Jaysonn**, having played 369 and 370: "hmm its coming tohter but lets add more rocks for the fron tflip dive and lets make
+the one rock huge for the streight dive." (And: "otherwise im feeling like the fight is kinda boring what else should we
+do?" -- answered in the chat with proposals to choose from; none of them is built here.)
+
+**More rocks after the front flips.** 22 come out of the sand where 13 did, and 29 for 18 in round 3.
+- Round Mario 7 (they were 5): the one on him and a ring of six, 5 m from it. In round 3, 8 (7): a ring of seven
+  (`DiveRocks`, `DiveRocksLast`). No more on the ring: an eighth would leave 0.2 m between two marks' hurting edges.
+- All over the cave 15 (8), and 21 (11) in round 3 (`DiveRocksWide`, `DiveRocksWideLast`).
+- BETWEEN ANY TWO MARKS THERE IS ROOM TO STAND, and that is now seen to. A rock the wall would have stopped is sent the other
+  way, and could come down beside another's mark: with nearly twice as many it did (driven: two 3.9 m apart, their hurting
+  edges 0.3 m). Such a one is moved along its own bearing, farther or nearer, to the first place 0.7 m clear of every mark
+  before it (`WideSpot`, `NearestMark`, `MarkRoom`).
+- The dodge is what it was: step out from under the one on you, into the clear band between it and the ring.
+
+**The one rock, huge.** After the sailor dive one rock comes rolling at Mario. It was 1.2 m in radius and was jumped. Now it
+is 3 m (`AimedRockRadius`; the knob goes to 5): six metres through, four times Mario's height.
+- NO JUMP CLEARS IT: it takes him whose feet are under 5.1 m (1.7 times its radius), and a held jump clears 3.4.
+- So ITS WAY IS MARKED, as every attack's dodge is: a dark LANE on the sand from the rock to where it will break, 3.4 m to
+  each side of its middle (where it catches), there from the moment it begins to come up, and shorter as the rock rolls
+  along it. BE OFF THE LANE. (`SmsCaveSandFx.Band`: whole along its length. Drawn as a long dark patch it faded toward its
+  ends and was faintest between the rock and Mario -- seen in the first build's pictures.)
+- IT HEAVES UP OUT OF THE SAND IN A SECOND, already on its way (the small one took a quarter of a second; a rock is longer
+  about it by its radius to the power one and a half), and then rolls at 14 m a second as before. First built to come
+  up in 0.6 s, it looked shot out of the sand and left a Mario who stood on its line 0.75 s to be 3.4 m to the side
+  (driven, with a player's 0.3 s to see it: clear by 0.4 m). It takes him with as much of it as is out of the sand, from
+  the first (a rock that hurt only once it was wholly up would go through a Mario who stood near where it comes up).
+- It rolls on until it breaks against the ledge or a stone (a small one crumbled after 44 m).
+- FLUDD says "That rock is too big to jump! Get out of its way!" as Petey leaves his row for the first such dive
+  (`HintBigRock`: one box, once; not said of a rock small enough to jump).
+- ON THE LEDGE he is safe as before: it breaks against the ledge -- against its edge, not inside it: its way is tested for
+  anything upright at 1.8 m, just under the ledge's top, as far ahead as the ball reaches at that height. Stand back from
+  the edge: it leans 0.2 m over it.
+- It comes up in a bigger burst of sand with a deeper sound, and breaks with his own landing's thud and shake, into more
+  pieces. Its lump is built of four times the points (a six-metre rock shows its corners).
+
+**Knobs** (on Petey in `PeteyCave.tscn`, group "His dive and its rocks (351)"): `DiveRocks` 7, `DiveRocksLast` 8, `DiveRocksWide` 15,
+`DiveRocksWideLast` 21; `AimedRockRadius` 3 (at 2 and under it can be jumped again, and FLUDD's line is not said);
+`RockRollSpeed` 14; `HintBigRock`. To look at the dives alone: `OnlyAttack` = `DiveOnly`, and `DiveKinds` for one of the two.
+
+**Files**: `SmsPeteyRock.cs` (the lane, `WayAhead`, the rise by its size, `FeelHeight`, the finer lump, the bigger burst; its
+readouts `LaneOn`, `LaneHalf`, `LaneFrom`, `LaneMetres`, `Way`, `Rolled`, `ClearHeight`, `IsUp`), `SmsCaveSandFx.cs` (`Band`),
+`SmsPeteyCaveBoss.cs` (the knobs, `HintBigRock`, `BigRockNow`, `WideSpot`, `NearestMark`, header item 25), `PeteyCaveBoss.tscn`
+(its note).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `fight351`, the drive of the dive (in the workspace), whole, on the final build: 40 / 0 headless; its parts A to D windowed
+  for the pictures, 21 / 0.
+  - MORE ROCKS: all 22 are out of the sand 0.00 s after his head meets it: the one on Mario, 6 on a ring 5.0 m from it, and
+    15 more 9.5 to 23.2 m from it, to all 8 points of the compass; no two marks nearer than 4.7 m (a mark hurts within
+    1.8 m). Standing still he is hurt by the one on him. Stepped 2.8 m out from under it, none of the 22 hurts him, the
+    nearest coming down 6.0 m off. Their pace is 369's: the one on Mario 1.44 s in the air, the last down at 1.96 s.
+  - With Mario on the ledge 22 come out: 9 to the ledge's top, 13 to the sand, none to a spot in the air.
+  - THE ONE, HUGE: 3.0 m in radius, 6.0 m through; its lane is on the sand 0.00 s after it begins to come up, 3.42 m to each
+    side of its middle and 47.0 m long; it is 0.99 s coming up. A Mario who stands on its line is taken 0.85 s after it
+    began to come (HP 8 -> 7). FLUDD's line is said once, its box up (4 lines of at most 13 letters).
+  - THE DODGE, with a player's eye and thumb: he stands on the lane's middle and begins to run across it 0.30 s after it is
+    on the sand. The rock's catching edge is level with him 0.87 s after the lane came on, and he is 5.1 m off its middle
+    by then (it catches within 3.42 m); its middle is never nearer him than 6.0 m; it breaks against the ledge.
+  - On the ledge it breaks against the ledge, 1.9 m from him: not hurt.
+  - Round 2 left to himself: the dive, then the hanging head, then the goop balls, then the slam. His seeds and his end
+    as before.
+- Runs on the way, and what they found:
+  - The first run of the new counts, 23 / 1: two marks 3.9 m apart (mended in the game, as told above).
+  - The pictures of the first build: the lane faint between the rock and Mario (the band; then darker from its first moment).
+  - The dodge given 0.30 s to see the lane, with the rock up in 0.6 s: clear by 0.4 m. Too tight: hence the second it takes.
+  - One whole run on the final build was 32 / 1 and stopped in its last part, H, which has no dive in it: 1.6 s into
+    hosing Petey down Mario was knocked over from behind (by the seed of the one piranha that part keeps alive, as it
+    reads), Petey's goop balls came down on him where he lay, and he slid in their puddles while the drive only held R. A
+    flake of the drive's own (it passed in the runs before and in the run after, 40 / 0); to be mended in the drive: a
+    Mario knocked out of his hosing is to get up, leave the goop and hose again.
+- The whole six-hit fight, `fight354` part W, on the final build: 20 / 0 in 146.3 s (370: 147.9). Hit 3, by the flips' dive:
+  he steps 2.5 m out from under the one on him and none of the 22 hurts him. Hit 4 is waited out on the ledge through a
+  sailor dive among the rest (40.5 s): its rock breaks against the ledge. Mario's health 8 -> 8.
+- Pictures looked at (windowed, 1600x900): the marks of the 22 as played and from above, with the rocks in the air over
+  them; the huge rock through the game's camera -- the lane a dark road from Petey's going in through Mario before the
+  rock is out, the rock breaking out low in a great spray of sand, half up, then up and coming on, three to four Marios
+  tall -- and from above, on its lane with Mario a small figure on the lane ahead of it; and Mario running clear of it.
+
+**Left.** Jaysonn finds the fight "kinda boring" and asked what else to do: proposals were put to him in the chat, for him to
+choose. And what followed "and the" in his message before this one, which was cut off there.
+
