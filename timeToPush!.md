@@ -3431,3 +3431,18 @@ SMS 371 (same branch; 2027-01-01, pushed by Kiro): MORE ROCKS after Petey's fron
   Commits: `SMS 371` (changed: SmsPeteyRock.cs, SmsCaveSandFx.cs, SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
 
+SMS 372 (same branch; 2027-01-01, pushed by Kiro): EVERY ATTACK of Petey's leaves ITS OWN OPENING.
+  Jaysonn: "im feeling like the fight is kinda boring what else should we do?" -- and of five things put to him, "go and do
+  all of these i like them all". This is the first: his slam, his hanging head and his goop balls left no opening.
+  THE SLAM: dodge it (run out from under the shadow, jump the wave) and he lies on his back 4 s: pound his belly.
+  THE HANGING HEAD: run toward Petey in the last half second of a pass, stop, and jump the head as it comes: it goes
+  under you and into him, and he goes over on his back 5 s: pound his belly.
+  THE GOOP BALLS: stand, face him and hold R as he spits: the water throws the ball back into his mouth, he chokes and
+  drops into the sand, stuck and dazed: pound his head.
+  FLUDD says each the first time. To look at one alone: on Petey (PeteyCave.tscn), OnlyAttack = SlamOnly, HangOnly or
+  GoopBallsOnly.
+  To tune (the new group "The openings his attacks leave (372)"): SlamDownSeconds 4, HangDownSeconds 5, HangStrikesHim
+  (off = the head never touches him), BallBackDrops 3 (0 = the water does nothing to a ball), BallBackSeconds 0.3.
+  Commits: `SMS 372` (changed: SmsPeteyCaveBoss.cs, SmsPeteyHangHead.cs, SmsPeteyGoopBall.cs, PeteyCaveBoss.tscn) and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
+

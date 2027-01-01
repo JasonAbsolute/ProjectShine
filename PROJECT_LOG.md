@@ -21110,3 +21110,90 @@ readouts `LaneOn`, `LaneHalf`, `LaneFrom`, `LaneMetres`, `Way`, `Rolled`, `Clear
 **Left.** Jaysonn finds the fight "kinda boring" and asked what else to do: proposals were put to him in the chat, for him to
 choose. And what followed "and the" in his message before this one, which was cut off there.
 
+### 372 -- Every attack of Petey's leaves its own opening (2027-01-01 PST)
+
+**Jaysonn**, having played 371: "otherwise im feeling like the fight is kinda boring what else should we do?" Five things were
+put to him, with what the six-hit drive shows (146 s, of which 95 were waiting: round 1 is the hose twice before he has
+attacked at all; in rounds 2 and 3 only the dive, the spin and a burst cage left him open, so a round's second hit came 46
+to 49 s after its first; and from the ledge four of his six attacks cannot be reached). His answer: "yeah go and do all of
+these i like them all". This is the first of the five; 373 to 376 are the others.
+
+**Three of his attacks from the air left nothing**: the body slam, his hanging head and his goop balls were only to be got
+through. Now each leaves an opening to the player who makes it.
+
+**The slam that misses.** He has thrown himself flat on the sand for nothing, and LIES ON HIS BACK with his navel open
+(the game's own tumble, as after a spin that met something) for 4 s (`SlamDownSeconds`; 0 = up at once, as he was). Run in
+and pound his navel. A slam that lands on Mario leaves nothing: he gets up at once. FLUDD, the first time: "He missed!
+Pound his belly!" (`HintSlamDown`).
+- I had told Jaysonn "two seconds". Driven: the navel opens 1.4 s after he lands, and a Mario who ran out from under the
+  shadow and jumped the wave pounds it 1.7 s after that. Two seconds would have closed a third of a second later.
+
+**His hanging head led into him.** 370 kept it from ever going through Petey. Now a pass AIMED AT MARIO that has Petey on
+its line -- on Mario's side of the block, within the head's reach -- is left through him: the head goes round to the end
+away from the two of them, comes down at Mario, goes on, and STRIKES PETEY out of the air. Head and block burst on him;
+he goes over on his back the way it was going, his navel open for 5 s (`HangDownSeconds`).
+- HOW: the block drifts after Mario and is over a Mario who stands within a second, and a pass is only aimed at a Mario
+  who is more than 1.5 m from the spot under it. So: RUN TOWARD PETEY in the last half second of a pass, stop, and JUMP
+  the head as it comes. It goes under you and into him.
+- A line that only steps round (Mario under the block), or has Petey BEHIND the block from Mario, is turned aside for him
+  as before. Else he would be knocked down by luck: a line through the block passes within his body's width of a point
+  10 m off nearly one time in four, and a Mario who only ran in circles would have him down most hangs.
+- The knob `HangStrikesHim` (off = 370's rule). FLUDD, as the second box of the first hang: "Or make it swing into him!"
+  (`HintHangAtHim`).
+
+**A goop ball sprayed back.** A ball that comes down on a Mario whose spray nozzle is running, turned its way (within 60
+degrees), is THROWN BACK by the water: it flies back into Petey's mouth in 0.3 s (`BallBackSeconds`) and he CHOKES ON IT --
+out of the air, into the sand, stuck and dazed, as when the hose alone brings him down. No puddle; the rest of the volley
+is not spat. So on his goop balls' turn: stand, face him, hold R -- where before the first ball knocked a hosing Mario
+down. From round 2, as he winds up for his first volley, FLUDD says "Spray his goop ball back at him!" (`HintBallBack`).
+- First built as "three of FLUDD's drops on the ball in the air" (`BallBackDrops`; the ball carries a ball of its own size
+  on the hose's layer). Driven: ONE drop. The plain stream leaves the nozzle 27 degrees under level, and a ball comes down
+  from his mouth, 5.9 m up: it is on Mario before it is in the water. So the rule is where the two do meet (the game's own
+  rule for what Mario touches while he sprays). Drops counted on a ball in the air still turn it, for a stream aimed up.
+
+**Knobs** (on Petey in `PeteyCave.tscn`, the new group "The openings his attacks leave (372)"): `SlamDownSeconds` 4,
+`HangStrikesHim` on, `HangDownSeconds` 5, `BallBackDrops` 3 (0 = the water does nothing to a ball), `BallBackSeconds` 0.3, and
+FLUDD's three lines. To look at one alone: `OnlyAttack` = `SlamOnly`, `HangOnly` or `GoopBallsOnly`.
+
+**Files**: `SmsPeteyCaveBoss.cs` (the slam's end; `HangStruck`, `HangMayStrike`; `BallTurned`, `BallCameBack`; the crash from a
+hover; the knobs, the lines, header item 26; readouts `SlamDowns`, `HangStrikes`, `HangAtBossNow`, `BallsBack`,
+`BallsBackAtMario`, `BallChokes`, `BallDropsNow`, `SlamDownHintsSaid`, `BallBackHintsSaid`), `SmsPeteyHangHead.cs` (`BossOnLine`,
+`StrikeBoss`, `LineAtBoss`, `Struck`; `Aim` and `Follow` leave such a line alone), `SmsPeteyGoopBall.cs` (`SprayedAtMario`,
+`Sprayed`, `TurnBack`, the way back; the new `SmsPeteyGoopBallHit`), `PeteyCaveBoss.tscn` (its note).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `open372`, a new drive (in the workspace): 13 / 0 headless; its parts A to D windowed for the pictures.
+  - THE SLAM THAT MISSES: Mario runs out from under the shadow and jumps the wave; 1.42 s after Petey landed he is on his
+    back, his navel open. Mario runs in and pounds it from the sand 1.73 s later: a hit point off him, 2.3 s of the 4.0
+    left; 3.15 s from his landing to the pound. FLUDD's line once, its box up.
+  - Dodged and left alone he lies on his back 4.01 s, gets up and takes off. A slam that lands on Mario: he gets up at once.
+  - A BALL SPRAYED BACK: Mario 6 m before him, turned his way, R held from his winding up. He spits 1.41 s in; 0.27 s after
+    the ball left him the water throws it back; 0.30 s later he chokes and falls, with 177 drops on him (the hose alone
+    needs 220). One ball spat of three, no puddle, Mario not hurt; stuck and dazed; the pound takes a hit point.
+  - In round 2 FLUDD says the line as he winds up; a volley run from, no water on it, comes down as before. R held with
+    Mario's BACK to Petey: the ball is on him.
+- `hang362`, the drive of the hanging head, whole, with its new part H: 22 / 0; part H windowed for the pictures.
+  - LED INTO HIM: Mario jumps the first pass, runs toward Petey as it ends and is 2.9 m from the spot under the block as
+    the next line is taken -- through Petey. He stands and jumps the head; it strikes Petey after its second pass; head
+    and block burst; 2.58 s later he is on his back, his navel open. The pound from the sand 0.95 s after it opened.
+  - FLUDD's second box of the first hang is seen. The other parts are as they were (the knob `HangStrikesHim` is off for
+    them): over a Mario who stands or jumps the lines step round and it never comes nearer Petey than 4.2 m.
+- `fight350`, the goop balls and the slam: 28 / 0. (Its count of balls ended has a place now for one that ends in his mouth.)
+- `fight354` part W, the whole six-hit fight PLAYED THE OLD WAY (its Mario waits on the ledge and uses none of the new
+  openings): 20 / 0 in 157.6 s (371: 146.3) -- longer, because he now lies on his back after each slam that misses the
+  ledge. The fight played the new way is driven after 376.
+- `fight351`, the dive, whole: 40 / 0; round 2 left to himself still takes the dive, the hanging head, the goop balls and the
+  slam in turn. (Its log has two exceptions, "Handle is not initialized", from the loading of the piranhas' scene in its
+  seeds part: I was editing a C# source of the next pass under the running game at that minute. The part's checks passed;
+  the drive is run again, with nothing touched, in 373.)
+- Runs on the way, and what they found: a ball met by one drop only (the rule changed, as told above); a ball thrown back
+  at the very moment the hose alone had him (the drive now begins to spray as he winds up, so that it can be told); the
+  drive's own count of balls ended.
+- Pictures looked at (windowed, 1600x900): Petey flat on the sand with the wave running out, then on his back, then Mario
+  in the air over his belly with FLUDD's box up; the goop ball over Mario with the splash at his nozzle, then on its way
+  back up; and the head led into him as the player sees it -- coming at Mario, under him as he jumps with Petey right
+  behind, burst on Petey's belly in red and white, Petey going over, and the pound.
+
+**Left.** 373 to 376 (the ledge, his attacks overlapping, the round changes and the hits, the huge rock). What followed "and
+the" in Jaysonn's message of two before this, which was cut off there.
+
