@@ -83,7 +83,8 @@ using Godot.Collections;
 /// physics frame, with the top of what is to be seen) the frame is DRAWN tilted up until that top is in the picture, and from further
 /// back, level, along the eye's own bearing, until Mario is in it too -- as far as the asker allows, a room's hull lets it, and not
 /// into the asker himself. As with the hull, the game's camera runs untouched and only Apply's posing of the Camera3D changes, so the
-/// stick means what it did. Nobody asking, nothing is computed.
+/// stick means what it did. Nobody asking, nothing is computed. (366: the top asked for may MOVE -- Petey is followed down off his
+/// row -- and where there is no room behind the eye for both, Mario stays in the picture and the top is cut off.)
 /// </summary>
 public partial class SunshineCamera : Node3D
 {
@@ -533,7 +534,8 @@ public partial class SunshineCamera : Node3D
     /// that BOTH are in the picture: the view is tilted up about the eye until that top is LookUpTopMargin under the picture's upper
     /// edge, and the eye is taken BACK, level, along its own bearing until Mario's feet are LookUpFootMargin over the lower edge --
     /// no farther than <paramref name="backMost"/> metres, than a room's hull lets it (354), nor into the upright post named (its
-    /// foot, radius and height: whoever asks, should he stand behind the eye). Eased in; eased back once nobody has asked for
+    /// foot, radius and height: whoever asks, should he stand behind the eye). 366: where the eye cannot go back far enough for
+    /// both, MARIO STAYS IN: the tilt stops where his feet are at their margin, and the top named is cut off instead. Eased in; eased back once nobody has asked for
     /// LookUpLapse seconds; and let go by as much as the player turns the picture away from it (LookUpAside to LookUpAhead). Only
     /// the picture changes: the solved camera, its bearing (the stick's meaning) and the hull are as they are, and a demo's camera
     /// is never touched.</summary>
@@ -613,9 +615,13 @@ public partial class SunshineCamera : Node3D
         _lookShort = MathF.Max(want - allowed, _lookShort - HullEaseOut * dt);
         _lookBack = MathF.Max(0f, want - _lookShort);
         eyeM -= ahead * _lookBack;
-        // the view: up from its own elevation (never down) until the top is its margin under the picture's upper edge
+        // the view: up from its own elevation (never down) until the top is its margin under the picture's upper edge -- 366: but
+        // never so far that Mario's feet leave its lower edge (where the eye could not go back far enough -- a wall behind it --
+        // it is the top named that is cut off, not he: the player always has him and the ground round him in the picture)
         float own = MathF.Atan2(dir.Y, flatLen);
-        float tilt = Mathf.Clamp(LookRise(eyeM, ahead, _lookHigh) + LookUpTopMargin - half - own, 0f, LookUpMost) * w;
+        float need = LookRise(eyeM, ahead, _lookHigh) + LookUpTopMargin - half - own;
+        float most = LookRise(eyeM, ahead, feetM) - LookUpFootMargin + half - own;
+        float tilt = Mathf.Clamp(MathF.Min(need, most), 0f, LookUpMost) * w;
         _lookUp = Mathf.RadToDeg(tilt);
         dir = ahead * MathF.Cos(own + tilt) + Vector3.Up * MathF.Sin(own + tilt);
         _lookEyeM = eyeM;

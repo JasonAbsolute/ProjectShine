@@ -498,11 +498,12 @@ func _cagetug(t: float, s: float) -> Dictionary:
 
 # ---- 358, THE BLOCKS AND THE TWO DIVES (Jaysonn: "the rock attack should be him spawning blocks for him to jump off of like in
 # parthners in time and then depedning if he does a front flips going into the ground its a spread rock attack. if he sailor dives
-# (stright dive) then it should be one rock targeted at mario"). The GAME moves him from block to block, throws him up and turns him
-# head over heels (SmsPeteyCaveBoss); a clip is his body.
+# (stright dive) then it should be one rock targeted at mario"). The GAME flies him up onto his blocks, throws him off them and
+# turns him head over heels (SmsPeteyCaveBoss); a clip is his body.
 
-# HE COMES DOWN ON A BLOCK AND SPRINGS OFF IT: he sinks into his stem, his leaves thrown down for balance, and straightens with his
-# leaves flung up. Once, 0.42 s (the game plays it faster in the later rounds).
+# HE COMES DOWN ON HIS BLOCKS AND SPRINGS OFF THEM: he sinks into his stem, his leaves thrown down for balance, and straightens with
+# his leaves flung up. Once, 0.42 s (the game plays it faster in the later rounds). 366: once a dive, on the row's middle -- he is
+# on it for the boss's DiveRowSeconds (0.4 s: all but the whole of this clip), and no longer goes from block to block.
 const HOP_LEN := 0.42
 func _hop(t: float) -> Dictionary:
 	var k := t / HOP_LEN
@@ -557,25 +558,8 @@ func _sailor(t: float) -> Dictionary:
 		"leaf_r": Vector3(64.0, 6.0, 0.0),
 	}
 
-# 363, HE SPITS ROCKS EVERYWHERE (Jaysonn: "doing front flips to then spit rocks everywhere"): up out of the sand to his chin after
-# his flips, his head thrown right back and his mouth wide to the roof, he spews them, jerking with each -- his jaws working, his
-# petals flared forward round his mouth and rippling. A loop of 0.24 s (every term goes round a whole number of times in it); the
-# game throws a rock out of his mouth every tenth of a second or so while it plays.
-const SPEW_LEN := 0.24
-func _spew(t: float) -> Dictionary:
-	var c := t / SPEW_LEN
-	var jerk := sin(TAU * 2.0 * c)
-	return {
-		"root": Vector3(0.0, 0.10 * jerk, -0.25),
-		"twist": 5.0 * sin(TAU * c),
-		"neck": Vector3(-24.0 + 4.0 * jerk, 0.0, 3.0 * sin(TAU * c)),
-		"head": Vector3(-46.0 + 6.0 * jerk, 5.0 * sin(TAU * c), 0.0),
-		"jaw_l": 44.0 + 8.0 * jerk,
-		"jaw_u": 28.0 + 5.0 * jerk,
-		"stretch": Vector3(1.0 + 0.04 * jerk, 1.0 - 0.03 * jerk, 1.0 - 0.03 * jerk),
-		"fold": -34.0 + 6.0 * jerk,
-		"wave": Vector3(9.0, 4.0 * c, 1.0),
-	}
+# (366. Jaysonn: "when he hits the groud the rocks come out not later": 363's clip spew -- up to his chin after his flips, his head
+# thrown back, spitting his rocks out one after another -- is gone: the rocks come out of the sand as his head meets it.)
 
 # ------------------------------------------------------------------------------------------------ the writer
 func _b(n: String) -> int:
@@ -765,7 +749,6 @@ func _run() -> void:
 	_write(lib, "hop", HOP_LEN, false, _hop)
 	_write(lib, "tuck", TUCK_LEN, true, _tuck)
 	_write(lib, "sailor", SAILOR_LEN, true, _sailor)
-	_write(lib, "spew", SPEW_LEN, true, _spew)
 	var err := ResourceSaver.save(lib, OUT, ResourceSaver.FLAG_COMPRESS)
 	print("[CLIPS] saved ", OUT, ": ", err, " (0 = ok), ", FileAccess.get_file_as_bytes(OUT).size(), " bytes")
 	quit(0 if err == OK else 1)

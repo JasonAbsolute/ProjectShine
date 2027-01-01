@@ -192,7 +192,7 @@ public partial class SmsPeteyRock : Node3D
         if (Boss != null && IsInstanceValid(Boss))
         {
             skip.Add(Boss.GetRid());
-            // (363: a rock he spits leaves his mouth inside the ball of his buried head, and is not stopped by it)
+            // (363, 366: a rock leaves the sand where his head goes in, inside the ball of his buried head, and is not stopped by it)
             Rid head = Boss.HeadBlockRid;
             if (head.IsValid) skip.Add(head);
         }
