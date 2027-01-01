@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://assets/Sms/Enemy/BossPakkun/PeteyCaveArena.tscn" id="4_arena"]
 [ext_resource type="Environment" path="res://assets/Sms/Enemy/BossPakkun/Cave/CaveEnvironment.tres" id="5_env"]
 [ext_resource type="Script" uid="uid://7apae2q1c8iq" path="res://assets/Sms/SmsDeathPlane.cs" id="6_death"]
-[ext_resource type="AudioStreamWAV" path="res://assets/Sms/Sound/Music/MSD_BGM_BOSS.wav" id="7_bgm_boss"]
+[ext_resource type="AudioStream" path="res://assets/Sms/Enemy/BossPakkun/M&L2 Boss Battle Theme.mp3" id="7_cave_theme"]
 [ext_resource type="Script" path="res://assets/Sms/Sound/SmsStageMusic.cs" id="8_stagemusic"]
 [ext_resource type="Script" path="res://assets/Sms/Enemy/BossPakkun/SmsPeteyCaveIntro.cs" id="9_caveintro"]
 [ext_resource type="PackedScene" uid="uid://rf7c3ys445xy" path="res://assets/Sms/Enemy/BossPakkun/PeteyCaveBoss.tscn" id="10_caveboss"]
@@ -65,9 +65,10 @@ Probability = 1.2
 metadata/_sms_note = "368: THE GOOP'S GOOBLES, AS IN THE NORMAL FIGHT (Jaysonn: should spawn gooble and prihrna plants like in the normal fight. fludd is mainly used in this fight to keep a hold on keeping the battle clean and manageable). This is the node Petey's room has as NamekuriArea (PeteyFight.tscn, 271: the game's TConductor::generateEnemy), with the room's own numbers: every GenerateTime ticks (300 = 2.5 s) a point 2.7 to 13.4 m from Mario is picked, and if goop lies on the sand there a Gooble pops up out of it (Probability 1.2 = every pick on goop). The cylinder is the whole sand floor (its base a metre under the sand, RadiusUnits 2700 = 36 m). Capacity 8 is all that can be alive at once in any case: a Gooble lives 2000 ticks and one comes every 300 at most (the room's 20 are never all out). A Gooble stalks Mario and leaps at him; one that has leapt or lived out its time bursts into a puddle 6.4 m wide, so goop left alone breeds more goop; water melts it and leaves nothing; stomped with the tank under half it leaves a water bottle. With the floor clean nothing comes. Petey finds this node by its group (sms_namekuri_manager): his body and the Goobles' pass through one another, his balls, rocks, seeds and cages do not stop at them, and with his last hit point gone he switches it off and its Goobles go with him. Enabled off = no Goobles (the piranha plants are his own knob, BallPiranhas)."
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("7_bgm_boss")
+stream = ExtResource("7_cave_theme")
+volume_db = -17.933
 script = ExtResource("8_stagemusic")
-metadata/_sms_note = "345: the BOSS theme from the load, as in Petey's room (274: MSD_BGM_BOSS through SmsStageMusic). Until the fight is here it plays over an empty cave; 346 / 347 decide when it really starts."
+metadata/_sms_note = "345: the cave's music, through SmsStageMusic as in Petey's room (274). 346 / 347: CaveIntro holds it until Petey comes up. JAYSONN'S OWN CHOICE OF THEME (his edit in the editor on his PC, carried into the branch with 368): the boss battle theme of Mario & Luigi: Partners in Time (M&L2 Boss Battle Theme.mp3, beside this scene) in place of the game's MSD_BGM_BOSS, and volume_db -17.933. Two things about it as it stands, his to decide: (1) the mp3 is imported with loop off, so it plays once through and stops (Import dock: Loop); (2) SmsStageMusic's ActorSoundLevel is on, so the player's volume in play is the music slots' level and the volume_db here is not used -- untick ActorSoundLevel to make it count."
 
 [node name="PlayerSpawner" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 24)
