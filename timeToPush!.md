@@ -3477,3 +3477,20 @@ SMS 374 (same branch; 2027-01-01, pushed by Kiro): PETEY'S ATTACKS OVERLAP in ro
   Commits: `SMS 374` (changed: SmsPeteyCaveBoss.cs, SmsPeteyGoopBall.cs, PeteyCaveBoss.tscn) and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
 
+SMS 375 (same branch; 2027-01-01, pushed by Kiro): PETEY'S POUNDS ARE FELT, HIS PETALS SHOW HIS HEALTH, AND HE ROARS.
+  Jaysonn: "go and do all of these i like them all" -- the fourth of the five.
+  THE POUND FELT: each pound that counts, on his head or his navel, stops the game for 0.16 s (the last for 0.4 s) -- a
+  true freeze, King Boo's way, not a slowing -- while a white burst and a ring go out from the spot and he shudders;
+  then the camera is kicked.
+  HIS PETALS: the twelve round his head come off with his hit points, two a hit, and fall. Those he has left are the
+  hits he has left, twice over; a dead Petey has none.
+  THE ROAR: the hit that ends a round (hits 2 and 4) makes him roar the next time he is up in the air -- after a pound on
+  his head he bursts out of the sand for it -- for 2 s, arms wide, while the cave shakes and the camera looks up at him.
+  Then the new round begins. He does nothing else while he roars.
+  To tune (on Petey in PeteyCave.tscn, the new group "The pound felt, his petals, the round's roar (375)"):
+  PoundFreezeSeconds 0.16 (0 = no freeze), PoundFreezeLastSeconds 0.4, PoundBurstSize 11, PoundRingSize 18, PoundShudder
+  0.25, PoundKick 1.2; PetalsShowHealth; RoundRoar, RoarCameraShows, RoarSeconds 2, RoarRiseSpeedUp 1.6, RoarShakes 6.
+  Commits: `SMS 375` (changed: SmsPeteyCaveBoss.cs, PeteyEndDissolve.gdshader, PeteyCaveBoss.tscn; new: SmsPeteyPoundFx.cs
+  and its .uid) and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
+

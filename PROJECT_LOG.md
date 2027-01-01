@@ -21361,3 +21361,84 @@ his nerves he is at none for a tick, and "he is at nothing of his head's" read a
 **Left.** 375 and 376 (the round changes and the hits, the huge rock); the whole fight driven the new way. What followed
 "and the" in Jaysonn's message of four before this, which was cut off there.
 
+### 375 -- Petey's pounds are felt, his petals show his health, and he roars at a round's end (2027-01-01 PST)
+
+**Jaysonn**: "yeah go and do all of these i like them all" -- the fourth of the five things put to him after 371. What was
+put to him: "Round changes and hits you can feel. At hits 2 and 4 he bursts out roaring and the cave shakes. Each pound
+gets a short freeze-frame and a camera kick, and he loses a petal per hit so his health shows."
+
+**Why.** A pound took a hit point and the fight went straight on: nothing told of it but his yell, and nothing on him
+showed how many he had left.
+
+**The pound felt.** Each pound that counts -- on his head, or on his navel -- STOPS THE GAME for 0.16 s (`PoundFreezeSeconds`;
+the last pound 0.4 s, `PoundFreezeLastSeconds`; 0 = no freeze). It is a true freeze, King Boo's way: the game's clock at a
+hundredth for a time counted on the wall clock, then back at exactly what it was -- not a slowing of the game, which
+reads as lag. Through it a white burst and a ring go out from the spot and Petey shudders about his place, all on the
+wall clock; as the game runs again the camera is kicked (`PoundKick`).
+- What stands in it, driven: every clip, Petey in his place, the sand in the air, the game's own time (0.009 s of it go by
+  in a hold of 0.16 s). What is counted in the game's 120 Hz ticks goes on at one tick a frame, the least
+  `SmsUnits.TicksFor` gives: so Mario creeps 2 to 4 cm in a hold (12 cm in the last, long one). That least is left as it
+  is: Mario's code divides by the count of ticks in a dozen places.
+
+**His petals show his health.** The twelve round his head come off with his hit points: with six hits TWO A HIT, in opposite
+pairs, so that the petals he has left are the hits he has left, twice over, and a dead Petey has none. Each falls from
+where it grew: thrown out and up, tumbling, fluttering down, gone a moment after it lies (`PetalsShowHealth`; off = he
+keeps them).
+- I had put it to him as "a petal per hit". His model has twelve petal joints: one a hit would have left six on a dead
+  Petey, and would not have read as health.
+- The game's own end model, which he melts in, has no petal joints: its petals are painted on one surface with its
+  leaves. Its dissolve shader cuts the petal's part of that texture away, so he does not have them back as he dies.
+
+**The round's roar.** The hit that ends a round while he has hit points left -- hits 2 and 4 -- makes him angry. The next time
+he is up in the air he ROARS for 2 s (`RoarSeconds`): his bellow's own clip, mouth as wide as it goes, arms spread, a
+little higher than his hover; and THE CAVE SHAKES 6 times (`RoarShakes`): the camera, the pad, and sand thrown up all
+over the floor. After a pound on his head he BURSTS out of the sand for it, 1.6 times as fast and in a bigger burst
+(`RoarRiseSpeedUp`); after a pound on his navel he gets up and takes off first. He does nothing else while he roars and
+the water does nothing to him; then he flies, and the new round's attacks begin (`RoundRoar`; off = no roar).
+- THE CAMERA SHOWS HIM (`RoarCameraShows`): up in the air his head is twelve metres over the sand, and in the first pictures,
+  as played, only his legs were in the frame at its upper edge. The game's camera now looks up at the top of him and
+  draws back while he comes up for a roar and roars, as it does for his dive's row of blocks (363).
+
+**Knobs** (on Petey in `PeteyCave.tscn`, the new group "The pound felt, his petals, the round's roar (375)"):
+`PoundFreezeSeconds` 0.16, `PoundFreezeLastSeconds` 0.4, `PoundBurstSize` 11, `PoundRingSize` 18, `PoundShudder` 0.25, `PoundKick` 1.2;
+`PetalsShowHealth` on; `RoundRoar` on, `RoarCameraShows` on, `RoarSeconds` 2, `RoarRiseSpeedUp` 1.6, `RoarShakes` 6, `RageSe`.
+
+**Files**: `SmsPeteyPoundFx.cs` (new, with its `.uid`: the freeze, the burst and the ring, the shudder, the kick, the falling
+petals), `SmsPeteyCaveBoss.cs` (`PoundFelt`, `PetalsSet`, `PetalsTick`, `EndPetalsCut`; the nerve `CaveRage`, `RageShake`; the
+burst out of the sand in `RiseTick`; the knobs, header item 29; readouts `PoundFreezes`, `PoundFrozenNow`,
+`PoundHeldSeconds`, `PoundLeastClock`, `PoundBurstNow`, `PoundRingNow`, `PoundShudderNow`, `PoundKicks`, `PetalsLeftNow`,
+`PetalsDropped`, `PetalsFalling`, `PetalJointScale`, `Rages`, `RageNow`, `RageDueNow`, `RageShakes`, `PoundFxNode`),
+`PeteyEndDissolve.gdshader` (`petal_cut`), `PeteyCaveBoss.tscn` (its note).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `feel375`, a new drive (in the workspace), all six hits as the scene has them: 38 / 0 headless and 38 / 0 windowed.
+  - THE FREEZE, on his head (hit 1): the game's clock is at 0.010 of itself for 0.158 s by the drive's wall clock, 0.163 s
+    by the game's own count (the knob: 0.16); the game's own time goes 0.0086 s in it. Petey does not leave his place and
+    his clip runs 0.41 of a frame; Mario creeps 0.016 m (his bounce's own first step, before that, is 0.141 m). The burst
+    has 25 different widths while the game stands (to 11.0 m), the ring 25 (to 13.4 m), and he shudders up to 0.32 m out
+    of his place. Then the clock is back at exactly 1.00, and the camera is kicked.
+  - On his navel (hits 3 to 6, each after a slam dodged): the same; Mario creeps 0.043 m. The LAST pound: the game stands
+    0.399 s (the knob: 0.40); Mario creeps 0.118 m; then his end begins, and no roar is due.
+  - HIS PETALS: 12, then 10, 8, 6, 4, 2, 0 after the six hits: so many of the twelve joints at their size each time, and
+    two petals fallen each time.
+  - THE ROAR: hits 1, 3 and 5 end no round and bring none. After hit 2 he bursts out of the sand -- his feet at his hover's
+    height 0.58 s after he began to come up, where after hit 1 it took 0.93 s -- and roars 2.02 s, his feet up to 3.0 m
+    over the sand, while the cave shakes 6 times; the camera looks up 10 degrees for it; then he flies, and it is round
+    2. After hit 4, on his navel, he gets up, takes off and roars 2.01 s; round 3. Mario is not hurt by either.
+- The first run's measures were mine and wrong: "no frame of the game goes by and Mario does not move". The engine hands
+  every frame a hundredth of its time; it does not stop the frames. The drive now measures the game's own time, Petey's
+  place and clip, and Mario from 30 ms into the hold.
+- The drives that pound him, run again: `chain374` 19 / 0 (a round a hit there: he roars after each), `open372` 13 / 0,
+  `hang362` whole 22 / 0, `fight350` 28 / 0, `fight351` whole 40 / 0 with no exception in its log.
+- Pictures looked at (windowed, 1600x900): the freeze as played on his head -- a white ring like a bubble round the spot,
+  the burst in it, Mario over the cap; two red-orange petals as big as Mario at the sides of the sand cloud a quarter of
+  a second after; the freeze on his navel, he on his back; the roar from the side, mouth as wide as it goes; the roar as
+  played after hit 2, Petey whole in the picture over Mario with sand thrown up all over the floor; his head from in
+  front after each hit, the petals round its rim thinning out; and his end, the end model with its leaves and no petals.
+  - The first pictures of the roar as played had only his legs in them, at the upper edge: hence the camera's look up.
+  - After hit 4 the drive's Mario had run from him with his back to him, and the camera -- which is never turned for the
+    player -- looked the other way: that roar was heard, and the floor shook, but he was not in the picture.
+
+**Left.** 376 (the huge rock); the whole fight driven the new way (`fight354` part W, which fails as it is since 374). What
+followed "and the" in Jaysonn's message of five before this, which was cut off there.
+
