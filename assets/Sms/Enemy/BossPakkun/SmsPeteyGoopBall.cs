@@ -10,6 +10,11 @@ using System;
 ///   and Mario within HurtRadius of the spot is hurt.
 ///   AGAINST ANYTHING ELSE of the map -- the ledge, a stone, a trunk -- it bursts there and leaves nothing, and hurts no one: stone blocks it.
 ///   ON MARIO in the air it bursts on him (and the puddle is left under him when he is near the sand).
+///   372, SPRAYED BACK: it comes down on a Mario whose spray nozzle is running, turned its way -- and the water THROWS IT BACK: it
+///   flies back into Petey's mouth in BackSeconds, bursts there and leaves no puddle, and he chokes on it
+///   (SmsPeteyCaveBoss.BallCameBack). It hurts no one on its way back. FLUDD's drops on it in the air do the same, BackDrops of
+///   them (a ball of its own size on the hose's own layer goes with it) -- but his plain stream runs low, 27 degrees under
+///   level, and a ball comes down from over him: only a stream aimed up meets it before it is on him (driven: one drop).
 /// Made and fired by SmsPeteyCaveBoss (LaunchBall), which is told how it ended; it frees itself. It has no body of its own: each physics frame
 /// its path is tested against the map (a ray on the map's layer) and against Mario (a ball round him).
 /// </summary>
@@ -27,10 +32,23 @@ public partial class SmsPeteyGoopBall : Node3D
     public Texture2D Skin;
     public Vector3 Target { get; private set; }
     public bool Ended { get; private set; }
+    /// <summary>372: how many of FLUDD's drops on it turn it round (0 = the water does nothing to it), and how long it is on its way
+    /// back to his mouth; the drops it has taken; whether it is on its way back.</summary>
+    public int BackDrops;
+    public float BackSeconds = 0.3f;
+    public int Drops { get; private set; }
+    public bool GoingBack { get; private set; }
+    /// <summary>It was turned round as it came down on a Mario who was spraying its way (not by drops counted on it in the air);
+    /// and how far to each side of the way to it his facing may be for that (degrees).</summary>
+    public bool MetSpray { get; private set; }
+    public const float SprayTurnDeg = 60f;
+    /// <summary>The water's own colours, for the splash as it is turned round.</summary>
+    private static readonly Color WaterDeep = new(0.55f, 0.8f, 0.98f), WaterPale = new(0.95f, 0.99f, 1f);
 
-    private Vector3 _vel;
-    private float _age, _flight = 1f;
+    private Vector3 _vel, _backFrom;
+    private float _age, _flight = 1f, _backT;
     private MeshInstance3D _ball, _blot;
+    private SmsPeteyGoopBallHit _hit;
     private static SphereMesh _mesh;
 
     /// <summary>The ball's look: his goop's skin wrapped round it (so it is the colour of the puddle it leaves), wet.</summary>
@@ -52,7 +70,48 @@ public partial class SmsPeteyGoopBall : Node3D
         AddChild(_ball);
         _ball.Scale = Vector3.One * Radius * 0.6f;
         _blot = SmsCaveSandFx.Blot(GetParent(), 0f);
+        // 372: what FLUDD's drops meet -- a ball of its own size on the hose's own layer (Mario passes through it), moved with it
+        if (BackDrops > 0)
+        {
+            _hit = new SmsPeteyGoopBallHit { Name = "Hit", Ball = this, SyncToPhysics = false, TopLevel = true, CollisionLayer = SmsHiddenCoin.HideLayer, CollisionMask = 0 };
+            _hit.AddChild(new CollisionShape3D { Name = "Shape", Shape = new SphereShape3D { Radius = Radius } });
+            AddChild(_hit);
+            _hit.GlobalPosition = from;
+        }
         Place(0f);
+    }
+
+    /// <summary>372: the ball, at <paramref name="at"/>, has reached a Mario whose spray nozzle is running with him turned its way
+    /// (within SprayTurnDeg of it, on the sand's plane; right over him, any way he faces).</summary>
+    private bool SprayedAtMario(Vector3 at)
+    {
+        if (!Mario.SmsHoseSpraying) return false;
+        Vector3 to = at - Mario.GlobalPosition; to.Y = 0f;
+        if (to.LengthSquared() < 0.25f) return true;
+        Vector3 face = Mario.SmsFacingDir(); face.Y = 0f;
+        return face.LengthSquared() > 1e-4f && face.Normalized().Dot(to.Normalized()) >= MathF.Cos(Mathf.DegToRad(SprayTurnDeg));
+    }
+
+    /// <summary>372: one of FLUDD's drops on it (its hit ball hands it on). The drop is spent; BackDrops of them turn it round.</summary>
+    public bool Sprayed(Vector3 at)
+    {
+        if (Ended || GoingBack) return false;
+        Drops++;
+        if (Boss != null && IsInstanceValid(Boss)) Boss.BallDropsSeen(Drops);
+        if (Drops >= BackDrops) TurnBack(at);
+        return true;
+    }
+
+    /// <summary>372: the water has turned it round -- a splash where it was met, no patch on the sand any more, and back it goes.</summary>
+    private void TurnBack(Vector3 at)
+    {
+        GoingBack = true; _backFrom = GlobalPosition; _backT = 0f;
+        if (_hit != null && IsInstanceValid(_hit)) _hit.CollisionLayer = 0;
+        if (_blot != null && IsInstanceValid(_blot)) _blot.QueueFree();
+        _blot = null;
+        Node parent = GetParent();
+        if (parent != null) SmsCaveSandFx.Burst(parent, at, 0.5f + 0.3f * Radius, 40, WaterDeep, WaterPale, false, 1.4f);
+        if (Boss != null && IsInstanceValid(Boss)) Boss.BallTurned(this);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -60,12 +119,40 @@ public partial class SmsPeteyGoopBall : Node3D
         if (Ended || _ball == null) return;
         float dt = (float)delta;
         _age += dt;
+        if (GoingBack)
+        {
+            // back into his mouth, wherever that is by now, on a low arc
+            _backT += dt;
+            float k = Mathf.Clamp(_backT / MathF.Max(0.1f, BackSeconds), 0f, 1f);
+            Vector3 mouth = Boss != null && IsInstanceValid(Boss) ? Boss.MouthSpotNow : _backFrom + Vector3.Up * 4f;
+            GlobalPosition = _backFrom.Lerp(mouth, k) + Vector3.Up * (1.2f * 4f * k * (1f - k));
+            Place(_age);
+            if (k < 1f) return;
+            Ended = true;
+            Node parent = GetParent();
+            if (parent != null) SmsCaveSandFx.Burst(parent, mouth, 0.5f + 0.5f * Radius, 46, Dark, Pale, false, 2.4f);
+            if (Boss != null && IsInstanceValid(Boss)) Boss.BallCameBack(this, mouth);
+            QueueFree();
+            return;
+        }
         Vector3 from = GlobalPosition;
         _vel.Y -= Gravity * dt;
         Vector3 to = from + _vel * dt;
         Place(_age);
         // Mario in its way
-        if (Mario != null && IsInstanceValid(Mario) && (Mario.GlobalPosition + Vector3.Up * 0.9f - to).Length() < Radius + 0.55f) { End(to, Ending.Mario); return; }
+        if (Mario != null && IsInstanceValid(Mario) && (Mario.GlobalPosition + Vector3.Up * 0.9f - to).Length() < Radius + 0.55f)
+        {
+            // 372: it comes down on a Mario whose hose is SPRAYING ITS WAY -- the water throws it back (the game's own rule for what
+            // he touches while he sprays: it is sprayed). His plain stream runs low and a ball comes down from over him: it is at
+            // him before it is in the water, so this is where the two meet
+            if (BackDrops > 0 && SprayedAtMario(to))
+            {
+                GlobalPosition = to; MetSpray = true;
+                TurnBack(Mario.GlobalPosition + Vector3.Up * 1.2f + (to - Mario.GlobalPosition).Normalized() * 0.9f);
+                return;
+            }
+            End(to, Ending.Mario); return;
+        }
         // the map in its way: the sand (it lands), or anything else (it is blocked)
         var ray = PhysicsRayQueryParameters3D.Create(from, to + _vel.Normalized() * (0.6f * Radius), 1);
         var skip = new Godot.Collections.Array<Rid>();
@@ -82,6 +169,7 @@ public partial class SmsPeteyGoopBall : Node3D
         }
         if (to.Y < FloorY - 3f || _age > _flight + 5f) { End(to, Ending.Lost); return; }
         GlobalPosition = to;
+        if (_hit != null && IsInstanceValid(_hit)) _hit.GlobalPosition = to;
     }
 
     /// <summary>The ball's wobble and growth out of his mouth, and the patch on the sand where it will come down.</summary>
@@ -129,4 +217,13 @@ public partial class SmsPeteyGoopBall : Node3D
     {
         if (_blot != null && IsInstanceValid(_blot)) _blot.QueueFree();   // (the level left with the ball still in the air)
     }
+}
+
+/// <summary>SMS 372: a goop ball of the cave's Petey as FLUDD's drops meet it -- a ball of its size on the hose's own layer (the hidden
+/// coins' HideLayer, as his own hit bodies are), so Mario passes through it. Built and moved by <see cref="SmsPeteyGoopBall"/>; a
+/// drop on it is the ball's Sprayed.</summary>
+public partial class SmsPeteyGoopBallHit : AnimatableBody3D, ISmsSprayTarget
+{
+    public SmsPeteyGoopBall Ball;
+    public bool SmsSprayedByWater(Vector3 hitPos) => Ball != null && IsInstanceValid(Ball) && Ball.Sprayed(hitPos);
 }

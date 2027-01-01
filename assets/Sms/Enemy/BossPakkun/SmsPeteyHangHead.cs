@@ -24,6 +24,12 @@ using System.Collections.Generic;
 /// It never goes through Petey: a line whose swing would come within BossClear of him is turned aside by the least it takes
 /// (right by him that is across, as 362 had it), so close before him is where it cannot come; and where he hovers in the
 /// head's way round to a line, it goes the other way round, the long way, to that line's other end.
+/// 372 (Jaysonn, of the fight: "kinda boring what else should we do?" -- every attack its own opening): IT CAN BE LED INTO HIM.
+/// A pass AIMED AT MARIO that has Petey on its line -- on Mario's side of the block, within the head's reach -- is left
+/// through him (LineAtBoss): the head goes round to the end away from the two of them, comes down at Mario, goes on, and
+/// STRIKES PETEY out of the air (StrikeBoss: its middle within StrikeRadius of his); head and block burst there. So: run
+/// toward him while it is up, so that it takes its next line after you, and jump it as it comes. A line that steps round,
+/// or has him behind the block from Mario, is turned aside for him as before: it does not knock him down by luck.
 /// When it has swung its swings -- or Petey is knocked out of the air first -- its tongue pulls it back up into the block, and
 /// block and head burst.
 /// THE MODEL is built here: two red jaws with white spots (a picture painted here, round spots on a ball), white lips, teeth, the
@@ -55,8 +61,10 @@ public partial class SmsPeteyHangHead : Node3D
     public float FloorY, BlockSize = 2.2f, PivotHeight = 13f, HeadRadius = 0.9f, HurtRadius = 1.05f, Skim = 0.25f, SwingDeg = 58f, SwingSeconds = 1.9f,
         FlySeconds = 0.7f, OutSeconds = 0.5f, FollowSpeed = 4.5f, TurnDegPerSecond = 120f, StepDeg = 60f, Room = 25f, ThrowSpeed = 30f;
     /// <summary>370: how far from the spot under the block Mario has to be for a pass to be aimed at him (nearer, there is no way to
-    /// him to speak of); and how far from Petey's middle the head's swing stays (his body, the head's own, and a little).</summary>
-    public const float AimBeyond = 1.5f, BossClear = 4.2f;
+    /// him to speak of); and how far from Petey's middle the head's swing stays (his body, the head's own, and a little).
+    /// 372: how near Petey's middle the head's own has to come to STRIKE him (his body's radius), and how tall he is from his
+    /// feet (the head meets him anywhere between them and his crown).</summary>
+    public const float AimBeyond = 1.5f, BossClear = 4.2f, StrikeRadius = 3.4f, BossTall = 10f;
     /// <summary>How many times it goes by before it is pulled back up.</summary>
     public int Swings = 4;
     public Vector3 RoomCentre;
@@ -95,6 +103,11 @@ public partial class SmsPeteyHangHead : Node3D
     /// times the head went the long way round to a line's other end, Petey being in the shorter way.</summary>
     public float GaveWay { get; private set; }
     public int LongWays { get; private set; }
+    /// <summary>372: the pass it is on, or is going round to, was chosen THROUGH PETEY (aimed at Mario, with him on its line on
+    /// Mario's side of the block): it is not turned aside for him, and the head strikes him if it gets there. And whether it
+    /// has struck him (it bursts as it does).</summary>
+    public bool LineAtBoss { get; private set; }
+    public bool Struck { get; private set; }
 
     private Vector3 _foot, _from, _blockAt, _headAt, _headWas;
     private float _yaw, _angle, _t, _age, _len, _lenFrom, _angleFrom;
@@ -363,7 +376,7 @@ public partial class SmsPeteyHangHead : Node3D
     /// sand), the head tucked under it; the line it will swing along lies <paramref name="yaw"/> round. Call once, in the tree.</summary>
     public void Spit(Vector3 from, Vector3 foot, float yaw)
     {
-        _from = from; _foot = InRoom(foot); _yaw = yaw; _lineYaw = yaw; _markYaw = yaw; _phase = 0f; _rounding = false;
+        _from = from; _foot = InRoom(foot); _yaw = yaw; _lineYaw = yaw; _markYaw = yaw; _phase = 0f; _rounding = false; LineAtBoss = false;
         _blockScene ??= ResourceLoader.Exists(BlockModel) ? GD.Load<PackedScene>(BlockModel) : null;
         _block = _blockScene?.Instantiate<Node3D>()
             ?? new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One * BlockModelUnits }, MaterialOverride = new StandardMaterial3D { AlbedoColor = WoodPale, Roughness = 1f } };
@@ -466,6 +479,23 @@ public partial class SmsPeteyHangHead : Node3D
         if (Now != Phase.Flying) Hang();
         Place(size);
         if (Now == Phase.Out || Now == Phase.Swinging) Catch(dt);
+        if (Now == Phase.Swinging && !_rounding && LineAtBoss) StrikeBoss();
+    }
+
+    /// <summary>372: on a pass chosen through him the head MEETS PETEY -- its middle within StrikeRadius of his, anywhere from his feet
+    /// to his crown, while he is in the air and may be struck (SmsPeteyCaveBoss.HangMayStrike). He is told which way it was
+    /// going (he goes over that way); head and block burst there.</summary>
+    private void StrikeBoss()
+    {
+        if (Boss == null || !IsInstanceValid(Boss) || !Boss.HangMayStrike) return;
+        Vector3 b = Boss.GlobalPosition;
+        float flat = new Vector2(_headAt.X - b.X, _headAt.Z - b.Z).Length(), over = _headAt.Y - b.Y;
+        if (flat > StrikeRadius || over < -HeadRadius || over > BossTall) return;
+        Vector3 way = _headAt - _headWas; way.Y = 0f;
+        way = way.LengthSquared() > 1e-6f ? way.Normalized() : Way;
+        Struck = true;
+        Boss.HangStruck(this, _headAt, way);
+        Burst();
     }
 
     /// <summary>The block drifts after Mario over the sand, inside its room. 370: the line of a pass does not turn as it goes (it
@@ -493,6 +523,8 @@ public partial class SmsPeteyHangHead : Node3D
             }
             _foot = _foot.MoveToward(to, FollowSpeed * dt);
         }
+        // (372: a line chosen through him does not give way to him, while he may be struck: it is meant for him)
+        if (LineAtBoss && Boss != null && IsInstanceValid(Boss) && Boss.HangMayStrike) return;
         float keep = ClearOfBoss(_lineYaw, out bool turned);
         if (!turned) return;
         float d = Mathf.Wrap(keep - _lineYaw, -180f, 180f);
@@ -515,20 +547,42 @@ public partial class SmsPeteyHangHead : Node3D
         Vector3 to = live ? Mario.GlobalPosition - _foot : Vector3.Zero;
         to.Y = 0f;
         if (live && to.Length() > AimBeyond) { want = Mathf.RadToDeg(MathF.Atan2(to.X, to.Z)); AimedAtMario = true; }
-        want = ClearOfBoss(want, out bool turned);
-        TurnedForBoss = turned;
+        // 372: a line aimed at Mario that has Petey on it, on Mario's side of the block and within the head's reach, is LEFT
+        // THROUGH HIM: led into him, the head strikes him out of the air. (Only such a line: one that steps round, or has him
+        // behind the block from Mario, is turned aside for him as before -- it is not to knock him down by luck.)
+        bool atBoss = AimedAtMario && BossOnLine(want);
+        bool turned = false;
+        if (!atBoss) want = ClearOfBoss(want, out turned);
+        TurnedForBoss = turned; LineAtBoss = atBoss;
         _lineYaw = Mathf.Wrap(want, 0f, 360f);
         Aims++;
         if (live) AimOff = MathF.Abs(to.X * Line.Z - to.Z * Line.X);
         float end = _angle >= 0f ? _yaw : _yaw + 180f;          // (where the head hangs now, round from the block)
-        float d = Mathf.Wrap(_lineYaw - end, -180f, 180f);
-        if (d > 90f) d -= 180f; else if (d < -90f) d += 180f;   // (a line has two ends: the nearer)
-        if (MathF.Abs(d) >= 1.5f && PastBoss(end, d)) { d -= MathF.Sign(d) * 180f; LongWays++; }   // (Petey is in that way: the other way round)
+        float d;
+        if (atBoss) d = Mathf.Wrap(_lineYaw + 180f - end, -180f, 180f);   // (to the end AWAY from Mario and him: it comes down at them)
+        else
+        {
+            d = Mathf.Wrap(_lineYaw - end, -180f, 180f);
+            if (d > 90f) d -= 180f; else if (d < -90f) d += 180f;   // (a line has two ends: the nearer)
+        }
+        if (MathF.Abs(d) >= 1.5f && PastBoss(end, d)) { d -= MathF.Sign(d) * (atBoss ? 360f : 180f); LongWays++; }   // (Petey is in that way: the other way round)
         LastRoundDeg = d;
         if (MathF.Abs(d) < 1.5f) { _yaw = Mathf.Wrap(_yaw + d, 0f, 360f); return; }
         _rounding = true; _roundFrom = _yaw; _roundBy = d; _roundT = 0f;
         _roundSeconds = MathF.Max(0.15f, MathF.Abs(d) / MathF.Max(10f, TurnDegPerSecond));
         Rounds++;
+    }
+
+    /// <summary>372: whether a line aimed at Mario, <paramref name="yaw"/> round from the block, has PETEY ON IT where the head can
+    /// strike him: he may be struck now, he is on Mario's side of the block, no farther along the line than the head
+    /// reaches, and no farther to the side of it than the head's middle has to come to his.</summary>
+    private bool BossOnLine(float yaw)
+    {
+        if (Boss == null || !IsInstanceValid(Boss) || !Boss.HangMayStrike) return false;
+        Vector3 p = Boss.GlobalPosition - _foot; p.Y = 0f;
+        var l = new Vector3(MathF.Sin(Mathf.DegToRad(yaw)), 0f, MathF.Cos(Mathf.DegToRad(yaw)));
+        float along = p.Dot(l), beside = MathF.Abs(p.X * l.Z - p.Z * l.X);
+        return along > 0f && beside < StrikeRadius && along < CordFull * MathF.Sin(Mathf.DegToRad(SwingDeg)) + StrikeRadius;
     }
 
     /// <summary>370: whether the head, going round at the top of its swing from <paramref name="end"/> (where it hangs now, degrees

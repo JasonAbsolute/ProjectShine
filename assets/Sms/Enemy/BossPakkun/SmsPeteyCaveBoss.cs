@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 371: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 372: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -263,6 +263,26 @@ using System.Collections.Generic;
 ///      SmsCaveSandFx.Band --, WayAhead, FeelHeight: a rock taller than the ledge meets the ledge's edge). And with so many
 ///      more marks after the flips, one the wall has turned back is moved along its bearing until it is clear of the others:
 ///      between any two marks there is room to stand (WideSpot, NearestMark, MarkRoom).
+///  26. EVERY ATTACK ITS OWN OPENING (372. Jaysonn, having played 371: "im feeling like the fight is kinda boring what else
+///      should we do?" -- and, of five things put to him, "go and do all of these i like them all"; this is the first). The
+///      six-hit fight, driven, took 146 s, and 95 of them were waiting: only the dive, the spin and a burst cage left him
+///      open, and his slam, his hanging head and his goop balls were only to be got through. Now each of the three leaves an
+///      opening to the player who makes it:
+///      THE SLAM THAT MISSES -- he has thrown himself flat for nothing and lies ON HIS BACK, his navel open, for
+///      SlamDownSeconds (4; the game's own tumble, as after a spin that met something): run in and pound it. A slam that
+///      lands on Mario leaves nothing: he gets up at once, as he did. FLUDD: "He missed! Pound his belly!" (HintSlamDown).
+///      HIS HANGING HEAD LED INTO HIM -- a pass aimed at Mario that has Petey on its line, on Mario's side of the block and
+///      within its reach, is no longer turned aside for him (24): the head comes down at Mario, goes on, and STRIKES PETEY
+///      out of the air. He goes over on his back the way it was going, his navel open for HangDownSeconds (5); head and
+///      block burst. So: run toward him while the head is up -- it takes its next line after a Mario who is on the move --
+///      stand, and jump it as it comes. A line that steps round, or has him behind the block from Mario, is turned aside
+///      as before: he is not knocked down by luck (HangStrikesHim; FLUDD's second box of the first hang, "Or make it swing
+///      into him!", HintHangAtHim; SmsPeteyHangHead: BossOnLine, StrikeBoss).
+///      A GOOP BALL SPRAYED BACK -- a ball that comes down on a Mario whose spray nozzle is running, turned its way, is
+///      thrown back by the water: it flies back into his mouth and HE CHOKES ON IT -- out of the air and into the sand,
+///      stuck and dazed, as when the hose alone has him (BallBackDrops, BallBackSeconds; SmsPeteyGoopBall). So on his goop
+///      balls' turn: stand, face him and hold R, where before the first ball knocked a hosing Mario down. From round 2, as
+///      he winds up for his first volley, FLUDD says "Spray his goop ball back at him!" (HintBallBack).
 ///
 /// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
@@ -753,6 +773,34 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// the head (his leaves' swish, played high) and the block bursting (his landing's thud, played high).</summary>
     [Export] public string HangSpitSe = "MSD_SE_BS_BSPAKU_SHOOT", HangSwingSe = "MSD_SE_BS_BSPAKU_SWING", HangBurstSe = "MSD_SE_BS_BSPAKU_FALL_END";
 
+    [ExportGroup("The openings his attacks leave (372)")]
+    /// <summary>372, EVERY ATTACK ITS OWN OPENING (Jaysonn: "im feeling like the fight is kinda boring what else should we do?" -- and
+    /// of the answer, "go and do all of these i like them all"). Three of his attacks from the air left none: the slam, his
+    /// hanging head and his goop balls were only to be got through, until a dive, a spin or a cage came round again.
+    /// THE SLAM THAT MISSES: he has thrown himself flat on the sand for nothing, and lies there ON HIS BACK with his navel
+    /// open for this many seconds (the game's own tumble: the pound on his navel, as after a spin that met something) before
+    /// he gets up. 0 = he gets up at once, as he did. A slam that lands on Mario leaves nothing.</summary>
+    [Export(PropertyHint.Range, "0,12,0.5")] public float SlamDownSeconds = 4f;
+    /// <summary>HIS HANGING HEAD LED INTO HIM: a pass aimed at Mario that has Petey on its line -- on Mario's side of the block, within
+    /// the head's reach -- is no longer turned aside for him: the head comes down at Mario, goes on, and STRIKES PETEY out of
+    /// the air. He goes over on his back, his navel open for HangDownSeconds, and head and block burst. Off: it never goes
+    /// through him, as 370 had it.</summary>
+    [Export] public bool HangStrikesHim = true;
+    [Export(PropertyHint.Range, "2,20,0.5")] public float HangDownSeconds = 5f;
+    /// <summary>A GOOP BALL SPRAYED BACK: a ball that comes down on a Mario whose spray nozzle is running, turned its way, is thrown
+    /// back by the water -- it flies back into his mouth in BallBackSeconds and he CHOKES on it: out of the air, into the
+    /// sand, stuck and dazed as when the hose alone brings him down. So on his goop balls' turn: stand, face him, and keep R
+    /// held. (This many of FLUDD's drops on a ball in the air turn it round as well; the plain stream runs too low to put
+    /// them there -- one aimed up can.) 0 = the water does nothing to a ball.</summary>
+    [Export(PropertyHint.Range, "0,40,1")] public int BallBackDrops = 3;
+    [Export(PropertyHint.Range, "0.1,1.5,0.05")] public float BallBackSeconds = 0.3f;
+    /// <summary>What FLUDD says of each, once, on the HUD's balloon (empty = nothing): the first time he lies on his back after a slam
+    /// that missed; with the first box of his hanging head (HintHang), as the second; and as he winds up for his first
+    /// volley of goop balls from round 2 on (in round 1 the hose alone has him down).</summary>
+    [Export(PropertyHint.MultilineText)] public string HintSlamDown = "He missed!\nPound his\nbelly!";
+    [Export(PropertyHint.MultilineText)] public string HintHangAtHim = "Or make it\nswing into\nhim!";
+    [Export(PropertyHint.MultilineText)] public string HintBallBack = "Spray his goop\nball back at\nhim!";
+
     [ExportGroup("FLUDD's two boxes (349)")]
     /// <summary>What FLUDD says the first time Petey is stuck in the sand, on the HUD's balloon (the base's ShowHints switches all hints off). Jaysonn's
     /// words, with a capital, an apostrophe and a full stop, broken into the balloon's narrow lines as the game's own are.</summary>
@@ -764,7 +812,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS371_PETEY_CAVE_MORE_ROCKS_AND_THE_ONE_ROCK_HUGE";
+    public const string CaveBuildMarker = "SMS372_PETEY_CAVE_EVERY_ATTACK_ITS_OWN_OPENING";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -1128,6 +1176,21 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public int HangHits { get; private set; }
     public int HangsEnded { get; private set; }
     public int HangHintsSaid { get; private set; }
+    /// <summary>372, the openings: the slams that missed Mario and left him on his back; the times his hanging head struck him out of
+    /// the air, and whether the pass it is on now was chosen through him; the goop balls FLUDD turned back (and those of
+    /// them that came down on Mario as he sprayed their way), those he choked on, and the drops on the last ball thrown;
+    /// and the times FLUDD has said each of the three lines.</summary>
+    public int SlamDowns { get; private set; }
+    public int HangStrikes { get; private set; }
+    public bool HangAtBossNow => HangUp && _hang.LineAtBoss;
+    public int BallsBack { get; private set; }
+    public int BallsBackAtMario { get; private set; }
+    public int BallChokes { get; private set; }
+    public int BallDropsNow => _lastBall != null && IsInstanceValid(_lastBall) ? _lastBall.Drops : _lastBallDrops;
+    public int SlamDownHintsSaid { get; private set; }
+    public int BallBackHintsSaid { get; private set; }
+    /// <summary>Whether his hanging head may strike him now: the knob, and he in the air and not at another attack of his own.</summary>
+    public bool HangMayStrike => HangStrikesHim && !_dead && (_cur == NerveCaveHang || _cur == NerveCaveHover || _cur == NerveCaveSpit || _cur == NerveCaveFly);
     public Node3D HangNode => HangUp ? _hang : null;
     private bool HangUp => _hang != null && IsInstanceValid(_hang) && _hang.Now != SmsPeteyHangHead.Phase.Gone;
     public string HintBoxNow => _boxUp ? _boxText : "";
@@ -1148,6 +1211,8 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     // 350: the attacks from the air
     private Skeleton3D _caveSkel; private int _jawUpBone = -1, _jawLowBone = -1;
     private int _airAttacks, _ballsLeft, _slamPhase, _slamT, _ringTick0;
+    // 372: the slam's body landed on Mario; the last goop ball thrown (for its count of FLUDD's drops, and that count kept when it is gone)
+    private bool _slamHit; private SmsPeteyGoopBall _lastBall; private int _lastBallDrops;
     private bool _spat, _goopLooked, _solidPending, _ringOn, _ringDone;
     private Texture2D _goopSkin; private Color _goopDark = SmsCaveSandFx.Goop, _goopPale = SmsCaveSandFx.GoopPale;
     private MeshInstance3D _shadow; private Vector3 _ringAt; private float _ringSpeed;
@@ -1194,7 +1259,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// game's down clip it begins at (he is reeling already) and the frame he hits the sand on his back (the game's own tick 336); metres
     /// a second he is thrown back off what he met.</summary>
     private const float PitBack = 1.6f, GapeBallBack = 0.6f, GapeBallY = 1.2f, GapeBallRadius = 3.0f;
-    private const float SpinLandSpeed = 4f, SpinWindToFrame = 30f, SpinScoopSeconds = 0.32f, CrashFromFrame = 120f, CrashDownFrame = 168f, CrashBackSpeed = 7f;
+    private const float SpinLandSpeed = 4f, SpinWindToFrame = 30f, SpinScoopSeconds = 0.32f, CrashFromFrame = 120f, CrashDownFrame = 168f, CrashBackSpeed = 7f, CrashFallSpeed = 16f;
     /// <summary>357, the look of the spin: seconds he takes to reach his full turning once he lets go (it was 0.5) and to come out of
     /// his coil; how much of the wind's streaks has gathered by the end of the tell; how many times a second his rocking goes round;
     /// degrees a second his lean leaves him once the spin is over.</summary>
@@ -1505,6 +1570,8 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                     if (_anim != null) _anim.SpeedScale *= Haste;
                     OffBinder(); Weak = WeakPoint.Fly; Spits++;
                     _ballsLeft = RoundNow >= 3 ? GoopBallsLast : GoopBalls; _spat = false;
+                    // 372: from round 2 on the hose alone no longer has him down before he spits: FLUDD says what the water is for now
+                    if (ShowHints && RoundNow >= 2 && BallBackDrops > 0 && BallBackHintsSaid == 0 && !string.IsNullOrEmpty(HintBallBack)) { BallBackHintsSaid++; _boxes.Enqueue(HintBallBack); }
                 }
                 TurnToMario(1.2f);
                 _lin = new Vector3(0f, Mathf.Clamp(HoverHeight - HeightNow, -0.03f, 0.03f), 0f) * U;
@@ -1555,7 +1622,21 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                         break;
                     }
                     default:                                                          // flat on the sand (the game's fall_end), then up (its getup) and off
-                        if (IsBck(BckFallEnd) && BckEnded()) { SetBck(BckGetUp); if (_anim != null) _anim.SpeedScale *= SlamGetUpRate; Shake(ShakeGetUp); RumblePad(0); }
+                        if (IsBck(BckFallEnd) && BckEnded())
+                        {
+                            // 372: A SLAM THAT MISSED -- he has thrown himself flat for nothing, and lies there on his back, his navel
+                            // open (the game's own tumble: its pound, its get-up, its hand-over) for SlamDownSeconds
+                            if (!_slamHit && SlamDownSeconds > 0f)
+                            {
+                                SlamDowns++;
+                                TumbleTime = (int)(SlamDownSeconds * tps);
+                                if (ShowHints && SlamDownHintsSaid == 0 && !string.IsNullOrEmpty(HintSlamDown)) { SlamDownHintsSaid++; _boxes.Enqueue(HintSlamDown); }
+                                if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS SLAM MISSED: he lies on his back at {FloorSpot}, his navel open for {SlamDownSeconds:F1} s");
+                                PushAfterCurrent(NerveTumble);
+                                return true;
+                            }
+                            SetBck(BckGetUp); if (_anim != null) _anim.SpeedScale *= SlamGetUpRate; Shake(ShakeGetUp); RumblePad(0);
+                        }
                         else if (IsBck(BckGetUp) && BckEnded()) { PushAfterCurrent(NerveCaveTakeOff); return true; }
                         break;
                 }
@@ -1903,7 +1984,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 }
                 // thrown back off it a few metres, dying away
                 _lin = -_spinDir * (CrashBackSpeed * MathF.Max(0f, 1f - _time / (0.7f * tps)) / tps) * U;
-                SetHeight(0f);
+                SetHeight(MathF.Max(0f, HeightNow - CrashFallSpeed / tps));           // (372: struck out of his hover he is 1.6 m up: down onto the sand in a tenth of a second)
                 if (!_crashed && BckFrame() >= CrashDownFrame)
                 {
                     _crashed = true;                                                  // flat on his back
@@ -2064,7 +2145,11 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                     OffBinder(); Weak = WeakPoint.None; Hangs++;                      // (curled up to spit, the water does nothing to him)
                     _hangSpat = false; _hangOpen = false;
                     HangOff();                                                        // (none of an earlier one is left)
-                    if (ShowHints && !string.IsNullOrEmpty(HintHang) && HangHintsSaid == 0) { HangHintsSaid++; _boxes.Enqueue(HintHang); }
+                    if (ShowHints && !string.IsNullOrEmpty(HintHang) && HangHintsSaid == 0)
+                    {
+                        HangHintsSaid++; _boxes.Enqueue(HintHang);
+                        if (HangStrikesHim && !string.IsNullOrEmpty(HintHangAtHim)) _boxes.Enqueue(HintHangAtHim);   // (372: its second box)
+                    }
                     if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS HANGING HEAD: he curls up to spit its block (round {RoundNow})");
                 }
                 TurnToMario(1.2f);
@@ -2502,11 +2587,35 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         var target = new Vector3(m.X, _mario.IsOnFloor() ? MathF.Max(m.Y, _floorY) : _floorY, m.Z);
         float seconds = (BallSeconds + BallSecondsPerMetre * Flat(target - from).Length()) / Haste;
         var ball = new SmsPeteyGoopBall { Name = "GoopBall", Boss = this, Mario = _mario, FloorY = _floorY, Radius = BallRadius, HurtRadius = BallHurtRadius,
-            PuddleUnits = BallPuddleUnits, Dark = _goopDark, Pale = _goopPale, Skin = _goopSkin };
+            PuddleUnits = BallPuddleUnits, Dark = _goopDark, Pale = _goopPale, Skin = _goopSkin, BackDrops = BallBackDrops, BackSeconds = BallBackSeconds / Haste };
         FxParent.AddChild(ball);
         ball.Fire(from, target, seconds);
+        _lastBall = ball; _lastBallDrops = 0;
         BallsLaunched++; LastBallTarget = target;
         if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: SPITS ball {BallsLaunched} from {from} at {target} ({seconds:F2} s; round {RoundNow})");
+    }
+    /// <summary>372: FLUDD's drops on a ball of his in the air (the ball tells him of each); the water has turned one round; and it has
+    /// come back into his mouth: in the air, and not at another attack, HE CHOKES ON IT -- out of the air and into the sand,
+    /// stuck and dazed, as when the hose alone brings him down (the volley is over: the balls he had left are not spat).</summary>
+    public void BallDropsSeen(int drops) => _lastBallDrops = drops;
+    public void BallTurned(SmsPeteyGoopBall ball)
+    {
+        BallsBack++;
+        PlaySe(BallSe, -3f, 1.6f);
+        if (ball.MetSpray) BallsBackAtMario++;
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: FLUDD TURNS A BALL ROUND at {ball.GlobalPosition} ({(ball.MetSpray ? "it came down on Mario as he sprayed its way" : $"{ball.Drops} drops on it in the air")}): back it goes");
+    }
+    public void BallCameBack(SmsPeteyGoopBall ball, Vector3 at)
+    {
+        bool chokes = !_dead && (_cur == NerveCaveSpit || _cur == NerveCaveHover || _cur == NerveCaveFly);
+        if (chokes)
+        {
+            BallChokes++;
+            Weak = WeakPoint.None; _flyHits = 0;
+            PlaySe(ChokeSe); Shake(ShakeLand); RumblePad(1);
+            _stack.Clear(); SetNext(NerveCaveDrop);
+        }
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS OWN BALL COMES BACK into his mouth at {at}{(chokes ? " -- he CHOKES on it and falls" : " (he is not in the air to choke on it)")}");
     }
     /// <summary>A ball of his has ended (the ball calls this): on the sand, against stone, on Mario, or lost.</summary>
     public void BallEnded(Vector3 at, SmsPeteyGoopBall.Ending how, bool hurt, bool puddle)
@@ -2548,6 +2657,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         float off = Flat(m - FloorSpot).Length();
         bool up = _mario != null && _mario.stateOfMario != Mario.MarioState.hurt && _mario.stateOfMario != Mario.MarioState.dead;
         bool under = up && off <= SlamRadius && m.Y - _floorY < 3.5f;
+        _slamHit = under;                                       // (372: a slam that missed leaves him on his back)
         if (under)
         {
             Vector3 away = off > 0.2f ? Flat(m - FloorSpot).Normalized() : Fwd;
@@ -3877,6 +3987,19 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         HangHits++;
         Shake(ShakeLand); RumblePad(1);
         if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS HANGING HEAD CATCHES Mario at {at}, {Flat(at - head.Foot).Length():F1} m from the spot under its block (HP {(_mario != null ? _mario.SmsHP : 0)})");
+    }
+    /// <summary>372: LED INTO HIM, his hanging head has struck him out of the air (it calls this as it bursts on him): he goes over
+    /// ON HIS BACK the way it was going -- the spin's crash and then the game's own tumble, his navel open for HangDownSeconds.</summary>
+    public void HangStruck(SmsPeteyHangHead head, Vector3 at, Vector3 way)
+    {
+        HangStrikes++;
+        Weak = WeakPoint.None; _flyHits = 0;
+        way = Flat(way);
+        _spinDir = way.LengthSquared() > 0.01f ? -way.Normalized() : Fwd;     // (he faces where it came from, and goes over away from it)
+        _crashAt = at; _crashChips = false; _crashDownSeconds = HangDownSeconds;
+        if (SandFx) SmsCaveSandFx.Burst(FxParent, at, 0.9f, 60, SmsPeteyHangHead.RedDeep, SmsPeteyHangHead.White, false, 1.8f);
+        _stack.Clear(); SetNext(NerveCaveCrash);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS HANGING HEAD STRIKES HIM at {at} ({Flat(at - GlobalPosition).Length():F1} m from his middle, {at.Y - GlobalPosition.Y:F1} m over his feet), going {way}: he goes over on his back, his navel open for {HangDownSeconds:F1} s");
     }
     /// <summary>It is gone: pulled back up into its block, and both burst (it calls this).</summary>
     public void HangEnded(SmsPeteyHangHead head)
