@@ -3386,7 +3386,7 @@ SMS 368b (same branch; 2026-12-31, pushed by Kiro): Jaysonn's MUSIC for the cave
   on disk, choose Reload.
   Commits: `SMS 368b` (changed: PeteyCave.tscn; new: M&L2 Boss Battle Theme.mp3 and its .import) and the log commit.
 
-SMS 369 (same branch; 2027-01-01, pushed by Kiro): Petey's DIVE and its rocks go at a natural pace.
+SMS 369 (same branch; 2026-12-31, pushed by Kiro): Petey's DIVE and its rocks go at a natural pace.
   Jaysonn, seeing 366's dive as built for the first time: "his dive rock attack can slow down it looks unnautral."
   366 had made every part as fast as it would go: up 13 m in 0.6 s, and down 16 m in 0.77 s by his body slam's weight, three
   times what took him up. Now: the blocks come one after another; he flies up at 16 m a second (1.2 s); he is on the row
@@ -3396,5 +3396,24 @@ SMS 369 (same branch; 2027-01-01, pushed by Kiro): Petey's DIVE and its rocks go
   To tune (group "His dive and its rocks (351)"): DiveFlyUpSpeed 16, DiveRowSeconds 0.6, DiveFallGravity 20 (new: higher =
   he comes down faster), RockLobSeconds 1.6, RockLobHeight 7.
   Commits: `SMS 369` (changed: SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
+
+SMS 370 (same branch; 2026-12-31, pushed by Kiro): Petey's HANGING HEAD swings in all directions.
+  Jaysonn: "the swinging attack with the head should be able to swing in all directions."
+  It used to swing to and fro on one line, across the way from Petey to its block. Now only its first pass is that. At the
+  end of each pass, up at the top of its swing, the line of the next pass is chosen: through the spot under the block and
+  WHERE MARIO IS just then -- it comes at him from whatever side he is on. The block is after him at 4.5 m a second, so
+  that is for a Mario on the move; over one who stands, or jumps it where he is, the block is overhead again within a
+  second, and then the line steps 60 degrees round each time. The head goes round at the top of its swing to the new line
+  and comes down along it; the dark patch on the sand swings to the new line at once, a second and more before the head
+  comes by.
+  To dodge, as before: jump it as it goes by, or be off its line, or keep running, or be on the ledge.
+  It never goes through Petey: close in front of him it can only go by across, and up at the top of its swing it goes the
+  long way round where he hovers in its shorter way.
+  The attack is longer for it: its four passes take 9 to 9.5 s (they took 7.6), so there is more time to hose him in it.
+  To look at it alone: on Petey (PeteyCave.tscn), OnlyAttack = HangOnly.
+  To tune (group "His hanging head (362)"): HangTurnDegPerSecond 120 (how fast it goes round at the top), HangStepDeg 60
+  (the step round when Mario stands under it), HangSwingSeconds 1.9, HangFollowSpeed 4.5.
+  Commits: `SMS 370` (changed: SmsPeteyHangHead.cs, SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
 

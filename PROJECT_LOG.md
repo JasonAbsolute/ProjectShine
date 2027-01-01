@@ -20893,7 +20893,7 @@ scene was changed on disk, take the one on disk (Reload).
 **Verified** on the Mac: the cave loads with the theme and no error (`fight368` part A, 4 / 0: 130.1 s long, loop false, -4.0 dB
 in play).
 
-### 369 -- Petey's dive and its rocks at a natural pace (2027-01-01 PST)
+### 369 -- Petey's dive and its rocks at a natural pace (2026-12-31 PST)
 
 **Jaysonn**, the first time he saw 366's dive as it was built (until 368b his own scene had held the old numbers): "ok his dive
 rock attack can slow down it looks unnautral." (His message was cut off after a second ask, 370, at "and the".)
@@ -20954,4 +20954,76 @@ time in the air, in `ThrowRock`; header item 23), `PeteyCaveBoss.tscn` (its note
 
 **Left.** From the same message: 370, his hanging head to swing in all directions; and whatever followed "and the", where the
 message was cut off.
+
+### 370 -- Petey's hanging head swings in all directions (2026-12-31 PST)
+
+**Jaysonn**, in the same message as 369's: "the swinging attack with the head should be able to swing in all directions."
+
+**What it did** (362): the small piranha's head that hangs from its block by its tongue swung to and fro on ONE line, kept
+across the way from Petey to the block. Every pass came the same way.
+
+**Now each pass has its own line.**
+- Its first pass is across the way from Petey to the block, as before: the player sees it from the side.
+- AT THE END OF EACH PASS, at the top of its swing, THE LINE OF THE NEXT IS CHOSEN: through the spot under the block and WHERE
+  MARIO STANDS just then. It comes at him, from whatever side he is on.
+- With Mario right under the block (within 1.5 m of the spot under it) there is nothing to aim at: the next line is a step
+  round from the one before, 60 degrees (`HangStepDeg`). Over a Mario who stands, its passes go through three lines and back
+  to the first. The block is after him at 4.5 m a second and is overhead again within a second of his stopping: so the
+  steps are for a Mario who stands or jumps it where he is, and the lines aimed at him for a Mario on the move.
+- THE HEAD GOES ROUND at the top of its swing to the nearer end of the new line -- a quarter turn at the most, at 120 degrees
+  a second (`HangTurnDegPerSecond`) -- and comes down along it.
+- THE DARK PATCH on the sand swings to the new line the moment it is chosen, while the head is still going round up there.
+  The warning is the going round and half a pass: a second and more.
+- Once chosen a line does not turn (it still drifts with the block, which is after Mario at 4.5 m a second). THE DODGE is
+  what it was: jump the head as it goes by, or be off its line, or keep running, or be on the ledge.
+- IT NEVER GOES THROUGH PETEY. A line whose swing would come within 4.2 m of him is turned aside by the least it takes, when
+  it is chosen and afterwards too, as the block drifts toward him; and the spot under the block comes no nearer him than
+  that. So close in front of him, where the hose reaches him, is where it cannot come straight at Mario: it goes by across,
+  as 362's did everywhere.
+- NOR ROUND THROUGH HIM. Up at the top of its swing the head is 10 m out from the block and 6.7 m over the sand, and Petey
+  hovers about that far from the block. Where he is in the head's shorter way round to its next line, it goes THE OTHER WAY
+  ROUND, the long way (up to half a turn), to that line's other end. (Found by the drive: a step round from a line on one
+  side of him to a line on his other side took the head through him, a metre from his middle.)
+- THE ATTACK IS LONGER FOR IT: its four passes took 7.6 s; with the goings round between them they take 9 to 9.5 s. The time
+  to hose Petey during it is that much longer.
+
+**Knobs** (on Petey in `PeteyCave.tscn`, group "His hanging head (362)"): `HangTurnDegPerSecond` 120 (how fast the head goes
+round at the top; it was 45 and meant the rate at which 362's one line crept round), new `HangStepDeg` 60 (0 = over a Mario
+who stands under it, it keeps the one line). Unchanged: `HangSwings` 4 (6 in the last round), `HangSwingSeconds` 1.9,
+`HangFollowSpeed` 4.5. To look at it alone: `OnlyAttack` = `HangOnly`.
+
+**Files**: `SmsPeteyHangHead.cs` (the swinging by whole passes, `Aim`, `ClearOfBoss`, `PastBoss`, the going round, the patch along
+the chosen line, `Follow`'s giving way to Petey; the readouts `Line`, `Aims`, `Rounds`, `Rounding`, `AimedAtMario`, `AimOff`,
+`TurnedForBoss`, `GaveWay`, `LongWays`), `SmsPeteyCaveBoss.cs` (the two knobs, the readouts for the drives, header item 24),
+`PeteyCaveBoss.tscn` (its note).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `hang362`, the drive of the hanging head (in the workspace), whole: 19 / 0 headless; its part A again windowed, 10 / 0.
+  - OVER A MARIO WHO STANDS each pass has its own line: 17, 59, 119 and 179 degrees round, a step of 60 each time (the first
+    turned aside for Petey). The head went round to each at the top of its swing, 120 degrees at the most -- the long way
+    once, Petey being in the shorter. From a line's being chosen to the head's coming by on it 1.33 s at the least; from
+    one pass to the next 2.93 s at the most; the four passes 9.5 s (362: 7.6). He is caught three times.
+  - JUMPED where he stands (A, a third of a second before it is on him): lines 42, 102, 162 and 42 degrees; four jumps, his
+    feet 2.97 m up over its top at 2.05 m; not hurt.
+  - A MARIO WHO RUNS round the cave: all three lines chosen THROUGH WHERE HE WAS just then (he 11.3, 10.4 and 13.9 m from
+    the spot under the block); the passes lay 37, 87, 107 and 177 degrees round; warning 1.15 s at the least; the block up
+    to 14.2 m behind him; not hurt.
+  - NEVER THROUGH PETEY: the head's middle no nearer his than 4.2 m, level with the sand, standing, jumping or running.
+    (Two earlier runs, 17 / 2 each, had it at 1.0 m: the going round, mended as told above. Their other fail was the
+    drive's own: a part in which Mario ran off after each pass and stood was to be aimed at; he had jumped the pass and
+    the block was over him again before the line was chosen. That part is gone; the aim is checked on the running Mario.)
+  - On the ledge he is out of its reach; and R held on Petey brings him down through the swings (226 drops; it takes 220).
+- The whole six-hit fight, `fight354` part W: 20 / 0 in 147.9 s, as 369's. Hits 4 and 6, waited out on the ledge through
+  his hanging head among the rest: 40.7 s and 32.8 s; Mario's health 8 -> 8.
+- `fight351`, the drive of the dive, whole: 39 / 0. Its part F: round 2, left to himself, takes its four attacks turn about
+  -- the dive, then the hanging head, then the goop balls, then the slam.
+- Pictures looked at (windowed, 1600x900): the four passes from over the block, the dark patch lying a different way under
+  the head each time; and the going round from behind Mario, four frames a sixth of a second apart -- the head out at the
+  top of its swing on its taut tongue, coming round, the patch already on the sand along its next line, Petey clear of it.
+
+**Left.** Whatever followed "and the" in Jaysonn's message, which was cut off there. Not examined: one swing that circles
+without stopping (this pass reads "all directions" as a line of its own for each pass).
+
+**Corrected here.** 369's entry above was dated 2027-01-01; it was made on 2026-12-31 (PST). Its date is put right there and
+in `timeToPush!.md`.
 
