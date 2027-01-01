@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 368: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 369: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -222,6 +222,16 @@ using System.Collections.Generic;
 ///      and his balls, rocks, seeds and cages do not stop at them (SmallFryTick); with his last hit point gone the spawners
 ///      are switched off and their Goobles go with him (StopSmallFry). So the goop is what FLUDD is for here, besides the
 ///      knock-down: hosed away, the fight is his attacks alone; left, the cave fills with Goobles and piranhas.
+///  23. THE DIVE AND ITS ROCKS AT A NATURAL PACE (369. Jaysonn, the first time he saw 366's as it was built -- until then his
+///      own scene had held the old numbers: "his dive rock attack can slow down it looks unnautral"). 366 had made it 2.4 s
+///      from the call to the rocks by making every part of it as fast as it would go: up 13 m in 0.6 s, and down 16 m in
+///      0.77 s by his body slam's weight, three times what took him up. Now each part moves as a heavy thing does, and it is
+///      3.7 s: the blocks come one after another (DiveBlockEverySeconds 0.14); he flies up at 16 m a second
+///      (DiveFlyUpSpeed); he is on the row 0.6 s (DiveRowSeconds); he goes up off it 0.6 s as before and COMES DOWN BY THE SAME
+///      WEIGHT THAT SLOWED HIM GOING UP (DiveFallGravity 20): one throw of him, a second and a quarter down. The rocks the
+///      same: 7 m high and 1.6 s in the air round Mario (RockLobHeight, RockLobSeconds; they were 9 m and 1.25 s, twice the
+///      weight), and one that is longer in the air goes higher by that same weight. What it does and where is as 366 made it:
+///      one landing on the row's middle, the leap at Mario, the rocks out as his head meets the sand.
 ///
 /// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
@@ -251,7 +261,7 @@ using System.Collections.Generic;
 /// dives, to look at it; 358: DiveBlocks, DiveBlockStep, DiveBlockRise, DiveLeapHeight,
 /// DiveLeapSeconds, DiveRocks, RockSpreadRadius, RockLobHeight, AimedRockRadius, RockRollSpeed, AimedRockLead; 363: DiveBlockHeight,
 /// DiveBlockAway, DiveFlyUpSpeed, DiveCameraShows, DiveCameraBack, DiveFlips, DiveRocksWide, DiveRocksWideLast, RockWideFrom,
-/// RockWideTo, RockSecondsPerMetre; 366: DiveRowSeconds, DiveLandShort, AimedLandShort, DiveLandRadius), "His seeds (351)" (SeedsFromRound;
+/// RockWideTo, RockSecondsPerMetre; 366: DiveRowSeconds, DiveLandShort, AimedLandShort, DiveLandRadius; 369: DiveFallGravity), "His seeds (351)" (SeedsFromRound;
 /// 368: BallPiranhas, BallPiranhaApart, BallPiranhaClear -- the Goobles' own knobs are on the level's node GoopEnemies), "His pit in the sand (352)" (PitFromRound), "His leaf spin (352)"
 /// (SpinFromRound; OnlyAttack = SpinOnly to look at it in any round; 355: FLUDD's line HintSpin, and HintWornOut in the dive's group;
 /// 357, its look: SpinTurnsPerSecond, SpinCoilDeg, SpinLeanDeg, SpinWobbleDeg) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
@@ -434,18 +444,22 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// he calls up; a block's size (metres); how far each is beyond the one before, and above it; seconds between two appearing.
     /// 363: they are A ROW, side by side (DiveBlockStep = the block's size, DiveBlockRise 0; a rise makes them a stair, as 358 had
     /// them). 366 (Jaysonn: "he shoulding be walking up the blocks like stairs it should just be the 3 blocks then his jumps off"):
-    /// he does NOT go along them -- he comes down on the row's middle once, and they all burst under his push as he leaps.</summary>
+    /// he does NOT go along them -- he comes down on the row's middle once, and they all burst under his push as he leaps.
+    /// 369 (Jaysonn, having seen 366's as it was built: "his dive rock attack can slow down it looks unnautral"): the blocks
+    /// come one after another again, 0.14 s apart (366 had 0.06: all but at once).</summary>
     [Export(PropertyHint.Range, "1,5,1")] public int DiveBlocks = 3;
     [Export(PropertyHint.Range, "1.5,5,0.1")] public float DiveBlockSize = 3.2f;
     [Export(PropertyHint.Range, "0,6,0.1")] public float DiveBlockStep = 3.2f;
     [Export(PropertyHint.Range, "0,4,0.1")] public float DiveBlockRise = 0f;
-    [Export(PropertyHint.Range, "0.02,1,0.01")] public float DiveBlockEverySeconds = 0.06f;
+    [Export(PropertyHint.Range, "0.02,1,0.01")] public float DiveBlockEverySeconds = 0.14f;
     /// <summary>363, HIGH IN THE ARENA (Jaysonn, with a picture of Partners in Time's row of three blocks high over the brothers: "we
     /// can have him spawn the blocks high in the aerna like in the picture"): how high over the sand the row's top is (metres: the
     /// wall is 28.8 m tall before the roof closes in); how far from Mario it is called up, the way the player is looking (as far
     /// as the cave has room that way; with none, or with him hovering in the way, the nearest way round that has room and is
-    /// clear of him); metres a second he flies up onto it from his hover, while it is still coming up (366: 30, it was 18 --
-    /// "should be quick also"); and seconds he is on it, sunk into his stem and turned to Mario, before he leaps. THE GAME'S
+    /// clear of him); metres a second he flies up onto it from his hover, while it is still coming up (363: 18. 366: 30 --
+    /// "should be quick also". 369: 16 -- "can slow down it looks unnautral": at 30 he was up 13 m in six tenths of a second,
+    /// faster at the middle of it than anything else in the cave); and seconds he is on it, sunk into his stem and turned to
+    /// Mario, before he leaps (366: 0.4; 369: 0.6, time for him to be seen to land and gather himself). THE GAME'S
     /// CAMERA SHOWS HIM UP THERE, from his calling the blocks until his head meets the sand (off: it is left alone, and he is over
     /// the top of the picture): it looks up until the top of his leap is in the picture, and draws back -- DiveCameraBack metres
     /// at most, and never through the cave's wall or into him -- until Mario is in it as well, small, at the bottom, as in
@@ -453,18 +467,23 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// that changes: the stick means what it did (SunshineCamera.SmsLookUpAt).</summary>
     [Export(PropertyHint.Range, "4,24,0.5")] public float DiveBlockHeight = 13f;
     [Export(PropertyHint.Range, "10,40,1")] public float DiveBlockAway = 26f;
-    [Export(PropertyHint.Range, "6,60,1")] public float DiveFlyUpSpeed = 30f;
-    [Export(PropertyHint.Range, "0.05,1.5,0.05")] public float DiveRowSeconds = 0.4f;
+    [Export(PropertyHint.Range, "6,60,1")] public float DiveFlyUpSpeed = 16f;
+    [Export(PropertyHint.Range, "0.05,1.5,0.05")] public float DiveRowSeconds = 0.6f;
     [Export] public bool DiveCameraShows = true;
     [Export(PropertyHint.Range, "0,20,0.5")] public float DiveCameraBack = 12f;
     /// <summary>THE LEAP off the row, AT MARIO (366): how high over it he goes (metres); seconds he goes up (the sailor dive tips over
     /// in that time; the flip turns from the row to the sand; 366: 0.6, it was 0.95); seconds the sailor dive hangs head down
     /// before it drops. 363 (Jaysonn: "doing front flips"): how many WHOLE front flips he turns on his way from the row to the
-    /// sand, before the half turn that takes him in head first (2: two and a half times head over heels).</summary>
+    /// sand, before the half turn that takes him in head first (2: two and a half times head over heels).
+    /// 369, HOW HARD HE COMES DOWN (metres a second squared): his own weight, 20 -- the same as slows him on his way up off the
+    /// row (3.5 m in 0.6 s), so that up and down are ONE THROW of him. 366 let him fall by his body slam's 55: he went up like
+    /// a thing thrown and came down like a thing shot, 16 m in three quarters of a second ("it looks unnautral"). At 20 he is
+    /// a second and a quarter coming down.</summary>
     [Export(PropertyHint.Range, "1,10,0.5")] public float DiveLeapHeight = 3.5f;
     [Export(PropertyHint.Range, "0.3,3,0.05")] public float DiveLeapSeconds = 0.6f;
     [Export(PropertyHint.Range, "0,2,0.05")] public float DiveHangSeconds = 0.25f;
     [Export(PropertyHint.Range, "1,5,1")] public int DiveFlips = 2;
+    [Export(PropertyHint.Range, "8,60,1")] public float DiveFallGravity = 20f;
     /// <summary>366, WHERE HE COMES DOWN (Jaysonn: "then his jumps off and when he hits the groud the rocks come out not later"): he
     /// leaps off the row at Mario and goes into the sand head first this far short of where Mario stood as he leapt (metres) --
     /// after the flips, and after a sailor dive (farther: the one rock needs room to be seen coming). A dark patch lies there
@@ -476,11 +495,12 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>THE ROCKS, after a flip -- 366: all of them burst out of the sand at once, where and when he goes in. ROUND MARIO: how
     /// many in rounds 1 and 2 and in round 3; how far from the spot Mario is on the others come down (a ring round it: the first
     /// comes down on him); a rock's flight (the time to get out from among the marks), how far round its landing it hurts, and
-    /// its radius.</summary>
+    /// its radius. 369: the flight is 1.6 s (it was 1.25) and the arc 7 m high (it was 9): a rock thrown, not one shot -- see
+    /// RockLobHeight.</summary>
     [Export(PropertyHint.Range, "1,12,1")] public int DiveRocks = 5;
     [Export(PropertyHint.Range, "1,12,1")] public int DiveRocksLast = 7;
     [Export(PropertyHint.Range, "2,10,0.1")] public float RockSpreadRadius = 5f;
-    [Export(PropertyHint.Range, "0.5,3,0.05")] public float RockLobSeconds = 1.25f;
+    [Export(PropertyHint.Range, "0.5,3,0.05")] public float RockLobSeconds = 1.6f;
     /// <summary>363, EVERYWHERE (Jaysonn: "doing front flips to then spit rocks everywhere"): how many MORE rocks come out over
     /// the rest of the cave, in rounds 1 and 2 and in round 3 -- each to its own bearing from Mario, evenly round, between
     /// RockWideFrom and RockWideTo metres from him (never nearer: between the ring and them there is room to stand) -- and how much
@@ -491,8 +511,12 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [Export(PropertyHint.Range, "10,40,0.5")] public float RockWideTo = 24f;
     [Export(PropertyHint.Range, "0,0.1,0.005")] public float RockSecondsPerMetre = 0.025f;
     /// <summary>358: how high over the straight line to its mark a lobbed rock goes (metres). High, it comes down steeply on its mark;
-    /// on a flat arc a rock bound for a mark beyond Mario went through him on its way there (driven: on the ledge, between the marks).</summary>
-    [Export(PropertyHint.Range, "2,16,0.5")] public float RockLobHeight = 9f;
+    /// on a flat arc a rock bound for a mark beyond Mario went through him on its way there (driven: on the ledge, between the marks).
+    /// 369: this is the height of the ones ROUND MARIO (in the air RockLobSeconds), and with that time it gives the rocks their
+    /// weight: 7 m in 1.6 s is 22 m a second squared, a thing thrown (9 m in 1.25 s was 46: "it looks unnautral"). A rock that
+    /// is longer in the air, bound for the far side of the cave, goes HIGHER by that same weight, as a longer throw does -- half
+    /// as high again at the most.</summary>
+    [Export(PropertyHint.Range, "2,16,0.5")] public float RockLobHeight = 7f;
     [Export(PropertyHint.Range, "0.5,5,0.1")] public float RockHurtRadius = 1.8f;
     [Export(PropertyHint.Range, "0.3,1.6,0.05")] public float RockRadius = 0.8f;
     /// <summary>THE ONE, after a sailor dive -- 366: it comes out of the sand where and when he goes in (his stiff fall is the cue to
@@ -684,7 +708,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS368_PETEY_CAVE_GOOBLES_AND_PIRANHA_PLANTS_COME_UP_OUT_OF_HIS_GOOP";
+    public const string CaveBuildMarker = "SMS369_PETEY_CAVE_THE_DIVE_AND_ITS_ROCKS_AT_A_NATURAL_PACE";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -1543,7 +1567,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                     {
                         if (_diveFlip) FlipTurn();
                         else if (++_diveT <= (int)(DiveHangSeconds / Haste * tps)) { LandingPatch(); break; }
-                        _dropV -= SlamGravity / tps;
+                        _dropV -= DiveFallGravity * Haste * Haste / tps;              // 369: by his own weight (a later round's haste shortens the fall as it does the leap)
                         float h = HeightNow + _dropV / tps;
                         if (h < 0.6f) CollisionMask = 0;                              // through the floor
                         if (!_splashed)
@@ -2598,7 +2622,10 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 target.Y = GroundUnder(target, MathF.Max(_spreadAt.Y, _floorY + LedgeAtMost));
             }
             float seconds = (RockLobSeconds + RockSecondsPerMetre * MathF.Max(0f, Flat(target - _spreadAt).Length() - RockSpreadRadius)) / Haste;
-            rock.Lob(from, target, seconds, RockLobHeight);
+            // 369: ONE WEIGHT for all of them, that of the ones round Mario (RockLobHeight in RockLobSeconds): a rock longer in the
+            // air goes higher, as a longer throw does -- half as high again at the most (the cave's trunks and roof)
+            float ofNear = seconds * Haste / MathF.Max(0.3f, RockLobSeconds);
+            rock.Lob(from, target, seconds, MathF.Min(1.5f * RockLobHeight, RockLobHeight * ofNear * ofNear));
             LastRockTarget = target;
         }
         else
@@ -2776,7 +2803,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         Vector3 way = far > 0.2f ? to / far : Fwd;
         _landAt = InRoom(FloorSpot + way * MathF.Max(0f, far - (_diveFlip ? DiveLandShort : AimedLandShort)));
         float drop = MathF.Max(0.5f, _leapFromH + DiveLeapHeight - DiveHeadUnder);
-        _flipAge = 0f; _flipSeconds = DiveLeapSeconds / Haste + MathF.Sqrt(2f * drop / SlamGravity);
+        _flipAge = 0f; _flipSeconds = DiveLeapSeconds / Haste + MathF.Sqrt(2f * drop / MathF.Max(1f, DiveFallGravity * Haste * Haste));
         // (the sailor dive tips over until he points down the line he will come in on: straight down with nowhere to go along)
         _sailorPitch = 90f + Mathf.RadToDeg(MathF.Atan2(drop, MathF.Max(0.01f, (1f - DiveRiseShare) * Flat(_landAt - _leapFrom).Length())));
         DiveLandOffNow = -1f;
