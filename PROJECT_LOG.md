@@ -21270,3 +21270,94 @@ after they have gone (`LedgeVineAgainSeconds`).
 **Left.** 374 to 376 (his attacks overlapping, the round changes and the hits, the huge rock). What followed "and the" in
 Jaysonn's message of three before this, which was cut off there.
 
+### 374 -- Petey's attacks overlap: his hanging head swings on while he goes on, and he chains (2027-01-01 PST)
+
+**Jaysonn**: "yeah go and do all of these i like them all" -- the third of the five things put to him after 371. What was put
+to him: "Attacks overlap in rounds 2 and 3. The hanging head keeps swinging while he spits or throws cages, and he goes
+from one attack straight into the next."
+
+**Why.** Each of his attacks from the air had the stage to itself: he watched his hanging head to its end, and between
+any two attacks he flew to a new spot and hovered. Of the 146 s the six-hit drive took, 95 were waiting.
+
+**His hanging head stays up.** From round 2 (`HangStaysFromRound`; 4 = never) he watches it go by once (`HangWatchSwings`) --
+the player has seen it, and its dark band on the sand, by itself -- and goes STRAIGHT ON to the round's next attack while
+it swings on over Mario for the passes it has left: his goop balls in round 2, his cages in round 3 (the dive when he has
+no cage left). It stays up through his goop balls, his cages, a take-off, a flight and a hover, and is called back as he
+begins a slam, a dive or a spin, and whenever he is knocked out of the air.
+
+**He chains.** From round 2 (`ChainFromRound`; 4 = never) an attack that leaves him up and unopened -- the head, the goop
+balls, the cages when he lets them go -- is followed straight by the next: no flight to a new spot, and of the hover's
+wait no more than half a second (`ChainHoverSeconds`; only after the cages, from which he has to take off). His slam,
+his dive and his spin END a chain: each leaves its own opening (372), and after it he flies and hovers his whole wait.
+- Round 2: the dive | the head, the goop balls, the slam.
+- Round 3: the spin | the head, the cages, the dive | the goop balls, the slam.
+- Round 1, and any attack picked by itself to look at (`OnlyAttack`), are as they were.
+
+**Each keeps its own tell and its own dodge.** Nothing of any attack's own is changed but one thing (below). The head's
+dark band is on the sand while a ball's patch or a cage's patch is. KEEP MOVING, AND JUMP THE HEAD AS IT COMES -- under
+its block, where it skims the sand. Farther out along its band it is 2 m up and more, and no jump clears it: step off
+the band there.
+
+**One rule of the goop balls changed, found by the drive.** A ball in the air met Mario wherever his chest came within
+3 m of it. With the head swinging while Petey spat, Mario jumped the head 7 m from a ball's patch, under its way, and the
+ball met him 3 m up: a hit no patch had told of. Now a ball in the air meets Mario only OVER ITS OWN PATCH (within the
+patch's reach of where it will come down); outside it, it goes by. On the sand nothing changes: under a ball's reach
+there is inside its patch.
+
+**FLUDD.** The head's second box (372's "Or make it swing into him!") came straight after its first. Where he goes on with
+the head still up, the goop balls' own box is due before two could be read: so there it is said as his NEXT hang begins,
+and it stands by itself now: "Lead that head into him!" (`HintHangAtHim`).
+
+**A fault of mine on the way.** The first build called the head back on the very tick he went on with it: between two of
+his nerves he is at none for a tick, and "he is at nothing of his head's" read as its turn being over (`NerveAt` now).
+
+**Knobs** (on Petey in `PeteyCave.tscn`, the new group "His attacks overlap (374)"): `HangStaysFromRound` 2, `HangWatchSwings` 1,
+`ChainFromRound` 2, `ChainHoverSeconds` 0.5. Set either round knob to 4 and that half of it is off.
+
+**Files**: `SmsPeteyCaveBoss.cs` (the hang's, the volley's and the cages' ends; the hover's wait; the take-off's end;
+`HangMayStay`, `NerveAt`, `HangStays`, `Chains`; `BallWentBy`; the knobs, header item 28; readouts `HangOverNow`, `HangsLeftUp`,
+`HangPassesOver`, `Chained`, `ChainNow`, `HangAtHimHintsSaid`, `BallsWentBy`), `SmsPeteyGoopBall.cs` (`OverPatch`, `WentBy`),
+`PeteyCaveBoss.tscn` (its note).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `chain374`, a new drive (in the workspace), a round a hit: 19 / 0 headless and 19 / 0 windowed (the pictures).
+  - ROUND 1 is as it was: after his volley he flies to a new spot and hovers 4.52 s.
+  - HE CHAINS (round 2): his volley goes straight into his slam, which begins 1.30 s after the last ball left him: no flight,
+    no hover. Mario keeps moving, runs out from under him as he hangs and jumps the wave: not hurt; the slam has missed
+    and he is on his back. Left alone he gets up, takes off, FLIES and hovers 2.02 s, the whole of round 2's wait: a slam
+    ends a chain.
+  - HIS HEAD STAYS UP (round 2): he watches it go by once and is at his goop balls 3.27 s after he curled up to spit its
+    block; it goes by once or twice more while he spits; then straight into the slam, the head still swinging as it
+    begins and gone 0.30 s later. The head's band is on the sand while a ball is in the air. Mario
+    is not hurt. A ball went by him in the air, outside its patch, without a hit. The navel pounded: round 3.
+  - ROUND 3 as the scene has it: the spin meets the ledge under Mario; up again he hovers 1.62 s, spits the block, watches
+    the head once and comes down for his cages with it still up: it goes by 5 times while he hauls them up and throws
+    them. Mario jumps it 3 times, steps off its band once where it is too high to jump, runs on as the first cage leaves
+    the leaf and turns aside as the second does: not hurt. The cages let go, he takes off and, with no flight, hovers
+    0.51 s before he calls up his blocks for the dive.
+  - FLUDD: "Jump that head when it swings at you!" at his first hang and not yet the second box; "Lead that head into
+    him!" as his second hang begins.
+- What the runs on the way found, besides the two things told above: the drive's Mario, set down between Petey and the
+  wall, ran from a cage into the ledge's stones (now set down by the cave's middle, as the cages' own drive does); he
+  jumped the head 6.3 m out along its band, into it (now he jumps it within 3.5 m of the spot under its block and steps
+  off the band farther out); and round a ring that passed 5 m from Petey a ball thrown from 6 m was on him in half a
+  second, inside its own patch (for a volley the ring now lies away from Petey).
+- `hang362`, the hanging head by itself, whole: 22 / 0 (with one attack picked he watches it to its end, and both of FLUDD's
+  boxes come together as before). `open372`, the openings: 13 / 0. `fight350`, the goop balls and the slam: 28 / 0.
+- `fight351`, the dive, whole: 40 / 0 in 3m25s, no exception in its log; round 2 left to himself still takes the dive, the
+  hanging head, the goop balls and the slam in that order. (A first run was cut off by my own five-and-a-half-minute limit
+  in its last wait, 39 / 0 by then.)
+- `fight354` part W, the whole six-hit fight PLAYED THE OLD WAY, FAILS NOW: 11 / 4. Its Mario waits on the ledge and hops
+  down "as he winds up to spit"; that is now inside a chain, with the head still up: three balls and a rock were on him,
+  he was then late back to the ledge for round 3's spin, and the two checks after that fell with it. This drive is the one
+  that is written again to play the fight the new way, after 376. Until then the whole fight has no green drive from
+  end to end: rounds 2 and 3 are driven by `chain374`, `fight351` and the attacks' own drives.
+- Pictures looked at (windowed, 1600x900): as played in round 2, a goop ball big in the air over the running Mario with
+  the head's dark band and the ball's dark patch both on the sand; the same from the side, Petey's mouth open, a ball
+  just out of it and the head's cord across the picture; as played in round 3, the head going by right beside the
+  running Mario; and from the side Petey on the sand with a cage in each leaf, the head on its cord swinging low before
+  him and Mario running in front.
+
+**Left.** 375 and 376 (the round changes and the hits, the huge rock); the whole fight driven the new way. What followed
+"and the" in Jaysonn's message of four before this, which was cut off there.
+

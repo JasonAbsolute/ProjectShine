@@ -3461,3 +3461,19 @@ SMS 373 (same branch; 2027-01-01, pushed by Kiro): THE LEDGE IS NO PLACE TO WAIT
   .uid) and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
 
+SMS 374 (same branch; 2027-01-01, pushed by Kiro): PETEY'S ATTACKS OVERLAP in rounds 2 and 3.
+  Jaysonn: "go and do all of these i like them all" -- the third of the five.
+  HIS HANGING HEAD STAYS UP: he watches it go by once and goes straight on -- to his goop balls (round 2) or his cages
+  (round 3) -- while it swings on over Mario. It is called back as he begins a slam, a dive or a spin.
+  HE CHAINS: the head, the goop balls and the cages are followed straight by his next attack, with no flight to a new
+  spot and no wait. Round 2: the dive, then the head, the goop balls and the slam in one go. Round 3: the spin, then
+  the head, the cages and the dive, then the goop balls and the slam. His slam, dive and spin still leave their openings.
+  THE DODGE: keep moving, and jump the head as it comes (under its block; farther out along its dark band, step off it).
+  Round 1 is as it was.
+  Two things changed with it: a goop ball in the air now meets Mario only over its own patch on the sand (in a jump over
+  the head he could be hit far from the patch); and FLUDD's "Lead that head into him!" is said at Petey's second hang.
+  To tune (on Petey in PeteyCave.tscn, the new group "His attacks overlap (374)"): HangStaysFromRound 2, HangWatchSwings 1,
+  ChainFromRound 2, ChainHoverSeconds 0.5. Either round knob at 4 = that half is off.
+  Commits: `SMS 374` (changed: SmsPeteyCaveBoss.cs, SmsPeteyGoopBall.cs, PeteyCaveBoss.tscn) and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
+
