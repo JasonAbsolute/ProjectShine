@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 383: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 385: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -457,6 +457,17 @@ using System.Collections.Generic;
 ///      StormShown) looks up at him, as for his roar, on his way to the middle and from his rearing back for the big one
 ///      until it is down (seen: at the camera's own angle his head was over the top of the picture, and the big one was
 ///      first seen as it came down); through the spiral and the packs it is left looking down at the marks.
+///  37. HIS SWINGS SLOWER, AND THE BONK (385. Jaysonn, playtest 8). "the cage attack might be allit rushed looking. it just
+///      feels unusally fast compared to other attacks": read as 381's swings, which are what is new in it -- the hop's and
+///      the swing's clips are played at CageSwingPace (0.6) of their speed, and the nerve's beats with them: in round 3 the
+///      hop is 0.48 s in the air (0.29), the wind-up 0.81 s (0.48), the sweep 0.74 s (0.44). The throws are as they were.
+///      "the spin attack when he hits the wall needs a somtype of bonk effect. do somthing sms themed for this": as his spin
+///      meets stone the game stops 0.12 s (the pound's own true freeze, counted apart from the pounds') with a white burst
+///      where he struck, his shudder and the camera's kick; the game's own wall-hit puff goes off against the stone (its
+///      smoke only, not the goop splat that a Stu leaves with it) and its bonk stars go up from over his head, both three
+///      times their size, with a smaller handful off the stone for a Mario who stands on the ledge there; and on his back
+///      he sees stars, a few more from over his head every 0.55 s, until he is pounded or gets up (SpinBonk and the knobs
+///      after it; BonkAt, BonkTick).
 ///
 /// HOW. His clips in the sand are his own: twenty-six new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
@@ -491,10 +502,13 @@ using System.Collections.Generic;
 /// 371: more of DiveRocks / DiveRocksLast / DiveRocksWide / DiveRocksWideLast, AimedRockRadius 3 (378: 4.5), FLUDD's line HintBigRock), "His seeds (351)" (SeedsFromRound;
 /// 368: BallPiranhas, BallPiranhaApart, BallPiranhaClear -- the Goobles' own knobs are on the level's node GoopEnemies), "His pit in the sand (352)" (PitFromRound), "His leaf spin (352)"
 /// (SpinFromRound; OnlyAttack = SpinOnly to look at it in any round; 355: FLUDD's line HintSpin, and HintWornOut in the dive's group;
-/// 357, its look: SpinTurnsPerSecond, SpinCoilDeg, SpinLeanDeg, SpinWobbleDeg) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
+/// 357, its look: SpinTurnsPerSecond, SpinCoilDeg, SpinLeanDeg, SpinWobbleDeg; 385, its bonk: SpinBonk, SpinBonkFreezeSeconds,
+/// SpinBonkBurstSize, SpinBonkScale, SpinBonkStars, SpinDizzySeconds, SpinBonkStarsScene, SpinBonkPuffScene; readouts SpinBonks,
+/// SpinBonkFreezes, SpinBonkKicks, SpinBonkStarBursts, SpinBonkPuffs, SpinDizzyNow, SpinDizzyBursts, SpinDizzySpotNow) and
+/// "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
 /// CagesOnly to look at them in any round; 365, the throw: CageFlySeconds, CageLandRadius, CageTumbleSpeed, CageTumbleMetres,
 /// CageTumbleTurnDegPerSecond, CageClear; FLUDD's line HintThrow; 381, the swings: CageSwings, CageReach, CageHopMetres,
-/// CageVineClear; FLUDD's line HintSwing) and "His stomps (382)" (StompsFromRound, Stomps, StompAirSeconds, StompHeight,
+/// CageVineClear; 385, their pace: CageSwingPace; FLUDD's line HintSwing) and "His stomps (382)" (StompsFromRound, Stomps, StompAirSeconds, StompHeight,
 /// StompMetres, StompWaveMetres, StompPuddleUnits; FLUDD's line HintStomp; OnlyAttack = StompsOnly to look at them in any
 /// round; readouts StompAttacks, StompPhaseNow, StompsLeftNow, StompSpotNow, StompLandings, StompHits, StompPuddles,
 /// StompHintsSaid) and "His storm (383)" (StormFromRound, StormHeight, StormFlySpeed, StormCameraShows; the spiral: StormArms, StormSteps,
@@ -898,6 +912,26 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>Knocked onto his back his NAVEL is open for this long (the game's own tumble, its pound and its hand-over): a ground pound
     /// on it is a hit.</summary>
     [Export(PropertyHint.Range, "2,20,0.5")] public float SpinDownSeconds = 7f;
+    /// <summary>385 (Jaysonn, playtest 8: "the spin attack when he hits the wall needs a somtype of bonk effect. do somthing sms
+    /// themed for this"), THE BONK, made of what the game itself does when something hits a wall. As his spin meets stone: the
+    /// game STOPS for SpinBonkFreezeSeconds (a true freeze, the pound's own; 0 = none) with a white burst SpinBonkBurstSize
+    /// metres across where he struck, he shudders and the camera is kicked (the pound's PoundShudder and PoundKick); the
+    /// game's wall-hit puff goes off there, its ring of smoke against the face he struck (SpinBonkPuffScene; empty =
+    /// assets/Sms/Fx/EnemyWallHit.tscn -- its puffs only: the splat that comes with them is a goop enemy's, left out) and
+    /// its bonk STARS go up from over his head (SpinBonkStarsScene; empty = assets/Sms/Fx/BonkStars.tscn -- Mario's own,
+    /// SpinBonkStars of them), both SpinBonkScale times their size: he is a great deal bigger than what they were drawn for.
+    /// A handful more, half as many and half that size, go off the stone itself: a Mario who stands on the ledge where he
+    /// strikes has Petey's body filling his picture, and sees these.
+    /// And while he lies on his back, his navel open, he SEES STARS: a few more of them go up from over his head every
+    /// SpinDizzySeconds (0 = none), until he is pounded or gets up. SpinBonk off = none of it, the crash as 352 had it.</summary>
+    [Export] public bool SpinBonk = true;
+    [Export(PropertyHint.Range, "0,0.4,0.01")] public float SpinBonkFreezeSeconds = 0.12f;
+    [Export(PropertyHint.Range, "0,20,0.5")] public float SpinBonkBurstSize = 7f;
+    [Export(PropertyHint.Range, "1,6,0.1")] public float SpinBonkScale = 3f;
+    [Export(PropertyHint.Range, "1,40,1")] public int SpinBonkStars = 14;
+    [Export(PropertyHint.Range, "0,3,0.05")] public float SpinDizzySeconds = 0.55f;
+    [Export] public PackedScene SpinBonkStarsScene;
+    [Export] public PackedScene SpinBonkPuffScene;
     /// <summary>The sounds of it, from the game's own bank (empty = none): his voice as he winds up, each turn of his leaves, and his
     /// meeting the stone.</summary>
     [Export] public string SpinSe = "MSD_SE_BS_BSPAKU_FLY_NVOICE", SpinTurnSe = "MSD_SE_BS_BSPAKU_SWING", CrashSe = "MSD_SE_BS_BSPAKU_FALL_END";
@@ -927,6 +961,13 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [Export(PropertyHint.Range, "7,16,0.5")] public float CageReach = 11f;
     [Export(PropertyHint.Range, "0,24,0.5")] public float CageHopMetres = 14f;
     [Export(PropertyHint.Range, "0.5,3,0.1")] public float CageVineClear = 1.7f;
+    /// <summary>385 (Jaysonn, playtest 8: "the cage attack might be allit rushed looking. it just feels unusally fast compared
+    /// to other attacks"), THE PACE OF HIS SWINGS: the share of their own speed at which the hop's and the swing's clips are
+    /// played, and everything keyed to them with it -- the sink into his stem, the hop's time in the air, the wind-up (the
+    /// tell), the sweep, the beat after it. 1 = as 381 had it: in round 3, where his cages are, a hop 0.29 s in the air, a
+    /// wind-up of 0.48 s and a cage that went 165 degrees round him, 32 m of sand, in 0.44 s. 0.6: 0.48 s, 0.81 s and
+    /// 0.74 s. The throws that follow are 365's, as they were.</summary>
+    [Export(PropertyHint.Range, "0.3,1.5,0.05")] public float CageSwingPace = 0.6f;
     /// <summary>THE THROW (365). Seconds a cage flies from his leaf to its patch on the sand -- the time to get off it: the patch is
     /// fixed as the cage leaves him -- and how far round the patch's middle it hurts as it comes down (metres: the patch's edge).</summary>
     [Export(PropertyHint.Range, "0.4,2,0.05")] public float CageFlySeconds = 0.8f;
@@ -1216,7 +1257,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS383_PETEY_CAVE_HIS_STORM_AFTER_THE_ROUNDS_ROAR";
+    public const string CaveBuildMarker = "SMS385_PETEY_CAVE_HIS_SWINGS_SLOWER_AND_THE_SPINS_BONK";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -1632,7 +1673,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             float share = Mathf.Clamp((at - _sweepFrom) / (_sweepTo - _sweepFrom), 0f, 1f);
             float k = 0.5f - MathF.Sin(MathF.Asin(1f - 2f * share) / 3f);
             float due = CaveClipMarks.Wind + CaveClipMarks.Sweep * k, ct = BckFrame() / 60f;
-            return due < ct ? -1f : (due - ct) / Haste;
+            return due < ct ? -1f : (due - ct) / (Haste * SwingPace);          // (385: the clip's time, at the pace it is played)
         }
     }
     public Vector3 MarioSpotNow => _mario != null && IsInstanceValid(_mario) ? _mario.GlobalPosition : GlobalPosition;
@@ -2139,6 +2180,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         // 383: he is spent only in the hover that follows his storm; the big one's patch does not outlive his rearing back for
         // it; and the storm's balls that have ended are forgotten
         StormTick();
+        BonkTick();                                              // (385: he sees stars while he reels from his spin's crash and lies on his back)
         // flat on the sand after a slam his body is solid to Mario -- once Mario is clear of it (never switched on round him)
         if (_solidPending && _mario != null && Flat(_mario.GlobalPosition - FloorSpot).Length() > SlamRadius + 0.8f) { SolidBody(true); _solidPending = false; }
     }
@@ -2829,6 +2871,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                     PlaySe(CrashSe); Shake(ShakeLand); RumblePad(2);
                     // chips off what he struck (353: not when it is a cage that gave way under his hauling -- that has burst already)
                     if (SandFx && _crashChips) SmsCaveSandFx.Burst(FxParent, _crashAt, 0.9f, 60, SmsPeteyRock.StoneDark, SmsPeteyRock.StonePale, false, 2.2f);
+                    if (_bonkDue) { _bonkDue = false; BonkAt(_crashAt); }              // (385: his spin's crash is a bonk)
                 }
                 // thrown back off it a few metres, dying away
                 _lin = -_spinDir * (CrashBackSpeed * MathF.Max(0f, 1f - _time / (0.7f * tps)) / tps) * U;
@@ -4612,18 +4655,131 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             var hit = space.IntersectRay(ray);
             if (hit.Count == 0 || MathF.Abs(((Vector3)hit["normal"]).Y) >= 0.7f) continue;
             at = (Vector3)hit["position"];
+            _crashNormal = (Vector3)hit["normal"];               // (385: the face he struck, for the bonk's puff to lie against)
             return true;
         }
         return false;
     }
+    private Vector3 _crashNormal;
     /// <summary>His spin has met something upright: it is over, and the crash takes him (NerveCaveCrash, then the game's tumble).</summary>
     private void SpinCrash()
     {
         SpinEnd();
         SpinCrashes++; LastCrashSpot = _crashAt; _missedSpins = 0;
         _crashDownSeconds = SpinDownSeconds; _crashChips = true;
+        _bonkDue = SpinBonk;                                     // (385: only his spin's crash; a cage that gives way and his hanging head are not)
         if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS SPIN MEETS STONE at {_crashAt} ({Flat(_crashAt - ArenaCentre).Length():F1} m from the cave's middle): he goes over onto his back");
         PushAfterCurrent(NerveCaveCrash);
+    }
+    // ------------------------------------------------------------------------------------------------------------------ 385: the bonk
+    private const string BonkStarsPath = "res://assets/Sms/Fx/BonkStars.tscn", BonkPuffPath = "res://assets/Sms/Fx/EnemyWallHit.tscn";
+    private SmsBonkStars _bonkStars;
+    private PackedScene _bonkPuff;
+    private bool _bonkLooked, _bonkDue, _dizzy;
+    private int _dizzyT;
+    /// <summary>For the drives: his spin's bonks; the freezes and the camera's kicks that were theirs (not the pounds'); the
+    /// bursts of stars thrown off the stone, and the puffs; he sees stars now, and the bursts of them over his head so far.</summary>
+    public int SpinBonks { get; private set; }
+    public int SpinBonkFreezes => PoundFxUp ? _poundFx.Bonks : 0;
+    public int SpinBonkKicks => PoundFxUp ? _poundFx.BonkKicks : 0;
+    public int SpinBonkStarBursts { get; private set; }
+    public int SpinBonkPuffs { get; private set; }
+    public bool SpinDizzyNow => _dizzy;
+    public int SpinDizzyBursts { get; private set; }
+    public Vector3 SpinDizzySpotNow => DizzySpot();
+    /// <summary>The game's two effects are found once: its bonk stars (a template that is copied for each burst) and its
+    /// wall-hit puff. A scene that is not there is done without, and said.</summary>
+    private void BonkLook()
+    {
+        if (_bonkLooked) return;
+        _bonkLooked = true;
+        PackedScene stars = SpinBonkStarsScene ?? (ResourceLoader.Exists(BonkStarsPath) ? GD.Load<PackedScene>(BonkStarsPath) : null);
+        _bonkPuff = SpinBonkPuffScene ?? (ResourceLoader.Exists(BonkPuffPath) ? GD.Load<PackedScene>(BonkPuffPath) : null);
+        if (stars?.Instantiate() is SmsBonkStars made) { made.Name = "PeteyBonkStars"; AddChild(made); _bonkStars = made; }
+        else if (stars != null) GD.PushWarning($"[SMS petey cave] {Name}: SpinBonkStarsScene is not a BonkStars scene (its root is not an SmsBonkStars): no stars");
+        if (_bonkStars == null || _bonkPuff == null) GD.PushWarning($"[SMS petey cave] {Name}: his spin's bonk is without its {(_bonkStars == null ? "stars" : "puff")} ({BonkStarsPath} / {BonkPuffPath})");
+    }
+    /// <summary>A burst of the game's bonk stars at <paramref name="at"/>, <paramref name="n"/> of them, SpinBonkScale times
+    /// their size, going up and out as the game throws them. Their SIZE is the quad they are drawn on: the stars are loose in
+    /// the world, so the emitter's own scale does not reach them (run d's pictures: at a scale of 3 they were Mario's stars
+    /// still). Each burst is given a quad SpinBonkScale times the game's (its material the game's own, shared); how far they
+    /// fly is the game's.</summary>
+    private bool BonkStarsAt(Vector3 at, int n, float share = 1f)
+    {
+        BonkLook();
+        if (_bonkStars == null || !IsInstanceValid(_bonkStars) || _bonkStars.Stars == null) return false;
+        float scale = MathF.Max(0.1f, SpinBonkScale * share);
+        Mesh quad = BonkStarQuad(scale);
+        LastBonkStars = SmsUnboundBurst.Spawn(_bonkStars.Stars, FxParent, new Transform3D(Basis.FromScale(Vector3.One * scale), at),
+            b => { b.Amount = Math.Max(1, n); if (quad != null) b.DrawPass1 = quad; });
+        return LastBonkStars != null;
+    }
+    private readonly Dictionary<int, QuadMesh> _bonkStarQuads = new();
+    /// <summary>The stars' quad at <paramref name="scale"/> times the game's (made once for a scale; null = the game's own
+    /// quad is not a quad, and the stars stay as they are).</summary>
+    private Mesh BonkStarQuad(float scale)
+    {
+        if (_bonkStars?.Stars?.DrawPass1 is not QuadMesh own) return null;
+        int key = Mathf.RoundToInt(scale * 100f);
+        if (_bonkStarQuads.TryGetValue(key, out QuadMesh made) && made != null) return made;
+        made = (QuadMesh)own.Duplicate();
+        made.Size = own.Size * scale;
+        _bonkStarQuads[key] = made;
+        return made;
+    }
+    /// <summary>For the drives: the last burst of stars (over his head), the handful off the stone he struck, and the last
+    /// wall-hit puff (each frees itself when it is spent).</summary>
+    public GpuParticles3D LastBonkStars { get; private set; }
+    public GpuParticles3D LastBonkStoneStars { get; private set; }
+    public Node3D LastBonkPuff { get; private set; }
+    /// <summary>HIS SPIN HAS MET STONE at <paramref name="at"/>: the freeze with its burst, his shudder and the camera's kick;
+    /// the game's wall-hit puff there; its stars up from over his head; and from now until he is up again he sees stars.</summary>
+    private void BonkAt(Vector3 at)
+    {
+        BonkLook();
+        SpinBonks++;
+        // (a little out from the stone toward him and up off the sand: on the face he struck the burst would be half in it)
+        Vector3 spot = at - _spinDir * 0.8f + Vector3.Up * 2.2f;
+        if (PoundFxUp) _poundFx.Begin(spot, SpinBonkFreezeSeconds, SpinBonkBurstSize, 0f, PoundShudder, PoundKick, true);
+        if (_bonkPuff?.Instantiate() is Node3D puff)
+        {
+            // (the game's frame for it, as its Stus have it: Z out of the face he struck -- failing that, back the way he came --
+            // and Y up, so that the ring of puffs lies against the stone and not across it)
+            Vector3 n = Flat(_crashNormal);
+            if (n.LengthSquared() < 0.25f) n = -Flat(_spinDir);
+            Basis frame = n.LengthSquared() > 1e-4f ? Basis.LookingAt(-n.Normalized(), Vector3.Up) : Basis.Identity;
+            puff.Name = "PeteyBonkPuff"; puff.Transform = new Transform3D(frame * Basis.FromScale(Vector3.One * SpinBonkScale), spot);
+            // (only its puffs: the effect's other half is the SPLAT a goop enemy leaves on the wall it dies against, in the
+            // stage's goop colours -- he is neither goop nor dead. Run d's pictures had it 13 m across, pink, in the air)
+            if (puff.GetNodeOrNull<Node>("Splat") is Node splat) { puff.RemoveChild(splat); splat.Free(); }
+            FxParent.AddChild(puff);
+            LastBonkPuff = puff;
+            SpinBonkPuffs++;
+        }
+        // (a handful off the stone itself first, half as many and half the size: a Mario who stands on the ledge where he
+        // strikes -- FLUDD's own advice -- has Petey's body filling his picture, and what goes up from over his head is over
+        // its top. These go off before that Mario's feet)
+        if (BonkStarsAt(spot, Math.Max(3, SpinBonkStars / 2), 0.5f)) LastBonkStoneStars = LastBonkStars;
+        // (the stars are HIS, as Mario's are Mario's: they go up from over his head, where all the cave sees them. At the stone
+        // he struck they were behind him for everyone but the wall -- run e's pictures had two of the fourteen in sight. Over
+        // his MIDDLE at his head's height: his mouth is wherever the spin's last turn left it, 5 m to one side in run f)
+        if (BonkStarsAt(new Vector3(FloorSpot.X, DizzySpot().Y, FloorSpot.Z), SpinBonkStars)) SpinBonkStarBursts++;
+        _dizzy = SpinDizzySeconds > 0f; _dizzyT = 0;
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: BONK (385) at {at}: the game stops {SpinBonkFreezeSeconds:F2} s, the wall-hit puff {(_bonkPuff != null ? "goes off" : "is missing")}, {SpinBonkStars} star(s) up from over his head{(_dizzy ? $"; he sees stars every {SpinDizzySeconds:F2} s until he is up" : "")}");
+    }
+    /// <summary>Over his head, wherever his head is (on his back it lies on the sand): where the stars he sees go up from.</summary>
+    private Vector3 DizzySpot() => MouthSpot() + Vector3.Up * 2.4f;
+    /// <summary>Each tick: while he reels from his spin's crash and lies on his back he sees stars -- a few go up from over his
+    /// head every SpinDizzySeconds -- and not a tick longer: pounded, getting up, or anything else, they stop.</summary>
+    private void BonkTick()
+    {
+        if (!_dizzy) return;
+        int at = NerveAt;
+        if (at != NerveCaveCrash && at != NerveTumbleIn && at != NerveTumble) { _dizzy = false; return; }
+        int every = Math.Max(1, (int)(SpinDizzySeconds * SmsUnits.TicksPerSecond));
+        if (++_dizzyT < every) return;
+        _dizzyT = 0;
+        if (BonkStarsAt(DizzySpot(), Math.Max(3, SpinBonkStars / 3))) SpinDizzyBursts++;
     }
     private void SpinEnd()
     {
@@ -4669,6 +4825,10 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     }
     /// <summary>The clip just set runs faster with the rounds, as all of his attacks from the air do.</summary>
     private void Hasten() { if (_anim != null) _anim.SpeedScale *= Haste; }
+    /// <summary>385: the hop's or the swing's clip just set is played at CageSwingPace of its speed (the nerve reads its
+    /// beats off the clip's own time, so they keep step with it).</summary>
+    private float SwingPace => Mathf.Clamp(CageSwingPace, 0.3f, 1.5f);
+    private void SwingPaced() { if (_anim != null) _anim.SpeedScale *= SwingPace; }
     /// <summary>A cage hangs from its leaf: its middle under the leaf's tip, coming after it a little late (it swings), its knot to the tip.</summary>
     private void CageHang(int i, float follow = 0.1f)
     {
@@ -4741,7 +4901,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         _cagePhase = 8; _cageT = 0; _cageNow = -1;
         SolidBody(false); _solidPending = false;                 // (382: not solid in the air, nor where he lands until Mario is clear: see BeginStomp)
         _hopFrom = here; _hopTo = want; _hopHigh = 2.2f + 0.16f * far;
-        SetBckBlend(BckCaveCageHop, 0.1f); Hasten();
+        SetBckBlend(BckCaveCageHop, 0.1f); Hasten(); SwingPaced();
         CageHops++;
         PlaySe(CageHaulSe, -3f, 1.3f);
         if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HOPS AFTER Mario with his cages: {far:F1} m, from {here} to {want} ({Flat(OnFloor(MarioSpotNow) - want).Length():F1} m from where Mario is; {_swingsLeft} swing(s) to come)");
@@ -4769,7 +4929,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         _sweepStop = SweepStopsAt(out _cutAt);
         _sweepWas = _sweepFrom;
         _cageFrom[i] = _cageAt[i]; _cageUpFrom[i] = CageAt(i)?.UpAxis ?? Vector3.Up;
-        SetBckBlend(BckCaveCageSwing + i, 0.12f); Hasten();
+        SetBckBlend(BckCaveCageSwing + i, 0.12f); Hasten(); SwingPaced();
         if (_sweepMark == null || !IsInstanceValid(_sweepMark)) _sweepMark = SmsCaveSandFx.SweepMark(FxParent);
         _markStrength = 0f;
         CageSweeps++;

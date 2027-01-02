@@ -48,10 +48,13 @@ public partial class SmsPeteyPoundFx : Node3D
     public int Kicks { get; private set; }
     public int PetalsFalling => _petals.Count;
     public int PetalsDropped { get; private set; }
+    /// <summary>385: the freezes and the camera's kicks that were his spin's bonk, not a pound's.</summary>
+    public int Bonks { get; private set; }
+    public int BonkKicks { get; private set; }
 
     private MeshInstance3D _burst, _ring;
     private StandardMaterial3D _burstMat, _ringMat;
-    private bool _on, _fx, _modelHeld;
+    private bool _on, _fx, _modelHeld, _bonk;
     private ulong _began, _warmFrom;
     private double _scaleWas = 1.0;
     private float _hold, _burstSize, _ringSize, _shudder, _kick;
@@ -114,15 +117,18 @@ public partial class SmsPeteyPoundFx : Node3D
     /// <summary>A pound has landed at <paramref name="at"/>: the game stops for <paramref name="hold"/> seconds of the wall clock
     /// (0 = no freeze: the burst, the ring and the kick at once), the burst and the ring go out from the spot, he shudders
     /// <paramref name="shudder"/> metres about his place, and as the clock runs again the camera is kicked.</summary>
-    public void Begin(Vector3 at, float hold, float burstSize, float ringSize, float shudder, float kick)
+    /// <summary>385: <paramref name="bonk"/> -- it is not a pound but his spin meeting stone (SmsPeteyCaveBoss.SpinBonk): the
+    /// same freeze, burst, shudder and kick, counted as a bonk (Bonks, BonkKicks) and not among the pounds' (Freezes, Kicks).</summary>
+    public void Begin(Vector3 at, float hold, float burstSize, float ringSize, float shudder, float kick, bool bonk = false)
     {
         if (!IsInsideTree()) return;
         if (_on) End();                                        // (never two at once: the first is over, the clock put back)
         _began = Time.GetTicksUsec(); _warmFrom = 0;
-        _at = at; _hold = hold; _burstSize = burstSize; _ringSize = ringSize; _shudder = shudder; _kick = kick; _fx = true;
+        _at = at; _hold = hold; _burstSize = burstSize; _ringSize = ringSize; _shudder = shudder; _kick = kick; _fx = true; _bonk = bonk;
         if (hold > 0.001f)
         {
-            _on = true; Freezes++; HeldSeconds = -1f;
+            _on = true; HeldSeconds = -1f;
+            if (bonk) Bonks++; else Freezes++;
             _scaleWas = Engine.TimeScale; Engine.TimeScale = _scaleWas * Clock; LeastClock = Engine.TimeScale;
             _modelHeld = Model != null && IsInstanceValid(Model) && Model.IsInsideTree();
             if (_modelHeld) _modelWas = Model.GlobalPosition;
@@ -184,7 +190,7 @@ public partial class SmsPeteyPoundFx : Node3D
     {
         if (_kick <= 0f) return;
         SmsCameraShake.Current?.Start(SmsCameraShake.Kind.Damage, _kick);
-        Kicks++;
+        if (_bonk) BonkKicks++; else Kicks++;
     }
 
     // ------------------------------------------------------------------------------------------------------------------ his petals
