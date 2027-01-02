@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 376: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 378: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -48,8 +48,8 @@ using System.Collections.Generic;
 ///      THE FRONT FLIPS -- curled up, he goes head over heels DiveFlips times and a half, all the way down to the sand: ROCKS
 ///      EVERYWHERE will come.
 ///      THE SAILOR DIVE -- stiff as a pole, his leaves pinned to his sides, he goes up and tips over once: ONE rock will come, HUGE
-///      (371: 25) and fast, ROLLING along the sand at where Mario will be, its way marked by a dark lane: BE OFF ITS LANE (it is
-///      2 x AimedRockRadius tall, too tall to jump), or be on the ledge, back from its edge, where it breaks.
+///      (371: 25; 378: bigger again, and no lane: 31) and fast, ROLLING along the sand at where Mario will be: GET OUT OF ITS WAY
+///      (it is 2 x AimedRockRadius tall, too tall to jump), or be on the ledge, back from its edge, where it bounces (30).
 ///      Either way he goes into the sand head first, DiveLandShort short of where Mario stood as he leapt (AimedLandShort after
 ///      a sailor dive), on a dark patch that lies there from his leap on; a Mario within DiveLandRadius of it is hurt and
 ///      thrown clear. AS HIS HEAD MEETS THE SAND THE ROCKS COME OUT OF IT (SmsPeteyRock). After the flips all of them at once,
@@ -254,14 +254,14 @@ using System.Collections.Generic;
 ///      was: step out from under the one on you into the clear band between it and the ring. AFTER THE SAILOR DIVE THE ONE IS
 ///      HUGE: 3 m in radius (AimedRockRadius; it was 1.2), six metres through, four times Mario's height. It heaves up out
 ///      of the sand in a second (the small one took a quarter), already on its way, and then rolls as fast as
-///      before. It takes him whose feet are under 5.1 m: NO JUMP CLEARS IT, which was the small one's dodge. So ITS WAY
-///      IS MARKED: a dark lane on the sand, as wide as the rock catches (3.4 m to each side of its middle), from the rock to
-///      where it will break, there from the moment it begins to come up. BE OFF THE LANE -- or on the ledge, which it meets
+///      before. It takes him whose feet are under 5.1 m: NO JUMP CLEARS IT, which was the small one's dodge. (371 MARKED ITS
+///      WAY with a dark lane on the sand, as wide as the rock catches; 378 took the lane away again: 31.) BE OUT OF ITS WAY --
+///      or on the ledge, which it meets
 ///      (back from the edge: it leans a little over it). FLUDD says "That rock is too big to jump! Get out of its way!" as he
 ///      leaves the row for the first such dive (HintBigRock). It rolls on until it breaks against the ledge or a stone (a
-///      small one crumbled after 44 m; 376: the first such thing it BOUNCES off, and its way back is marked too -- see 30),
-///      with his own landing's thud and shake, into more pieces (SmsPeteyRock: the lane --
-///      SmsCaveSandFx.Band --, WayAhead, FeelHeight: a rock taller than the ledge meets the ledge's edge). And with so many
+///      small one crumbled after 44 m; 376: the first such thing it BOUNCES off -- see 30),
+///      with his own landing's thud and shake, into more pieces (SmsPeteyRock:
+///      FeelHeight: a rock taller than the ledge meets the ledge's edge). And with so many
 ///      more marks after the flips, one the wall has turned back is moved along its bearing until it is clear of the others:
 ///      between any two marks there is room to stand (WideSpot, NearestMark, MarkRoom).
 ///  26. EVERY ATTACK ITS OWN OPENING (372. Jaysonn, having played 371: "im feeling like the fight is kinda boring what else
@@ -346,24 +346,37 @@ using System.Collections.Generic;
 ///      Mario stood, and broke against the ledge: something to get out of the way of, and no more. Now IT BOUNCES, once
 ///      (RockBounces): off the first upright thing it meets -- the ledge's face, which is all there is at its height, all
 ///      round the floor -- it goes on the way a ball comes off a wall, as fast as it came, and breaks against the next (or
-///      crumbles when it has rolled its 80 m in all). BOTH LEGS OF ITS WAY ARE MARKED on the sand from the moment it begins
-///      to come up: the lane to the ledge, and the lane back from it -- be off both. COMING BACK ONTO HIS HEAD, where he is
+///      crumbles when it has rolled its 80 m in all). (376 marked both legs of its way on the sand, the lane to the ledge
+///      and the lane back from it; 378 took both away: 31.) COMING BACK ONTO HIS HEAD, where he is
 ///      stuck and out of breath, IT IS A HIT (RockBackHits): a hit point off him with no pound, felt as a pound is (29), and
 ///      he is squashed and sinks as under one. One hit an opening: a Petey already pounded is not there for it, and one it
 ///      has hit is not there to be pounded. (He was down already, so "a knock-down" could add nothing: it is the hit
 ///      itself.) The cave is round, so its ledge sends a rock straight back only where the rock meets it square on: when
 ///      the line from the rock through Mario goes out from the cave's middle, or in through it. So LEAD IT: as he dives, be
-///      toward the ledge where it is nearest him, his patch between you and the cave's middle; step out of the lane; the
+///      toward the ledge where it is nearest him, his patch between you and the cave's middle; step out of its way; the
 ///      rock rolls out over where you stood, comes back off the ledge behind you and over him, a second and a third after
 ///      it came up. (The shorter its way to the ledge, the more room the aim has: its stone has to come within 4.9 m of
 ///      the middle of his cap.) A Petey who is awake in the sand is not hurt by it: it breaks on his head. AND IT FLATTENS
-///      the goop's Goobles that are out and his own piranha plants that are up, on either leg, as wide as its lane
+///      the goop's Goobles that are out and his own piranha plants that are up, on either leg, as wide as it catches Mario
 ///      (RockFlattens): each gone at once in a puff of goop, and NO GOOP LEFT -- a Gooble as the game clears a room of them
 ///      (its own kill bursts one into a patch of goop), a plant with its spot cleaned by the game's own stamp. His
 ///      cages are never in its way: the sand has taken them back before he dives (CageTick). FLUDD, the first time one
 ///      comes back off the ledge: "Back to the ledge! His rock will roll back over him!" (HintRockBack). (SmsPeteyRock:
-///      Bounces, BounceOff, TurnedOver, the way back -- BackFrom, BackWay, BackMetres --, Ending.Boss; here RockBounced,
-///      RockRollsOver, RockMeetsHim, RockHeadReach.)
+///      Bounces, BounceOff, TurnedOver, where it bounced and the way it went on -- BackFrom, BackWay --, Ending.Boss; here
+///      RockBounced, RockRollsOver, RockMeetsHim, RockHeadReach.)
+///  31. THE HUGE ROCK BIGGER, AND NO PATH ON THE SAND (378. Jaysonn, playtest 7: "the rock should be bigger for the stright dive
+///      and i dont think we need the path"). The sailor dive's one rock is 4.5 m in radius (AimedRockRadius; it was 3): NINE
+///      METRES THROUGH, six times Mario's height, half as big again and more than three times the stone. It catches 4.9 m to
+///      each side of its middle and anything whose feet are under 7.7 m. Being bigger it is longer coming up out of the sand,
+///      by the rule it had: 1.8 s (the 3 m one took a second), already rolling, at a third of its speed at first. And he
+///      comes down 14 m short of Mario for it (AimedLandShort; it was 12): its catching edge runs 4.9 m ahead of its middle,
+///      and from 12 m that edge was level with a Mario who stood on its line after 0.88 s -- the 3 m rock's took 0.93 s, and
+///      had 1.5 m less to be stepped clear of; from 14 m it is 1.2 s. AND NOTHING IS MARKED ON THE SAND
+///      FOR IT: 371's dark lane from the rock to the ledge and 376's lane for its way back are gone, with all that measured
+///      them (SmsPeteyRock's WayAhead, its lane and its way back foretold; SmsCaveSandFx.Band). What it does is as it was (25,
+///      30): it rolls straight at where Mario will be, bounces once off the ledge the way a ball comes off a wall, is a hit
+///      on his dazed head, flattens the small fry. Its warning is the rock itself, and on the sand only ITS SHADOW: a round
+///      dark patch under it, as wide as it catches -- under the rock and nowhere else.
 ///
 /// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
@@ -394,7 +407,7 @@ using System.Collections.Generic;
 /// DiveLeapSeconds, DiveRocks, RockSpreadRadius, RockLobHeight, AimedRockRadius, RockRollSpeed, AimedRockLead; 363: DiveBlockHeight,
 /// DiveBlockAway, DiveFlyUpSpeed, DiveCameraShows, DiveCameraBack, DiveFlips, DiveRocksWide, DiveRocksWideLast, RockWideFrom,
 /// RockWideTo, RockSecondsPerMetre; 366: DiveRowSeconds, DiveLandShort, AimedLandShort, DiveLandRadius; 369: DiveFallGravity;
-/// 371: more of DiveRocks / DiveRocksLast / DiveRocksWide / DiveRocksWideLast, AimedRockRadius 3, FLUDD's line HintBigRock), "His seeds (351)" (SeedsFromRound;
+/// 371: more of DiveRocks / DiveRocksLast / DiveRocksWide / DiveRocksWideLast, AimedRockRadius 3 (378: 4.5), FLUDD's line HintBigRock), "His seeds (351)" (SeedsFromRound;
 /// 368: BallPiranhas, BallPiranhaApart, BallPiranhaClear -- the Goobles' own knobs are on the level's node GoopEnemies), "His pit in the sand (352)" (PitFromRound), "His leaf spin (352)"
 /// (SpinFromRound; OnlyAttack = SpinOnly to look at it in any round; 355: FLUDD's line HintSpin, and HintWornOut in the dive's group;
 /// 357, its look: SpinTurnsPerSecond, SpinCoilDeg, SpinLeanDeg, SpinWobbleDeg) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
@@ -415,7 +428,7 @@ using System.Collections.Generic;
 /// MouthSpotNow, GoopDegree / GoopAt, Slams, SlamPhaseNow, SlamHits, ShadowOn / ShadowSpotNow, RingRadiusNow / RingSpotNow, RingHits, RingsCleared;
 /// and of 351 Dives, DivePhaseNow, DiveFlipNow (358: BlocksCalled / BlocksNow / BlocksBurst, DivePitchNow, BlockTop; 363: DiveWayNow, DiveRowNow, DiveShownNow, DiveTopNow, RocksWide, SpreadSpotNow;
 /// 366: DiveLandings, DiveLandSpotNow, DiveTipNow, DiveLandOffNow, DiveLandHits, RocksFromNow, RocksOfDiveNow / RockTargetOf; 371: BigRockNow, BigRockHintsSaid, and on a rolling rock
-/// itself LaneOn, LaneHalf, LaneFrom, LaneMetres, Way, Rolled, ClearHeight, IsUp), RocksThrown / RocksLanded / RocksBroken / RocksOnMario / RocksSpent / RocksHurt,
+/// itself CatchHalf, CameUpAt, Way, Rolled, ClearHeight, IsUp, and of 378 ShadowOn), RocksThrown / RocksLanded / RocksBroken / RocksOnMario / RocksSpent / RocksHurt,
 /// LastRockSpot / LastRockEnding / LastRockTarget, SeedSpits, SeedsThrown / SeedsLanded / SeedsLost, LastSeedSpot, PiranhasNow / PiranhasPlanted /
 /// PiranhasCleared, PiranhaAt (368: BallPiranhasPlanted, LastPiranhaSpot, SludgeHintsSaid, GoopSpawners, GooblesInPool / GooblesNow /
 /// GooblesSpawned, GoobleAt, SmallFryStopped); and of 352 Pits, PitsRunOut, PitPhaseNow, PitRadiusNow, PitSpotNow, PitPullingNow, PitPulledMetres, Gulps,
@@ -437,7 +450,7 @@ using System.Collections.Generic;
 /// of 375 PoundFreezes, PoundFrozenNow, PoundHeldSeconds, PoundLeastClock, PoundBurstNow, PoundRingNow, PoundShudderNow,
 /// PoundKicks, PetalsLeftNow, PetalsDropped, PetalsFalling, PetalJointScale, Rages, RageNow, RageDueNow, RageShakes, PoundFxNode; and
 /// of 376 RocksBounced, LastRockBounceSpot, RocksOnHim, RocksBrokenOnHim, GooblesFlattened, PiranhasFlattened, RockBackHintsSaid,
-/// RockHeadReach (and on a rolling rock itself Bounces, Bounced, BackOn, BackFrom, BackWay, BackMetres, BackRolled).
+/// RockHeadReach (and on a rolling rock itself Bounces, Bounced, BackFrom, BackWay, BackRolled).
 /// </summary>
 public partial class SmsPeteyCaveBoss : SmsBossPakkun
 {
@@ -639,9 +652,12 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// leaps off the row at Mario and goes into the sand head first this far short of where Mario stood as he leapt (metres) --
     /// after the flips, and after a sailor dive (farther: the one rock needs room to be seen coming). A dark patch lies there
     /// from the moment he leaps; its edge is how far round his head's meeting the sand a Mario under him is hurt and thrown
-    /// clear (DiveLandRadius). THERE AND THEN THE ROCKS COME OUT of the sand, and there he comes up out of breath.</summary>
+    /// clear (DiveLandRadius). THERE AND THEN THE ROCKS COME OUT of the sand, and there he comes up out of breath.
+    /// 378: 14 m short after a sailor dive (it was 12): the bigger rock's catching edge is 4.9 m ahead of its middle, and from
+    /// 12 m it was level with a Mario who stood on its line 0.88 s after it first showed -- driven, a player's 0.3 s to see it
+    /// left him 0.6 m clear. From 14 m it is 1.2 s.</summary>
     [Export(PropertyHint.Range, "3,20,0.5")] public float DiveLandShort = 8f;
-    [Export(PropertyHint.Range, "3,24,0.5")] public float AimedLandShort = 12f;
+    [Export(PropertyHint.Range, "3,24,0.5")] public float AimedLandShort = 14f;
     [Export(PropertyHint.Range, "1,6,0.1")] public float DiveLandRadius = 3f;
     /// <summary>THE ROCKS, after a flip -- 366: all of them burst out of the sand at once, where and when he goes in. ROUND MARIO: how
     /// many in rounds 1 and 2 and in round 3; how far from the spot Mario is on the others come down (a ring round it: the first
@@ -679,11 +695,14 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// is moving (1 = where he will be when it gets there).
     /// 371 (Jaysonn: "lets make the one rock huge for the streight dive"): IT IS HUGE, 3 m in radius (it was 1.2): six metres
     /// through, four times Mario's height. It takes him whose feet are under 1.7 times its radius, 5.1 m, and a held jump
-    /// clears 3.4: it is NOT TO BE JUMPED (at 2 m and under it still is). So its way is marked on the sand by a dark LANE, as
-    /// wide as it catches, from the moment it begins to heave up out of the sand -- a second of it, where the small one took
-    /// a quarter: BE OFF THE LANE, or on the ledge, back from its edge (SmsPeteyRock). FLUDD says so as he leaves the row
-    /// for the first such dive (HintBigRock; not said of a rock small enough to jump).</summary>
-    [Export(PropertyHint.Range, "0.5,5,0.05")] public float AimedRockRadius = 3f;
+    /// clears 3.4: it is NOT TO BE JUMPED (at 2 m and under it still is). It heaves up out of the sand already rolling -- a
+    /// second of it, where the small one took a quarter: GET OUT OF ITS WAY, or be on the ledge, back from its edge
+    /// (SmsPeteyRock). FLUDD says so as he leaves the row for the first such dive (HintBigRock; not said of a rock small
+    /// enough to jump).
+    /// 378 (Jaysonn, playtest 7: "the rock should be bigger for the stright dive and i dont think we need the path"): 4.5 m in
+    /// radius, NINE METRES THROUGH; it catches 4.9 m to each side and is 1.8 s coming up. And its way is no longer marked
+    /// on the sand (371's lane, 376's lane back): only its shadow is under it (header item 31).</summary>
+    [Export(PropertyHint.Range, "0.5,8,0.05")] public float AimedRockRadius = 4.5f;
     [Export(PropertyHint.Range, "3,25,0.5")] public float RockRollSpeed = 14f;
     [Export(PropertyHint.Range, "0,1,0.05")] public float AimedRockLead = 0.9f;
     /// <summary>The rocks out, he comes up where he went in OUT OF BREATH: stuck and dazed, as after a knock-down, for this long -- the opening.</summary>
@@ -975,17 +994,16 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>376, THE HUGE ROCK WORKS FOR YOU (Jaysonn: "go and do all of these i like them all" -- the fifth of the five: "Lead
     /// it into him for a knock-down, and it flattens Goobles, piranha plants and stuck cages in its lane"). The sailor dive's
     /// one rock BOUNCES, once: off the first upright thing it meets -- the ledge's face, all round the floor -- it goes on the
-    /// way a ball comes off a wall and breaks against the next (or crumbles, when it has rolled its 80 m in all). BOTH LEGS
-    /// of its way are marked on the sand from the moment it begins to come up. Off = it breaks against the first, as it
-    /// did.</summary>
+    /// way a ball comes off a wall and breaks against the next (or crumbles, when it has rolled its 80 m in all). (378: its
+    /// way is not marked on the sand.) Off = it breaks against the first, as it did.</summary>
     [Export] public bool RockBounces = true;
     /// <summary>COMING BACK ONTO HIS HEAD, where he is stuck in the sand and out of breath, IT IS A HIT: a hit point off him in
     /// place of the pound, felt as a pound is (375), and he is squashed and sinks as under one. The cave is round: its ledge
     /// sends a rock straight back only where the rock meets it square on -- so be at the ledge where it is nearest him as
-    /// he dives, and step out of the lane. Off = it only breaks on his head, as it does on a Petey who is awake.</summary>
+    /// he dives, and step out of its way. Off = it only breaks on his head, as it does on a Petey who is awake.</summary>
     [Export] public bool RockBackHits = true;
     /// <summary>IT FLATTENS the goop's Goobles and his own piranha plants that it rolls over, on either leg of its way: as wide as
-    /// its lane. (A plant that is under the sand is not rolled over.) Off = it rolls through them, as it did.</summary>
+    /// it catches Mario. (A plant that is under the sand is not rolled over.) Off = it rolls through them, as it did.</summary>
     [Export] public bool RockFlattens = true;
     /// <summary>What FLUDD says the first time a rock of his comes back off the ledge (empty = nothing): how it is led back onto
     /// him. One box, said once.</summary>
@@ -1002,7 +1020,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS376_PETEY_CAVE_THE_HUGE_ROCK_WORKS_FOR_YOU";
+    public const string CaveBuildMarker = "SMS378_PETEY_CAVE_THE_ROCK_BIGGER_NO_PATH";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -3637,7 +3655,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS ROCK BOUNCES off the face at {touch} (its middle at {mid}, {Flat(mid - FloorSpot).Length():F1} m from him) and rolls on");
     }
     /// <summary>What a rolled rock rolls over (the rock calls this each physics frame, with its middle <paramref name="centre"/>, how
-    /// far to each side it catches at the sand -- <paramref name="reach"/>, its lane's half width once it is up -- and how high
+    /// far to each side it catches at the sand -- <paramref name="reach"/>, its CatchHalf once it is up -- and how high
     /// its top is over the sand): the goop's Goobles that are out and his own piranhas that are up are FLATTENED -- each gone at
     /// once in a puff of goop and none left behind: a Gooble as the game clears a room of them, a piranha with its spot
     /// cleaned by the game's own stamp for a plant that is hit (as after its ducking).</summary>
