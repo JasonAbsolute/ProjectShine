@@ -106,6 +106,26 @@ func _zero(n: String):
 	if n in ["root", "spine", "neck", "head", "wave", "leaf_l", "leaf_r"]: return Vector3.ZERO
 	return 0.0
 
+# 379 (Jaysonn, playtest 7: "some animations like when he yells you can see his body in his mouth"). HIS LOWER JAW STAYS ON HIS NECK.
+# His neck goes up into the underside of his lower jaw -- the lower half of the ball of his head -- and that jaw's hinge is at the
+# BACK of his head: opened, it swings down and back off the top of his neck, and his neck and chest stand up inside his open mouth.
+# (Looked at from the side with the lower jaw opened by 0, 10, 15, 20, 30 and 52 degrees: from about 10 on his neck is through it; at
+# 52, the roar's, its lip is down at his leaves.) Buried, none of that shows: the sand hides it. ON HIS FEET AND IN THE AIR it does.
+# So a clip he plays with his body in view is passed through this: his lower jaw opens JAW_FREE at the most; what more it was asked
+# to open is given to his UPPER jaw -- the gape is as wide as it was -- and his head NODS forward by half of that on his neck's own
+# joint (which carries both jaws and leaves his neck where it is), so that his mouth points where it pointed.
+const JAW_FREE := 8.0
+func _feet(p: Dictionary) -> Dictionary:
+	var jl := float(p.get("jaw_l", 0.0))
+	if jl <= JAW_FREE: return p
+	var over := jl - JAW_FREE
+	var q := p.duplicate()
+	var h: Vector3 = p.get("head", Vector3.ZERO)
+	q["jaw_l"] = JAW_FREE
+	q["jaw_u"] = float(p.get("jaw_u", 0.0)) + over
+	q["head"] = Vector3(h.x + 0.5 * over, h.y, h.z)
+	return q
+
 # ------------------------------------------------------------------------------------------------ THE CLIPS
 # AWAKE, buried to his neck: he glares, growls and tries to pull himself free. A loop of 3.2 s.
 const IDLE_LEN := 3.2
@@ -216,6 +236,41 @@ func _roar(t: float) -> Dictionary:
 		"wave": Vector3(3.0 + 4.0 * loud, 9.0 * t, 0.3),
 	}
 	return _mix(p, _idle(0.0), _ss(ROAR_OPEN_TO + 0.2, ROAR_LEN, t))
+
+# 379, THE ROAR IN THE AIR (375's round's roar: up in the air he bellows and the cave shakes). 375 played the roar above for it, his
+# roar IN THE SAND: its lower jaw opens 52 degrees, and in the air that stood his neck and chest inside his open mouth (Jaysonn: "when
+# he yells you can see his body in his mouth"). This is that bellow made for a body that is seen. He fills himself, rearing back,
+# his leaves drawn in and down; then he THROWS HIMSELF FORWARD over Mario -- bent at his waist and at his neck, his head nodded down
+# at him -- with his UPPER jaw flung right up (his lower jaw stays on his neck: JAW_FREE), his leaves flung out and up like arms,
+# his petals flared, swaying from side to side and shaking with it. It has the roar's length and the roar's marks (ROAR_OPEN_FROM,
+# ROAR_OPEN_TO: the game shakes the cave by them). Starts and ends at his rest: the game blends it with his flying.
+const RAGE_LEN := ROAR_LEN
+func _rage(t: float) -> Dictionary:
+	var fill := _bump(0.0, 0.55, t)
+	var open := _ss(0.12, ROAR_OPEN_FROM, t) * (1.0 - _ss(ROAR_OPEN_TO, ROAR_OPEN_TO + 0.3, t))
+	var loud := _ss(ROAR_OPEN_FROM - 0.05, ROAR_OPEN_FROM + 0.1, t) * (1.0 - _ss(ROAR_OPEN_TO - 0.15, ROAR_OPEN_TO + 0.1, t))
+	var shiver := sin(TAU * 13.0 * t)
+	var sway := sin(TAU * 0.7 * (t - ROAR_OPEN_FROM))
+	var p := {
+		"root": Vector3(0.0, 0.35 * fill - 0.25 * loud, -0.5 * fill + 0.6 * loud),
+		"twist": 9.0 * loud * sway,
+		"spine": Vector3(-8.0 * fill + 8.0 * loud, 0.0, 1.0 * loud * shiver),
+		"neck": Vector3(-20.0 * fill + 24.0 * loud, 0.0, 1.5 * loud * shiver),
+		"head": Vector3(-12.0 * fill + 12.0 * loud, 6.0 * loud * sway, 2.5 * loud * shiver),
+		"jaw_l": JAW_FREE * open + 1.0 * loud * shiver,
+		"jaw_u": 82.0 * open + 3.0 * loud * shiver,
+		"stretch": Vector3(1.0 + 0.05 * loud, 1.0 + 0.03 * loud, 1.0 - 0.03 * loud),
+		"fold": -12.0 * fill - 40.0 * loud,
+		"wave": Vector3(3.0 + 5.0 * loud, 9.0 * t, 0.3),
+		# (HELD OUT TO HIS SIDES, all but level, straightened, and turned to show the flat of the blade to the front. Looked at from in
+		# front: raised 34 degrees they came in beside his lip -- his head is seven metres wide, and leaning forward it hid them:
+		# two stubs. Out level and straight their tips are 4.8 m to each side, well past his head; and a level blade is seen on
+		# edge, a line, until it is turned)
+		"leaf_l": Vector3(20.0 * fill - 12.0 * loud + 3.0 * loud * shiver, 14.0 * fill + 6.0 * loud, 60.0 * loud),
+		"leaf_r": Vector3(20.0 * fill - 12.0 * loud - 3.0 * loud * shiver, 14.0 * fill + 6.0 * loud, -60.0 * loud),
+		"leaf_straight": 0.85 * loud,
+	}
+	return _mix(p, {}, _ss(ROAR_OPEN_TO + 0.2, RAGE_LEN, t))
 
 # WATER DOWN HIS THROAT: three coughs, each throwing his head forward, then he goes limp and sinks. Starts as the roar's open mouth,
 # ends as the dazed loop begins.
@@ -347,6 +402,9 @@ func _gulp(t: float) -> Dictionary:
 		"fold": 16.0 - 10.0 * chew - 30.0 * rear - 44.0 * spit,
 		"wave": Vector3(5.0 + 4.0 * chew, 6.0 * t, 1.0),
 	}
+	# (379: he gulps ON HIS FEET too, at the end of his spin, and spits Mario out with his body in view: his chewing and his
+	# spitting keep his lower jaw on his neck. What it starts from, the gape, is his mouth in the sand and is left as it is)
+	p = _feet(p)
 	# (his jaws shut at once; his head comes level after them)
 	var q := _mix(g, p, level)
 	q["jaw_l"] = float(g["jaw_l"]) * (1.0 - shut) + float(p["jaw_l"]) * shut
@@ -739,16 +797,19 @@ func _run() -> void:
 	_write(lib, "spit", SPIT_LEN, false, _spit)
 	_write(lib, "gape", GAPE_LEN, true, _gape)
 	_write(lib, "gulp", GULP_LEN, false, _gulp)
-	_write(lib, "spin", SPIN_LEN, true, _spin)
-	_write(lib, "cagehold", CAGEHOLD_LEN, true, _cagehold)
-	_write(lib, "cagehaul", CAGEHAUL_LEN, false, _cagehaul)
-	_write(lib, "cagethrow_r", CAGETHROW_LEN, false, func(t: float) -> Dictionary: return _cagethrow(t, 1.0))
-	_write(lib, "cagethrow_l", CAGETHROW_LEN, false, func(t: float) -> Dictionary: return _cagethrow(t, -1.0))
-	_write(lib, "cagetug_r", CAGETUG_LEN, true, func(t: float) -> Dictionary: return _cagetug(t, 1.0))
-	_write(lib, "cagetug_l", CAGETUG_LEN, true, func(t: float) -> Dictionary: return _cagetug(t, -1.0))
-	_write(lib, "hop", HOP_LEN, false, _hop)
-	_write(lib, "tuck", TUCK_LEN, true, _tuck)
-	_write(lib, "sailor", SAILOR_LEN, true, _sailor)
+	# (379: from here on he is ON HIS FEET or in the air, his body in view: each of these is passed through _feet -- his lower jaw
+	# stays on his neck)
+	_write(lib, "spin", SPIN_LEN, true, func(t: float) -> Dictionary: return _feet(_spin(t)))
+	_write(lib, "cagehold", CAGEHOLD_LEN, true, func(t: float) -> Dictionary: return _feet(_cagehold(t)))
+	_write(lib, "cagehaul", CAGEHAUL_LEN, false, func(t: float) -> Dictionary: return _feet(_cagehaul(t)))
+	_write(lib, "cagethrow_r", CAGETHROW_LEN, false, func(t: float) -> Dictionary: return _feet(_cagethrow(t, 1.0)))
+	_write(lib, "cagethrow_l", CAGETHROW_LEN, false, func(t: float) -> Dictionary: return _feet(_cagethrow(t, -1.0)))
+	_write(lib, "cagetug_r", CAGETUG_LEN, true, func(t: float) -> Dictionary: return _feet(_cagetug(t, 1.0)))
+	_write(lib, "cagetug_l", CAGETUG_LEN, true, func(t: float) -> Dictionary: return _feet(_cagetug(t, -1.0)))
+	_write(lib, "hop", HOP_LEN, false, func(t: float) -> Dictionary: return _feet(_hop(t)))
+	_write(lib, "tuck", TUCK_LEN, true, func(t: float) -> Dictionary: return _feet(_tuck(t)))
+	_write(lib, "sailor", SAILOR_LEN, true, func(t: float) -> Dictionary: return _feet(_sailor(t)))
+	_write(lib, "rage", RAGE_LEN, false, _rage)                 # (379: the roar in the air; the last, so that the others keep their places)
 	var err := ResourceSaver.save(lib, OUT, ResourceSaver.FLAG_COMPRESS)
 	print("[CLIPS] saved ", OUT, ": ", err, " (0 = ok), ", FileAccess.get_file_as_bytes(OUT).size(), " bytes")
 	quit(0 if err == OK else 1)

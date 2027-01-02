@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 378: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 379: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -337,7 +337,7 @@ using System.Collections.Generic;
 ///      THE ROUND'S ROAR: the hit that ends a round with hit points left (hits 2 and 4) makes a roar due. The next time he is
 ///      up in the air -- out of the sand after a pound on his head, which he then BURSTS out of RoarRiseSpeedUp times as
 ///      fast in a bigger burst; or off the sand after a pound on his navel -- he ROARS (the nerve CaveRage: his bellow's
-///      clip, arms wide, a little higher than his hover) for RoarSeconds, and THE CAVE SHAKES RoarShakes times: the camera,
+///      clip -- 379: one of its own for the air, see 32 --, arms wide, a little higher than his hover) for RoarSeconds, and THE CAVE SHAKES RoarShakes times: the camera,
 ///      the pad, sand thrown up over the floor. The game's camera looks up at him for it and draws back, as for his dive's
 ///      row (RoarCameraShows; RoarShown): as played, only his legs were in the picture. He does nothing else and the water
 ///      does nothing to him; then he flies and the new round begins.
@@ -377,10 +377,21 @@ using System.Collections.Generic;
 ///      30): it rolls straight at where Mario will be, bounces once off the ledge the way a ball comes off a wall, is a hit
 ///      on his dazed head, flattens the small fry. Its warning is the rock itself, and on the sand only ITS SHADOW: a round
 ///      dark patch under it, as wide as it catches -- under the rock and nowhere else.
+///  32. HIS BODY IS NO LONGER SEEN IN HIS MOUTH (379. Jaysonn, playtest 7: "some animations like when he yells you can see his
+///      body in his mouth"). His neck goes up into the underside of his lower jaw, and that jaw's hinge is at the back of his
+///      head: opened, it swings down and back off the top of his neck, and his neck and chest stand up inside his open
+///      mouth. In the sand that is hidden; on his feet and in the air it showed -- worst in the round's roar (29), which
+///      played his roar of the sand, its lower jaw 52 degrees open, up in the air. Now HIS LOWER JAW STAYS ON HIS NECK in
+///      every clip he plays with his body in view (his cages, his spin, his hop, the chewing and spitting of his gulp): it
+///      opens 8 degrees at the most, his UPPER jaw takes the rest of the gape, and his head nods forward by half of that
+///      so that his mouth points where it pointed. And the round's roar has A CLIP OF ITS OWN, rage: he rears back and
+///      fills himself, then throws himself forward over Mario, his upper jaw flung right up, his leaves flung out and up
+///      like arms, swaying and shaking. All of it is the generator's (tools/cave/gen_petey_buried_clips.gd: _feet,
+///      JAW_FREE, _rage); here only the clip's name and the nerve that plays it.
 ///
-/// HOW. His clips in the sand are his own: twenty-two new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
+/// HOW. His clips in the sand are his own: twenty-three new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
-/// cagehaul, and cagethrow and cagetug for his right leaf and for his left; the last three 358's: hop, tuck and sailor), added to his AnimationPlayer as the library "cave" and to the bck table after the game's 30, and cross-faded
+/// cagehaul, and cagethrow and cagetug for his right leaf and for his left; then 358's three: hop, tuck and sailor; the last 379's rage), added to his AnimationPlayer as the library "cave" and to the bck table after the game's 30, and cross-faded
 /// (SetBckBlend). A clip only poses him; his depth while it plays is moved here (he comes up as he wakes, sinks as he goes limp). The base's two
 /// hand-over points are named here (IdleNerve = the take-off; DieNerve is the game's own Die, 360). Flying and under the floor he is off the base's binder (no
 /// gravity; under the floor his body meets nothing). While he hovers a tall hit body (FlyHit, on the hose's own layer) takes the drops; stuck, his
@@ -1020,7 +1031,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS378_PETEY_CAVE_THE_ROCK_BIGGER_NO_PATH";
+    public const string CaveBuildMarker = "SMS379_PETEY_CAVE_NO_BODY_IN_HIS_MOUTH";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -1055,14 +1066,15 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     // ------------------------------------------------------------------------------------------------------------------ the buried clips
     private const string ClipLibrary = "res://assets/Sms/Enemy/BossPakkun/PeteyCaveClips.res", ClipLibraryName = "cave";
     private static readonly string[] CaveClips = { "idle", "dazed", "wake", "snap", "snapup", "roar", "choke", "squash", "digout", "spit", "gape", "gulp", "spin",
-        "cagehold", "cagehaul", "cagethrow_r", "cagethrow_l", "cagetug_r", "cagetug_l", "hop", "tuck", "sailor" };
+        "cagehold", "cagehaul", "cagethrow_r", "cagethrow_l", "cagetug_r", "cagetug_l", "hop", "tuck", "sailor", "rage" };
     /// <summary>The buried clips in his bck table: after the game's 30 (BckCave = 30 = the game's count), in CaveClips' order. (353: of a
     /// cage's clips the one for his RIGHT cage is named; the one for his left is the next.)</summary>
     public const int BckCave = 30, BckCaveIdle = BckCave, BckCaveDazed = BckCave + 1, BckCaveWake = BckCave + 2, BckCaveSnap = BckCave + 3, BckCaveSnapUp = BckCave + 4,
         BckCaveRoar = BckCave + 5, BckCaveChoke = BckCave + 6, BckCaveSquash = BckCave + 7, BckCaveDigOut = BckCave + 8, BckCaveSpit = BckCave + 9,
         BckCaveGape = BckCave + 10, BckCaveGulp = BckCave + 11, BckCaveSpin = BckCave + 12,
         BckCaveCageHold = BckCave + 13, BckCaveCageHaul = BckCave + 14, BckCaveCageThrow = BckCave + 15, BckCaveCageTug = BckCave + 17,
-        BckCaveHop = BckCave + 19, BckCaveTuck = BckCave + 20, BckCaveSailor = BckCave + 21;   // (358: on his blocks; the front flip; the sailor dive)
+        BckCaveHop = BckCave + 19, BckCaveTuck = BckCave + 20, BckCaveSailor = BckCave + 21,   // (358: on his blocks; the front flip; the sailor dive)
+        BckCaveRage = BckCave + 22;                                                            // (379: his roar in the air, his body in view)
     // (366: the clip spew, 363's spitting of his rocks with his head out of the sand, went with it: the rocks come out as he goes in)
     // (365: the clips cageswing_r and cageswing_l, 353's low sweep, went with the sweep; cagesmash is cagethrow)
     // (360: the clip "swell", his swelling before he burst, went with the burst: the fight ends as the game's own does)
@@ -1930,8 +1942,10 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         for (int i = 0; i < PetalCount; i++)
             if (_petalGone[i] && _petalBones[i] >= 0) _caveSkel.SetBonePoseScale(_petalBones[i], Vector3.One * 0.001f);
     }
-    /// <summary>How much higher than his hover he hangs while he roars (metres).</summary>
-    private const float RageLift = 1.4f;
+    /// <summary>How much higher than his hover he hangs while he roars (metres). 379: and how far over the top of his head his
+    /// upper jaw stands, flung up, in the clip he roars by in the air (rage): the camera is asked to look up that much
+    /// higher -- seen: as played, the upper lip of his open mouth was over the top of the picture.</summary>
+    private const float RageLift = 1.4f, RageGape = 2.6f;
     /// <summary>His roar is over the top of the game's picture -- up in the air his head is twelve metres over the sand, and the
     /// camera looks down at Mario (seen: as played only his legs were in the picture, at its upper edge). So, as for his dive's
     /// row of blocks (363), the camera is asked to look up at the top of him and to draw back, every tick that he comes up for
@@ -1939,7 +1953,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     private void RoarShown()
     {
         if (!RoarCameraShows || _mario == null || !IsInstanceValid(_mario)) return;
-        Vector3 top = new(GlobalPosition.X, _floorY + HoverHeight + RageLift + StandsTall + 0.5f, GlobalPosition.Z);
+        Vector3 top = new(GlobalPosition.X, _floorY + HoverHeight + RageLift + StandsTall + RageGape + 0.5f, GlobalPosition.Z);
         _mario.SmsCamera?.SmsLookUpAt(top, DiveCameraBack, GlobalPosition, DiveCameraPost, StandsTall);
     }
     /// <summary>One shake of the cave under his roar: the camera (his landing's shake, and on the odd ones his tumble's as well),
@@ -2682,7 +2696,8 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 if (_time == 0)
                 {
                     _rageDue = false; Rages++; RageShakes = 0; _rageShook = 0;
-                    SetBckBlend(BckCaveRoar, 0.12f); OffBinder(); Weak = WeakPoint.None;   // (the water does nothing to him while he roars)
+                    // (379: the clip rage, his roar made for the air -- the roar of the sand opens his lower jaw down through his chest)
+                    SetBckBlend(BckCaveRage, 0.12f); OffBinder(); Weak = WeakPoint.None;   // (the water does nothing to him while he roars)
                     PlaySe(RageSe, 3f, 0.72f);
                     if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HE ROARS (375): round {RoundNow} begins, {_hp} hit point(s) left; {RoarSeconds:F1} s, the cave shakes {RoarShakes} time(s)");
                 }
