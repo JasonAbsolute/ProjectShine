@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 381: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 382: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -107,7 +107,7 @@ using System.Collections.Generic;
 ///      FLUDD says what to do the first time a cage sticks (HintCage).
 ///  12. THE ROUNDS (354: the fight tuned round by round). A round is HitsPerRound hits taken off him (13), and each has its own way of bringing him
 ///      down, set by how long he hovers before he attacks (AttackAfterSeconds, AttackAfterSeconds2, AttackAfterSeconds3) against the 2.4 s
-///      of water FLUDD needs. ROUND 1 (4.5 s; the balls, the slam): FLUDD's -- a player who runs up to him as he stops and holds R has him
+///      of water FLUDD needs. (382: the three waits are 4.0, 1.7 and 1.3 s; the numbers below are 354's.) ROUND 1 (4.5 s; the balls, the slam): FLUDD's -- a player who runs up to him as he stops and holds R has him
 ///      down in 3.4 s, before he has attacked at all; a slower one through his spit. ROUND 2 (2.0 s; the dive, the balls, the slam): too short for the hose alone,
 ///      so it opens with the DIVE -- run from its rocks and he comes up out of breath, the pound's opening; FLUDD still works on his goop
 ///      balls' turn. ROUND 3 (1.6 s; the spin, the cages, the dive, the balls, the slam): it opens with the LEAF SPIN -- be on the ledge or
@@ -417,6 +417,21 @@ using System.Collections.Generic;
 ///      there; a Mario who stands on the ledge or on a stone is over it. FLUDD says "He swings his cages! Jump the vine or
 ///      get clear!" the first time (HintSwing). 353's sweep stood still, was marked long before it came, and was walked
 ///      away from (19): this one comes after him each time, a second after its mark. Then the throws, as they were.
+///  35. A BIT FASTER, AND HIS STOMPS (382. Jaysonn, playtest 7: "should have more grounded attacks and should be just a bit
+///      faster i would say to keep the intensity up?"). FASTER: his WAITS are shorter, not his attacks (their tells are as
+///      long as they were): he hovers 4.0, 1.7 and 1.3 s before he attacks in rounds 1, 2 and 3 (4.5, 2.0, 1.6), and flies
+///      from spot to spot at 10 m a second (8). GROUNDED: HE STOMPS, from round StompsFromRound (2), after the round's dive
+///      and before his goop balls (round 2: dive, head, stomps, balls, slam; round 3: spin, head, cages, dive, stomps,
+///      balls, slam). He comes down onto the sand and LEAPS AT MARIO, Stomps times (3): he sinks into his stem -- the tell
+///      -- springs, and is StompAirSeconds (0.8) in the air, up to StompHeight over the sand, to where Mario stood as he
+///      sprang; his SHADOW lies there from that moment, its edge where his body will hurt. Where he lands a WAVE OF SAND
+///      runs out StompWaveMetres (16 m: the slam's wave, shorter), and a puddle of his goop is shaken out of him onto the
+///      sand (StompPuddleUnits). So: out from under his shadow, and over the wave -- three times running. The ledge is
+///      over the wave, as it is over the slam's. FLUDD says "He's stomping! Run from his shadow, then jump the wave!" the
+///      first time (HintStomp). His hanging head is called back for it, as for his slam. Two things of 381's swings
+///      mended with it: he is not solid in the air of a hop either; and with nowhere to go he HOPS WHERE HE STANDS, so
+///      that every swing begins with a hop -- the first half of its tell (with his hanging head up, a swing with no hop
+///      began its wind-up while Mario was in the air over the head).
 ///
 /// HOW. His clips in the sand are his own: twenty-six new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
@@ -454,7 +469,10 @@ using System.Collections.Generic;
 /// 357, its look: SpinTurnsPerSecond, SpinCoilDeg, SpinLeanDeg, SpinWobbleDeg) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
 /// CagesOnly to look at them in any round; 365, the throw: CageFlySeconds, CageLandRadius, CageTumbleSpeed, CageTumbleMetres,
 /// CageTumbleTurnDegPerSecond, CageClear; FLUDD's line HintThrow; 381, the swings: CageSwings, CageReach, CageHopMetres,
-/// CageVineClear; FLUDD's line HintSwing) and "His hanging head (362)" (HangFromRound; OnlyAttack = HangOnly to look at it in any
+/// CageVineClear; FLUDD's line HintSwing) and "His stomps (382)" (StompsFromRound, Stomps, StompAirSeconds, StompHeight,
+/// StompMetres, StompWaveMetres, StompPuddleUnits; FLUDD's line HintStomp; OnlyAttack = StompsOnly to look at them in any
+/// round; readouts StompAttacks, StompPhaseNow, StompsLeftNow, StompSpotNow, StompLandings, StompHits, StompPuddles,
+/// StompHintsSaid) and "His hanging head (362)" (HangFromRound; OnlyAttack = HangOnly to look at it in any
 /// round; HangSwings, HangSwingSeconds, HangBlockHeight, HangFollowSpeed; 370: HangStepDeg; FLUDD's line HintHang), "The openings
 /// his attacks leave (372)" (SlamDownSeconds, HangStrikesHim, HangDownSeconds, BallBackDrops, BallBackSeconds; FLUDD's lines HintSlamDown,
 /// HintHangAtHim, HintBallBack) and "The ledge's vines (373)" (LedgeVineSeconds -- 0 = never --, LedgeVineAgainSeconds,
@@ -515,8 +533,8 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [Export(PropertyHint.Range, "0.5,8,0.1")] public float HoverHeight = 1.6f;
     /// <summary>His feet over the sand at the middle of a flight from spot to spot.</summary>
     [Export(PropertyHint.Range, "1,14,0.1")] public float FlyHeight = 6f;
-    /// <summary>Metres a second he flies at (the game's mSLFlySpeed, 5 u a tick, is 8.1).</summary>
-    [Export(PropertyHint.Range, "1,30,0.5")] public float FlySpeedMetres = 8f;
+    /// <summary>Metres a second he flies at (the game's mSLFlySpeed, 5 u a tick, is 8.1; 382: 10, to keep the fight moving).</summary>
+    [Export(PropertyHint.Range, "1,30,0.5")] public float FlySpeedMetres = 10f;
     /// <summary>How far from Mario the spot he flies to and hovers at is.</summary>
     [Export(PropertyHint.Range, "3,25,0.5")] public float HoverDistance = 10f;
     /// <summary>Seconds he hovers at a spot before he flies on (the game's mSLHoverTimer: 1200 ticks).</summary>
@@ -588,7 +606,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [ExportGroup("His attacks from the air (350)")]
     /// <summary>Hovering, he attacks: goop balls and the body slam, turn about. Off = he only hovers (HoverSeconds) and flies on, as in 348.</summary>
     [Export] public bool AirAttacks = true;
-    public enum AirAttack { Both, GoopBallsOnly, SlamOnly, DiveOnly, SpinOnly, CagesOnly, HangOnly }
+    public enum AirAttack { Both, GoopBallsOnly, SlamOnly, DiveOnly, SpinOnly, CagesOnly, HangOnly, StompsOnly }
     /// <summary>Which of them: all that the round has, turn about (the fight; "Both" is 350's name for it), or one only (to try it).</summary>
     [Export] public AirAttack OnlyAttack = AirAttack.Both;
     /// <summary>Seconds he hovers at a spot before he attacks, in round 1, in round 2 and in round 3 (354: each round has its own, and
@@ -597,10 +615,13 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// down 3.4 s after he stopped (driven: 0.4 s to see it, 0.6 s to run, 2.4 s of water), a second before he would attack.
     /// ROUNDS 2 AND 3 (2.0, 1.6): less than the hose needs, so the round OPENS WITH ITS OWN ATTACK (the dive; the leaf spin) and he is
     /// brought down through his attacks -- out of breath after the dive, on his back after the spin or a burst cage -- or by FLUDD on
-    /// his goop balls' turn, when he hovers on through the spit.</summary>
-    [Export(PropertyHint.Range, "0.5,20,0.1")] public float AttackAfterSeconds = 4.5f;
-    [Export(PropertyHint.Range, "0.5,20,0.1")] public float AttackAfterSeconds2 = 2.0f;
-    [Export(PropertyHint.Range, "0.5,20,0.1")] public float AttackAfterSeconds3 = 1.6f;
+    /// his goop balls' turn, when he hovers on through the spit.
+    /// 382 (Jaysonn, playtest 7: "should be just a bit faster i would say to keep the intensity up?"): the WAITS are shorter, not
+    /// his attacks -- their tells are as long as they were. 4.5, 2.0 and 1.6 became 4.0, 1.7 and 1.3 (round 1's still leaves
+    /// the hose its 3.4 s, by half a second), and he flies from spot to spot at 10 m a second for 8 (FlySpeedMetres).</summary>
+    [Export(PropertyHint.Range, "0.5,20,0.1")] public float AttackAfterSeconds = 4.0f;
+    [Export(PropertyHint.Range, "0.5,20,0.1")] public float AttackAfterSeconds2 = 1.7f;
+    [Export(PropertyHint.Range, "0.5,20,0.1")] public float AttackAfterSeconds3 = 1.3f;
     /// <summary>GOOP BALLS: how many he spits in a row with 3 and with 2 hit points left, and with 1.</summary>
     [Export(PropertyHint.Range, "1,9,1")] public int GoopBalls = 3;
     [Export(PropertyHint.Range, "1,9,1")] public int GoopBallsLast = 5;
@@ -900,6 +921,24 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// down, the cage fast in the sand, and a cage bursting.</summary>
     [Export] public string CageHaulSe = "MSD_SE_BS_BSPAKU_GETUP1", CageSwingSe = "MSD_SE_BS_BSPAKU_SWING", CageLandSe = "MSD_SE_BS_BSPAKU_FALL_END", CageStickSe = "MSD_SE_OBJ_KUGI_IMPACT", CageBreakSe = "MSD_SE_EN_PAKKUN_RIP";
 
+    [ExportGroup("His stomps (382)")]
+    /// <summary>HE STOMPS: one of his attacks from the air from this round on (1 = from the start; 4 = never), after the round's
+    /// dive and before his goop balls. He comes down onto the sand and LEAPS AT MARIO, Stomps times: he sinks into his stem (the
+    /// tell), springs, and is in the air StompAirSeconds, up to StompHeight over the sand, no farther than StompMetres -- to
+    /// where Mario stood as he sprang. His SHADOW lies there from that moment (its edge is where his body hurts: SlamRadius),
+    /// and from where he lands a WAVE OF SAND runs out StompWaveMetres (the slam's wave: RingSpeed, RingBand,
+    /// RingClearHeight -- a jump clears it) and a puddle of his goop is left, StompPuddleUnits wide in the game's units (74
+    /// to the metre; 0 = none). Each round after the first he is RoundSpeedUp faster in all of it.</summary>
+    [Export(PropertyHint.Range, "1,4,1")] public int StompsFromRound = 2;
+    [Export(PropertyHint.Range, "1,6,1")] public int Stomps = 3;
+    [Export(PropertyHint.Range, "0.4,2,0.05")] public float StompAirSeconds = 0.8f;
+    [Export(PropertyHint.Range, "2,12,0.5")] public float StompHeight = 7f;
+    [Export(PropertyHint.Range, "4,40,1")] public float StompMetres = 26f;
+    [Export(PropertyHint.Range, "6,40,1")] public float StompWaveMetres = 16f;
+    [Export(PropertyHint.Range, "0,1200,8")] public float StompPuddleUnits = 400f;
+    /// <summary>What FLUDD says as he comes down for his first stomps (once a fight); empty = nothing.</summary>
+    [Export(PropertyHint.MultilineText)] public string HintStomp = "He's stomping!\nRun from his\nshadow, then\njump the wave!";
+
     [ExportGroup("His hanging head (362)")]
     /// <summary>THE HANGING HEAD (Jaysonn, with a picture from Partners in Time: "i mean somthing like this where the head is hanging
     /// on a a block ... in ours its just a obsticle t dodge") joins his attacks from the air from this round on (1 = from the start;
@@ -1079,7 +1118,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS381_PETEY_CAVE_HE_GOES_AFTER_MARIO_SWINGING_HIS_CAGES";
+    public const string CaveBuildMarker = "SMS382_PETEY_CAVE_SHORTER_WAITS_AND_HIS_STOMPS";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -1144,10 +1183,11 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         NerveCaveChoke = NerveSpecies + 32, NerveCaveSquash = NerveSpecies + 33, NerveCaveSink = NerveSpecies + 34, NerveCaveDigOut = NerveSpecies + 35,
         NerveCaveLastOut = NerveSpecies + 36, NerveCaveSpit = NerveSpecies + 37, NerveCaveSlam = NerveSpecies + 38, NerveCaveDive = NerveSpecies + 39,
         NerveCaveSeeds = NerveSpecies + 40, NerveCavePit = NerveSpecies + 41, NerveCaveGulp = NerveSpecies + 42, NerveCaveSpin = NerveSpecies + 43,
-        NerveCaveCrash = NerveSpecies + 44, NerveCaveCages = NerveSpecies + 45, NerveCaveHang = NerveSpecies + 46, NerveCaveRage = NerveSpecies + 47;
+        NerveCaveCrash = NerveSpecies + 44, NerveCaveCages = NerveSpecies + 45, NerveCaveHang = NerveSpecies + 46, NerveCaveRage = NerveSpecies + 47,
+        NerveCaveStomp = NerveSpecies + 48;
     private static readonly string[] CaveNames = { "CaveHidden", "CaveRise", "CaveTakeOff", "CaveFly", "CaveHover", "CaveDrop", "CaveDazed", "CaveWake", "CaveAwake", "CaveSnap",
         "CaveSnapUp", "CaveRoar", "CaveChoke", "CaveSquash", "CaveSink", "CaveDigOut", "CaveLastOut", "CaveSpit", "CaveSlam", "CaveDive", "CaveSeeds",
-        "CavePit", "CaveGulp", "CaveSpin", "CaveCrash", "CaveCages", "CaveHang", "CaveRage" };
+        "CavePit", "CaveGulp", "CaveSpin", "CaveCrash", "CaveCages", "CaveHang", "CaveRage", "CaveStomp" };
     protected override string NerveName(int n) => n >= NerveCaveHidden && n < NerveCaveHidden + CaveNames.Length ? CaveNames[n - NerveCaveHidden] : base.NerveName(n);
     protected override int DefaultNerve => NerveCaveHidden;
     protected override int IdleNerve => NerveCaveTakeOff;
@@ -1228,6 +1268,18 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public Vector3 RingSpotNow => _ringAt;
     public int RingHits { get; private set; }
     public int RingsCleared { get; private set; }
+    /// <summary>382, his stomps: the times he has come down for them; where the attack is at (0 coming down onto the sand, 1 sunk
+    /// into his stem, 2 in the air, 3 down again; -1 = none) and the leaps still to come; where he will land (his shadow is
+    /// there while he is in the air); his landings, those that came down on Mario, and the puddles of goop they left; the
+    /// times FLUDD spoke of it. (The wave of each landing is the slam's: RingRadiusNow, RingSpotNow, RingHits, RingsCleared.)</summary>
+    public int StompAttacks { get; private set; }
+    public int StompPhaseNow => _cur == NerveCaveStomp ? _stompPhase : -1;
+    public int StompsLeftNow => _cur == NerveCaveStomp ? Math.Max(0, Stomps - _stompN) : 0;
+    public Vector3 StompSpotNow => _hopTo;
+    public int StompLandings { get; private set; }
+    public int StompHits { get; private set; }
+    public int StompPuddles { get; private set; }
+    public int StompHintsSaid { get; private set; }
     /// <summary>351, the dive: his dives; where it is at (366: 0 his blocks coming up and he flying up onto them, 1 on the row, 2 the
     /// leap, turning over, 3 down and into the sand; -1 = none); whether the one under way (or the last) was the FRONT FLIP (the
     /// spread) and not the sailor dive (the one rock).
@@ -1646,7 +1698,10 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     private bool _slamHit; private SmsPeteyGoopBall _lastBall; private int _lastBallDrops;
     private bool _spat, _goopLooked, _solidPending, _ringOn, _ringDone;
     private Texture2D _goopSkin; private Color _goopDark = SmsCaveSandFx.Goop, _goopPale = SmsCaveSandFx.GoopPale;
-    private MeshInstance3D _shadow; private Vector3 _ringAt; private float _ringSpeed;
+    private MeshInstance3D _shadow; private Vector3 _ringAt; private float _ringSpeed, _ringTo = 34f;
+    // 382, his stomps: where the attack is at, its count within a step, and the leaps he has made; how long he is down between two
+    private int _stompPhase, _stompT, _stompN;
+    private const float StompRestSeconds = 0.35f;
     // 351: the dive, its rocks, the seeds
     private const string DefaultPiranha = "res://assets/Sms/Enemy/StayPakkun/StayPakkun.tscn";
     /// <summary>Seconds a piranha of his lies under a clean spot before it is cleared away.</summary>
@@ -2764,6 +2819,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                         GlobalPosition = new Vector3(p.X, _floorY + _hopHigh * 4f * k * (1f - k), p.Z);
                         if (k < 1f) break;
                         SandBurst(1.2f, 80); Shake(ShakeLand); RumblePad(1); PlaySe(CageLandSe, -4f, 1.15f);
+                        _solidPending = true;
                         BeginSweep(SwingCage());                                      // (and as he lands he is already winding up)
                         break;
                     }
@@ -2827,6 +2883,56 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                         PushAfterCurrent(NerveCaveTakeOff);
                         return true;
                     }
+                }
+                return false;
+            }
+
+            case NerveCaveStomp:                                 // 382, THE STOMPS: down onto the sand, and leap after leap at Mario -- his shadow where he will land, a wave of sand and a puddle of goop from where he does
+            {
+                float tps = SmsUnits.TicksPerSecond;
+                if (_time == 0)
+                {
+                    ChangeBck(BckHovering); OffBinder(); Weak = WeakPoint.None; StompAttacks++;
+                    CollisionMask = 0;                                                // (he is where the nerve puts him; nothing of the map moves him)
+                    _stompPhase = 0; _stompT = 0; _stompN = 0;
+                    DropShadow();
+                    if (ShowHints && !string.IsNullOrEmpty(HintStomp) && StompHintsSaid == 0) { StompHintsSaid++; _boxes.Enqueue(HintStomp); }
+                    if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: COMES DOWN TO STOMP at {GlobalPosition} ({Stomps} leap(s); round {RoundNow})");
+                }
+                float ct = BckFrame() / 60f;                                          // seconds into the leap's clip (it runs at the leap's own pace)
+                switch (_stompPhase)
+                {
+                    case 0:                                                           // down onto the sand, facing Mario
+                        TurnToMario(2.5f);
+                        SetHeight(Mathf.MoveToward(HeightNow, 0f, CageLandSpeed / tps));
+                        if (HeightNow > 0.001f) break;
+                        BeginStomp();
+                        break;
+                    case 1:                                                           // THE TELL: he sinks into his stem, his eyes on Mario
+                        TurnToMario(4f);
+                        if (ct < CaveClipMarks.HopUp) break;
+                        StompAim();                                                   // (he springs: where he will land is fixed, and his shadow lies there)
+                        _stompPhase = 2;
+                        break;
+                    case 2:                                                           // in the air: an arc over the sand to his shadow
+                    {
+                        float k = Mathf.Clamp((ct - CaveClipMarks.HopUp) / (CaveClipMarks.HopDown - CaveClipMarks.HopUp), 0f, 1f);
+                        Vector3 p = _hopFrom.Lerp(_hopTo, k), way = Flat(_hopTo - _hopFrom);
+                        GlobalPosition = new Vector3(p.X, _floorY + _hopHigh * 4f * k * (1f - k), p.Z);
+                        if (way.LengthSquared() > 0.25f) Turn(YawOf(way), 6f);
+                        StompShadow(k);
+                        if (k < 1f) break;
+                        SetHeight(0f);
+                        StompLanded();
+                        _stompPhase = 3; _stompT = 0;
+                        break;
+                    }
+                    default:                                                          // down: he gathers himself and leaps again -- or takes off
+                        TurnToMario(3f);
+                        if (++_stompT < (int)(StompRestSeconds / Haste * tps)) break;
+                        if (++_stompN < Stomps) { BeginStomp(); break; }
+                        PushAfterCurrent(NerveCaveTakeOff);
+                        return true;
                 }
                 return false;
             }
@@ -3408,7 +3514,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             SlamHits++;
         }
         // the wave: it starts beyond his body; Mario inside that (under him, or on him) is not its business
-        _ringAt = FloorSpot; _ringTick0 = _tickCount; _ringSpeed = RingSpeed * Haste; _ringOn = true; _ringDone = _mario == null || off < RingFromRadius - RingBand;
+        _ringAt = FloorSpot; _ringTick0 = _tickCount; _ringSpeed = RingSpeed * Haste; _ringTo = RingToRadius; _ringOn = true; _ringDone = _mario == null || off < RingFromRadius - RingBand;
         if (SandFx) SmsCaveSandFx.Ring(FxParent, FloorSpot, RingFromRadius, RingToRadius, _ringSpeed);
         if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: SLAMS down at {FloorSpot}, Mario {off:F1} m off{(under ? " -- under him: HIT" : "")}; the wave runs out at {_ringSpeed:F1} m/s");
     }
@@ -3418,7 +3524,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     {
         if (!_ringOn) return;
         float r = RingRadiusNow;
-        if (r >= RingToRadius) { _ringOn = false; return; }
+        if (r >= _ringTo) { _ringOn = false; return; }                   // (382: a stomp's wave runs out less far than the slam's)
         if (_ringDone || _mario == null) return;
         Vector3 m = _mario.GlobalPosition;
         float d = Flat(m - _ringAt).Length();
@@ -3465,16 +3571,18 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             case AirAttack.SpinOnly: return NerveCaveSpin;
             case AirAttack.CagesOnly: if (CagesLeft > 0) return NerveCaveCages; break;   // (with none left: the round's others)
             case AirAttack.HangOnly: return NerveCaveHang;
+            case AirAttack.StompsOnly: return NerveCaveStomp;
         }
         if (_rosterRound != RoundNow) { _rosterRound = RoundNow; _airAttacks = 0; }
         if (RoundNow >= CagesFromRound) EnsureCages();          // (made a hover before he first hauls them up)
         // 362: the round's way in comes first (the spin, or before round 3 the dive); his hanging head is the second thing he does
         int i = _airAttacks++, n = 0;
-        Span<int> list = stackalloc int[6];
+        Span<int> list = stackalloc int[7];
         bool hang = RoundNow >= HangFromRound;
         if (RoundNow >= SpinFromRound) { list[n++] = NerveCaveSpin; if (hang) { list[n++] = NerveCaveHang; hang = false; } }
         if (RoundNow >= CagesFromRound && CagesLeft > 0) list[n++] = NerveCaveCages;
         if (RoundNow >= DiveFromRound) { list[n++] = NerveCaveDive; if (hang) { list[n++] = NerveCaveHang; hang = false; } }
+        if (RoundNow >= StompsFromRound) list[n++] = NerveCaveStomp;      // (382: after the round's way in and its dive, before the balls)
         list[n++] = NerveCaveSpit; list[n++] = NerveCaveSlam;
         if (hang) list[n++] = NerveCaveHang;                    // (a round with neither the spin nor the dive: after the balls and the slam)
         return list[i % n];
@@ -4314,7 +4422,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// -- CageReach from Mario on the line between them: toward him if he is farther off, back from him if he is nearer -- no
     /// farther out from the cave's middle than CageHopMostOut, no farther than CageHopMetres in one hop, and where there is
     /// room for him (nearer where he stands, a metre at a time, if a stone or a trunk is there). With less than CageHopLeast
-    /// to go he does not hop: he swings where he stands.</summary>
+    /// to go he hops where he stands (382): every swing begins with a hop.</summary>
     private void BeginHop()
     {
         int i = SwingCage();
@@ -4350,8 +4458,13 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         }
         want = OnFloor(want);
         float far = Flat(want - here).Length();
-        if (far < CageHopLeast) { BeginSweep(i); return; }
+        if (CageHopMetres <= 0f) { BeginSweep(i); return; }              // (the knob: he never hops)
+        // (382: with nowhere to go he HOPS WHERE HE STANDS. The hop is the first half of every swing's tell. Driven, with his
+        // hanging head up: a swing that began with no hop began its wind-up while Mario was in the air over the head, and
+        // he came down with a quarter of a second to get out of the band -- a tenth of a metre short)
+        if (far < CageHopLeast) { want = here; far = 0f; }
         _cagePhase = 8; _cageT = 0; _cageNow = -1;
+        SolidBody(false); _solidPending = false;                 // (382: not solid in the air, nor where he lands until Mario is clear: see BeginStomp)
         _hopFrom = here; _hopTo = want; _hopHigh = 2.2f + 0.16f * far;
         SetBckBlend(BckCaveCageHop, 0.1f); Hasten();
         CageHops++;
@@ -4461,6 +4574,73 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             _cageTrail[i] = SmsCaveSandFx.Trail(_cageRider[i], SmsPeteyCage.Radius + CageSkim);
         }
         if (_cageTrail[i] != null && IsInstanceValid(_cageTrail[i])) _cageTrail[i].Emitting = on;
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ 382: his stomps
+    /// <summary>A leap begins: he sinks into his stem (the hop's clip, run at the pace that keeps him StompAirSeconds in the air).</summary>
+    private void BeginStomp()
+    {
+        _stompPhase = 1; _stompT = 0;
+        // (his body is not solid while he leaps, nor where he lands until Mario is clear of it -- the slam's rule. Driven: solid, he
+        // came down on a Mario who lay where the leap before had thrown him and pushed him out through the cave's floor)
+        SolidBody(false); _solidPending = false;
+        SetBckBlend(BckCaveCageHop, 0.1f);
+        if (_anim != null) _anim.SpeedScale *= Haste * (CaveClipMarks.HopDown - CaveClipMarks.HopUp) / MathF.Max(0.2f, StompAirSeconds);
+        PlaySe(CageHaulSe, -2f, 1.15f);
+    }
+    /// <summary>He springs: he will come down where Mario stands now -- no farther off than StompMetres, on the open sand, and
+    /// where there is room for him. His shadow is laid there.</summary>
+    private void StompAim()
+    {
+        Vector3 here = FloorSpot, want = _mario != null && IsInstanceValid(_mario) ? OnFloor(_mario.GlobalPosition) : here + Fwd * 8f;
+        Vector3 step = Flat(want - here);
+        if (step.Length() > StompMetres) want = here + step.Normalized() * StompMetres;
+        Vector3 mid = OnFloor(ArenaCentre), out0 = Flat(want - mid);
+        float most = CageOpenSand - SlamRadius - 0.5f;
+        if (out0.Length() > most) want = mid + out0.Normalized() * most;
+        for (int k = 0; k < 12 && !RoomForHim(want); k++) want = want.MoveToward(here, 1f);
+        _hopFrom = here; _hopTo = OnFloor(want); _hopHigh = StompHeight;
+        DropShadow();
+        _shadow = SmsCaveSandFx.Blot(FxParent, 0.3f);
+        StompShadow(0f);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: LEAPS to STOMP at {_hopTo} ({Flat(_hopTo - here).Length():F1} m; leap {_stompN + 1} of {Stomps})");
+    }
+    /// <summary>His shadow where he will land: its edge is where his body will hurt; it grows and darkens as he comes.</summary>
+    private void StompShadow(float k)
+    {
+        if (!ShadowOn) return;
+        _shadow.GlobalPosition = new Vector3(_hopTo.X, _floorY + SmsCaveSandFx.BlotLift, _hopTo.Z);
+        _shadow.Scale = Vector3.One * (2f * SlamRadius / SmsCaveSandFx.BlotEdge * (0.8f + 0.2f * k));
+        SmsCaveSandFx.BlotAlpha(_shadow, 0.78f + 0.19f * k);
+    }
+    /// <summary>He is down: the burst, Mario under him hurt and thrown clear, the wave sets off (the slam's, shorter), and his goop
+    /// is shaken out of him onto the sand.</summary>
+    private void StompLanded()
+    {
+        DropShadow();
+        SandBurst(1.8f, 140); Shake(ShakeLand); RumblePad(2); PlaySe(CageLandSe, 0f, 0.95f);
+        StompLandings++;
+        _solidPending = true;
+        Vector3 m = _mario != null ? _mario.GlobalPosition : Vector3.Zero;
+        float off = Flat(m - FloorSpot).Length();
+        bool up = _mario != null && _mario.stateOfMario != Mario.MarioState.hurt && _mario.stateOfMario != Mario.MarioState.dead;
+        bool under = up && off <= SlamRadius && m.Y - _floorY < 3.5f;
+        if (under)
+        {
+            Vector3 away = off > 0.2f ? Flat(m - FloorSpot).Normalized() : Fwd;
+            int hp = _mario.SmsHP;
+            _mario.TakeDamage(FloorSpot, DamageProfile);
+            if (_mario.SmsHP < hp) { _mario.SmsThrowMario(away * 1.2f + Vector3.Up, BiteThrowSpeed, this); StompHits++; }
+        }
+        _ringAt = FloorSpot; _ringTick0 = _tickCount; _ringSpeed = RingSpeed * Haste; _ringTo = StompWaveMetres; _ringOn = true; _ringDone = _mario == null || off < RingFromRadius - RingBand;
+        if (SandFx) SmsCaveSandFx.Ring(FxParent, FloorSpot, RingFromRadius, StompWaveMetres, _ringSpeed);
+        if (StompPuddleUnits > 0f)
+        {
+            SmsPollutionMap.Pollute(new Vector3(FloorSpot.X, _floorY + 0.05f, FloorSpot.Z), StompPuddleUnits);
+            if (SandFx) SmsCaveSandFx.Burst(FxParent, FloorSpot + Vector3.Up * 0.5f, 1.3f, 70, _goopDark, _goopPale, false, 2.2f);
+            StompPuddles++; SaySludge();
+        }
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: STOMPS down at {FloorSpot}, Mario {off:F1} m off{(under ? " -- under him: HIT" : "")}; the wave runs out to {StompWaveMetres:F0} m at {_ringSpeed:F1} m/s");
     }
     /// <summary>What of the map his bodies, Mario, his piranhas and his cages are not: the things a ray of his must not stop at.</summary>
     private Godot.Collections.Array<Rid> NotTheMap()
