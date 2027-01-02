@@ -22217,3 +22217,137 @@ texture or sound: the crash's sound is the one it had.
   from close to him, in it from across the sand. Not run again for this pass: the drives of his dive, his goop balls,
   his slam, his stomps, his storm, his hanging head alone, and his cages' throws (`fight353` switches the swings off).
 
+### 386 -- The stone heads wake: round 3's opening (2027-01-02 PST)
+
+**Jaysonn** (of the eight attacks put to him after playtest 8, the eighth being the cave's three stone Piranha heads woken):
+"8 for sure would be really cool" and "honeslty just do them all".
+
+**The reading.** All eight are to be built, and the stone heads first. This pass is the stone heads alone. The other
+seven follow, a pass each: the goop flood, the twisters, the burrow run, the thorn rows, the roof ram, the window run and
+the razor leaves.
+
+**Where it comes in the fight: ROUND 3 OPENS WITH IT.** His storm opened rounds 2 and 3. Now a round has one opening:
+his storm opens round 2 and the stone heads open round 3, and round 3 has no storm. Played well the fight's six hits
+are now made out of six different things: FLUDD, FLUDD, his storm, his dive, the stone heads, his spin.
+
+**The attack** (the group "The stone heads (386)").
+- WHEN: the roar that opens round 3 (`StoneHeadsFromRound` 3; 2 = rounds 2 and 3, and then no storm; 4 = never).
+- THAT ROAR WAKES THE THREE HEADS on the ledge, 0.4 s apart from the moment his mouth is wide: the dust shaken off
+  them, goop in their mouths and a glow on it, gnashing. FLUDD says "Stone heads! Wash the goop out of them!"
+  (`HintStoneHeads`, once a fight).
+- HE flies up over the cave's middle, 13 m over its sand (`StoneHeadsHeight`), out of the water's reach, and hangs
+  there: about a second after his roar.
+- EACH HEAD SPITS A BALL OF GOOP at where Mario stands, 8 s after its last (`StoneSpitSeconds`), their first balls set
+  apart: a ball every three seconds among the three. The first leaves a head 1.8 s after his roar ends.
+- THE TELL: the head shuts its mouth and a bubble of goop swells before its shut lips for 0.8 s, up to the ball's own
+  size. It snaps open and the bubble is the ball. From then the ball has its own dark patch on the sand.
+- THE BALL is the goop ball of his volleys at the heads' own size (`StoneBallRadius` 1.5 m): 1.8 s in the air from any
+  distance (`StoneBallSeconds`), hurting 3 m round where it lands (`StoneHurtRadius`), leaving a puddle
+  (`StonePuddleUnits` 320). It raises no piranha and cannot be sprayed back.
+- THE DODGE: off the patch. A Mario who keeps moving is not hit.
+- THE ANSWER: FLUDD'S WATER ON A HEAD WASHES THE GOOP OUT OF IT AND SHUTS IT. 90 drops (`StoneShutDrops`), a second of
+  water kept on it, anywhere on it. The goop in its mouth shrinks as they land. Water on it breaks off a spit (its
+  bubble bursts) and holds its next one off 4 s. From the sand the stream has to come up over the ledge's curb: R held
+  and a short pull back on the stick. Shut, it claps its jaws together and spits no more.
+- ALL THREE SHUT: he chokes and drops into the sand in the cave's middle, stuck and dazed -- the pound's opening
+  (`StoneHeadsShutDropsHim`; off = he only flies on). The heads stay shut while he lies there, and are the stone they
+  were carved as once he is out of the sand.
+- NOT ALL SHUT 40 s after he has come to hang there (`StoneHeadsSeconds`): they sleep again and he flies on to the
+  round's attacks, his spin first.
+- `OnlyAttack = StoneHeadsOnly` makes it his only attack, from any hover, to look at it: he flies to the middle first
+  and roars for them there.
+
+**How it is built.**
+- The cave: the heads were one fixed mesh. `tools/cave/gen_petey_cave.gd` now builds each head's UPPER JAW (its shell, its
+  flat, its lip, its teeth) apart, about the head's own middle, on a node of its own: `HeadJaw0` to `HeadJaw2`, in the
+  group `sms_cave_head_jaw`, each with the axis it turns about, the way it faces and its radius. Six new meshes
+  (`Cave/cave_head_jaw<n>.res`, `Cave/cave_head_jaw_teeth<n>.res`); the lower jaws and stalks stay in `cave_heads.res`.
+  The arena was regenerated and looks as it did: at rest each jaw is where it was carved. A regeneration redraws every
+  node's id; they were put back from the commit before (the workspace's `keep_ids.py`), so the scene's diff is the heads.
+- `SmsPeteyStoneHead.cs` (new): one woken head. It turns its jaw node, keeps the goop in its mouth, its bubble and its
+  glow, and a ball round the whole head on the hose's own layer that takes the drops. Its goop is the goop layer's own
+  texture and colours, handed down by the boss. At its fullest the goop in its mouth reaches the stone's own face and
+  no farther, and is pressed small as the jaw comes down on it.
+- `SmsPeteyCaveBoss.cs`: the round's roar (`NerveCaveRage`) wakes them where they are due (`StoneHeadsDue`,
+  `StoneHeadsWake`) and hands on to the nerve `CaveStoneHeads` (up over the middle; hanging there until all are shut or
+  their time is up). Where they are due his storm is not (`StormDue`). The ball is `StormBall`, thrown from where the
+  bubble stood and at its size (`SmsPeteyGoopBall.StartScale`: a volley's ball still grows from 0.6 of its size).
+  `StoneHeadsTick` each tick: no head is awake outside that roar and that nerve, and shut ones stay shut only while he
+  drops and lies in the sand.
+- Sounds: the game's own bank, three of his -- a head waking `MSD_SE_BS_BSPAKU_GETUP2`, its spit
+  `MSD_SE_BS_BSPAKU_SHOOT`, its shutting `MSD_SE_BS_BSPAKU_GARGLE`. No new sound, texture or scene.
+- For the drives: `AttacksAsOf(pass)` on the boss switches off every attack that joined the fight after that pass. A
+  drive written for an earlier fight calls it once and is not touched again as the other seven attacks are added.
+
+**What the first builds had, and why it changed.**
+- It was one of his attacks from the hover: third in round 2 (after his dive and his hanging head), fifth in round 3.
+  The whole fight, played through, never came to it: each hit was made out of an attack before it. A player who makes
+  his hits would not have seen it. So it is the last round's opening, and the round's own roar wakes the heads: no
+  flight to the middle and second roar first.
+- A head's pace was quickened by the round's haste (1.24 in round 3). It is the knob's in any round: what is driven
+  alone is what the fight has.
+- The water had to go into its mouth: a ball before its lips, 4 to 7 m over the sand. Driven with the pad, the stream
+  crossed that ball in a sixth of a second as it came up: 15 drops in nine goes. The water counts anywhere on the head.
+- 30 drops shut a head: a third of a second, a touch of the stream in passing, and nothing of the washing was seen. 90.
+  With that its time went from 34 s to 40.
+- The tell swelled the goop inside its mouth. In the pictures, with the jaw down on it, the goop stood out through the
+  stone's brow like a window in it. Then a bubble that slid from its lips to the middle of its grin: it sat on the
+  brow. Now the bubble stands before the seam of its shut lips and grows to the ball's own size, and the ball leaves
+  from there at that size.
+- Water on a head held its next spit off 0.9 s, then 2.5 s: each step off a patch brought that head's own ball as Mario
+  came back, and the last head took three goes. 4 s.
+- The last head never shut its mouth: all three were let sleep the moment it was shut. Now they stay shut while he lies
+  in the sand for it.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `stone386` (new, in the workspace: waking the heads made his only attack): 14 / 0 windowed on the final build.
+  - THE HEADS: three, each with its upper jaw on a node of its own, at rest as carved: the great one 39.7 m out and
+    4.1 m in radius, the other two 40.8 and 40.7 m out, 2.9 and 3.0 m.
+  - HE WAKES THEM: over the cave's middle, 13.0 m up; the heads wake 0.4 s apart; each gnashes (its jaw from -1 to 13
+    degrees about its grin) with goop in its mouth; FLUDD's line is on the balloon.
+  - THE BALLS: 3.07 and 3.05 s apart, from all three; each thrown at the very place Mario stood; down 1.7 s after
+    leaving the head. A Mario who stands: HP 8 -> 5, three balls on him.
+  - THE TELL: 0.82 and 0.81 s from its mouth shutting to the ball leaving; the bubble full, drawn 1.5 m in radius, its
+    jaw at -30 degrees (-40 is shut); the ball's first frame 1.5 m in radius, 0.0 m from where the bubble stood; the
+    goop in its mouth out through the stone in 0 frames.
+  - THE DODGE: a ring 14 m out for 12 s, four balls: not hurt; the nearest landed 15.8 m from him.
+  - THE WATER: head 1 shut 4.3 s after Mario set out for it (a 3.0 s run, the stream on it 0.33 s after R, 90 drops, one
+    go); shut, it spat no more in 8 s while the other two spat twice.
+  - ALL THREE: head 2 in 10.8 s (off a ball's patch twice), the great head in 17.9 s (three goes, off a patch twice):
+    35 s of work from the first head to the last, with all three spitting from the start. He choked and dropped and
+    lay dazed, all three jaws at -40 degrees; the pound 6 -> 5; the heads were stone again 1.3 s after he left the sand.
+  - NOT SHUT IN TIME: Mario only kept moving: 13 balls, not hurt; they slept 43.0 s after he set off (his flight, his
+    roar and the 40 s) and he flew on.
+- `stone386` part G (new: the fight's own attacks, with a round made one hit and the heads set to open round 2, so
+  that one hit brings the roar): 8 / 0 windowed.
+  - After the pound he went through CaveSquash, CaveSink, CaveHidden, CaveRise, CaveRage, CaveStoneHeads. The roar
+    began 4.6 s after the pound; the heads woke in it, 0.40, 0.80 and 1.20 s after it began; FLUDD's line came up.
+  - Out of the roar with all three awake; the nerve's phases 0 and 2 only (no roar of its own there); hanging 13.1 m
+    over the middle 0.9 s after the roar ended; no storm; the first ball left a head 3.8 s after the roar began.
+- The whole fight (`fight354` part W, the scene as it is): 12 / 0 twice on the final build, in 106.2 s and (windowed)
+  111.7 s.
+  - Round 2 opened with his storm both times and round 3 with the stone heads, all three awake as his roar ended; no
+    storm in round 3.
+  - Mario ran to the sand before the nearest head while the roar lasted. All three were shut 14.2 s and 20.8 s after
+    the roar's end (the first 1.8 and 1.7 s after it, before it had spat). The heads threw three balls each time and
+    none touched him. He choked and dropped, and the pound on his head was hit 5 both times. Hit 6 was his spin.
+  - In the second fight Mario lost 3 health there, 7 -> 4: knocked down twice on the goop between the heads by what
+    lives in it. None of it was the heads' doing.
+  - The six hits both times: FLUDD, FLUDD, his storm (he hung spent), his dive, the stone heads, his spin.
+- The first build's place for it: `fight354` W 12 / 0 in 110.8 s with the heads third among round 2's attacks -- and
+  not once woken. Hence the opening.
+- The pictures (in the workspace, `shots/`): `sheet386k_played.png` and `sheet386k_close.png` (the final build),
+  `sheet386kG.png` (the roar that wakes them), `sheet386c_fight.png` (the whole fight: the water on each head, and each
+  shut). Four faults were found in pictures of earlier builds and mended, each named in the entry above: the goop
+  through the brow, the bubble on the brow, the last head never shut, and a shutting too quick to see.
+- Drives of what the change touches: `feel375` 39 / 0 (the round's roar), `storm383` 12 / 0 (`StormBall`), `open372`
+  13 / 0 (his own goop balls: `StartScale`), `fight353` fight 1 31 / 0 and `fight352` 39 / 0 (`AttacksAsOf`).
+- `chain374` 18 / 1: the one check of its part B that has failed since before 385 (round 2, not hurt while the head
+  swings and he spits: a goop ball on him). The stone heads are off in that drive (`AttacksAsOf(382)`).
+- Not judged: how it reads in motion. Not heard: the three sounds are the game's own, reused, and were not listened
+  to. Not driven: the water put on a head from the ledge beside it; a fight in which the heads' time runs out in round
+  3 (part F does that with the heads as his only attack); `StoneHeadsFromRound` 2 through a whole fight (part G is
+  its first roar). The pictures of a head close to are the drive's camera: as played the heads are 30 m off and small.
+  Not run again for this pass: the drives of his dive, his slam, his stomps, his hanging head alone, his cages and
+  his spin's bonk.
+

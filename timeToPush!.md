@@ -3699,3 +3699,48 @@ SMS 385 (same branch; 2027-01-02, pushed by Kiro): HIS SWINGS SLOWER, AND HIS SP
   3 -- and in 1 of 2 on the code as it was before this pass, so it is not from 385. It is that drive's own dodge, on a
   knife edge; it had passed nine runs of nine before tonight.
 
+SMS 386 (same branch; 2027-01-02, pushed by Kiro): THE STONE HEADS WAKE -- ROUND 3'S OPENING.
+  Jaysonn (of the eight attacks put to you after playtest 8; the eighth was the cave's three stone Piranha heads woken):
+  "8 for sure would be really cool" and "honeslty just do them all".
+  READ AS: build all eight, the stone heads first. This push is the stone heads alone; the other seven follow, a push
+  each (goop flood, twisters, burrow run, thorn rows, roof ram, window run, razor leaves). Say if that is wrong.
+  WHERE IT COMES: IT OPENS ROUND 3, so you see it in every fight, four hits in. His storm opened rounds 2 and 3; now his
+  storm opens round 2 and the stone heads open round 3, and round 3 has no storm. That placing is my choice, not
+  yours: say if you want it elsewhere (StoneHeadsFromRound 2 = it opens rounds 2 and 3 and there is no storm at all;
+  4 = never, and the storm opens both rounds as before).
+  WHAT HAPPENS: the roar that begins round 3 wakes the three stone heads on the ledge, one after another: dust off
+  them, glowing goop in their mouths, gnashing. FLUDD says "Stone heads! Wash the goop out of them!". Petey flies up
+  over the cave's middle, 13 m up, out of the water's reach, and hangs there. Each head spits a ball of goop at where
+  you stand: one ball every three seconds among the three, the first 1.8 s after his roar.
+  THE TELL: a head shuts its mouth and a bubble of goop swells at its lips for 0.8 s; it snaps open and the bubble is
+  the ball. The ball is 1.8 s in the air over its own dark patch, and costs 1 health within 3 m of where it lands.
+  THE DODGE: off the patch. If you keep moving you are not hit.
+  THE ANSWER: spray a head. About a second of water anywhere on it (90 drops) washes the goop out: it claps its jaws
+  shut and spits no more. Water on a head also bursts its bubble and holds its next ball off 4 s. From the sand stand a
+  few metres before the ledge, hold R and pull the stick back a touch, so that the stream comes up over the ledge's
+  curb. From the ledge beside a head the plain stream does it.
+  ALL THREE SHUT: he chokes and drops into the sand in the cave's middle, stuck and dazed. Pound his head. The heads
+  stay shut while he lies there.
+  NOT ALL SHUT 40 s after he has come to hang there: they go back to sleep and he flies on to his spin.
+  TO LOOK AT IT ALONE: on Petey in PeteyCave.tscn set OnlyAttack to StoneHeadsOnly. He then does it from every hover,
+  from round 1 (he flies to the middle first and roars for them there).
+  KNOBS, in "The stone heads (386)": StoneHeadsFromRound (3), StoneHeadsHeight (13), StoneHeadsSeconds (40),
+  StoneSpitSeconds (8), StoneBallSeconds (1.8), StoneBallRadius (1.5), StoneHurtRadius (3), StonePuddleUnits (320),
+  StoneShutDrops (90), StoneHeadsShutDropsHim (on), HintStoneHeads, StoneWakeSe, StoneSpitSe, StoneShutSe.
+  C# CHANGED: press Build before you save any scene. If Godot says PeteyCaveArena.tscn or PeteyCaveBoss.tscn changed
+  on disk, choose Reload.
+  Files: tools/cave/gen_petey_cave.gd (each head's upper jaw is built apart now). In assets/Sms/Enemy/BossPakkun:
+  SmsPeteyStoneHead.cs (new), SmsPeteyCaveBoss.cs, SmsPeteyGoopBall.cs, PeteyCaveArena.tscn (the three jaw nodes),
+  PeteyCaveBoss.tscn (its note), Cave/cave_heads.res, Cave/cave_teeth.res and six new Cave/cave_head_jaw*.res.
+  HOW HARD: the drive, which knows where the heads are and stands before one as it wakes, shut all three 14 s and 21 s
+  after his roar in its two fights, and none of their balls touched it. A first go will take longer. If it is too easy
+  or too hard: StoneShutDrops, StoneSpitSeconds, StoneHeadsSeconds.
+  NOT JUDGED: how it reads in motion. NOT HEARD: its three sounds are his own from the game's bank (a get-up, a shot,
+  a gargle), not listened to.
+  Drives: stone386 (new) 14/0 windowed, and its part G (the roar that opens a round wakes them, in the fight's own
+  attacks) 8/0; the whole fight (fight354 W) 12/0 twice, in 106.2 s and 111.7 s -- round 2 opened with his storm,
+  round 3 with the stone heads, hit 5 was made out of them both times (all three shut, he dropped, the pound) and hit 6
+  out of his spin; feel375 39/0, storm383 12/0, open372 13/0, fight353 fight 1 31/0, fight352 39/0. chain374 18/1: the
+  same older check as at 385 (round 2: the hanging head and his goop balls at once), which fails on the code before
+  385 too; the stone heads are switched off in that drive.
+
