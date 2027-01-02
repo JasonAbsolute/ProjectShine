@@ -3625,3 +3625,35 @@ SMS 382 (same branch; 2027-01-02, pushed by Kiro): SHORTER WAITS, AND HE STOMPS.
   Drives: stomp382 (new) 10/0, swing381 15/0, chain374 19/0, the whole fight (fight354 W) 12/0 in 133.8 s (127.5 s
   before: the fourth hit has his stomps in it now).
 
+SMS 383 (same branch; 2027-01-02, pushed by Kiro): HIS STORM.
+  Jaysonn (playtest 7): "and we should have attacks like king boo to feel more epic?"
+  READ AS: a staged special in King Boo's manner -- several stages, every landing marked on the floor first, and nothing
+  hurts him while it lasts. (Not the inhale, the suction, the lasso or the tongue extras, which you turned down.)
+  WHEN: straight after the roar that opens rounds 2 and 3. Twice a fight. It is not in his list of attacks.
+  WHAT HE DOES: he flies to the cave's middle and the water does nothing to him. About ten seconds, three stages, every
+  ball over its own dark patch before it lands:
+    1, THE SPIRAL: he spins like a top and flings goop off himself in three curling arms, 21 balls, from 6 m out to 33 m.
+    2, THE PACKS: three times, three balls at once -- a clover of patches where you will be if you run on. A second to
+       get clear of it.
+    3, THE BIG ONE: he rears back while a great dark patch comes after you, slower than you run. Then one ball as big as
+       his head: it hurts 8 m round, leaves a puddle 16 m wide, and a wave of sand runs out from it.
+  THEN HE IS SPENT: he hangs low for 6.5 s, and half the usual water brings him down (1.2 s). That is FLUDD's chance in
+  rounds 2 and 3. If you do not take it he flies to a spot by you and goes on with the round.
+  WHAT YOU DO: off the dark marks and keep moving; out from under the great one; jump its wave; then run to him and hold R.
+  FLUDD says "A goop storm! Watch the dark marks and keep moving!" and "He's worn out! Spray him down now!".
+  THE CAMERA looks up at him on his way to the middle and for the big one; for the spiral and the packs it looks down at
+  the marks.
+  MORE GOOP: a storm leaves 31 puddles, about a fifth of the floor. If that is too much: StormPuddleUnits.
+  KNOBS, in "His storm (383)": StormFromRound (2; 4 = never), StormHeight, StormFlySpeed, StormCameraShows; the spiral:
+  StormArms (3), StormSteps (7), StormStepSeconds, StormTwistDeg, StormFromMetres, StormToMetres, StormFallSeconds (1.1),
+  StormSpinDegPerSecond; the packs: StormPacks (3), StormPackSeconds, StormPackSpread, StormPackFallSeconds (1.0); the
+  balls: StormBallRadius, StormHurtRadius, StormPuddleUnits (400); the big one: StormBigOne, StormBigWindSeconds (1.2),
+  StormBigSeconds (1.5), StormBigRadius, StormBigHurtRadius (8), StormBigFollowSpeed (7), StormBigPuddleUnits,
+  StormBigWaveMetres; spent: StormSpentSeconds (6.5; 0 = no chance), StormSpentDrops (110; 0 = the usual 220); HintStorm,
+  HintStormSpent. OnlyAttack = StormOnly shows it from any hover.
+  C# CHANGED: press Build before you save any scene. If Godot says PeteyCaveBoss.tscn changed on disk, choose Reload.
+  Files, in assets/Sms/Enemy/BossPakkun: SmsPeteyCaveBoss.cs, SmsPeteyGoopBall.cs, PeteyCaveBoss.tscn (its note).
+  Drives: storm383 (new) 12/0; the whole fight (fight354 W) 12/0 in 180.5 s and 207.7 s (133.8 s at 382: two storms are
+  about 19 s of it, the rest is the drive, which never hoses the goop away, being knocked about on a dirtier floor);
+  chain374 19/0, fight354 R 7/0, feel375 39/0, fight353 31/0.
+

@@ -21983,3 +21983,97 @@ stomps, balls, slam):
   again for this pass: the drives of single attacks the change does not reach (his dive, his spin, his goop balls, his
   slam, his hanging head alone).
 
+### 383 -- His storm (2027-01-02 PST)
+
+**Jaysonn** (playtest 7): "and we should have attacks like king boo to feel more epic?"
+
+**The reading.** King Boo's big attacks are staged specials: several stages one after the other, every landing marked on
+the floor before it comes, and nothing hurts him while they last. Petey gets one of his own, made of his goop. (Not taken
+from King Boo: the inhale, the suction, the lasso and the tongue extras, which were turned down before.)
+
+**When.** Straight after the roar that opens rounds 2 and 3 (`StormFromRound`; 4 = never): twice a fight, once a round,
+as the round's opening set piece. It is not in his list of attacks. `OnlyAttack = StormOnly` shows it from any hover.
+
+**What he does** (`SmsPeteyCaveBoss`, the nerve CaveStorm; the group "His storm (383)"). He flies to the cave's middle and
+hangs 3 m over its sand (`StormHeight`: his roar's height), and the water does nothing to him. Then three stages, about ten
+seconds in all, every ball over its own dark patch on the sand before it lands:
+- **1, the spiral.** He turns like a top -- the look of his leaf spin -- and flings goop off himself in three arms that
+  curl: seven rings of three balls, from 6 m out to 33 m, each 1.1 s in the air. One arm is laid through the place Mario
+  stands on as it begins. The arms curl one way in one storm and the other way in the next.
+- **2, the packs.** Three times he spits three balls at once: a clover of three patches round the place Mario will be when
+  they land if he runs on as he is running (on him, if he stands). The clover has no hole in its middle
+  (`StormPackSpread` 2.2 m against the 3 m a ball hurts round it). They are lobbed: 1.0 s in the air from any distance
+  (`StormPackFallSeconds`), the time to run the 5.2 m from the clover's middle to its edge. One ball of each pack may
+  raise a piranha plant.
+- **3, the big one.** He rears back -- his roar's clip, slowed -- for 1.2 s while a great dark patch comes after Mario over
+  the sand at 7 m a second (Mario sprints at 12.9). The ball, 4.5 m in radius, leaves his mouth and the patch lies still;
+  1.5 s later it lands. It hurts 8 m round, leaves a puddle 16 m wide, and the slam's wave of sand runs out 24 m.
+- **Then he is spent.** He sinks to his hover's height and hangs there for 6.5 s (`StormSpentSeconds`; 0 = he goes on at
+  once), and comes down for half the water any other hover takes: 110 of the hose's drops, 1.2 s (`StormSpentDrops`;
+  0 = the usual 220). Rounds 2 and 3 otherwise leave the hose no time, so a storm that is dodged is also a way to a hit.
+  Say if that is too generous: each is one number. His time spent up, he flies to a spot by Mario and hovers before the
+  round's first attack, as he did after the roar before he had a storm.
+- **What the player does:** off the dark marks and keep moving; out from under the great one; over its wave; then run to
+  him and hold R. FLUDD says "A goop storm! Watch the dark marks and keep moving!" as the first begins and "He's worn
+  out! Spray him down now!" the first time he hangs spent.
+
+**The camera** (`StormCameraShows`; off = it is left alone). As for his roar, the game's camera looks up at him and draws
+back on his way to the middle and again from his rearing back for the big one until it is down, so that he and the ball
+are in the picture. Through the spiral and the packs it is left looking down at the sand, where the marks are.
+
+**The goop it leaves.** Thirty-one balls, thirty-one puddles: about 2800 units of goop on a floor that had none, 3500
+when Mario has run the balls all over the cave. Playtest 7 also says "we need more goop": this is most of it, with 382's
+stomp puddles.
+
+**How it is built.** Every ball is the goop ball of his volleys (`SmsPeteyGoopBall`): its own dark patch, burst and
+puddle. Two things were added to it: a ball can be told not to raise a piranha (`Plants`), and it tells the boss which
+ball has ended. A storm's balls cannot be sprayed back.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `storm383` (new, in the workspace: the storm alone, made his only attack): 12 / 0 windowed on the final build.
+  - A Mario who stands 14 m from the cave's middle: 9.9 s in all (the flight 0.2 s, the spiral 3.2 s, the packs 3.3 s, rearing
+    back 1.2 s, the big one and a beat 1.8 s, sinking 0.2 s). 21 + 9 balls; up to 9 dark patches at once, the first 1.05 s
+    before its ball lands; one arm through him (a ball 1.0 m from him); the big one's patch on him, and the ball. HP 8 -> 5
+    (8 -> 4 in other runs: he cannot be hurt again within 2.5 s of a hurt). The floor's goop 0 -> 2778, 31 puddles.
+    Nothing of his is open to the water in it. Then he hangs spent 6.35 s, and FLUDD's two boxes come up.
+  - THE DODGE: off the marks as they appear, out from under the great one, A over its wave. Not hurt; the nearest landing
+    5.3 m from him (a ball hurts 3 m round), the big one 11.9 m from him (8 m round) after its patch had come 8.5 m after
+    him. The floor's goop 0 -> 3455.
+  - SPENT: 27.3 m from him as the storm ended, Mario ran to him in 2.4 s over the goop and held R 1.26 s: 110 drops, he
+    goes down, 3.7 s into his 6.5 s.
+- The whole fight (`fight354` part W, the scene as it is, the storm in rounds 2 and 3): 12 / 0 in each of four runs, and
+  three things changed between them:
+  - Run 1 (188.0 s). Mario stood in the cave's middle as round 2's storm began, right under him. All three packs were on
+    him: spat straight down at his volleys' pace they landed in half a second. And neither time he hung spent did the hose
+    get its 2.4 s: the run over his goop and among its Goobles took too long. So the packs are lobbed (1.0 s in the air
+    from anywhere), and spent he comes down for half the water.
+  - Run 2 (192.4 s). The first time spent he was brought down (24 m, 2.8 s of running, 1.25 s of water); the second not
+    (30 m, 4.7 s over goop). Round 3's spin then began in the cave's middle the moment his time was up, with Mario 5 m from
+    him and the ledge 30 m off: it ran out before he was on the ledge, and the round's first hit took 106.5 s where it
+    had taken 18. So, his time spent up, he flies to a spot by Mario and hovers first.
+  - Runs 3 and 4, the final build (180.5 s and 207.7 s). Both times spent he was brought down in both runs: from 23 m in
+    2.6 s + 1.3 s, and from 30 m in 3.2 s + 1.3 s and 4.5 s + 1.2 s. Hits 3 and 5 made out of the storm took 25.6 s and
+    27.6 s in run 3. In run 4 hit 5 took 59.9 s: he was brought down, but Mario was knocked over beside him, stood in the
+    goop, and he woke before the pound.
+  - **The fight is longer in the drive's hands: 180 to 208 s against 133.8 s at 382.** Two storms are about 19 s of that.
+    The rest is the goop: the drive never hoses it away, and with a floor this dirty it is hurt and knocked about more (its
+    health fell to 1 or 2 and it was filled five times a run; once at 382) and misses openings it used to take -- the
+    sixth hit took 85 to 89 s (42.7 s). Whether a player who does hose fares better is not known from this.
+- `chain374` 19 / 0 (its helper `_through` is the one the fight uses, and has the storm's dodge now; the storm is off in
+  that drive). `fight354` part R 7 / 0 (the rounds' waits: 4.0, 1.7, 1.3 s). `feel375` 39 / 0 after a run of 10 / 1: that
+  drive begins its hose for hit 2 some 1.7 s into his hover, and 382's shorter wait in round 1 left it 219 of 220 drops as
+  he slammed. 382 had not run it. The drive takes the wait it was written with (4.5 s); the hose against the scene's 4.0 s
+  is parts R and W. `fight353` fight 1 31 / 0 (his cages; the stomps and the storm off in that drive).
+- `storm383` on the way: one run of 11 / 1, the drive's own doing. The storm ends a quarter of a second after the big one is
+  down, with its wave still running out; the drive let go of A there and read the wave's count there. The pad is now
+  carried on into the run to Petey.
+- Pictures looked at (`sheet383g_a.png`, `sheet383g_b.png`, in the workspace): as played, he is whole in the picture on
+  his way to the middle; the spiral's balls and dark patches read, from the game's camera and from over the sand; a pack's
+  clover lies round Mario; he is whole in the picture as he rears back, the great patch dark under Mario; the big one is
+  seen leaving his mouth, in the air, and coming down over its patch; the wave runs out. Two things mended from the
+  pictures: the camera (his head was over the top of the picture as he reared back, and the big one was first seen as it
+  came down), and the great patch (at first a soft shade whose edge could not be placed; now as dark as a thrown cage's).
+- Not judged: how it reads in motion, and whether it is the "epic" that was meant. Not driven: the storm with Mario on the
+  ledge. Not run again for this pass: the drives of his dive, his spin, his goop balls, his slam and his hanging head
+  alone (the storm and the stomps are now switched off in the older ones that cross a round).
+
