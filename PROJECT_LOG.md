@@ -21569,3 +21569,45 @@ note).
 **Left.** The Shine's pickup and the way out of the cave have never been driven. What followed "and the" in Jaysonn's
 message of six before this, which was cut off there.
 
+### 377 -- The cave's music loops, whatever song is on the node (2027-01-01 PST)
+
+**Jaysonn** (playtest 7, the first of eight notes): "music needs to loop (i chnaged the song)".
+
+**Why.** The cave's song is his own choice (368b): `M&L2 Boss Battle Theme.mp3`, 130.2 s long. Godot imports an MP3 with
+Loop off, so it played once and from 2 min 10 s the cave was silent. The game's own themes loop by the loop region in
+their WAVs, which is why no level before this one went quiet.
+
+**Any song on the node loops** (`SmsStageMusic`, the player every level's music goes through; new knob `Loops`, on). As the
+level loads, a stream with no loop of its own -- an MP3 or an Ogg imported with Loop off, a WAV with no loop region -- has
+its own loop switched on, from its end back to its start; a kind of stream that has no loop to switch on is started again
+when it ends. A stream that loops already is left as it is: the eleven other levels that use `SmsStageMusic` play the
+game's WAVs, which keep their own loop regions. The miss, the game over and the Shine still cut it (`Stop()` raises no
+`Finished`). `Loops` off = the stream is played as it was imported.
+
+**This song loops over its own region, so its ending is never heard.** End to start is right for a song that is one time
+round. This file is not: measured (`song_loop.py`, in the workspace: the level curve's best repeat, then the waveform
+itself), the tune is 61.395 s round and is in the file twice, then its first 2.4 s again and a last chord at 125.25 s
+that dies away to 130.2 s. Looped end to start it would stop on that chord and begin again every two minutes. So the node
+can hold the loop's own region: `LoopFromSeconds`, `LoopToSeconds`, and `LoopRegionOf`, the file's name. On the cave's
+`Music` node they are 60.60462, 122.0 and `M&L2 Boss Battle Theme`: as the play reaches 122.0 s it goes back one time
+round, by as much later as it was late, so the beat holds.
+- The region is used only while the stream on the node is the file it names. Put another song on the node and it loops
+  end to start -- it does not jump about at the old song's seconds -- until that song has been measured.
+- Left alone: `ActorSoundLevel` is on, so the `volume_db` on the node is still not what is heard. His to decide.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors). `music377`, a new drive (in the workspace), 18 / 0 headless and
+18 / 0 windowed on the Mac's real sound driver. The cave is loaded as the Level Select loads it and nothing is pressed.
+- The cave's player: `Loops` on; the MP3's own loop, off as imported, is switched on; the region on the node is this file's
+  and is in use; it is one time round the tune and ends 8.1 s before the file does.
+- Petey comes up and starts the music 3.3 s after the cave has loaded, by the game's own path. The drive then moves the
+  play to 1.2 s before the region's end (the one thing it does by hand, in place of two minutes' wait). It plays on, goes
+  back from 122.008 s -- 8 ms past the region's end -- to 60.613 s, exactly 61.39538 s earlier, and plays on from there:
+  1.5 s later it is at 62.12 s where 62.11 s was due (real driver). The furthest it got was 122.01 s: the last chord at
+  125.25 s is never reached. Once only: 1 loop, 0 restarts in the 3 s after.
+- The same file on a new player with no region: its own loop is switched on, and 2 s after being moved to 0.8 s before
+  the file's end it is at the start again, still playing.
+- The game's boss theme on a player that holds the cave's region: the region is not used and the theme keeps its own loop.
+- `Loops` off: the same file plays to its end and stops.
+- Not judged by ear: the drive reads positions. The seam is one restart of the stream, 8 ms late, at the same place in the
+  tune one time round earlier.
+

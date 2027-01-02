@@ -3512,3 +3512,17 @@ SMS 376 (same branch; 2027-01-01, pushed by Kiro): THE HUGE ROCK WORKS FOR YOU.
   Commits: `SMS 376` (changed: SmsPeteyRock.cs, SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
 
+SMS 377 (same branch; 2027-01-01, pushed by Kiro): THE CAVE'S MUSIC LOOPS, WHATEVER SONG IS ON THE NODE.
+  Jaysonn (playtest 7): "music needs to loop (i chnaged the song)".
+  His song is an MP3 and Godot imports an MP3 with Loop off: it played once and the cave was silent from 2 min 10 s.
+  Now every level's music player (SmsStageMusic) makes its song go round: new knob Loops, on. Any song you put on the
+  Music node loops end to start; nothing to set in the Import dock.
+  THIS song has an ending in the file (the tune twice, then a last chord at 125 s), so the Music node of PeteyCave.tscn
+  also holds its loop region: LoopRegionOf "M&L2 Boss Battle Theme", LoopFromSeconds 60.60462, LoopToSeconds 122.0. The
+  play goes back one time round before the chord, so the tune runs on without a stop.
+  IF YOU CHANGE THE SONG AGAIN: it will loop end to start by itself. The three region lines name the old file and are not
+  used for another song; leave them or clear them. Tell Kiro if the new song should get a region of its own.
+  C# CHANGED: press Build before you save any scene. If Godot says PeteyCave.tscn changed on disk, choose Reload.
+  Files: assets/Sms/Sound/SmsStageMusic.cs, assets/Sms/Enemy/BossPakkun/PeteyCave.tscn.
+  Drive music377 18/0 (headless and on the real sound driver).
+
