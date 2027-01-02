@@ -22110,3 +22110,110 @@ No code in this pass. The note is the sum of the others, and what it asks for wa
 **Verified**: nothing new to verify -- no file of the game changed in this pass. The drives named are those of 382 and 383
 (above): the whole fight 12 / 0 on the final build, `storm383` 12 / 0, `stomp382` 10 / 0.
 
+### 385 -- His swings slower, and his spin's bonk (2027-01-02 PST)
+
+**Jaysonn** (playtest 8): "1) the cage attack might be allit rushed looking. it just feels unusally fast compared to other
+attacks" and "2) the spin attack when he hits the wall needs a somtype of bonk effect. do somthing sms themed for this".
+(Its third note, "i think we need some more attacks grounded still and in the air to give varity. lets brain storm some
+attacks", is answered in the chat with a list to choose from. Nothing of it is built in this pass.)
+
+**The readings.**
+- "The cage attack ... rushed": read as 381's swings -- the hop after Mario, the wind-up, the sweep -- which are what is new
+  in the attack and what goes by fastest: in round 3, where his cages are, the cage was on Mario three quarters of a second
+  after the sand was marked. The hauling up and the throws (365) are as they were: nothing was said of them before 381.
+- "sms themed": made of what the game itself does when something hits a wall -- the puff of smoke that goes off where one of
+  its Stus is flung against a wall, and the stars Mario throws when he bonks one -- with the fight's own hit-stop.
+
+**1, the pace of his swings** (`CageSwingPace` 0.6, in the group "His cages"; 1 = as 381 had them). The hop's clip and the
+swing's clip are played at that share of their speed, and the nerve reads its beats off the clip's own time, so everything
+keeps step: his sink into his stem, the hop, the wind-up (the tell), the sweep, the gather after it. In round 3 (all of his
+1.24 times round 1's speed):
+- the hop: 0.48 s in the air (0.29);
+- the wind-up, which is the tell: 0.81 s (0.48);
+- the sweep, 165 degrees round him and 32 m of sand: 0.74 s (0.44);
+- the cage at a Mario who stands in its band: 1.27 s after the sand is marked (0.76);
+- his four swings: 9.0 s (5.4).
+One thing follows from it: a Mario who stands through all four now takes all four (two before). A second hit inside 2.5 s
+of the first does not count, and at 381's pace every other swing fell inside that.
+
+**2, the bonk** (`SpinBonk`, in the group "His leaf spin"; off = the crash as 352 had it). As his spin meets stone:
+- THE GAME STOPS 0.12 s (`SpinBonkFreezeSeconds`): the pound's own true freeze, a little under a pound's 0.16 s, with the
+  pound's white burst 7 m across where he struck (`SpinBonkBurstSize`), his shudder, and the camera's kick as the clock
+  runs again. They are counted apart from the pounds' (`SpinBonkFreezes`, `SpinBonkKicks`).
+- THE GAME'S WALL-HIT PUFF goes off where he struck (`EnemyWallHit.tscn`), 3 times its size (`SpinBonkScale`), its ring of
+  smoke lying against the face he struck. Its smoke only: the other half of that effect is the goop splat a Stu leaves on
+  the wall it dies against, in the plaza's pink, and he is neither goop nor dead.
+- THE GAME'S BONK STARS go up from over his head (`BonkStars.tscn`, Mario's own): 14 of them (`SpinBonkStars`), each 3
+  times the game's size, 2.6 m across. How far they fly is the game's. Seven more, half that size, go off the stone he
+  struck: a Mario who stands on the ledge there, as FLUDD tells him to, has Petey's body filling his picture, and the
+  stars over Petey's head are over its top.
+- ON HIS BACK HE SEES STARS: four more go up from over his head every 0.55 s (`SpinDizzySeconds`; 0 = none) for as long as
+  he lies there with his navel open, and not a tick longer. The pound ends them, and so does his getting up.
+- Only his spin's crash is a bonk. A cage that gives way under him and his hanging head led into him are not.
+
+**How it is built.** The pace: `SwingPaced()` after `Hasten()` in `BeginHop` and `BeginSweep`, and the sweep's due time over
+`Haste * SwingPace`. The bonk: `SpinCrash` sets it due and `BonkAt` fires on the first tick of the crash's nerve;
+`SmsPeteyPoundFx.Begin` takes a last argument that counts the freeze and the kick as a bonk's; `BonkStarsAt` copies the
+game's star emitter (`SmsUnboundBurst`) onto a quad `SpinBonkScale` times its own; the puff is the game's scene with its
+`Splat` child taken out, in the frame the game's Stus give it (Z out of the wall); `BonkTick` each tick. No new scene,
+texture or sound: the crash's sound is the one it had.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `bonk385` (new, in the workspace: his spin made his only attack, Mario stood on the ledge for him to run into): 10 / 0
+  windowed on the final build.
+  - THE BONK: his spin met the ledge's face 6.4 s on. The game's clock stood at 0.010 of itself for 0.128 s of the wall
+    clock, 15 drawn frames: a freeze, not a slowing. It was counted as the bonk's and not among the pounds' (their freezes
+    +0, their kicks +0). The white burst was 6.6 m across at its widest; one puff, one burst of 14 stars; the camera was
+    kicked once as the clock ran again.
+  - WHAT THE TWO EFFECTS ARE, read off their nodes as they played: 14 stars on a quad 2.62 m across, 3.00 times the game's,
+    8.4 m over the sand over his middle; 7 more 1.31 m across, 0.8 m out from where he struck and 3.2 m up; the puff 3.00
+    times its size, its axis straight out of the wall, and no splat in it.
+  - ON HIS BACK: in 2.6 s, five more bursts of 4 stars, 0.55 s apart, from 2.4 m over his mouth.
+  - THE POUND on his navel (the stick, A, L): 6 -> 5, the pound's own freeze, and no stars in the 0.75 s after it.
+  - `SpinBonk` off: his next spin met the ledge and nothing of the bonk came (bonks, freezes, puffs, stars all +0).
+- Four things mended from the pictures (`sheet385d_bonk.png` to `sheet385h_sand.png`, `sheet385h_played.png`, in the
+  workspace). The drive's checks had passed each time; the pictures had not:
+  - The stars were Mario's size. The emitter was scaled 3 times, but its particles are loose in the world and the scale
+    does not reach them; the drive only read the knob. Now each burst is drawn on a quad 3 times the game's, and the drive
+    reads the quad.
+  - The puff came with a pink splat 13 m across standing in the air: the effect's other half, the goop a Stu leaves on a
+    wall, in the plaza's colours. It is taken out. Its ring of smoke stood across the wall; it lies against it now.
+  - The stars went off at the stone he struck, behind him: from the sand two of the fourteen were in sight. They go up
+    from over his head now -- over his middle: his mouth is wherever the spin's last turn left it, 5.4 m to one side.
+  - As played from the ledge where he strikes, his body filled the picture and the stars over his head were over its top:
+    a stop, a glow and a kick. Hence the seven off the stone. A third of a second on, four stars are in that picture.
+  - On the final build, from 24 m out on the sand: smoke round him against the ledge as the clock runs again; two thirds of
+    a second on, a cluster of stars over him as he goes over; on his back, stars over his head.
+- `swing381` 16 / 0. Its limits on the hop, the cage's due time and the hit go by the pace now, and it has one check more,
+  the pace itself. At the drive's round 1: the hop 0.85 s (0.51), the wind-up 1.02 s (0.62), the sweep 0.92 s (0.55), the
+  cage on a standing Mario 1.55 s after the mark (0.96), four swings in 11.1 s (6.7). Standing through them: HP 8 -> 4
+  (8 -> 6 at 382). Out past the band, in over the vine, and on the ledge: not hurt, as before. Its first run at the new
+  pace was 13 / 2: the drive's own two limits, written for 381's pace. Round 3's times above are these over 1.24.
+- The whole fight (`fight354` part W): 12 / 0 twice, in 155.5 s and, on the final build, 104.7 s (180.5 and 207.7 s at
+  383: the drive's luck with the goop, not this pass). In both, hit 6 was made out of the bonk: his spin met the ledge, the
+  game stopped, the puff and the stars went off, and the pound on his navel was his end. His cages came into neither run.
+- `chain374` (his cages at the new pace with the hanging head still up, and a spin's crash, are its part C): part C passed
+  in all four runs that reached it. ONE CHECK OF ITS PART B FAILS, ON THE CODE BEFORE THIS PASS AS WELL:
+  - With the drive as it was: 18 / 1, 18 / 1 and, on the final build, 18 / 1. The check is round 2's "not hurt" while the
+    hanging head swings and he spits his volley: Mario steps off the head's band and jumps the head, and a goop ball
+    takes him in the air over its own patch (the ball's rule since 374). Nothing of 385 runs in that part, and its events
+    are timed as before to 0.03 s.
+  - The control: the same drive on the code as it was before 385 (the two files put back, built, run twice; then 385's
+    restored and checked by checksum): 19 / 0 and 18 / 1, the same failure.
+  - Two runs that began that chain with Mario on the same footprint to seven figures, one of 382 that passed and one of
+    385 that failed, part where the head's block is spat: it lay 0.2 m off (a tick of Mario's run). The drive's step off
+    its band then came one stride sooner, ball 7 was thrown at him there, and he jumped the head 4 m on, still over that
+    ball's patch. The drive's dodge there is on a knife edge. It passed nine runs of nine from 380 to 383; tonight it
+    fails four of five, on the old code as on the new. Why tonight is not known.
+  - A mend of mine to that dodge (the step keeps his way on the ring run) gave 19 / 0 and then 12 / 2: he went to and fro
+    across the band three times and the slam landed on him. Taken out again. The dodge is as it was; the check's line
+    now says how often he stepped off the band. Left for a pass of its own.
+- `ledge373` 12 / 0 (no vine while he spins, crashes and lies there), `open372` 13 / 0, `feel375` 39 / 0 (a pound's
+  freezes are counted as before; a bonk's are not among them).
+- Not judged: how either change reads in motion. Not heard: the bonk has the crash's sound and no other. Not driven: a
+  spin that meets a trunk or a stone rather than the ledge's face (the same code); his swings at the new pace in the
+  whole fight (its two runs made hit 5 out of the storm). The pictures from the sand are the drive's camera, not the
+  game's; as played, the pictures are from the ledge. On his back the stars he sees are over the top of the picture
+  from close to him, in it from across the sand. Not run again for this pass: the drives of his dive, his goop balls,
+  his slam, his stomps, his storm, his hanging head alone, and his cages' throws (`fight353` switches the swings off).
+

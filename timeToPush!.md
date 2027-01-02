@@ -3667,3 +3667,35 @@ SMS 384 (same branch; 2027-01-02, pushed by Kiro): MORE GOOP AND THE CLEAN-UPS -
   sand are what you need to see, and the camera looks down at them); the clip he snaps up by in the sand was not looked at.
   Nothing to build or reload for this one.
 
+SMS 385 (same branch; 2027-01-02, pushed by Kiro): HIS SWINGS SLOWER, AND HIS SPIN'S BONK.
+  Jaysonn (playtest 8): "1) the cage attack might be allit rushed looking. it just feels unusally fast compared to other
+  attacks" and "2) the spin attack when he hits the wall needs a somtype of bonk effect. do somthing sms themed for this".
+  READ AS: (1) the swings 381 added -- his hop after you, the wind-up, the sweep -- which went by fastest. The hauling up
+  and the throws are as they were. (2) a bonk made of what the game itself does when something hits a wall: its wall-hit
+  smoke and Mario's bonk stars, with the fight's own hit-stop. Say if either reading is wrong.
+  1, THE SWINGS are played at 0.6 of their speed (CageSwingPace, in "His cages"; 1 = as before). In round 3: the wind-up,
+  which is the tell, is 0.81 s (0.48); the sweep 0.74 s (0.44); the cage is on you 1.27 s after the sand is marked
+  (0.76); the four swings take 9.0 s (5.4). If you stand still through all four you now take four hits, not two: at the
+  old pace every other swing fell inside the 2.5 s in which you cannot be hurt again.
+  2, THE BONK, as his spin meets the ledge, a trunk or a stone:
+    - the game stops for 0.12 s with a white burst where he struck; he shudders, and the camera is kicked;
+    - the game's wall-hit smoke goes off against the stone, 3 times its size;
+    - 14 of the game's bonk stars, 3 times their size, go up from over his head, and 7 smaller ones off the stone (those
+      are the ones you see from the ledge, where his body fills the picture);
+    - on his back he sees stars: four more from over his head every 0.55 s until you pound him or he gets up.
+  SpinBonk off = the crash as it was. Only his spin's crash bonks.
+  WHAT YOU DO is as before: out of the cage's band or over its vine; lead his spin into the ledge and pound his navel.
+  KNOBS: CageSwingPace (0.6) in "His cages". In "His leaf spin": SpinBonk, SpinBonkFreezeSeconds (0.12),
+  SpinBonkBurstSize (7), SpinBonkScale (3), SpinBonkStars (14), SpinDizzySeconds (0.55; 0 = no stars on his back),
+  SpinBonkStarsScene and SpinBonkPuffScene (empty = the game's BonkStars.tscn and EnemyWallHit.tscn).
+  C# CHANGED: press Build before you save any scene. If Godot says PeteyCaveBoss.tscn changed on disk, choose Reload.
+  Files, in assets/Sms/Enemy/BossPakkun: SmsPeteyCaveBoss.cs, SmsPeteyPoundFx.cs, PeteyCaveBoss.tscn (its note).
+  NOT JUDGED: how either reads in motion. No sound was added: the crash has the sound it had. From close to him the
+  stars he sees on his back are mostly over the top of the picture; from across the sand they are in it.
+  YOUR THIRD NOTE (more attacks, grounded and in the air): a list to choose from is in the chat. None of it is built.
+  Drives: bonk385 (new) 10/0; swing381 16/0; the whole fight (fight354 W) 12/0 twice, in 155.5 s and 104.7 s, hit 6 made
+  out of the bonk both times; ledge373 12/0, open372 13/0, feel375 39/0. chain374: its part with your cages and the spin
+  passes, but one older check of it (round 2: dodging the hanging head and his goop balls at once) failed in 3 runs of
+  3 -- and in 1 of 2 on the code as it was before this pass, so it is not from 385. It is that drive's own dodge, on a
+  knife edge; it had passed nine runs of nine before tonight.
+
