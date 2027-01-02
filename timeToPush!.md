@@ -3494,3 +3494,21 @@ SMS 375 (same branch; 2027-01-01, pushed by Kiro): PETEY'S POUNDS ARE FELT, HIS 
   and its .uid) and the log commit.
   To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
 
+SMS 376 (same branch; 2027-01-01, pushed by Kiro): THE HUGE ROCK WORKS FOR YOU.
+  Jaysonn: "go and do all of these i like them all" -- the last of the five.
+  IT BOUNCES: the sailor dive's one rock no longer breaks against the ledge. It comes off it the way a ball comes off a
+  wall, as fast as it came, and breaks against the next thing it meets (or crumbles after 80 m in all). Both legs of
+  its way are marked on the sand from the moment it begins to come up: be off both.
+  LED BACK ONTO HIS HEAD IT IS A HIT: where the rock, coming back, meets his head sticking out of the sand -- he is stuck
+  there out of breath after the dive -- it takes a hit point with no pound (the freeze, two petals, he is squashed and
+  sinks). One hit an opening. HOW: the cave is round, so stand with your BACK TO THE LEDGE, the cave's middle before you,
+  a few metres in from the ledge; step out of the lane when the rock comes. It rolls out over where you stood, meets the
+  ledge square on behind you and comes straight back over him. Turn back toward him after your step to see it.
+  IT FLATTENS the Goobles that are out and his piranha plants that are up, as wide as its lane, both ways.
+  NOT BUILT: "stuck cages in its lane" -- the sand takes his cages back before he dives, so none is ever there.
+  FLUDD, the first time one comes back off the ledge: "Back to the ledge! His rock will roll back over him!"
+  To tune (on Petey in PeteyCave.tscn, the new group "The huge rock works for you (376)"): RockBounces (off = it breaks
+  against the ledge, as it did), RockBackHits (off = it only breaks on his head), RockFlattens, HintRockBack.
+  Commits: `SMS 376` (changed: SmsPeteyRock.cs, SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn) and the log commit.
+  To try: C# changed, so press Build (the hammer, top right of the editor) first -- before saving any scene.
+

@@ -21442,3 +21442,130 @@ burst out of the sand in `RiseTick`; the knobs, header item 29; readouts `PoundF
 **Left.** 376 (the huge rock); the whole fight driven the new way (`fight354` part W, which fails as it is since 374). What
 followed "and the" in Jaysonn's message of five before this, which was cut off there.
 
+### 376 -- The huge rock works for you: it bounces off the ledge, and led back onto Petey's head it is a hit (2027-01-01 PST)
+
+**Jaysonn**: "yeah go and do all of these i like them all" -- the last of the five things put to him after 371. What was put
+to him: "The huge rock works for you: Lead it into him for a knock-down, and it flattens Goobles, piranha plants and
+stuck cages in its lane."
+
+**Why.** The sailor dive's one rock rolled from where he went in, over where Mario stood, and broke against the ledge:
+something to get out of the way of and no more; and the goop's Goobles and his piranha plants stood in its way untouched.
+
+**It bounces.** Off the first upright thing it meets the rock now goes on the way a ball comes off a wall -- its way turned
+over in the face it met -- as fast as it came, and breaks against the next, or crumbles when it has rolled its 80 m in
+all (`RockBounces`; off = it breaks against the first, as it did). BOTH LEGS OF ITS WAY ARE MARKED on the sand from the
+moment it begins to come up: the lane to where it will bounce, and the lane back from there. Be off both.
+- What it meets is the ledge's face and nothing else. Probed before any code (`probe376.gd`, in the workspace): rays at the
+  height the rock feels at, every 5 degrees from three places on the floor, all meet the ledge's face 36.1 m out, and
+  its faces are within 1.9 degrees of square to the cave's own line from its middle. No stone stands on the sand.
+
+**Led back onto his head it is a hit.** Where the rock, on its way back, meets Petey's head sticking out of the sand -- he is
+stuck there, out of breath, after his dive -- it takes a hit point with no pound: felt as a pound is (375: the freeze,
+two petals), and he is squashed and sinks as under one (`RockBackHits`; off = it only breaks on his head). ONE HIT AN
+OPENING: a Petey already pounded is not there for the rock, and one the rock has hit is not there to be pounded.
+- HOW I READ "a knock-down": after his dive he is down already, stuck and dazed, so a knock-down could add nothing. The
+  rock is the hit itself, in place of the pound.
+- HOW TO LEAD IT. The cave is round, so its ledge sends a rock straight back only where the rock meets it square on: when
+  the line from the rock through Mario goes out from the cave's middle, or in through it. His row of blocks goes up 26 m
+  before the player's eyes and he comes down on the line from it to Mario, so: STAND WITH YOUR BACK TO THE LEDGE, the
+  cave's middle before you, and step out of the lane when the rock comes. It rolls out over where you stood, meets the
+  ledge square on behind you, and comes straight back over him. The shorter its way to the ledge the more room the aim
+  has: its stone has to come within 4.9 m of the middle of his cap.
+- A Petey who is awake in the sand is not hurt by it: it breaks on his head.
+
+**It flattens.** The goop's Goobles that are out and his own piranha plants that are up are flattened by a rock that rolls
+over them, on either leg of its way, as wide as its lane (`RockFlattens`; off = it rolls through them, as it did): each is
+gone at once in a puff of goop, and NO GOOP IS LEFT -- a Gooble as the game clears a room of them, a plant with its spot
+cleaned by the game's own stamp for a plant that is hit. A plant that is under the sand is not rolled over.
+- "Stuck cages" CANNOT be in its lane: the sand takes his cages back before he dives, every time. That part of what I put
+  to him cannot happen, and nothing was built for it.
+
+**FLUDD**, the first time a rock comes back off the ledge, says how: "Back to the ledge! His rock will roll back over him!"
+(`HintRockBack`).
+
+**Three faults the drive found in the first builds, mended.**
+- The rock bounced off the plant it had just flattened: the plant's body is in the cave until the frame is over, and it
+  was no longer one of his piranhas, which the rock's ray is told to pass. The rock came back onto Petey from 2.5 m: a
+  hit nobody had earned. A flattened plant now meets nothing from that moment, and the rock's rays are told of it.
+- The first build flattened a Gooble by the game's own kill. A Gooble so killed is up to three seconds dying and not dead
+  until then: two that lay under the rock for a dozen frames were flattened 49 times, each with its puff.
+- And as it dies by that kill a Gooble bursts into a patch of goop six metres wide: in two runs of eight that goop lay on
+  the spot of the plant the same rock had just cleaned. A rock that leaves goop where it rolls is not working for you.
+  A flattened Gooble is now gone at once and leaves none; and the plant's spot is cleaned by the game's stamp itself,
+  not by making the plant duck (a plant that is still rising does not).
+
+**Left as it is.** The camera is never turned for the player. A Mario who steps out of the lane and runs on along the ledge
+has the rock meet Petey behind the picture; one who turns back toward Petey after his step sees it, which is what the
+drive's Mario does for its pictures. And nearer than about 8 m to the ledge's face, with his back to it, the game's
+camera sits among the curb's stones behind him: the place to stand is a little way in.
+
+**Knobs** (on Petey in `PeteyCave.tscn`, the new group "The huge rock works for you (376)"): `RockBounces` on, `RockBackHits`
+on, `RockFlattens` on, `HintRockBack`.
+
+**Files**: `SmsPeteyRock.cs` (`Bounces`, `BounceOff`, `TurnedOver`, `WayAhead` from any place and way, `PlaceBand`; its way back
+`BackOn`, `BackFrom`, `BackWay`, `BackMetres`, `BackRolled`; `Ending.Boss`), `SmsPeteyCaveBoss.cs` (`RockBounced`,
+`RockRollsOver`, `RockMeetsHim`, `RockHeadReach`; the knobs, header item 30; readouts `RocksBounced`, `LastRockBounceSpot`,
+`RocksOnHim`, `RocksBrokenOnHim`, `GooblesFlattened`, `PiranhasFlattened`, `RockBackHintsSaid`), `PeteyCaveBoss.tscn` (its
+note).
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `rock376`, a new drive (in the workspace), his sailor dive only: 28 / 0 headless; windowed 27 / 0 (before its last check).
+  - ASKEW (Mario to the side of his row): both legs are on the sand from the rock's first frame, the lane to the ledge
+    27.5 m and the lane back 58.2 m, each 3.42 m to either side of its middle line. It bounces 2.09 s after it came out,
+    its middle 0.00 m from where its mark said. It came at the face 37.5 degrees off square and leaves it 37.5 degrees
+    off square on the other side: the drive's own ray and its own mirror agree with the rock's way back to 0.00 degrees.
+    14.0 m/s out, 14.0 m/s back. Its way back passes 23.0 m from his head; it crumbles after 79.9 m, 0.12 m from where
+    its mark ended, 6.2 s after it came out. Mario, who stood on its line, is 5.66 m off it as it passes (it catches
+    3.42 m): not touched. The pound counts as it did, 3.3 s after the rock came out. FLUDD's line at that bounce, once.
+  - THE POUND FIRST (Mario past the cave's middle from the row: the long way): met 1.1 degrees off square it comes
+    straight back, its way back marked 1.42 m from his head. Mario pounds the head at 3.3 s (his hp 5 -> 4); the rock is
+    back only later, finds nobody, rolls on over where he was and crumbles at 6.2 s: ONE HIT AN OPENING (rocks onto him
+    0, broken on his head 0). Mario, out of the lane again, is 6.15 m off its line as it passes on its way back.
+  - LED INTO HIM (Mario 28 m from the cave's middle, his back to the ledge, the row before him 2.3 m from the middle): he
+    comes down 12.0 m from Mario; the rock meets the ledge 3.2 degrees off square 1.43 s after it came out and is ON
+    HIS HEAD at 2.18 s, 0.75 s after the bounce: his hp 4 -> 3 with no pound (pounds on his head +0, on his navel +0).
+    Felt as a pound is: the game stops 0.17 s (its clock at 0.010), his petals 8 -> 6, he is squashed and sinks. 15.7
+    m/s out and back (round 2). Mario 5.03 m off its line as it passed: not touched.
+  - IT FLATTENS: a plant a goop ball of his had planted, up and standing on the lane's middle line 6.0 m along it: gone,
+    its spot clean. A Gooble set out in the lane 2 m off its middle line: flattened 0.70 s after the rock came out; one
+    set out in the way back as the rock bounced (at 1.99 s): flattened at 2.29 s; no goop where either was. A Gooble set
+    out 2.2 m outside the lane's edge: alive as the rock has gone by.
+  - The drive's own doing, and said by it: only the sailor dive; Mario set down as each dive begins, by where the row of
+    blocks has gone up (from there it is the stick); the Goobles set out; one plant, kept from spitting; the goop washed
+    from where Mario stands in that last part.
+  - The first runs failed on the three faults above and on the drive's own: it ran Mario AT the rock (neither place to step
+    to was on the sand by its measure); it took a speed by counting frames through a pound's freeze (4 % low: the game's
+    own time is summed now); it wrote its pictures as the rock met his head, and "the game stood 1.35 s".
+- THE WHOLE FIGHT, PLAYED THE NEW WAY (`fight354` part W, written again: each hit is played until it is made, by whatever he
+  does; nothing done for Mario but a filling of his health when it has fallen to 3; the vines on): 12 / 0 in each of six
+  runs, in 117.0 to 120.7 s from his first stop to the last hit. Played the old way at 371 it was 146.3 s, 95 of them
+  waiting; that way has failed since 374.
+  - Hits 1 and 2 by FLUDD (7.8 s each), and he roars. Hit 3: the dive's front flips stepped out from under, the pound on
+    his head (18.5 s). Hit 4: through his hanging head, his goop balls and his slam on the sand -- the head jumped, the
+    slam's wave jumped -- his slam misses, he lies on his back: the pound on his navel (24 s; two goop balls on Mario
+    in five runs of six). He roars. Hit 5: Mario waits 8 to 11 s on the sand at the foot of a way up, is on the ledge 3
+    to 5 s after the spin begins, the spin meets the ledge: the pound on his navel (18 to 20 s); the vines never come.
+    Hit 6: through his head and his cages to the sailor dive (33 to 36 s).
+  - HIT 6 WAS HIS OWN ROCK in one run of the six (the first: the lane 0.09 m from the cave's middle, its way back marked
+    1.97 m from his head, on him 4.9 s after it came out). In the other five Mario was not in line in time -- the row
+    goes up wherever he happens to look as the cages end, and he has a second and a half to get in line -- the mark
+    showed the rock would miss, and he pounded the head before it was back. Either way it is his end, the game's own.
+  - WHAT IT COSTS ON THE SAND: in five runs of six Mario's health fell to 3 in round 3 and the drive filled it once. Not
+    by Petey's attacks (they are counted, and told for each hit): by the goop of round 2's volley and what comes out of
+    it. This Mario never hoses the goop; 368 means the player to.
+- `fight351` (his dive; its one rock does not bounce there, and the drive says so): whole 40 / 0, no exception in its log.
+- The other drives of the fight, each run once on this build: `fight350` 28 / 0, `fight352` 39 / 0, `fight353` 31 / 0, 11 / 0
+  and 5 / 0 (its three fights), `fight368` 17 / 0, `hang362` 22 / 0, `open372` 13 / 0, `ledge373` 12 / 0, `chain374` 19 / 0.
+  `fight352`, `fight353` and `fight368` had not been run since before 373: none needed mending.
+- Pictures looked at (windowed, 1600x900). Both legs from over the sand: a dark V, its corner at the ledge. The lane as
+  played, Mario standing in it, the rock coming up. The rock on its way back, its band straight over Petey's cap. THE
+  FREEZE AS PLAYED, Mario turned to watch: the white ring and the burst at Petey's head. As played, the plant in its goop
+  right before Mario in the lane, a Gooble in the lane and one beside it; then the rock where the plant stood. Of the
+  whole fight: his belly up under "He missed! Pound his belly!", the head and a goop ball in the air at once, his head
+  bursting out of the sand with the rock still rolling, his end without petals.
+  - The first pictures of LED INTO HIM were taken with Mario 1 m in from the ledge's face: the game's camera sat among the
+    curb's stones, Mario an outline behind them. Hence "a few metres in": the drive stands him 8 m in.
+
+**Left.** The Shine's pickup and the way out of the cave have never been driven. What followed "and the" in Jaysonn's
+message of six before this, which was cut off there.
+
