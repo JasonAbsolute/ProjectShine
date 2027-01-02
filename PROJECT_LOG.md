@@ -21611,3 +21611,72 @@ round, by as much later as it was late, so the beat holds.
 - Not judged by ear: the drive reads positions. The seam is one restart of the stream, 8 ms late, at the same place in the
   tune one time round earlier.
 
+### 378 -- The sailor dive's rock is bigger, and its way is no longer marked on the sand (2027-01-01 PST)
+
+**Jaysonn** (playtest 7): "the rock should be bigger for the stright dive and i dont think we need the path".
+
+**Bigger.** The one rock of the sailor dive is 4.5 m in radius where it was 3 (`AimedRockRadius`; its slider now goes to 8):
+nine metres through, six times Mario's height, more than three times the stone. It catches 4.92 m to each side of its middle
+and anyone whose feet are under 7.6 m. What follows from its size by the rules it already had:
+- It is longer coming up out of the sand: 1.8 s where the 3 m one took a second (its radius to the power one and a half),
+  rolling from the first, at a third of its speed to begin with.
+- It reaches farther for his head on its way back (its ball against his head's), so leading it onto him has more room.
+- It leans 0.9 m over the ledge's edge at its middle's height: on the ledge, stand back from the edge, as before.
+
+**He comes down 14 m short of Mario for it, where it was 12** (`AimedLandShort`). Found by the drive, not foreseen: the rock's
+catching edge runs 4.92 m ahead of its middle, so from 12 m that edge was level with a Mario who stood on its line 0.88 s
+after the rock first showed -- the 3 m rock's took 0.93 s and had 1.5 m less to be stepped clear of. With a player's 0.3 s to
+see it the drive's Mario was 0.6 m clear (2.2 m clear of the 3 m rock). From 14 m it is 1.05 s and he is 2.5 m clear: as fair
+as it was.
+
+**No path.** 371 laid a dark lane on the sand from the rock to where it would break, and 376 a second lane for its way back
+off the ledge. Both are gone, and with them all that measured them: the rock's own reckoning of where it would meet the
+ledge and where it would go from there (`WayAhead`, `LaneOn`, `LaneMetres`, `BackOn`, `BackMetres` and the way back foretold),
+and the band itself (`SmsCaveSandFx.Band`). What the rock does is as it was: it rolls straight at where Mario will be,
+bounces once off the ledge the way a ball comes off a wall, is a hit on his dazed head, flattens the small fry.
+- Its warning is the rock itself. On the sand there is only its shadow: a round dark patch under it, as wide as it catches,
+  under the rock and nowhere else. It is mostly hidden by the rock; seen from beside, it is the dark under its overhang.
+- The rock's readouts that are left say what it is and what it has done, not what it will do: `CatchHalf` (was `LaneHalf`),
+  `CameUpAt` (was `LaneFrom`), `Way`, `Rolled`, `ShadowOn`; after the bounce `BackFrom`, `BackWay`, `BackRolled`.
+- FLUDD's two lines are as they were ("That rock is too big to jump! Get out of its way!", "Back to the ledge! His rock
+  will roll back over him!").
+
+**The drives read the rock's way themselves now**, as a player does by eye: from where it came up and the way it rolls, the
+drive's own ray to the ledge's face and its own mirror in that face. That reading is what Mario is stepped by and what the
+rock is checked against (`rock376`, `fight354` part W, `fight351`). One thing learned on the way: a dark patch cannot be
+found by its node's name -- the second node of one name in the level is given a made-up one (`@MeshInstance3D@62`) -- so
+the drives tell a patch by what it is: a flat quad of the level's that places itself.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `rock376` (his sailor dive only; it reads the rock's way itself now): 29 / 0 headless on the final build; windowed before
+  that, for the pictures.
+  - The rock is 4.5 m in radius and wholly up 1.82 s after it first shows. No dark band is on the sand at any time. Its
+    shadow is 0.00 m from under its middle and 9.84 m across: as wide as it catches.
+  - ASKEW: read by the drive's own ray it has 28.0 m to the ledge and 59.7 m back. It bounces with its middle 0.00 m from
+    where the drive read it would be, meets the face 37.5 degrees off square and leaves it 37.5 degrees off square on the
+    other side; the way it rolls on is 0.00 degrees from the drive's own mirror. It keeps to its two lines to 0.00 m. 14.0
+    m/s out, 14.0 m/s back. Mario, who stood on its line and stepped aside 0.3 s after it showed, is 6.96 m off it as it
+    passes (it catches 4.92 m). The pound on his head counts as it did, 3.8 s after the rock came out.
+  - SQUARE ON, THE LONG WAY: pounded first (4.0 s), he is not there for the rock; it crumbles after its 80 m, 0.08 m from
+    where the drive's ray along its way back ended.
+  - LED INTO HIM: Mario 28 m out with his back to the ledge. The rock meets the ledge 1.4 degrees off square, 8.2 m past
+    where he stood, and is on Petey's head 2.56 s after it came out, 0.79 s after the bounce: his hp 4 -> 3 with no pound,
+    the freeze, two petals. Mario is 7.67 m off its line as it passes.
+  - IT FLATTENS: his piranha gone and its spot clean; a Gooble in its way flattened at 0.65 s, one in its way back after the
+    bounce; no goop left where they were.
+- `fight351` (his dives and their rocks) 40 / 0. With him coming down 12 m short, as before this pass, it was 39 / 1: the
+  rock took a Mario who stood on its line 0.88 s after it began to come. At 14 m it takes him after 1.06 s; stepping aside
+  0.3 s after it first shows he is 7.4 m off its middle as its catching edge comes level (it catches 4.92 m).
+- The whole fight (`fight354` part W): 12 / 0, six hits in 120.6 s; hit 6 by his own rock, which came back onto his head
+  5.1 s after it came out. Mario's health was filled once by the drive, in round 3, as in the runs of 376.
+  - The run before it was 11 / 1 and took 232 s, and the fault was the drive's: it read "the rock will come back onto his
+    head" from how far the rock's front gets, and the rock, sent the long way across the cave, crumbled after its 80 m
+    with its middle 5.6 m short of his head (it has to come within 5.5 m). Mario stood and watched, Petey woke under his
+    pound, and hit 6 was then 148 s in coming. The drive now reads the way of the rock's middle. The game is as it was:
+    the long way round is too far for the rock; FLUDD's line says the ledge behind you.
+- `feel375` (the pound's freeze, his petals, the round's roar) 38 / 0, and `fight354` parts L, R and H 15 / 0, 7 / 0 and
+  10 / 0: the drives that play through a sailor dive without looking at its rock. (`feel375` and part L had not been
+  run on 376's build.)
+- Pictures looked at (`sheet378a_rock.png`, `sheet378a_led.png`, in the workspace): nothing on the sand but the rock's
+  shadow, which shows as the dark under its overhang; the rock fills a third of the picture as it comes.
+

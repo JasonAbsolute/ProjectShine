@@ -3526,3 +3526,16 @@ SMS 377 (same branch; 2027-01-01, pushed by Kiro): THE CAVE'S MUSIC LOOPS, WHATE
   Files: assets/Sms/Sound/SmsStageMusic.cs, assets/Sms/Enemy/BossPakkun/PeteyCave.tscn.
   Drive music377 18/0 (headless and on the real sound driver).
 
+SMS 378 (same branch; 2027-01-01, pushed by Kiro): THE STRAIGHT DIVE'S ROCK IS BIGGER, AND THE PATH IS GONE.
+  Jaysonn (playtest 7): "the rock should be bigger for the stright dive and i dont think we need the path".
+  BIGGER: 4.5 m in radius where it was 3 -- nine metres through. Knob: AimedRockRadius (group "His dive and its rocks
+  (351)"; its slider now goes to 8). It catches 4.9 m to each side and is 1.8 s coming up out of the sand.
+  He comes down 14 m short of you for it, where it was 12 (AimedLandShort): the bigger rock's edge is on you sooner, and
+  from 12 m there was under a second to get five metres aside. From 14 m it is as fair as the 3 m rock was.
+  NO PATH: the dark lane from the rock to the ledge and the second lane for its way back are gone. Only its shadow is under
+  it. What it does is as it was: it rolls straight at where you will be, bounces once off the ledge, is a hit on his head
+  where he lies dazed, flattens Goobles and piranha plants. Run ACROSS its way, not along it.
+  C# CHANGED: press Build before you save any scene. If Godot says PeteyCaveBoss.tscn changed on disk, choose Reload.
+  Files: SmsPeteyRock.cs, SmsPeteyCaveBoss.cs, SmsCaveSandFx.cs, PeteyCaveBoss.tscn (its note) in assets/Sms/Enemy/BossPakkun.
+  Drives: rock376 29/0, fight351 40/0, the whole fight (fight354 part W) 12/0.
+
