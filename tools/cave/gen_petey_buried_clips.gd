@@ -455,7 +455,8 @@ func _spin(t: float) -> Dictionary:
 # tall hangs under it clear of the sand and of him), 36 puts it into the sand 3.8 m out.
 # A clip for a cage is written for his RIGHT one (s = 1) and mirrored for his left (s = -1).
 # (365, Jaysonn: "the cages need a rework since its so easy to dodge we could have it be like he throws them at mario?" and then
-# "Build cages A: he throws them": 353's low sweep, the clips cageswing_r and cageswing_l, is gone; its smash is the throw.)
+# "Build cages A: he throws them": 353's low sweep, the clips cageswing_r and cageswing_l, went; its smash is the throw.
+# 381: the sweep is back, before the throws, with him going after Mario between one and the next -- see THE SWING below.)
 const CAGE_LEAF_HOLD := -40.0
 const CAGE_LEAF_REACH := 36.0
 
@@ -553,6 +554,79 @@ func _cagetug(t: float, s: float) -> Dictionary:
 		"leaf_l": other if s > 0.0 else swing,
 		"leaf_r": swing if s > 0.0 else other,
 	}
+
+# ---- 381, HE GOES AFTER MARIO SWINGING THEM (Jaysonn, playtest 7: "the cage attack is cool but we should make it longer to pay
+# better turibute to the brawl ref. maybe just about while swinging?"). Before he throws them he goes over the sand after Mario in
+# HOPS (cagehop), and after each hop SWINGS ONE CAGE LOW ROUND HIM, his right and his left turn about (cageswing_r, cageswing_l:
+# 353's sweep, which stood still and was walked away from). The GAME carries him over the sand in the hop and runs the cage along
+# the sand in the swing (SmsPeteyCaveBoss); a clip is his body and his two leaves.
+const CAGE_LEAF_LOW := 20.0           # a leaf's tip a metre over the sand
+
+# THE SWING: he twists away and draws one cage back (the wind-up: CAGE_WIND), then turns and flings his leaf across his front, low
+# -- the game runs the cage along the sand round him from CAGE_SWEEP_FROM to CAGE_SWEEP_TO, as far round as the leaf's tip is (its
+# bearing from his front is his twist - 90 - the leaf's sweep back: it goes evenly, with the same ease as the game's) -- and
+# gathers himself. Once, 1.45 s; the game goes on to his next hop a sixth of a second after the sweep is over.
+const CAGESWING_LEN := 1.45
+const CAGE_WIND := 0.60
+const CAGE_SWEEP := 0.55
+const CAGE_SWEEP_FROM := -115.0       # where the cage is round him as the sweep begins, degrees from his front (+ = to his left) ...
+const CAGE_SWEEP_TO := 50.0           # ... and as it ends (his left cage: the mirror of both)
+func _cageswing(t: float, s: float) -> Dictionary:
+	var w := _ss(0.0, CAGE_WIND * 0.85, t)
+	var k := _ss(CAGE_WIND, CAGE_WIND + CAGE_SWEEP, t)
+	var r := _ss(CAGE_WIND + CAGE_SWEEP + 0.06, CAGESWING_LEN, t)
+	var low := _ss(CAGE_WIND - 0.08, CAGE_WIND + 0.12, t)
+	var roar := _bump(CAGE_WIND - 0.1, CAGE_WIND + CAGE_SWEEP + 0.22, t)
+	# his twist and the leaf's sweep back, wound up (-30, -5: the tip at -115) and at the sweep's end (55, -85: the tip at 50)
+	var twist := (-30.0 * w * (1.0 - k) + 55.0 * k) * (1.0 - r)
+	var back := (-5.0 * w * (1.0 - k) - 85.0 * k) * (1.0 - r)
+	var down := CAGE_LEAF_HOLD + 15.0 * w + (CAGE_LEAF_LOW - CAGE_LEAF_HOLD - 15.0) * low - (CAGE_LEAF_LOW - CAGE_LEAF_HOLD) * r
+	var swing := Vector3(down, back, 0.0)
+	var other := Vector3(CAGE_LEAF_HOLD + 6.0 * k * (1.0 - r), 14.0 * w * (1.0 - r), 0.0)
+	var p := {
+		"root": Vector3(0.0, -0.15 * w * (1.0 - k) + 0.18 * roar, 0.0),
+		"twist": s * twist,
+		"spine": Vector3(4.0 + 7.0 * k * (1.0 - r), 0.0, s * (6.0 * w * (1.0 - k) - 9.0 * k) * (1.0 - r)),
+		"neck": Vector3(-4.0, 0.0, 0.0),
+		"head": Vector3(-6.0 - 6.0 * roar, s * (-12.0 * w * (1.0 - k) + 14.0 * k) * (1.0 - r), 0.0),
+		"jaw_l": 12.0 + 24.0 * roar,
+		"jaw_u": 7.0 + 14.0 * roar,
+		"fold": -6.0 - 20.0 * roar,
+		"wave": Vector3(6.0, 4.0 * t, 1.0),
+		"leaf_l": other if s > 0.0 else swing,
+		"leaf_r": swing if s > 0.0 else other,
+	}
+	return _mix(p, _cagehold(0.0), _ss(CAGESWING_LEN - 0.22, CAGESWING_LEN, t))
+
+# THE HOP: he sinks into his stem (to CAGEHOP_UP), springs off the sand -- the game carries him over it in an arc, a cage swinging
+# under each leaf -- and comes down hard (CAGEHOP_DOWN), sinking again. His leaves are dragged down by the cages' weight as he
+# springs, ride up over the top of the hop, and are pulled down again as he lands. Once, 0.62 s. Ends as the hold begins (the
+# game goes into the swing as he lands).
+const CAGEHOP_LEN := 0.62
+const CAGEHOP_UP := 0.14
+const CAGEHOP_DOWN := 0.50
+func _cagehop(t: float) -> Dictionary:
+	var crouch := _bump(0.0, CAGEHOP_UP + 0.08, t)
+	var lag := _bump(CAGEHOP_UP - 0.04, CAGEHOP_UP + 0.18, t)
+	var top := _bump(CAGEHOP_UP + 0.08, CAGEHOP_DOWN, t)
+	var land := _bump(CAGEHOP_DOWN - 0.06, CAGEHOP_DOWN + 0.14, t)      # (at its most just after he is down: the game is already blending the swing in)
+	var air := _ss(CAGEHOP_UP, CAGEHOP_UP + 0.08, t) * (1.0 - _ss(CAGEHOP_DOWN - 0.05, CAGEHOP_DOWN, t))
+	var dip := maxf(crouch, land)
+	var leaves := CAGE_LEAF_HOLD + 10.0 * crouch + 16.0 * lag - 12.0 * top + 22.0 * land
+	var p := {
+		"root": Vector3(0.0, -0.45 * crouch - 0.55 * land + 0.12 * air, 0.0),
+		"spine": Vector3(10.0 * crouch - 8.0 * air + 13.0 * land, 0.0, 0.0),
+		"neck": Vector3(7.0 * crouch - 6.0 * air + 8.0 * land, 0.0, 0.0),
+		"head": Vector3(8.0 * crouch - 10.0 * air + 11.0 * land, 0.0, 0.0),
+		"jaw_l": 8.0 + 14.0 * air + 10.0 * land,
+		"jaw_u": 5.0 + 9.0 * air + 6.0 * land,
+		"stretch": Vector3(1.0 - 0.08 * dip + 0.05 * air, 1.0 + 0.05 * dip, 1.0 + 0.05 * dip),
+		"fold": -4.0 + 10.0 * crouch - 10.0 * air + 14.0 * land,
+		"wave": Vector3(6.0, 3.0 * t, 0.8),
+		"leaf_l": Vector3(leaves, 6.0 * air, 0.0),
+		"leaf_r": Vector3(leaves, 6.0 * air, 0.0),
+	}
+	return _mix(p, _cagehold(0.0), _ss(CAGEHOP_LEN - 0.08, CAGEHOP_LEN, t))
 
 # ---- 358, THE BLOCKS AND THE TWO DIVES (Jaysonn: "the rock attack should be him spawning blocks for him to jump off of like in
 # parthners in time and then depedning if he does a front flips going into the ground its a spread rock attack. if he sailor dives
@@ -809,7 +883,11 @@ func _run() -> void:
 	_write(lib, "hop", HOP_LEN, false, func(t: float) -> Dictionary: return _feet(_hop(t)))
 	_write(lib, "tuck", TUCK_LEN, true, func(t: float) -> Dictionary: return _feet(_tuck(t)))
 	_write(lib, "sailor", SAILOR_LEN, true, func(t: float) -> Dictionary: return _feet(_sailor(t)))
-	_write(lib, "rage", RAGE_LEN, false, _rage)                 # (379: the roar in the air; the last, so that the others keep their places)
+	_write(lib, "rage", RAGE_LEN, false, _rage)                 # (379: the roar in the air; after the rest, so that they keep their places)
+	# (381: his cages swung, and his hop after Mario with them: after rage, for the same reason)
+	_write(lib, "cageswing_r", CAGESWING_LEN, false, func(t: float) -> Dictionary: return _feet(_cageswing(t, 1.0)))
+	_write(lib, "cageswing_l", CAGESWING_LEN, false, func(t: float) -> Dictionary: return _feet(_cageswing(t, -1.0)))
+	_write(lib, "cagehop", CAGEHOP_LEN, false, func(t: float) -> Dictionary: return _feet(_cagehop(t)))
 	var err := ResourceSaver.save(lib, OUT, ResourceSaver.FLAG_COMPRESS)
 	print("[CLIPS] saved ", OUT, ": ", err, " (0 = ok), ", FileAccess.get_file_as_bytes(OUT).size(), " bytes")
 	quit(0 if err == OK else 1)
