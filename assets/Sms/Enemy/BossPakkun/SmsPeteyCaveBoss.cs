@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 379: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 380: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -240,7 +240,7 @@ using System.Collections.Generic;
 ///      CHOSEN: through the spot under the block and where Mario stands just then -- it comes at him from whatever side he
 ///      is on -- or, with Mario under the block and nothing to aim at, a step round from the line before (HangStepDeg 60),
 ///      so that it still comes from a new side each time. The head GOES ROUND at the top of its swing to the nearer end of
-///      that line (a quarter turn at the most, HangTurnDegPerSecond 120) and comes down along it. The dark patch swings to
+///      that line (a quarter turn at the most; 380: at the rate a whirled ball goes round, see 33) and comes down along it. The dark patch swings to
 ///      the new line the moment it is chosen: the warning is the going round and half a pass, a second and more. Once
 ///      chosen a line does not turn: BE OFF IT, or JUMP the head as it goes by, or be on the ledge -- as before. It never
 ///      goes through Petey: a line that would bring it within 4.2 m of him is turned aside by the least it takes, so close
@@ -388,6 +388,16 @@ using System.Collections.Generic;
 ///      fills himself, then throws himself forward over Mario, his upper jaw flung right up, his leaves flung out and up
 ///      like arms, swaying and shaking. All of it is the generator's (tools/cave/gen_petey_buried_clips.gd: _feet,
 ///      JAW_FREE, _rage); here only the clip's name and the nerve that plays it.
+///  33. HIS HANGING HEAD SWINGS AS A WEIGHT ON A CORD SWINGS (380. Jaysonn, playtest 7: "the hanging head attack needs to feel
+///      more like phycisa swinging"). What it does is as it was (16, 24, 26, 28): its lines, its passes, where it catches
+///      Mario, how it is led into him. How it moved was a drawing of a swing: its angle a cosine of the clock, its tongue a
+///      straight pink rod, its head fixed in line with the rod, its going round at the top a slide at a set speed, its block
+///      nailed to the air. Now its angle is moved by its own weight, a pendulum's, reckoned from HangSwingSeconds and
+///      HangSwingDeg so that a pass takes what it took; it goes round at the top of its swing at the one rate a ball whirled
+///      on that cord hangs level at, and sags while it is slower; it is THROWN out of the block and its tongue SNAPS taut;
+///      its tongue is a CORD of twelve pieces that lags, bows and whips; its head hangs from the cord's end, turns late,
+///      swings on past and twists; and its block dips and tilts to the pull. All of it is SmsPeteyHangHead's; here the
+///      knob HangTurnDegPerSecond is gone (its rate is the swing's own).
 ///
 /// HOW. His clips in the sand are his own: twenty-three new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
@@ -424,7 +434,7 @@ using System.Collections.Generic;
 /// 357, its look: SpinTurnsPerSecond, SpinCoilDeg, SpinLeanDeg, SpinWobbleDeg) and "His cages (353)" (CagesFromRound, Cages, CagePrisoner; OnlyAttack =
 /// CagesOnly to look at them in any round; 365, the throw: CageFlySeconds, CageLandRadius, CageTumbleSpeed, CageTumbleMetres,
 /// CageTumbleTurnDegPerSecond, CageClear; FLUDD's line HintThrow) and "His hanging head (362)" (HangFromRound; OnlyAttack = HangOnly to look at it in any
-/// round; HangSwings, HangSwingSeconds, HangBlockHeight, HangFollowSpeed; 370: HangTurnDegPerSecond, HangStepDeg; FLUDD's line HintHang), "The openings
+/// round; HangSwings, HangSwingSeconds, HangBlockHeight, HangFollowSpeed; 370: HangStepDeg; FLUDD's line HintHang), "The openings
 /// his attacks leave (372)" (SlamDownSeconds, HangStrikesHim, HangDownSeconds, BallBackDrops, BallBackSeconds; FLUDD's lines HintSlamDown,
 /// HintHangAtHim, HintBallBack) and "The ledge's vines (373)" (LedgeVineSeconds -- 0 = never --, LedgeVineAgainSeconds,
 /// LedgeVineTellSeconds, LedgeVineReach; FLUDD's line HintLedgeVines; their sounds VineCreepSe, VineLashSe) and "His attacks overlap (374)"
@@ -883,14 +893,17 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// 370, IT SWINGS IN ALL DIRECTIONS (Jaysonn: "the swinging attack with the head should be able to swing in all directions"):
     /// at the end of each pass the line of the next is chosen -- through the spot under the block and where Mario stands then,
     /// never through Petey -- and the head goes round to it at the top of its swing (a quarter turn at the most; the other way
-    /// round, up to half a turn, where Petey hovers in the shorter way). HangTurnDegPerSecond is how fast it goes
-    /// round (degrees a second: it was the rate at which 362's one line crept round to stay across Petey's way, 45); and
-    /// HangStepDeg how far round from the line before the next lies when Mario is under the block and there is nothing to aim
+    /// round, up to half a turn, where Petey hovers in the shorter way).
+    /// HangStepDeg is how far round from the line before the next lies when Mario is under the block and there is nothing to aim
     /// at (degrees: 60 takes it through three lines and back to the first; 0 = over a Mario who stands under it, it keeps
-    /// the one line).</summary>
+    /// the one line).
+    /// 380 (Jaysonn, playtest 7: "the hanging head attack needs to feel more like phycisa swinging"): IT SWINGS AS A WEIGHT ON A
+    /// CORD SWINGS (header item 33; SmsPeteyHangHead). HangSwingSeconds and HangSwingDeg are still how long a pass takes and
+    /// how far it goes: the weight it swings by is reckoned from them. How fast it goes round at the top of its swing is no
+    /// longer a knob (370's HangTurnDegPerSecond, 120, is gone): it is the rate a ball whirled on that cord goes round at,
+    /// 139 degrees a second as these stand, and faster with a quicker swing.</summary>
     [Export(PropertyHint.Range, "0,12,0.5")] public float HangFollowSpeed = 4.5f;
     [Export(PropertyHint.Range, "5,30,0.5")] public float HangRoom = 25f;
-    [Export(PropertyHint.Range, "20,360,5")] public float HangTurnDegPerSecond = 120f;
     [Export(PropertyHint.Range, "0,90,5")] public float HangStepDeg = 60f;
     [Export(PropertyHint.Range, "4,60,1")] public float HangThrowSpeed = 30f;
     /// <summary>What FLUDD says as he spits the block up for the first time, on the HUD's balloon; empty = nothing.</summary>
@@ -1031,7 +1044,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS379_PETEY_CAVE_NO_BODY_IN_HIS_MOUTH";
+    public const string CaveBuildMarker = "SMS380_PETEY_CAVE_HIS_HANGING_HEAD_SWINGS_ON_A_CORD";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -4598,7 +4611,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         float yaw = Wrap360((toMario.LengthSquared() > 0.25f ? YawOf(toMario) : _yaw) + 90f);
         _hang = new SmsPeteyHangHead { Name = "PeteyHangHead", Boss = this, Mario = _mario, FloorY = _floorY, RoomCentre = ArenaCentre, BlockSize = HangBlockSize,
             PivotHeight = HangBlockHeight, HeadRadius = HangHeadRadius, HurtRadius = HangHurtRadius, Skim = HangSkim, SwingDeg = HangSwingDeg,
-            SwingSeconds = HangSwingSeconds / Haste, FlySeconds = HangBlockSeconds / Haste, FollowSpeed = HangFollowSpeed * Haste, TurnDegPerSecond = HangTurnDegPerSecond * Haste,
+            SwingSeconds = HangSwingSeconds / Haste, FlySeconds = HangBlockSeconds / Haste, FollowSpeed = HangFollowSpeed * Haste,
             StepDeg = HangStepDeg,
             Room = HangRoom, ThrowSpeed = HangThrowSpeed, Swings = RoundNow >= 3 ? HangSwingsLast : HangSwings };
         FxParent.AddChild(_hang);
