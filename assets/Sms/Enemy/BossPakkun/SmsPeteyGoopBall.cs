@@ -44,6 +44,13 @@ public partial class SmsPeteyGoopBall : Node3D
     /// and how far to each side of the way to it his facing may be for that (degrees).</summary>
     public bool MetSpray { get; private set; }
     public const float SprayTurnDeg = 60f;
+    /// <summary>380b: how long ago Mario's spray nozzle last put out water (seconds), and for how long after that he still counts
+    /// as spraying. His hose puts out four drops in five of the game's ticks: the fifth tick has none, and the game's own
+    /// "he is spraying" (SmsHoseSpraying: water out THIS tick) is then false. A ball that came down on a spraying Mario in
+    /// such a tick burst on him instead of being thrown back -- one time in five, by nothing the player did (found by the
+    /// drive open372, which had passed it until then by the luck of the tick).</summary>
+    public float SprayAgo { get; private set; } = 9f;
+    public const float SprayGrace = 0.12f;
     /// <summary>374: in the air it has gone by a Mario who was within its reach but not over its patch (it tells Petey, once).</summary>
     public bool WentBy { get; private set; }
     /// <summary>374: whether a point is over its patch -- within HurtRadius of where it will come down, level with the sand.</summary>
@@ -91,7 +98,7 @@ public partial class SmsPeteyGoopBall : Node3D
     /// (within SprayTurnDeg of it, on the sand's plane; right over him, any way he faces).</summary>
     private bool SprayedAtMario(Vector3 at)
     {
-        if (!Mario.SmsHoseSpraying) return false;
+        if (SprayAgo > SprayGrace) return false;                 // (380b: water out within the last eighth of a second, not "this very tick")
         Vector3 to = at - Mario.GlobalPosition; to.Y = 0f;
         if (to.LengthSquared() < 0.25f) return true;
         Vector3 face = Mario.SmsFacingDir(); face.Y = 0f;
@@ -141,6 +148,8 @@ public partial class SmsPeteyGoopBall : Node3D
             QueueFree();
             return;
         }
+        // (380b: when his hose last put out water: it misses a tick in five)
+        SprayAgo = Mario != null && IsInstanceValid(Mario) && Mario.SmsHoseSpraying ? 0f : SprayAgo + dt;
         Vector3 from = GlobalPosition;
         _vel.Y -= Gravity * dt;
         Vector3 to = from + _vel * dt;
