@@ -17,6 +17,9 @@ using System;
 ///   (SmsPeteyCaveBoss.BallCameBack). It hurts no one on its way back. FLUDD's drops on it in the air do the same, BackDrops of
 ///   them (a ball of its own size on the hose's own layer goes with it) -- but his plain stream runs low, 27 degrees under
 ///   level, and a ball comes down from over him: only a stream aimed up meets it before it is on him (driven: one drop).
+///   383: the balls of his storm are these too (SmsPeteyCaveBoss.StormBall) -- smaller ones in its spiral and its packs, one
+///   as big as his head for its last stage -- with no water to turn them round (BackDrops 0); a ball can be told not to
+///   raise a piranha (Plants), and one given a puddle of no width leaves none.
 /// Made and fired by SmsPeteyCaveBoss (LaunchBall), which is told how it ended; it frees itself. It has no body of its own: each physics frame
 /// its path is tested against the map (a ray on the map's layer) and against Mario (a ball round him).
 /// </summary>
@@ -53,6 +56,9 @@ public partial class SmsPeteyGoopBall : Node3D
     public const float SprayGrace = 0.12f;
     /// <summary>374: in the air it has gone by a Mario who was within its reach but not over its patch (it tells Petey, once).</summary>
     public bool WentBy { get; private set; }
+    /// <summary>383: whether its puddle may raise a piranha (368's rule, Petey's to apply). Off for the balls of his storm's
+    /// spiral: twenty-one of them come down in four seconds.</summary>
+    public bool Plants = true;
     /// <summary>374: whether a point is over its patch -- within HurtRadius of where it will come down, level with the sand.</summary>
     private bool OverPatch(Vector3 p) => new Vector2(p.X - Target.X, p.Z - Target.Z).Length() <= HurtRadius;
     /// <summary>The water's own colours, for the splash as it is turned round.</summary>
@@ -228,10 +234,11 @@ public partial class SmsPeteyGoopBall : Node3D
         }
         else if (how == Ending.Sand && live)
             hurt = new Vector2(m.X - at.X, m.Z - at.Z).Length() <= HurtRadius && m.Y - FloorY < 1.6f;
+        leaves = leaves && PuddleUnits > 0f;                    // (383: a ball told to leave none leaves none)
         if (leaves) SmsPollutionMap.Pollute(new Vector3(puddle.X, FloorY + 0.05f, puddle.Z), PuddleUnits);
         if (how != Ending.Lost && parent != null) SmsCaveSandFx.Burst(parent, at + Vector3.Up * 0.1f, 0.5f + 0.5f * Radius, 46, Dark, Pale, false, 2.4f);
         if (hurt) Mario.TakeDamage(at, Mario.SmsDamageProfile.EnemyCommon);
-        if (Boss != null && IsInstanceValid(Boss)) Boss.BallEnded(at, how, hurt, leaves);
+        if (Boss != null && IsInstanceValid(Boss)) Boss.BallEnded(at, how, hurt, leaves, this);
         if (_blot != null && IsInstanceValid(_blot)) _blot.QueueFree();
         QueueFree();
     }

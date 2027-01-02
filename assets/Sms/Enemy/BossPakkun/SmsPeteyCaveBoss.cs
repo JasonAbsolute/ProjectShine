@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 382: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 383: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -432,6 +432,31 @@ using System.Collections.Generic;
 ///      mended with it: he is not solid in the air of a hop either; and with nowhere to go he HOPS WHERE HE STANDS, so
 ///      that every swing begins with a hop -- the first half of its tell (with his hanging head up, a swing with no hop
 ///      began its wind-up while Mario was in the air over the head).
+///  36. HIS STORM (383. Jaysonn, playtest 7: "and we should have attacks like king boo to feel more epic?"). King Boo's are
+///      staged specials of three stages, every landing marked on the floor beforehand, in which he cannot be hurt. Petey's,
+///      in his own goop: STRAIGHT AFTER THE ROAR THAT OPENS A ROUND (rounds 2 and 3: StormFromRound) he flies to the cave's
+///      middle and hangs StormHeight over it, and the water does nothing to him. 1, THE SPIRAL: he turns like a top -- the
+///      look of his leaf spin -- and flings goop off himself in three arms that curl: seven rings of three balls, out from
+///      6 m to 33 m, each ball over its own dark patch for StormFallSeconds (1.1) before it lands, and one arm laid through
+///      the place Mario stands on. 2, THE PACKS: three times he spits three balls at once, a clover of three patches round
+///      the place Mario will be when they land if he runs on (on him, if he stands); one of each three may raise a piranha (368). 3, THE
+///      BIG ONE: he rears back (his roar's clip, slowed) while a great dark patch, 8 m to its edge, comes after Mario over
+///      the sand at 7 m a second; the ball, as big as his head, leaves his mouth and the patch lies still; where it lands
+///      it leaves a puddle 16 m wide and the slam's wave of sand runs out 24 m. THEN HE IS SPENT: he sinks to his hover's
+///      height and hangs there, heaving, for StormSpentSeconds (6.5), and comes down for StormSpentDrops of the hose's
+///      drops (110: 1.2 s of water, half of any other hover's) -- time to run to him over the goop and hose him (driven in
+///      the fight, with 2.4 s of water to find, the run over his goop and among its Goobles did not leave it in either of
+///      two storms; a pack's balls are StormPackFallSeconds (1.0) in the air from any distance for the like reason: spat
+///      straight down at his volleys' pace they were on a Mario under him in half a second):
+///      FLUDD's chance to bring him down, which rounds 2 and 3 do not otherwise give (12). His time spent up, he flies to a
+///      spot by Mario and hovers before the round's first attack, as he did after the roar before he had a storm. So: off the dark marks, and keep moving; out
+///      from under the great one, and over its wave; then the hose. Thirty-one balls and as many puddles: it is also where
+///      the cave gets its goop ("we need more goop"). FLUDD says "A goop storm! Watch the dark marks and keep moving!" as
+///      the first begins, and "He's worn out! Spray him down now!" the first time he hangs spent. All of it is the goop
+///      ball of his volleys (SmsPeteyGoopBall), which can now be told not to raise a piranha. THE CAMERA (StormCameraShows;
+///      StormShown) looks up at him, as for his roar, on his way to the middle and from his rearing back for the big one
+///      until it is down (seen: at the camera's own angle his head was over the top of the picture, and the big one was
+///      first seen as it came down); through the spiral and the packs it is left looking down at the marks.
 ///
 /// HOW. His clips in the sand are his own: twenty-six new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
@@ -472,7 +497,14 @@ using System.Collections.Generic;
 /// CageVineClear; FLUDD's line HintSwing) and "His stomps (382)" (StompsFromRound, Stomps, StompAirSeconds, StompHeight,
 /// StompMetres, StompWaveMetres, StompPuddleUnits; FLUDD's line HintStomp; OnlyAttack = StompsOnly to look at them in any
 /// round; readouts StompAttacks, StompPhaseNow, StompsLeftNow, StompSpotNow, StompLandings, StompHits, StompPuddles,
-/// StompHintsSaid) and "His hanging head (362)" (HangFromRound; OnlyAttack = HangOnly to look at it in any
+/// StompHintsSaid) and "His storm (383)" (StormFromRound, StormHeight, StormFlySpeed, StormCameraShows; the spiral: StormArms, StormSteps,
+/// StormStepSeconds, StormTwistDeg, StormFromMetres, StormToMetres, StormFallSeconds, StormSpinDegPerSecond; the packs:
+/// StormPacks, StormPackSeconds, StormPackSpread, StormPackFallSeconds; their balls: StormBallRadius, StormHurtRadius, StormPuddleUnits; the big
+/// one: StormBigOne, StormBigWindSeconds, StormBigSeconds, StormBigRadius, StormBigHurtRadius, StormBigFollowSpeed,
+/// StormBigPuddleUnits, StormBigWaveMetres; StormSpentSeconds, StormSpentDrops; FLUDD's lines HintStorm, HintStormSpent; OnlyAttack =
+/// StormOnly to look at it from any hover; readouts Storms, StormPhaseNow, StormBallsThrown, StormBallHits,
+/// StormMarksNow(), StormBigMarkOn, StormBigSpotNow, StormBigLandings, StormBigHits, StormSpentNow, StormHintsSaid,
+/// StormSpentHintsSaid, StormDueNow) and "His hanging head (362)" (HangFromRound; OnlyAttack = HangOnly to look at it in any
 /// round; HangSwings, HangSwingSeconds, HangBlockHeight, HangFollowSpeed; 370: HangStepDeg; FLUDD's line HintHang), "The openings
 /// his attacks leave (372)" (SlamDownSeconds, HangStrikesHim, HangDownSeconds, BallBackDrops, BallBackSeconds; FLUDD's lines HintSlamDown,
 /// HintHangAtHim, HintBallBack) and "The ledge's vines (373)" (LedgeVineSeconds -- 0 = never --, LedgeVineAgainSeconds,
@@ -606,7 +638,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [ExportGroup("His attacks from the air (350)")]
     /// <summary>Hovering, he attacks: goop balls and the body slam, turn about. Off = he only hovers (HoverSeconds) and flies on, as in 348.</summary>
     [Export] public bool AirAttacks = true;
-    public enum AirAttack { Both, GoopBallsOnly, SlamOnly, DiveOnly, SpinOnly, CagesOnly, HangOnly, StompsOnly }
+    public enum AirAttack { Both, GoopBallsOnly, SlamOnly, DiveOnly, SpinOnly, CagesOnly, HangOnly, StompsOnly, StormOnly }
     /// <summary>Which of them: all that the round has, turn about (the fight; "Both" is 350's name for it), or one only (to try it).</summary>
     [Export] public AirAttack OnlyAttack = AirAttack.Both;
     /// <summary>Seconds he hovers at a spot before he attacks, in round 1, in round 2 and in round 3 (354: each round has its own, and
@@ -939,6 +971,72 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>What FLUDD says as he comes down for his first stomps (once a fight); empty = nothing.</summary>
     [Export(PropertyHint.MultilineText)] public string HintStomp = "He's stomping!\nRun from his\nshadow, then\njump the wave!";
 
+    [ExportGroup("His storm (383)")]
+    /// <summary>HIS STORM, a round's special: straight after the roar that opens round StormFromRound and each round after it
+    /// (2 = rounds 2 and 3; 4 = never), in the fight itself (OnlyAttack = Both; StormOnly does it from every hover, to look at
+    /// it). The water does nothing to him while it lasts. He flies to the cave's middle (StormFlySpeed, metres a second) and
+    /// hangs StormHeight over its sand (his feet, metres); then three stages, each marked on the sand before it lands.</summary>
+    [Export(PropertyHint.Range, "2,4,1")] public int StormFromRound = 2;
+    [Export(PropertyHint.Range, "2,12,0.5")] public float StormHeight = 3f;
+    [Export(PropertyHint.Range, "4,30,0.5")] public float StormFlySpeed = 16f;
+    /// <summary>The game's camera shows him at the two moments of his storm that are his to be seen in, as it does for his roar
+    /// (RoarCameraShows; StormShown): on his way to the cave's middle, and from his rearing back for the big one until it is
+    /// down -- it looks up until the top of him is in the picture and draws back, Mario kept in it (seen: as played, at the
+    /// camera's own angle, his head was over the top of the picture as he reared back, and the big one was first seen as it
+    /// came down). Through the spiral and the packs the camera is left as it is: there the marks on the sand are what the
+    /// player has to see, and it looks down at them. Only the picture changes. Off = the camera is left as it is throughout.</summary>
+    [Export] public bool StormCameraShows = true;
+    /// <summary>1, THE SPIRAL. He turns like a top (StormSpinDegPerSecond) and flings goop off himself in StormArms arms:
+    /// StormSteps times, StormStepSeconds apart, a ball for each arm -- the first ring of them StormFromMetres from the
+    /// cave's middle, the last StormToMetres, each ring StormTwistDeg round from the one before (so the arms curl), and one
+    /// arm laid through the place Mario stands on as it begins. Each is in the air StormFallSeconds, over its own dark patch.</summary>
+    [Export(PropertyHint.Range, "1,5,1")] public int StormArms = 3;
+    [Export(PropertyHint.Range, "2,10,1")] public int StormSteps = 7;
+    [Export(PropertyHint.Range, "0.2,1.5,0.05")] public float StormStepSeconds = 0.45f;
+    [Export(PropertyHint.Range, "0,60,1")] public float StormTwistDeg = 25f;
+    [Export(PropertyHint.Range, "2,12,0.5")] public float StormFromMetres = 6f;
+    [Export(PropertyHint.Range, "12,34,0.5")] public float StormToMetres = 33f;
+    [Export(PropertyHint.Range, "0.6,2.5,0.05")] public float StormFallSeconds = 1.1f;
+    [Export(PropertyHint.Range, "90,900,10")] public float StormSpinDegPerSecond = 420f;
+    /// <summary>2, THE PACKS. StormPacks times, StormPackSeconds apart, he spits three balls at once: a clover of three patches,
+    /// their middles StormPackSpread (metres: less than StormHurtRadius, or the clover has a hole in its middle) from the
+    /// place Mario will be when they land if he runs on as he is running -- where he stands, if he stands.</summary>
+    [Export(PropertyHint.Range, "0,6,1")] public int StormPacks = 3;
+    [Export(PropertyHint.Range, "0.6,3,0.05")] public float StormPackSeconds = 1.1f;
+    [Export(PropertyHint.Range, "1,6,0.1")] public float StormPackSpread = 2.2f;
+    /// <summary>How long a pack's balls are in the air, from however near he spits them (seconds): the time to get clear of the
+    /// clover, 5.2 m from its middle to its edge.</summary>
+    [Export(PropertyHint.Range, "0.5,2,0.05")] public float StormPackFallSeconds = 1.0f;
+    /// <summary>A ball of the spiral and of the packs: its radius, how far round its landing it hurts (its patch's edge), and
+    /// the width of the puddle it leaves, in the game's units (74 to the metre; 0 = none).</summary>
+    [Export(PropertyHint.Range, "0.5,3,0.05")] public float StormBallRadius = 1.5f;
+    [Export(PropertyHint.Range, "1,6,0.1")] public float StormHurtRadius = 3f;
+    [Export(PropertyHint.Range, "0,1200,8")] public float StormPuddleUnits = 400f;
+    /// <summary>3, THE BIG ONE (off = the storm ends with its packs). He rears back for StormBigWindSeconds while a great dark
+    /// patch -- StormBigHurtRadius to its edge -- comes after Mario over the sand at StormBigFollowSpeed (metres a second:
+    /// Mario sprints at 12.9); as the ball leaves his mouth the patch lies still. The ball is StormBigRadius across its
+    /// middle and StormBigSeconds in the air. Where it lands it leaves a puddle StormBigPuddleUnits wide, and the slam's wave
+    /// of sand runs out from there to StormBigWaveMetres (0 = no wave).</summary>
+    [Export] public bool StormBigOne = true;
+    [Export(PropertyHint.Range, "0.5,3,0.05")] public float StormBigWindSeconds = 1.2f;
+    [Export(PropertyHint.Range, "0.8,3,0.05")] public float StormBigSeconds = 1.5f;
+    [Export(PropertyHint.Range, "2,8,0.1")] public float StormBigRadius = 4.5f;
+    [Export(PropertyHint.Range, "4,14,0.5")] public float StormBigHurtRadius = 8f;
+    [Export(PropertyHint.Range, "0,14,0.5")] public float StormBigFollowSpeed = 7f;
+    [Export(PropertyHint.Range, "0,1600,8")] public float StormBigPuddleUnits = 1200f;
+    [Export(PropertyHint.Range, "0,40,1")] public float StormBigWaveMetres = 24f;
+    /// <summary>AFTER IT HE IS SPENT: he sinks to his hover's height and hangs there, heaving, for this long before he goes on
+    /// with the round (seconds; 0 = he goes on at once) -- longer than the hose needs: it is FLUDD's chance to bring him down.</summary>
+    [Export(PropertyHint.Range, "0,10,0.5")] public float StormSpentSeconds = 6.5f;
+    /// <summary>Spent, he comes down for this many of the hose's drops (0 = FlyHitsToFall, as in any hover): he is worn out.
+    /// 110 is 1.2 s of water. (In the fight, over the goop his storm had left and among its Goobles, the run to him and
+    /// FlyHitsToFall's 2.4 s of water did not fit into StormSpentSeconds in either of two storms.)</summary>
+    [Export(PropertyHint.Range, "0,1000,1")] public int StormSpentDrops = 110;
+    /// <summary>What FLUDD says as his first storm begins, and the first time he hangs spent after one (once a fight each);
+    /// empty = nothing.</summary>
+    [Export(PropertyHint.MultilineText)] public string HintStorm = "A goop storm!\nWatch the dark\nmarks and\nkeep moving!";
+    [Export(PropertyHint.MultilineText)] public string HintStormSpent = "He's worn out!\nSpray him\ndown now!";
+
     [ExportGroup("His hanging head (362)")]
     /// <summary>THE HANGING HEAD (Jaysonn, with a picture from Partners in Time: "i mean somthing like this where the head is hanging
     /// on a a block ... in ours its just a obsticle t dodge") joins his attacks from the air from this round on (1 = from the start;
@@ -1118,7 +1216,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS382_PETEY_CAVE_SHORTER_WAITS_AND_HIS_STOMPS";
+    public const string CaveBuildMarker = "SMS383_PETEY_CAVE_HIS_STORM_AFTER_THE_ROUNDS_ROAR";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -1184,10 +1282,10 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         NerveCaveLastOut = NerveSpecies + 36, NerveCaveSpit = NerveSpecies + 37, NerveCaveSlam = NerveSpecies + 38, NerveCaveDive = NerveSpecies + 39,
         NerveCaveSeeds = NerveSpecies + 40, NerveCavePit = NerveSpecies + 41, NerveCaveGulp = NerveSpecies + 42, NerveCaveSpin = NerveSpecies + 43,
         NerveCaveCrash = NerveSpecies + 44, NerveCaveCages = NerveSpecies + 45, NerveCaveHang = NerveSpecies + 46, NerveCaveRage = NerveSpecies + 47,
-        NerveCaveStomp = NerveSpecies + 48;
+        NerveCaveStomp = NerveSpecies + 48, NerveCaveStorm = NerveSpecies + 49;
     private static readonly string[] CaveNames = { "CaveHidden", "CaveRise", "CaveTakeOff", "CaveFly", "CaveHover", "CaveDrop", "CaveDazed", "CaveWake", "CaveAwake", "CaveSnap",
         "CaveSnapUp", "CaveRoar", "CaveChoke", "CaveSquash", "CaveSink", "CaveDigOut", "CaveLastOut", "CaveSpit", "CaveSlam", "CaveDive", "CaveSeeds",
-        "CavePit", "CaveGulp", "CaveSpin", "CaveCrash", "CaveCages", "CaveHang", "CaveRage", "CaveStomp" };
+        "CavePit", "CaveGulp", "CaveSpin", "CaveCrash", "CaveCages", "CaveHang", "CaveRage", "CaveStomp", "CaveStorm" };
     protected override string NerveName(int n) => n >= NerveCaveHidden && n < NerveCaveHidden + CaveNames.Length ? CaveNames[n - NerveCaveHidden] : base.NerveName(n);
     protected override int DefaultNerve => NerveCaveHidden;
     protected override int IdleNerve => NerveCaveTakeOff;
@@ -1280,6 +1378,30 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public int StompHits { get; private set; }
     public int StompPuddles { get; private set; }
     public int StompHintsSaid { get; private set; }
+    /// <summary>383, his storm: the storms he has begun; where the one he is in is at (0 flying to the cave's middle, 1 the
+    /// spiral, 2 the packs, 3 rearing back for the big one, 4 the big one in the air, 5 sinking, spent; -1 = none); the balls
+    /// of spirals and packs he has thrown and those that hurt Mario; where each of them that is in the air will come down
+    /// (its patch's middle: what a player reads off the sand); the big one's patch -- there or not, and where; the big ones
+    /// that have come down and those that hurt Mario; whether he hangs spent now; the times FLUDD spoke of the storm and of
+    /// his being spent; whether a storm is due after the roar he is in or coming up for.</summary>
+    public int Storms { get; private set; }
+    public int StormPhaseNow => _cur == NerveCaveStorm ? _stormPhase : -1;
+    public int StormBallsThrown { get; private set; }
+    public int StormBallHits { get; private set; }
+    public Godot.Collections.Array<Vector3> StormMarksNow()
+    {
+        var marks = new Godot.Collections.Array<Vector3>();
+        foreach (SmsPeteyGoopBall b in _stormBalls) if (b != null && IsInstanceValid(b) && !b.Ended && !b.GoingBack) marks.Add(b.Target);
+        return marks;
+    }
+    public bool StormBigMarkOn => (_stormBigBlot != null && IsInstanceValid(_stormBigBlot) && _stormBigBlot.Visible) || (_stormBig != null && IsInstanceValid(_stormBig) && !_stormBig.Ended);
+    public Vector3 StormBigSpotNow => _stormBigAt;
+    public int StormBigLandings { get; private set; }
+    public int StormBigHits { get; private set; }
+    public bool StormSpentNow => _spent && _cur == NerveCaveHover;
+    public int StormHintsSaid { get; private set; }
+    public int StormSpentHintsSaid { get; private set; }
+    public bool StormDueNow => StormDue;
     /// <summary>351, the dive: his dives; where it is at (366: 0 his blocks coming up and he flying up onto them, 1 on the row, 2 the
     /// leap, turning over, 3 down and into the sand; -1 = none); whether the one under way (or the last) was the FRONT FLIP (the
     /// spread) and not the sailor dive (the one rock).
@@ -1702,6 +1824,21 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     // 382, his stomps: where the attack is at, its count within a step, and the leaps he has made; how long he is down between two
     private int _stompPhase, _stompT, _stompN;
     private const float StompRestSeconds = 0.35f;
+    // 383, his storm: where it is at, its count within a stage, the spiral's rings and the packs done; the way the spiral's
+    // first arm points as it begins and the way it curls (1 or -1); its balls that are still in the air; the big one, its
+    // patch while he rears back, where that lies, and whether it has come down; and whether he hangs spent after it
+    private int _stormPhase, _stormT, _stormStep, _stormPack;
+    private float _stormYaw0, _stormCurl = 1f, _stormWind = 1f;
+    private readonly List<SmsPeteyGoopBall> _stormBalls = new();
+    private SmsPeteyGoopBall _stormBig;
+    private MeshInstance3D _stormBigBlot;
+    private Vector3 _stormBigAt;
+    private bool _stormBigDown, _spent;
+    /// <summary>383: how fast he sinks when his storm is over (metres a second), how long he hangs on after a stage's last ball
+    /// before the next stage, and where a ball of the spiral leaves him (metres over his feet, and out from his middle).</summary>
+    private const float StormSinkSpeed = 6f, StormBeatSeconds = 0.5f, StormFlingUp = 5f, StormFlingOut = 2.5f, StormBigMostOut = 34f;
+    /// <summary>383: a storm follows the roar he is in, or is coming up for (see StormFromRound).</summary>
+    private bool StormDue => AirAttacks && StormFromRound <= 3 && RoundNow >= StormFromRound && (OnlyAttack == AirAttack.Both || OnlyAttack == AirAttack.StormOnly);
     // 351: the dive, its rocks, the seeds
     private const string DefaultPiranha = "res://assets/Sms/Enemy/StayPakkun/StayPakkun.tscn";
     /// <summary>Seconds a piranha of his lies under a clean spot before it is cleared away.</summary>
@@ -1981,7 +2118,8 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         else if (_flyHits > 0 && (_tickCount & 3) == 0) _flyHits--;
         RingTick();
         // 357: nothing of the spin's look outlives the spin, however it ended: the whirl goes at once, his lean in a moment
-        if (_cur != NerveCaveSpin)
+        // (383: nor the spiral of his storm, which wears the same look)
+        if (_cur != NerveCaveSpin && !(_cur == NerveCaveStorm && _stormPhase == 1))
         {
             _whirlWind = 0f; _whirlSmear = 0f; _spinCoil = 0f;
             if (_spinLean != Vector3.Zero) _spinLean = _spinLean.MoveToward(Vector3.Zero, SpinLeanOffDegPerSecond / SmsUnits.TicksPerSecond);
@@ -1998,6 +2136,9 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         if (HangUp && !HangMayStay) HangOff();
         // 374: a chain is only from his cages' end through the take-off to the hover after it
         if (_chain) { int at = NerveAt; if (at != NerveCaveCages && at != NerveCaveTakeOff && at != NerveCaveHover) _chain = false; }
+        // 383: he is spent only in the hover that follows his storm; the big one's patch does not outlive his rearing back for
+        // it; and the storm's balls that have ended are forgotten
+        StormTick();
         // flat on the sand after a slam his body is solid to Mario -- once Mario is clear of it (never switched on round him)
         if (_solidPending && _mario != null && Flat(_mario.GlobalPosition - FloorSpot).Length() > SlamRadius + 0.8f) { SolidBody(true); _solidPending = false; }
     }
@@ -2011,7 +2152,9 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         _flyHits++; FlyHitsTotal++;
         _flyHitTimer = (int)(FlyHitHoldSeconds * SmsUnits.TicksPerSecond);
         if (WaterHitMarks && FlyHitsTotal % 3 == 0) SmsWaterHitMarks.Emit(this, hitPosMetres);
-        if (_flyHits >= FlyHitsToFall)
+        // (383: spent after his storm he comes down for fewer drops -- StormSpentDrops)
+        int need = _spent && StormSpentDrops > 0 ? Math.Min(StormSpentDrops, FlyHitsToFall) : FlyHitsToFall;
+        if (_flyHits >= need)
         {
             Weak = WeakPoint.None; _flyHits = 0; Falls++;
             _stack.Clear(); SetNext(NerveCaveDrop);
@@ -2126,6 +2269,15 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         Vector3 top = new(GlobalPosition.X, _floorY + HoverHeight + RageLift + StandsTall + RageGape + 0.5f, GlobalPosition.Z);
         _mario.SmsCamera?.SmsLookUpAt(top, DiveCameraBack, GlobalPosition, DiveCameraPost, StandsTall);
     }
+    /// <summary>383: the same for his storm (StormCameraShows), every tick that it is wanted: the top named is his own where he
+    /// is now, and as far over his head as his upper jaw goes when he rears back for the big one (the roar's clip). His storm's
+    /// height is his roar's, so on his way from the roar to the cave's middle the picture stays as the roar left it.</summary>
+    private void StormShown()
+    {
+        if (!StormCameraShows || _mario == null || !IsInstanceValid(_mario)) return;
+        Vector3 top = new(GlobalPosition.X, GlobalPosition.Y + StandsTall + RageGape + 0.5f, GlobalPosition.Z);
+        _mario.SmsCamera?.SmsLookUpAt(top, DiveCameraBack, GlobalPosition, DiveCameraPost, StandsTall);
+    }
     /// <summary>One shake of the cave under his roar: the camera (his landing's shake, and on the odd ones his tumble's as well),
     /// the pad, and sand thrown up at three spots of the floor -- one by Mario, two anywhere -- as if shaken loose.</summary>
     private void RageShake(int n)
@@ -2209,13 +2361,32 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
 
             case NerveCaveHover:                                 // the game's Hover: WEAK_POINT_FLY, the hover timer -- and from here he attacks (350)
             {
-                if (_time == 0) { ChangeBck(BckHovering); OffBinder(); Weak = WeakPoint.Fly; Hovers++; }
+                if (_time == 0)
+                {
+                    ChangeBck(BckHovering); OffBinder(); Weak = WeakPoint.Fly; Hovers++;
+                    if (_spent && _anim != null) _anim.SpeedScale *= 0.6f;           // (383: spent after his storm, his wings labour)
+                }
                 TurnToMario(1f);
-                _lin = new Vector3(0f, Mathf.Clamp(HoverHeight - HeightNow, -0.03f, 0.03f), 0f) * U;
+                // (383: spent, he rides up and down on his breath)
+                float hoverAt = HoverHeight + (_spent ? 0.3f * MathF.Sin(Mathf.Tau * 1.3f * _time / SmsUnits.TicksPerSecond) : 0f);
+                _lin = new Vector3(0f, Mathf.Clamp(hoverAt - HeightNow, -0.03f, 0.03f), 0f) * U;
                 if (AirAttacks && _mario != null)
                 {
-                    // (374: in a chain -- he has just let his cages go and taken off -- of the hover's wait no more than ChainHoverSeconds)
-                    if (_time < (int)((_chain ? MathF.Min(ChainHoverSeconds, AttackAfterNow) : AttackAfterNow) * SmsUnits.TicksPerSecond)) return false;
+                    // (374: in a chain -- he has just let his cages go and taken off -- of the hover's wait no more than ChainHoverSeconds.
+                    // 383: spent after his storm, no less than StormSpentSeconds: the hose has its time)
+                    float wait = _chain ? MathF.Min(ChainHoverSeconds, AttackAfterNow) : _spent ? MathF.Max(StormSpentSeconds, AttackAfterNow) : AttackAfterNow;
+                    if (_time < (int)(wait * SmsUnits.TicksPerSecond)) return false;
+                    if (_spent)
+                    {
+                        // (383: spent, he does not attack from where his storm left him. He flies to a spot by Mario and hovers
+                        // there first, as he did after a round's roar before he had a storm: the round's first attack keeps its
+                        // lead-in. Driven in the fight without it: round 3's spin began in the cave's middle the moment his time
+                        // spent was up, Mario 5 m from him with the hose out and the ledge 30 m off, and the spin ran out before
+                        // he was up on it -- that round's first hit took 106 s where it had taken 18)
+                        _spent = false;
+                        PushAfterCurrent(NerveCaveFly);
+                        return true;
+                    }
                     int next = NextAirAttack();
                     if (_chain)
                     {
@@ -2937,6 +3108,105 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 return false;
             }
 
+            case NerveCaveStorm:                                 // 383, HIS STORM: to the cave's middle, and three stages of goop, each marked on the sand -- the spiral, the packs, the big one -- then he hangs spent
+            {
+                float tps = SmsUnits.TicksPerSecond;
+                if (_time == 0)
+                {
+                    ChangeBck(BckFly); OffBinder(); Weak = WeakPoint.None; Storms++;   // (the water does nothing to him while it lasts)
+                    CollisionMask = 0;
+                    _stormPhase = 0; _stormT = 0; _stormStep = 0; _stormPack = 0; _stormBig = null; _stormBigDown = false; _spent = false;
+                    _stormCurl = (Storms & 1) == 1 ? 1f : -1f;                        // (its arms curl one way, and the other way the next time)
+                    StormBlotOff(); DropShadow();
+                    if (ShowHints && !string.IsNullOrEmpty(HintStorm) && StormHintsSaid == 0) { StormHintsSaid++; _boxes.Enqueue(HintStorm); }
+                    PlaySe(SpinSe, 0f, 0.8f);
+                    if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS STORM BEGINS (383; round {RoundNow}): from {GlobalPosition} to the cave's middle, {StormHeight:F1} m up");
+                }
+                float hold = Mathf.Clamp(StormHeight - HeightNow, -0.06f, 0.06f);     // (up to his storm's height, and held there)
+                switch (_stormPhase)
+                {
+                    case 0:                                                           // to the cave's middle
+                    {
+                        Vector3 to = Flat(OnFloor(ArenaCentre) - FloorSpot);
+                        float dist = to.Length(), step = StormFlySpeed * Haste / tps;
+                        StormShown();                                                 // (the camera that looked up at his roar follows him to the middle; it lets go as the spiral begins)
+                        if (dist > 0.3f) Turn(YawOf(to), 3f); else TurnToMario(3f);
+                        if (dist > step) { _lin = new Vector3(to.X / dist * step, hold, to.Z / dist * step) * U; break; }
+                        _lin = new Vector3(to.X, hold, to.Z) * U;
+                        if (MathF.Abs(StormHeight - HeightNow) > 0.15f) break;
+                        BeginSpiral();
+                        break;
+                    }
+                    case 1:                                                           // 1, THE SPIRAL: he turns like a top and flings goop off himself in arms that curl
+                    {
+                        _lin = new Vector3(0f, hold, 0f) * U;
+                        _yaw = Wrap360(_yaw + StormSpinDegPerSecond * Haste / tps);
+                        // (the look of his spin: the wind's streaks round him, his leaves' smear, his rocking)
+                        _whirlWind = 1f; _whirlSmear = 1f;
+                        _spinWobble = Mathf.Wrap(_spinWobble + Mathf.Tau * SpinWobbleTurns / tps, 0f, Mathf.Tau);
+                        _spinLean = new Vector3(MathF.Sin(_spinWobble), 0f, MathF.Cos(_spinWobble)) * SpinWobbleDeg;
+                        int every = Math.Max(1, (int)(StormStepSeconds / Haste * tps)), steps = Math.Max(2, StormSteps);
+                        if (_stormStep < steps && _stormT >= _stormStep * every) SpiralStep(_stormStep++);
+                        _stormT++;
+                        if (_stormStep < steps || _stormT < (steps - 1) * every + (int)(StormBeatSeconds / Haste * tps)) break;
+                        _whirlWind = 0f; _whirlSmear = 0f;
+                        if (StormPacks > 0) BeginPacks(); else if (StormBigOne) BeginBig(); else StormSink();
+                        break;
+                    }
+                    case 2:                                                           // 2, THE PACKS: three balls at a spit, a clover of patches ahead of Mario's run
+                    {
+                        _lin = new Vector3(0f, hold, 0f) * U;
+                        TurnToMario(3f);
+                        float f = BckFrame();
+                        if (!_spat && f >= SpitFrame) { _spat = true; _stormPack++; StormPack(); }
+                        else if (_spat && _stormPack < StormPacks && f >= SpitAgainFrom) { SeekBck(SpitAgainTo); _spat = false; }
+                        if (_stormPack < StormPacks || !_spat) break;
+                        if (++_stormT < (int)(StormBeatSeconds / Haste * tps)) break;
+                        if (StormBigOne) BeginBig(); else StormSink();
+                        break;
+                    }
+                    case 3:                                                           // 3, THE BIG ONE, its tell: he rears back, and its great patch comes after Mario
+                    {
+                        _lin = new Vector3(0f, hold, 0f) * U;
+                        TurnToMario(3f);
+                        StormShown();                                                 // (the camera looks up at him again: he rears back, and the big one is seen leaving his mouth)
+                        if (_mario != null && IsInstanceValid(_mario)) _stormBigAt = _stormBigAt.MoveToward(OnSand(_mario.GlobalPosition, StormBigMostOut), StormBigFollowSpeed * Haste / tps);
+                        float ct = BckFrame() / 60f;                                  // (seconds into his roar's clip, which runs at the pace that makes its rearing back StormBigWindSeconds)
+                        StormBlotShow(Mathf.Clamp(ct / CaveClipMarks.RoarOpenFrom, 0f, 1f));
+                        if (ct < CaveClipMarks.RoarOpenFrom) break;
+                        // IT LEAVES HIS MOUTH: its patch lies still from here, and is the ball's own
+                        if (_anim != null && _stormWind > 0f) _anim.SpeedScale /= _stormWind;
+                        StormBlotOff();
+                        _stormBig = StormBall(MouthSpot(), _stormBigAt, StormBigSeconds / Haste, StormBigRadius, StormBigHurtRadius, StormBigPuddleUnits, true, false);
+                        _stormPhase = 4; _stormT = 0;
+                        PlaySe(RageSe, 3f, 0.72f); Shake(ShakeLand); RumblePad(2);
+                        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS STORM'S BIG ONE leaves his mouth for {_stormBigAt} ({StormBigSeconds / Haste:F2} s in the air; it hurts {StormBigHurtRadius:F1} m round)");
+                        break;
+                    }
+                    case 4:                                                           // the big one in the air, and a beat after it is down
+                    {
+                        _lin = new Vector3(0f, hold, 0f) * U;
+                        TurnToMario(2f);
+                        if (!_stormBigDown && _stormBig != null && IsInstanceValid(_stormBig) && !_stormBig.Ended) { StormShown(); break; }   // (until it is down)
+                        if (++_stormT < (int)(StormBeatSeconds / Haste * tps)) break;
+                        StormSink();
+                        break;
+                    }
+                    default:                                                          // SPENT: he sinks to his hover's height, and hangs there (NerveCaveHover, for StormSpentSeconds)
+                    {
+                        _lin = new Vector3(0f, Mathf.Clamp(HoverHeight - HeightNow, -StormSinkSpeed / tps, StormSinkSpeed / tps), 0f) * U;
+                        TurnToMario(1.5f);
+                        if (MathF.Abs(HoverHeight - HeightNow) > 0.05f) break;
+                        _spent = StormSpentSeconds > 0f;
+                        if (_spent && ShowHints && !string.IsNullOrEmpty(HintStormSpent) && StormSpentHintsSaid == 0) { StormSpentHintsSaid++; _boxes.Enqueue(HintStormSpent); }
+                        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS STORM IS OVER ({_time / tps:F1} s; {StormBallsThrown} ball(s) in all his storms, {StormBallHits} on Mario; big ones {StormBigLandings}, on Mario {StormBigHits}): he hangs SPENT {StormSpentSeconds:F1} s");
+                        PushAfterCurrent(NerveCaveHover);
+                        return true;
+                    }
+                }
+                return false;
+            }
+
             case NerveCaveHang:                                  // 362, THE HANGING HEAD: he spits a block up high over Mario; a small piranha's head hangs from it by its tongue and swings
             {
                 if (_time == 0)
@@ -3002,7 +3272,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 int due = t < from ? 0 : Math.Min(RoarShakes, 1 + (int)((t - from) / MathF.Max(0.05f, (to - from) / Math.Max(1, RoarShakes))));
                 while (_rageShook < due) { _rageShook++; RageShake(_rageShook); }
                 if (_time < (int)(RoarSeconds * SmsUnits.TicksPerSecond)) return false;
-                PushAfterCurrent(NerveCaveFly);
+                PushAfterCurrent(StormDue ? NerveCaveStorm : NerveCaveFly);          // (383: and straight from his roar into his storm)
                 return true;
             }
 
@@ -3466,8 +3736,11 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS OWN BALL COMES BACK into his mouth at {at}{(chokes ? " -- he CHOKES on it and falls" : " (he is not in the air to choke on it)")}");
     }
     /// <summary>A ball of his has ended (the ball calls this): on the sand, against stone, on Mario, or lost.</summary>
-    public void BallEnded(Vector3 at, SmsPeteyGoopBall.Ending how, bool hurt, bool puddle)
+    public void BallEnded(Vector3 at, SmsPeteyGoopBall.Ending how, bool hurt, bool puddle, SmsPeteyGoopBall ball = null)
     {
+        // 383: a ball of his storm -- its big one ends the storm's last stage (StormBigLanded); one of the others is counted
+        if (ball != null && ball == _stormBig) StormBigLanded(at, how, hurt);
+        else if (ball != null && hurt && _stormBalls.Contains(ball)) StormBallHits++;
         LastBallSpot = at; LastBallEnding = how.ToString();
         switch (how)
         {
@@ -3480,7 +3753,8 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         if (puddle) { Puddles++; SaySludge(); }
         if (how != SmsPeteyGoopBall.Ending.Lost) PlaySe(BallSe);
         // 368: one that came down on the sand and missed him plants a piranha in its puddle, as in his room the goop raises them
-        bool planted = BallPiranhas && puddle && !hurt && how == SmsPeteyGoopBall.Ending.Sand && BallPiranhaFits(at) && PlantPiranha(at);
+        // (383: of his storm's balls only those told to: one of each pack, and the big one -- not the spiral's twenty-one)
+        bool planted = BallPiranhas && (ball == null || ball.Plants) && puddle && !hurt && how == SmsPeteyGoopBall.Ending.Sand && BallPiranhaFits(at) && PlantPiranha(at);
         if (planted) BallPiranhasPlanted++;
         if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: a ball ends {how} at {at}{(hurt ? ", Mario is hurt" : "")}{(puddle ? ", a puddle" : "")}{(planted ? $", and piranha {PiranhasPlanted} is planted in it ({_piranhas.Count} in the cave)" : "")}");
     }
@@ -3572,6 +3846,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             case AirAttack.CagesOnly: if (CagesLeft > 0) return NerveCaveCages; break;   // (with none left: the round's others)
             case AirAttack.HangOnly: return NerveCaveHang;
             case AirAttack.StompsOnly: return NerveCaveStomp;
+            case AirAttack.StormOnly: return NerveCaveStorm;
         }
         if (_rosterRound != RoundNow) { _rosterRound = RoundNow; _airAttacks = 0; }
         if (RoundNow >= CagesFromRound) EnsureCages();          // (made a hover before he first hauls them up)
@@ -4642,6 +4917,158 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         }
         if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: STOMPS down at {FloorSpot}, Mario {off:F1} m off{(under ? " -- under him: HIT" : "")}; the wave runs out to {StompWaveMetres:F0} m at {_ringSpeed:F1} m/s");
     }
+
+    // ------------------------------------------------------------------------------------------------------------------ 383: his storm
+    /// <summary>A point of the sand no farther out from the cave's middle than <paramref name="most"/>.</summary>
+    private Vector3 OnSand(Vector3 p, float most)
+    {
+        Vector3 mid = OnFloor(ArenaCentre), o = Flat(p - mid);
+        return o.Length() > most ? mid + o.Normalized() * most : OnFloor(p);
+    }
+    /// <summary>A ball of his storm: the goop ball of his volleys (SmsPeteyGoopBall: its own dark patch, its burst, its puddle),
+    /// of the size asked for, thrown from <paramref name="from"/> to come down at <paramref name="target"/>. It cannot be
+    /// sprayed back. <paramref name="listed"/>: one of the spiral's or a pack's (its patch is among StormMarksNow).</summary>
+    private SmsPeteyGoopBall StormBall(Vector3 from, Vector3 target, float seconds, float radius, float hurt, float puddle, bool plants, bool listed)
+    {
+        FindGoop();
+        var ball = new SmsPeteyGoopBall { Name = "StormBall", Boss = this, Mario = _mario, FloorY = _floorY, Radius = radius, HurtRadius = hurt,
+            PuddleUnits = puddle, Dark = _goopDark, Pale = _goopPale, Skin = _goopSkin, BackDrops = 0, Plants = plants };
+        FxParent.AddChild(ball);
+        ball.Fire(from, target, seconds);
+        BallsLaunched++; LastBallTarget = target;
+        if (listed) { _stormBalls.Add(ball); StormBallsThrown++; }
+        return ball;
+    }
+    /// <summary>1, THE SPIRAL begins. He spins (his leaf spin's clip and its look, up in the air); where its rings will lie is
+    /// fixed now: the ring nearest Mario's distance from the cave's middle has one arm's ball on the place he stands on.</summary>
+    private void BeginSpiral()
+    {
+        _stormPhase = 1; _stormT = 0; _stormStep = 0;
+        SetBckBlend(BckCaveSpin, 0.2f); Hasten();
+        if (_spinWhirl == null || !IsInstanceValid(_spinWhirl)) _spinWhirl = SmsCaveSandFx.SpinWhirl(this);
+        Vector3 toM = _mario != null && IsInstanceValid(_mario) ? Flat(_mario.GlobalPosition - OnFloor(ArenaCentre)) : Fwd * 12f;
+        float far = toM.Length(), span = MathF.Max(0.1f, StormToMetres - StormFromMetres);
+        int steps = Math.Max(2, StormSteps), aim = Math.Clamp((int)MathF.Round((far - StormFromMetres) / span * (steps - 1)), 0, steps - 1);
+        _stormYaw0 = (far > 0.5f ? YawOf(toM) : _yaw) - _stormCurl * StormTwistDeg * aim;
+        Shake(ShakeGetUp); RumblePad(1); PlaySe(SpinTurnSe, -2f, 0.9f);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS STORM, 1: THE SPIRAL -- {StormArms} arm(s) of {steps} ball(s), ring {aim + 1} laid through Mario ({far:F1} m from the cave's middle)");
+    }
+    /// <summary>The spiral's <paramref name="k"/>-th ring: a ball for each arm, flung off him the way it will go.</summary>
+    private void SpiralStep(int k)
+    {
+        int steps = Math.Max(2, StormSteps), arms = Math.Max(1, StormArms);
+        float r = StormFromMetres + (StormToMetres - StormFromMetres) * k / (steps - 1);
+        Vector3 mid = OnFloor(ArenaCentre);
+        for (int a = 0; a < arms; a++)
+        {
+            Vector3 way = BearingFrom(_stormYaw0, _stormCurl * StormTwistDeg * k + 360f * a / arms);
+            StormBall(GlobalPosition + Vector3.Up * StormFlingUp + way * StormFlingOut, mid + way * r, StormFallSeconds / Haste, StormBallRadius, StormHurtRadius, StormPuddleUnits, false, true);
+        }
+        PlaySe(SpinTurnSe, -6f, 1.3f);
+    }
+    /// <summary>2, THE PACKS begin: the volley's clip, from where its spit winds up, at the pace that makes a pack every
+    /// StormPackSeconds.</summary>
+    private void BeginPacks()
+    {
+        _stormPhase = 2; _stormT = 0; _stormPack = 0; _spat = false;
+        SetBck(BckFlyPollut); Hasten();
+        if (_anim != null) _anim.SpeedScale *= (SpitAgainFrom - SpitAgainTo) / 60f / MathF.Max(0.3f, StormPackSeconds);
+        SeekBck(SpitAgainTo);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS STORM, 2: THE PACKS -- {StormPacks} of three");
+    }
+    /// <summary>A pack leaves his mouth: three balls for a clover of three patches round the place Mario will be when they land
+    /// if he runs on as he is running (where he stands, if he stands) -- on the sand, or on what he stands on. One of the
+    /// three may raise a piranha. (Half-way ahead of his run, as it was first written, a Mario at a sprint was outside the
+    /// clover as it appeared and through it before it landed: worked out on paper, before any drive.)</summary>
+    private void StormPack()
+    {
+        bool there = _mario != null && IsInstanceValid(_mario);
+        Vector3 m = there ? _mario.GlobalPosition : FloorSpot + Fwd * 10f, from = MouthSpot();
+        // (lobbed: StormPackFallSeconds in the air from any distance. At the pace of his volleys -- 0.45 s and 0.02 s a metre --
+        // a pack spat straight down was on the sand in half a second: in the fight, a Mario who stood under him as the storm
+        // began was hit by all three packs, with 5.2 m to run to be clear of the clover)
+        float seconds = StormPackFallSeconds / Haste;
+        Vector3 lead = there ? Flat(_mario.Velocity) * seconds : Vector3.Zero;
+        Vector3 c = InCave(new Vector3(m.X + lead.X, there && _mario.IsOnFloor() ? MathF.Max(m.Y, _floorY) : _floorY, m.Z + lead.Z));
+        float turn = Rand() * 360f;
+        for (int j = 0; j < 3; j++)
+            StormBall(from, c + BearingFrom(turn, 120f * j) * StormPackSpread, seconds, StormBallRadius, StormHurtRadius, StormPuddleUnits, j == 0, true);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: SPITS PACK {_stormPack} of {StormPacks} round {c} ({lead.Length():F1} m ahead of Mario; {seconds:F2} s in the air)");
+    }
+    /// <summary>3, THE BIG ONE begins: his roar's clip, slowed so that its rearing back takes StormBigWindSeconds, and a great
+    /// dark patch on the sand where Mario stands -- it comes after him until the ball leaves his mouth.</summary>
+    private void BeginBig()
+    {
+        _stormPhase = 3; _stormT = 0; _stormBig = null; _stormBigDown = false;
+        SetBckBlend(BckCaveRage, 0.15f);
+        _stormWind = CaveClipMarks.RoarOpenFrom / MathF.Max(0.2f, StormBigWindSeconds / Haste);
+        if (_anim != null) _anim.SpeedScale *= _stormWind;
+        _stormBigAt = _mario != null && IsInstanceValid(_mario) ? OnSand(_mario.GlobalPosition, StormBigMostOut) : OnSand(FloorSpot + Fwd * 10f, StormBigMostOut);
+        StormBlotOff();
+        _stormBigBlot = SmsCaveSandFx.Blot(FxParent, 0.3f);
+        StormBlotShow(0f);
+        PlaySe(RageSe, 0f, 0.6f); Shake(ShakeGetUp); RumblePad(1);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS STORM, 3: THE BIG ONE -- he rears back {StormBigWindSeconds / Haste:F2} s; its patch comes after Mario at {StormBigFollowSpeed * Haste:F1} m a second");
+    }
+    /// <summary>The big one's patch while he rears back: as wide as the ball's own will be as it leaves him (that one grows as the
+    /// ball comes, to where it hurts), and darker the nearer he is to spitting.</summary>
+    private void StormBlotShow(float k)
+    {
+        if (_stormBigBlot == null || !IsInstanceValid(_stormBigBlot)) return;
+        _stormBigBlot.GlobalPosition = new Vector3(_stormBigAt.X, _floorY + SmsCaveSandFx.BlotLift, _stormBigAt.Z);
+        _stormBigBlot.Scale = Vector3.One * (2f * StormBigHurtRadius / SmsCaveSandFx.BlotEdge * 0.55f);
+        // (as dark as a thrown cage's patch, and as the ball's own that takes its place: at 0.45 to 0.72 it was seen as a soft
+        // shade on the sand whose edge could not be placed -- SmsCaveSandFx.Blot: 0.7 is faint, 0.85 is a shadow)
+        SmsCaveSandFx.BlotAlpha(_stormBigBlot, 0.72f + 0.23f * Mathf.Clamp(k, 0f, 1f));
+    }
+    private void StormBlotOff()
+    {
+        if (_stormBigBlot != null && IsInstanceValid(_stormBigBlot)) _stormBigBlot.QueueFree();
+        _stormBigBlot = null;
+    }
+    /// <summary>The big one has ended (BallEnded): the cave shakes, sand and goop fly, and where it came down on the sand the
+    /// slam's wave runs out from there.</summary>
+    private void StormBigLanded(Vector3 at, SmsPeteyGoopBall.Ending how, bool hurt)
+    {
+        _stormBigDown = true; StormBigLandings++;
+        if (hurt) StormBigHits++;
+        Vector3 c = OnFloor(at);
+        Shake(ShakeLand); Shake(ShakeTumbleIn); RumblePad(2);
+        bool onSand = how == SmsPeteyGoopBall.Ending.Sand || (how == SmsPeteyGoopBall.Ending.Mario && at.Y - _floorY < 5f);
+        if (onSand && SandFx)
+        {
+            SmsCaveSandFx.Sandy(FxParent, c, 2.4f, 200);
+            SmsCaveSandFx.Burst(FxParent, c + Vector3.Up * 0.6f, 3f, 150, _goopDark, _goopPale, false, 2.6f);
+        }
+        if (onSand && StormBigWaveMetres > RingFromRadius)
+        {
+            float off = _mario != null && IsInstanceValid(_mario) ? Flat(_mario.GlobalPosition - c).Length() : 0f;
+            _ringAt = c; _ringTick0 = _tickCount; _ringSpeed = RingSpeed * Haste; _ringTo = StormBigWaveMetres; _ringOn = true; _ringDone = _mario == null || off < RingFromRadius - RingBand;
+            if (SandFx) SmsCaveSandFx.Ring(FxParent, c, RingFromRadius, StormBigWaveMetres, _ringSpeed);
+        }
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS STORM'S BIG ONE ends {how} at {at}{(hurt ? ", Mario is hurt" : "")}{(onSand && StormBigWaveMetres > RingFromRadius ? $"; its wave runs out to {StormBigWaveMetres:F0} m" : "")}");
+    }
+    /// <summary>The storm is over: he sinks.</summary>
+    private void StormSink()
+    {
+        _stormPhase = 5; _stormT = 0;
+        StormBlotOff();
+        ChangeBck(BckHovering);
+    }
+    /// <summary>Each tick, whatever he is at: he is spent only in the hover that follows his storm; the big one's patch does not
+    /// outlive his rearing back for it; and the storm's balls that have ended are forgotten.</summary>
+    private void StormTick()
+    {
+        int at = NerveAt;
+        if (_spent && at != NerveCaveHover && at != NerveCaveStorm) _spent = false;
+        if (at != NerveCaveStorm || _stormPhase != 3) StormBlotOff();
+        for (int i = _stormBalls.Count - 1; i >= 0; i--)
+        {
+            SmsPeteyGoopBall b = _stormBalls[i];
+            if (b == null || !IsInstanceValid(b) || b.Ended) _stormBalls.RemoveAt(i);
+        }
+    }
+
     /// <summary>What of the map his bodies, Mario, his piranhas and his cages are not: the things a ray of his must not stop at.</summary>
     private Godot.Collections.Array<Rid> NotTheMap()
     {
