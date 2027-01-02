@@ -22077,3 +22077,36 @@ ball has ended. A storm's balls cannot be sprayed back.
   ledge. Not run again for this pass: the drives of his dive, his spin, his goop balls, his slam and his hanging head
   alone (the storm and the stomps are now switched off in the older ones that cross a round).
 
+### 384 -- More goop, and the clean-ups: where that note went (2027-01-02 PST)
+
+**Jaysonn** (playtest 7): "overall the fight is coming along but we need more goop and clean up some attacks"
+
+No code in this pass. The note is the sum of the others, and what it asks for was built in them. This entry says where.
+
+**More goop.**
+- 382: each of his three stomps leaves a puddle 5.4 m wide where he lands.
+- 383: his storm leaves 31 puddles, twice a fight: about a fifth of the cave's floor each time, on a floor that had none.
+  Goobles and piranha plants come up out of it as out of any of his goop.
+- Seen in the whole fight as the drive plays it, never hosing: its health fell to 1 or 2 and it was filled five times a
+  run (once at 382), and it missed openings it used to take. That is the goop doing what goop is for -- FLUDD has to keep
+  the floor clean -- but if it is too much, `StormPuddleUnits` (400) is the number, and `StompPuddleUnits` (400).
+
+**The clean-ups.**
+- 379: his lower jaw stays on his neck in every clip with his body in view (his body was seen in his open mouth).
+- 380: his hanging head swings as a weight on a cord swings.
+- 380b: a goop ball is thrown back by water that left the hose within the last eighth of a second, not "this very tick".
+- 381 and 382: he is not solid in the air of a hop or a leap (a leap had pushed Mario out through the cave's floor), and
+  every swing of his cages begins with a hop, where he stands if he has nowhere to go.
+- 383: the packs of his storm are lobbed (a second in the air from anywhere); the great patch is as dark as the others;
+  the camera shows him as he rears back and the big one as it flies.
+
+**Left as they are, and why.**
+- His head is out of the top of the picture while he winds up a cage's swing and while he is in the air of a stomp. What
+  the player has to see there is on the sand -- the slice, the shadow -- and the camera looks down at it. 383's look up
+  could be asked for there too; it would take the sand out of the picture.
+- The clip he snaps up by when stuck in the sand was not looked at for 379: his body is under the sand there.
+- What followed "and the" in playtest 4 is still not known.
+
+**Verified**: nothing new to verify -- no file of the game changed in this pass. The drives named are those of 382 and 383
+(above): the whole fight 12 / 0 on the final build, `storm383` 12 / 0, `stomp382` 10 / 0.
+

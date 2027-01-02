@@ -3657,3 +3657,13 @@ SMS 383 (same branch; 2027-01-02, pushed by Kiro): HIS STORM.
   about 19 s of it, the rest is the drive, which never hoses the goop away, being knocked about on a dirtier floor);
   chain374 19/0, fight354 R 7/0, feel375 39/0, fight353 31/0.
 
+SMS 384 (same branch; 2027-01-02, pushed by Kiro): MORE GOOP AND THE CLEAN-UPS -- WHERE THAT NOTE WENT (no code).
+  Jaysonn (playtest 7): "overall the fight is coming along but we need more goop and clean up some attacks"
+  MORE GOOP is in 382 (a puddle where each stomp lands) and 383 (his storm: 31 puddles, about a fifth of the floor, twice a
+  fight). If it is too much: StormPuddleUnits and StompPuddleUnits (400 each).
+  THE CLEAN-UPS are 379 (his jaw), 380 (the hanging head's swing), 380b (spraying a goop ball back), 381/382 (he is not
+  solid in the air; every cage swing begins with a hop) and 383 (the packs lobbed, the great patch darker, the camera).
+  LEFT AS THEY ARE: his head is out of the picture while he winds up a cage and while he leaps in a stomp (the marks on the
+  sand are what you need to see, and the camera looks down at them); the clip he snaps up by in the sand was not looked at.
+  Nothing to build or reload for this one.
+
