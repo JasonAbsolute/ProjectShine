@@ -3555,3 +3555,27 @@ SMS 379 (same branch; 2027-01-01, pushed by Kiro): HIS BODY IS NO LONGER SEEN IN
   PeteyCaveBoss.tscn (its note).
   Drives: feel375 39/0 (windowed: the whole open mouth in the picture at hits 2 and 4), fight352 39/0, fight353 fight 1 31/0.
 
+SMS 380 (same branch; 2027-01-01, pushed by Kiro): HIS HANGING HEAD SWINGS AS A WEIGHT ON A CORD SWINGS.
+  Jaysonn (playtest 7): "the hanging head attack needs to feel more like phycisa swinging."
+  What it does is as it was (its lines, its passes, where it catches you, how you lead it into him). How it MOVES is new:
+  - its swing is a pendulum's, by its own weight: slow at the top, fastest through the bottom;
+  - it goes round at the top of its swing as a ball whirled on a string goes round, and sags while it is slower;
+  - it is THROWN out of the block, and its tongue SNAPS taut;
+  - its tongue is a CORD that hangs in a bow, lags the head, whips and straightens (it was a straight pink rod);
+  - its head hangs from the end of the cord: it turns late, swings on past, and twists;
+  - its block dips and tilts to the pull.
+  KNOBS: HangSwingSeconds and HangSwingDeg still set how long a pass takes and how far it goes. HangTurnDegPerSecond is
+  GONE: how fast it goes round is the swing's own rate (139 degrees a second as the knobs stand).
+  C# CHANGED: press Build before you save any scene. If Godot says PeteyCaveBoss.tscn changed on disk, choose Reload.
+  Files, in assets/Sms/Enemy/BossPakkun: SmsPeteyHangHead.cs, SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn (its note).
+  YOU MAY NOTICE: it falls while it goes round, so after a turn it is on you 0.1 to 0.2 s sooner than it was (5.4 m out
+  along its line: 0.80 s after a turn of 30 degrees, 0.91 s before; with no turn 0.67 s, as before). Its dark band is the
+  tell, as it was: step off it when it swings onto you.
+  Drives: hang362 26/0, open372 13/0, chain374 19/0, the whole fight (fight354 W) 12/0 in 120.2 s.
+
+SMS 380b (same branch; 2027-01-01, pushed by Kiro): A GOOP BALL SPRAYED BACK NO LONGER FAILS ONE TIME IN FIVE.
+  Found by a drive, not asked for. "Spray his goop ball back at him" asked whether your hose put out water in the very
+  tick the ball reached you, and the hose puts out water in four ticks of five. One time in five the ball burst on you
+  though you were spraying it. It now asks whether water came out within the last eighth of a second.
+  File: assets/Sms/Enemy/BossPakkun/SmsPeteyGoopBall.cs.
+

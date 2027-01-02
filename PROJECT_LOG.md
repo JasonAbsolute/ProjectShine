@@ -21725,3 +21725,100 @@ the roar's length and marks, so the cave shakes when it did.
 - Not looked at: his bite overhead (`snapup`), where his neck comes up out of the sand for a third of a second with his
   lower jaw open. Left as it is.
 
+### 380 -- His hanging head swings as a weight on a cord swings (2027-01-01 PST)
+
+**Jaysonn** (playtest 7): "the hanging head attack needs to feel more like phycisa swinging."
+
+**What it was.** What the head does was not in question: its lines, its passes, where it catches Mario, how it is led into
+Petey. How it MOVED was a drawing of a swing, and the pictures of 374 show it: its tongue a straight pink rod from the block
+to the head; the head fixed in line with the rod; its angle a cosine of the clock; its going round at the top of its swing
+a slide at a set 120 degrees a second, eased at both ends; its block nailed to the air.
+
+**Now** (`SmsPeteyHangHead`; the numbers worked out first on paper, `pend380.py` in the workspace):
+- **Its swing is a pendulum's.** The tongue's angle is moved by the head's own weight, which pulls it back toward straight
+  down by the sine of its angle: slow at the top, fastest through the bottom. The weight is reckoned from the two knobs
+  that were there -- `HangSwingSeconds`, `HangSwingDeg` -- so that a pass still takes 1.9 s and goes 58 degrees to each
+  side: 37 m/s2 on its 11.85 m of tongue (a swing that wide is 7 % slower than a small one; the elliptic integral). What a
+  pendulum loses the block gives back: on its way down its speed is eased to what a full swing has at that angle.
+- **It goes round as a whirled ball goes round.** A weight on a cord hangs level at one angle only when it goes round at one
+  rate. At 58 degrees on this cord that is 139 degrees a second, and that is now the rate it goes round at to the line of
+  its next pass, getting up to it and stopping in 0.15 s. While it is slower than that it sags toward the middle, as it
+  would, and comes off its going round some degrees lower and already falling. 370's knob `HangTurnDegPerSecond` is gone:
+  the rate is the swing's own, and quickens with the swing in the later rounds.
+- **It is thrown out of the block, and its tongue snaps taut.** The head used to slide out along a curve. It now flies as a
+  thrown thing flies, out along its line and down, its tongue paying out loose behind it, to where the tongue is at its
+  full length; there the tongue snaps taut, the block is jerked, and what speed the head has across the tongue begins its
+  first pass.
+- **Its tongue is a cord**: twelve pieces between the block and the head, each with its own weight and its own way, that
+  only pull. It is a little longer than the straight line -- 4.5 % when the head pulls on it least, at the top of the
+  swing, and 0.4 % when it pulls hardest, at the bottom -- so it hangs in a bow, lags the head, whips round after it and
+  straightens. It is drawn as one tube through its pieces.
+- **Its head hangs from the cord's end** by its mouth: it turns to the cord's last piece late, swings on past and settles,
+  and twists about the cord when it is sent round or meets Mario.
+- **Its block feels it**: pulled toward the head by the cord, it dips and tilts, most at the bottom of each pass, and is
+  jerked by the snap and by a hit.
+
+What is unchanged: where the head is at the bottom of a pass and how wide the pass is (its lane on the sand, its reach,
+its 2.05 m top), how the line of the next pass is chosen, that it never goes through Petey unless it is led into him,
+FLUDD's two lines, and the knobs but the one.
+
+**What a player may notice: a little less time after it has gone round.** The head now falls while it goes round, so it
+comes off its going round already moving. From the moment its dark band swings onto the line of its next pass until the
+head is at a Mario who stands 5.4 m out along that line, on the side it hangs: 0.80 s after a turn of 30 degrees (0.91 s
+before), 0.98 s after 60 (1.16 s), 1.18 s after 90 (1.41 s). With no turn at all it is 0.67 s, as it was (0.66 s): a turn
+never leaves less time than none. Worked out from the head's own steps (`tell380.py` in the workspace), not timed in play.
+The band is the tell, as it was -- step off it when it swings onto you.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `hang362` (his hanging head alone): 26 / 0 headless, and part A windowed for its pictures. Four new checks, read off the
+  head itself:
+  - Its swing is a pendulum's: what pulls it back is 3.119 a second squared times its angle's sine (37.0 m/s2 on 11.85 m of
+    tongue). Through the bottom its tongue turns 97.9 degrees a second; a pendulum of that swing has 98.1 there, and 362's
+    cosine of the clock had 95.9. A pass takes 1.90 s, the knob's; the head's middle is 1.15 m over the sand at its lowest,
+    as before; it goes 58 degrees to each side. It was thrown out and its tongue snapped taut once, the head going 27.8
+    m/s along it as it did. Its first pass comes by 0.83 s after it began to swing (0.95 s before: the throw's speed).
+  - It goes round at 139 degrees a second at the most, the rate a weight on that cord hangs level at, and sags to 50.7
+    degrees while it is slower.
+  - Its tongue is a cord: 4.3 % longer than the straight line at the top of its swing, hanging in a bow 1.57 m deep; 0.4 %
+    through the bottom, where the bow is 1.29 m -- more than that slack would leave a cord at rest: its pieces are still
+    coming round after the head; 2.04 m at the most.
+  - Its head's own up is as much as 54 degrees off the line from block to head, and it twists as much as 37 degrees about
+    the cord. Its block is pulled 0.52 m toward the head at the bottom of a pass, 0.09 m at the top.
+  - The rest of the drive as before: jumped, run from, on the ledge, hosed through, the lines of its passes, led into him.
+- `open372` (the openings; the head led into Petey) 13 / 0; `chain374` (the head up while he spits and throws) 19 / 0;
+  the whole fight (`fight354` part W) 12 / 0 in 120.2 s, Mario's health 8 -> 7.
+- `chain374` failed twice on the way, and both times it was the drive's way of playing that was mended, not the game:
+  - Run a380: the head took Mario 5.4 m out along its line. The drive waited for the head to stop going round before it
+    stepped off the band; the head used to stand still up there and now comes off already falling. It now reads the band
+    while the head goes round, as a player does. (The times a player has are in the entry above.)
+  - Run b380: a tumbling cage rolled over Mario. Not the head's doing, but the head's new timing brought it out: he was
+    in the air over the head as the second cage left the leaf, and the drive's dodge was a turn toward a spot by the
+    cave's middle -- from 26 m out a U-turn, which Mario makes with a skid, standing. The dodge is now a quarter turn off
+    his run, which he makes at a run, and on until both cages lie still. The whole fight's drive plays the same way.
+- Pictures looked at (`sheet380a_swing.png`, `sheet380a_round.png`, in the workspace): the tongue is a curve from the block
+  to the head -- a bow as it goes round, all but straight as it comes down at Mario; the block leans; the head hangs a
+  different way in each picture.
+- Not judged: how it reads in motion at full speed. The pictures are stills a sixth to a third of a second apart.
+
+### 380b -- A goop ball sprayed back no longer fails one time in five (2027-01-01 PST)
+
+**Found by a drive, not asked for.** `open372`, run for 380, failed its part D: Mario stood before Petey holding R, turned
+his way, and the goop ball burst on him instead of being thrown back (372's opening: "Spray his goop ball back at him!").
+The same drive had passed that part in every run since 372.
+
+**Why.** The ball asked `Mario.SmsHoseSpraying` in the very frame it reached him, and that is the game's own "water came
+out THIS tick". The spray nozzle puts out 0.8 drops a tick, by a running sum: four ticks in five put out a drop and the fifth
+puts out none. A ball that arrived in a fifth tick found a Mario who "was not spraying". Whether the drive passed hung on
+which tick the ball arrived in, and the two runs differ by two frames.
+
+**Now** the ball keeps how long ago his hose last put out water (`SprayAgo`) and counts him as spraying for an eighth of a
+second after (`SprayGrace` 0.12 s). Nothing else of the rule is changed: the nozzle is the spray nozzle, he is turned the
+ball's way within 60 degrees, the ball is over its own patch. The other things in the game that ask `SmsHoseSpraying` as
+Mario touches them (Goobles, Boos and the rest) are the game's own rule and are left as they are.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors). `open372`: 12 / 1 before (the ball "ends Mario" 0.27 s after it
+left his mouth, Mario spraying, his hose two drops in), 13 / 0 after (the water throws it back 0.27 s after it left him, and
+he chokes 0.30 s later). The runs of `chain374` and of the whole fight for 380 were made on this build.
+- One run each way is not a rate. The cause is read from the code (`SmsFluddTriggerEmit`: a drop when the running sum
+  passes one), not measured over many runs.
+
