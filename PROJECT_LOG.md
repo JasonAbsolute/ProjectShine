@@ -21680,3 +21680,48 @@ the drives tell a patch by what it is: a flat quad of the level's that places it
 - Pictures looked at (`sheet378a_rock.png`, `sheet378a_led.png`, in the workspace): nothing on the sand but the rock's
   shadow, which shows as the dark under its overhang; the rock fills a third of the picture as it comes.
 
+### 379 -- His body is no longer seen in his mouth: his lower jaw stays on his neck (2027-01-01 PST)
+
+**Jaysonn** (playtest 7): "some animations like when he yells you can see his body in his mouth".
+
+**What it was.** Looked at before any change, his model posed with nothing but the lower jaw opened by 0, 10, 15, 20, 30 and
+52 degrees, from the side (`sheet379_jawside_big.png`, in the workspace): his neck goes up into the underside of his LOWER
+jaw -- the lower half of the ball of his head -- and that jaw's hinge is at the back of his head. Opened, the jaw swings
+down and back off the top of his neck. From about 10 degrees his neck is through it; at 52 its lip is down at his leaves,
+and from in front his neck and chest stand up inside his open mouth.
+- His cave clips were written for a Petey buried to his chin, where the sand hides all of that: they open his mouth by
+  dropping the lower jaw, 52 degrees for the roar.
+- From 351 on he also plays cave clips ON HIS FEET and in the air, his body in view. Worst was 375's roar at a round's
+  end, which played the roar of the sand up in the air, in front of the game's camera looking up at him.
+
+**His lower jaw stays on his neck** (the generator, `tools/cave/gen_petey_buried_clips.gd`: `_feet`, `JAW_FREE`). A clip he
+plays with his body in view is passed through one rule: his lower jaw opens 8 degrees at the most; what more it was asked
+to open is given to his upper jaw, so the gape is as wide as it was; and his head nods forward by half of that on his neck's
+own joint, which carries both jaws and leaves his neck where it is, so that his mouth points where it pointed. It is
+applied to his cages (hold, haul, throw, tug), his spin, his hop, his two dives' clips, and the chewing and spitting of his
+gulp (he gulps on his feet at the end of his spin). His clips in the sand are as they were.
+
+**The roar in the air has a clip of its own** (`cave/rage`; `SmsPeteyCaveBoss.BckCaveRage`, played by the nerve CaveRage).
+The same bellow, made for a body that is seen: he rears back and fills himself, his leaves drawn in; then he throws himself
+forward over Mario, bent at his waist and his neck, his upper jaw flung right up -- the mouth is open a right angle -- his
+leaves held out to his sides, straightened and turned flat to the front, his petals flared, swaying and shaking. It has
+the roar's length and marks, so the cave shakes when it did.
+- Two things found by looking, in the generator's note: leaves raised as arms came in beside his lip and were hidden by his
+  head, which is seven metres wide -- two stubs; and a leaf held out level is seen on edge until it is turned.
+- The library is twenty-three clips; `rage` is the last, so the others keep their places in his table.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), by pictures and by drives, each run by itself.
+- The poses, looked at from low in front (the player's eye), from the front and from the side, on his feet (`pose379.sh`,
+  new, in the workspace: it writes the library and shows one pose of one clip): the roar in the air at its loudest, the
+  cage throw at its roar, the gulp as he spits, the haul at its bellow. In each the mouth is wide open and nothing of his
+  neck or chest is in it (`pose379e.png`, `pose379_fgh.png`).
+- In play, windowed (`feel375`, 39 / 0; it now also checks that up in the air he roars by `cave/rage`): the round's roar
+  through the game's camera and through the drive's own, at hits 2 and 4. The whole of his open mouth is in the picture,
+  his leaves out under it, his belly below; Mario not hurt (`sheet379b_roar.png`). The first pictures of it had his upper
+  lip over the top of the picture: the camera is now asked to look up 2.6 m higher for the roar (it looks up 13 degrees).
+- The drives that play the changed clips: `fight352` (the pit, the spin and its gulp) 39 / 0; `fight353`, fight 1 (the
+  cages hauled up, thrown, stuck, pounded open) 31 / 0. The clips' lengths and marks are unchanged, so nothing of
+  what he does or when has moved.
+- Not looked at: his bite overhead (`snapup`), where his neck comes up out of the sand for a third of a second with his
+  lower jaw open. Left as it is.
+

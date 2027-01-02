@@ -3539,3 +3539,19 @@ SMS 378 (same branch; 2027-01-01, pushed by Kiro): THE STRAIGHT DIVE'S ROCK IS B
   Files: SmsPeteyRock.cs, SmsPeteyCaveBoss.cs, SmsCaveSandFx.cs, PeteyCaveBoss.tscn (its note) in assets/Sms/Enemy/BossPakkun.
   Drives: rock376 29/0, fight351 40/0, the whole fight (fight354 part W) 12/0.
 
+SMS 379 (same branch; 2027-01-01, pushed by Kiro): HIS BODY IS NO LONGER SEEN IN HIS MOUTH.
+  Jaysonn (playtest 7): "some animations like when he yells you can see his body in his mouth".
+  WHY IT WAS: his neck goes up into his LOWER jaw, and the cave's clips opened his mouth by dropping that jaw -- made for a
+  Petey buried to his chin, where the sand hides it. On his feet and in the air the jaw swung down off his neck and his
+  neck and chest stood inside his open mouth. Worst in the roar at the end of a round.
+  NOW his lower jaw stays on his neck whenever his body is in view (his cages, his spin, his hop, his gulp on his feet): it
+  opens 8 degrees at the most and his UPPER jaw takes the rest, so the mouth is as wide as it was.
+  THE ROAR AT A ROUND'S END has a clip of its own (cave/rage): he rears back, then throws himself forward over you, his
+  upper jaw flung right up, his leaves held out to his sides. The camera looks up a little higher for it.
+  His clips in the sand are as they were.
+  C# CHANGED and PeteyCaveClips.res is written again (23 clips): press Build before you save any scene. If Godot says
+  PeteyCaveBoss.tscn changed on disk, choose Reload.
+  Files: tools/cave/gen_petey_buried_clips.gd; in assets/Sms/Enemy/BossPakkun: PeteyCaveClips.res, SmsPeteyCaveBoss.cs,
+  PeteyCaveBoss.tscn (its note).
+  Drives: feel375 39/0 (windowed: the whole open mouth in the picture at hits 2 and 4), fight352 39/0, fight353 fight 1 31/0.
+
