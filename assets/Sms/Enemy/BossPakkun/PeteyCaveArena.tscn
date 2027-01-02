@@ -27,8 +27,14 @@
 [ext_resource type="ArrayMesh" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_crystals.res" id="25_p1ig7"]
 [ext_resource type="ArrayMesh" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_boulders.res" id="26_2rm5y"]
 [ext_resource type="Material" path="res://assets/Sms/Enemy/BossPakkun/Cave/CaveHead.tres" id="27_iype1"]
-[ext_resource type="ArrayMesh" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_heads.res" id="28_v3p1r"]
+[ext_resource type="ArrayMesh" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_head_jaw0.res" id="28_fhgij"]
 [ext_resource type="Material" path="res://assets/Sms/Enemy/BossPakkun/Cave/CaveTeeth.tres" id="29_rfoaf"]
+[ext_resource type="ArrayMesh" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_head_jaw_teeth0.res" id="30_w4q6e"]
+[ext_resource type="ArrayMesh" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_head_jaw1.res" id="31_f80nb"]
+[ext_resource type="ArrayMesh" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_head_jaw_teeth1.res" id="32_i1m4f"]
+[ext_resource type="ArrayMesh" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_head_jaw2.res" id="33_0dw7g"]
+[ext_resource type="ArrayMesh" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_head_jaw_teeth2.res" id="34_ove5o"]
+[ext_resource type="ArrayMesh" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_heads.res" id="28_v3p1r"]
 [ext_resource type="ArrayMesh" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_teeth.res" id="30_e04jg"]
 [ext_resource type="Shape3D" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_ground_shape.res" id="31_pivaj"]
 [ext_resource type="Shape3D" path="res://assets/Sms/Enemy/BossPakkun/Cave/cave_walls_shape.res" id="32_rgyk5"]
@@ -851,6 +857,48 @@ mesh = ExtResource("25_p1ig7")
 [node name="Boulders" type="MeshInstance3D" parent="." unique_id=658013374]
 material_override = ExtResource("3_jgidg")
 mesh = ExtResource("26_2rm5y")
+
+[node name="HeadJaw0" type="Node3D" parent="." unique_id=859251743 groups=["sms_cave_head_jaw"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.289833e-15, 5.184969, -39.684002)
+metadata/jaw_axis = Vector3(1, 0, -1.8369701e-16)
+metadata/jaw_front = Vector3(1.7594983e-16, 0.28734788, 0.95782626)
+metadata/jaw_radius = 4.08
+
+[node name="Jaw" type="MeshInstance3D" parent="HeadJaw0" unique_id=1115929773]
+material_override = ExtResource("27_iype1")
+mesh = ExtResource("28_fhgij")
+
+[node name="JawTeeth" type="MeshInstance3D" parent="HeadJaw0" unique_id=758028249]
+material_override = ExtResource("29_rfoaf")
+mesh = ExtResource("30_w4q6e")
+
+[node name="HeadJaw1" type="Node3D" parent="." unique_id=1070453866 groups=["sms_cave_head_jaw"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.866928, 4.232102, 28.866928)
+metadata/jaw_axis = Vector3(-0.70710677, 0, -0.70710677)
+metadata/jaw_front = Vector3(0.67728543, 0.28734788, -0.67728543)
+metadata/jaw_radius = 2.88
+
+[node name="Jaw" type="MeshInstance3D" parent="HeadJaw1" unique_id=1623055593]
+material_override = ExtResource("27_iype1")
+mesh = ExtResource("31_f80nb")
+
+[node name="JawTeeth" type="MeshInstance3D" parent="HeadJaw1" unique_id=25180523]
+material_override = ExtResource("29_rfoaf")
+mesh = ExtResource("32_i1m4f")
+
+[node name="HeadJaw2" type="Node3D" parent="." unique_id=1415964504 groups=["sms_cave_head_jaw"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.786318, 4.336128, 28.786318)
+metadata/jaw_axis = Vector3(-0.70710677, 0, 0.70710677)
+metadata/jaw_front = Vector3(-0.67728543, 0.28734788, -0.67728543)
+metadata/jaw_radius = 3.0
+
+[node name="Jaw" type="MeshInstance3D" parent="HeadJaw2" unique_id=1768807656]
+material_override = ExtResource("27_iype1")
+mesh = ExtResource("33_0dw7g")
+
+[node name="JawTeeth" type="MeshInstance3D" parent="HeadJaw2" unique_id=898362411]
+material_override = ExtResource("29_rfoaf")
+mesh = ExtResource("34_ove5o")
 
 [node name="PiranhaRocks" type="MeshInstance3D" parent="." unique_id=1825987015]
 material_override = ExtResource("27_iype1")

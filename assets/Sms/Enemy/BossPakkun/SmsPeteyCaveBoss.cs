@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// SMS 348 to 385: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
+/// SMS 348 to 386: PETEY PIRANHA IN HIS CAVE -- the REMADE fight's loop (NOT the game's), on the game's Petey (<see cref="SmsBossPakkun"/>: his model, his
 /// clips, his three hit points). Jaysonn: "i think i wanna make it also somehwhat like the fight from Mario and Luigi Partners in time" -- there Petey
 /// "starts the battle hovering, but after being hit by multiple attacks, he falls into the sand, being buried up to his head", and "after a certain
 /// number of turns, he jumps out of the sand and resumes hovering". Here, in real time:
@@ -434,7 +434,8 @@ using System.Collections.Generic;
 ///      began its wind-up while Mario was in the air over the head).
 ///  36. HIS STORM (383. Jaysonn, playtest 7: "and we should have attacks like king boo to feel more epic?"). King Boo's are
 ///      staged specials of three stages, every landing marked on the floor beforehand, in which he cannot be hurt. Petey's,
-///      in his own goop: STRAIGHT AFTER THE ROAR THAT OPENS A ROUND (rounds 2 and 3: StormFromRound) he flies to the cave's
+///      in his own goop: STRAIGHT AFTER THE ROAR THAT OPENS A ROUND (StormFromRound; it was rounds 2 and 3, and since 386
+///      it is round 2 alone: round 3's opening is the stone heads', 38) he flies to the cave's
 ///      middle and hangs StormHeight over it, and the water does nothing to him. 1, THE SPIRAL: he turns like a top -- the
 ///      look of his leaf spin -- and flings goop off himself in three arms that curl: seven rings of three balls, out from
 ///      6 m to 33 m, each ball over its own dark patch for StormFallSeconds (1.1) before it lands, and one arm laid through
@@ -468,6 +469,16 @@ using System.Collections.Generic;
 ///      times their size, with a smaller handful off the stone for a Mario who stands on the ledge there; and on his back
 ///      he sees stars, a few more from over his head every 0.55 s, until he is pounded or gets up (SpinBonk and the knobs
 ///      after it; BonkAt, BonkTick).
+///  38. HE WAKES THE STONE HEADS (386. Jaysonn, of the attacks put to him after playtest 8: "8 for sure would be really
+///      cool" and "honeslty just do them all"). It is THE LAST ROUND'S OPENING (StoneHeadsFromRound 3), as his storm is
+///      round 2's: the roar that opens the round wakes the cave's three stone Piranha heads (SmsPeteyStoneHead; their
+///      upper jaws are the arena's own nodes, built apart by tools/cave/gen_petey_cave.gd), he flies up over the cave's
+///      middle, out of the water's reach, and hangs there, and they
+///      spit goop balls at Mario -- one every three seconds among the three, each over its own dark patch, and each head
+///      shutting its mouth first, a bubble of goop swelling at its lips, before it snaps open. FLUDD'S WATER
+///      ON A HEAD WASHES THE GOOP OUT OF IT AND SHUTS IT; all three shut and he chokes on his roar and drops into the sand,
+///      stuck and dazed: the pound's opening. Not all shut in StoneHeadsSeconds, they sleep again and he flies on to the
+///      round's attacks. The nerve CaveStoneHeads; StoneHeadsDue, StoneHeadsWake.
 ///
 /// HOW. His clips in the sand are his own: twenty-six new clips on his skeleton (PeteyCaveClips.res, written by tools/cave/gen_petey_buried_clips.gd -- the
 /// game has none, its Petey never digs; the eleventh is 351's spit, the next three 352's gape, gulp and spin, the next six 353's and 365's: cagehold,
@@ -518,7 +529,12 @@ using System.Collections.Generic;
 /// StormBigPuddleUnits, StormBigWaveMetres; StormSpentSeconds, StormSpentDrops; FLUDD's lines HintStorm, HintStormSpent; OnlyAttack =
 /// StormOnly to look at it from any hover; readouts Storms, StormPhaseNow, StormBallsThrown, StormBallHits,
 /// StormMarksNow(), StormBigMarkOn, StormBigSpotNow, StormBigLandings, StormBigHits, StormSpentNow, StormHintsSaid,
-/// StormSpentHintsSaid, StormDueNow) and "His hanging head (362)" (HangFromRound; OnlyAttack = HangOnly to look at it in any
+/// StormSpentHintsSaid, StormDueNow) and "The stone heads (386)" (StoneHeadsFromRound, StoneHeadsHeight, StoneHeadsSeconds,
+/// StoneSpitSeconds, StoneBallSeconds, StoneBallRadius, StoneHurtRadius, StonePuddleUnits, StoneShutDrops,
+/// StoneHeadsShutDropsHim; FLUDD's line HintStoneHeads; their sounds StoneWakeSe, StoneSpitSe, StoneShutSe; OnlyAttack =
+/// StoneHeadsOnly to look at it from any hover; readouts StoneHeadsCount, StoneHeadPieces, StoneHeadsPhaseNow,
+/// StoneHeadsAwakeNow, StoneHeadsLeftSeconds, StoneBalls, StoneHeadsShutEver, StoneHeadsAllShut, StoneHeadsTimedOut,
+/// StoneHintsSaid, StoneHeadsDueNow, StoneHeadOf) and "His hanging head (362)" (HangFromRound; OnlyAttack = HangOnly to look at it in any
 /// round; HangSwings, HangSwingSeconds, HangBlockHeight, HangFollowSpeed; 370: HangStepDeg; FLUDD's line HintHang), "The openings
 /// his attacks leave (372)" (SlamDownSeconds, HangStrikesHim, HangDownSeconds, BallBackDrops, BallBackSeconds; FLUDD's lines HintSlamDown,
 /// HintHangAtHim, HintBallBack) and "The ledge's vines (373)" (LedgeVineSeconds -- 0 = never --, LedgeVineAgainSeconds,
@@ -652,7 +668,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     [ExportGroup("His attacks from the air (350)")]
     /// <summary>Hovering, he attacks: goop balls and the body slam, turn about. Off = he only hovers (HoverSeconds) and flies on, as in 348.</summary>
     [Export] public bool AirAttacks = true;
-    public enum AirAttack { Both, GoopBallsOnly, SlamOnly, DiveOnly, SpinOnly, CagesOnly, HangOnly, StompsOnly, StormOnly }
+    public enum AirAttack { Both, GoopBallsOnly, SlamOnly, DiveOnly, SpinOnly, CagesOnly, HangOnly, StompsOnly, StormOnly, StoneHeadsOnly }
     /// <summary>Which of them: all that the round has, turn about (the fight; "Both" is 350's name for it), or one only (to try it).</summary>
     [Export] public AirAttack OnlyAttack = AirAttack.Both;
     /// <summary>Seconds he hovers at a spot before he attacks, in round 1, in round 2 and in round 3 (354: each round has its own, and
@@ -1014,8 +1030,9 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
 
     [ExportGroup("His storm (383)")]
     /// <summary>HIS STORM, a round's special: straight after the roar that opens round StormFromRound and each round after it
-    /// (2 = rounds 2 and 3; 4 = never), in the fight itself (OnlyAttack = Both; StormOnly does it from every hover, to look at
-    /// it). The water does nothing to him while it lasts. He flies to the cave's middle (StormFlySpeed, metres a second) and
+    /// (2 = from round 2; 4 = never), in the fight itself (OnlyAttack = Both; StormOnly does it from every hover, to look at
+    /// it). 386: a round has one opening, and a round the stone heads open (StoneHeadsFromRound: round 3) has no storm --
+    /// as the scene stands his storm opens round 2. The water does nothing to him while it lasts. He flies to the cave's middle (StormFlySpeed, metres a second) and
     /// hangs StormHeight over its sand (his feet, metres); then three stages, each marked on the sand before it lands.</summary>
     [Export(PropertyHint.Range, "2,4,1")] public int StormFromRound = 2;
     [Export(PropertyHint.Range, "2,12,0.5")] public float StormHeight = 3f;
@@ -1077,6 +1094,44 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// empty = nothing.</summary>
     [Export(PropertyHint.MultilineText)] public string HintStorm = "A goop storm!\nWatch the dark\nmarks and\nkeep moving!";
     [Export(PropertyHint.MultilineText)] public string HintStormSpent = "He's worn out!\nSpray him\ndown now!";
+
+    [ExportGroup("The stone heads (386)")]
+    /// <summary>386 (Jaysonn, of the attacks put to him after playtest 8: "8 for sure would be really cool"), HE WAKES THE
+    /// STONE HEADS, a round's opening: THE ROAR THAT OPENS ROUND StoneHeadsFromRound (3, the last) and each round after it
+    /// wakes them (4 = never). A round has one opening: where the heads wake his storm does not come, so round 2 opens with
+    /// his storm and round 3 with the heads. (A first build had it among his attacks from the hover, third in round 2 and
+    /// fifth in round 3: the whole fight, played through, never came to it -- each hit was made out of an attack before
+    /// it.) While his mouth is wide in that roar the cave's three stone Piranha heads, on its ledge, wake one after another
+    /// (SmsPeteyStoneHead) -- dust off them, goop in their mouths, gnashing -- and he flies up over the cave's middle,
+    /// StoneHeadsHeight over its sand, out of the water's reach, and hangs there. (With OnlyAttack = StoneHeadsOnly, to
+    /// look at it from any hover, he flies there first and roars for them there.)
+    /// Each SPITS A BALL OF GOOP at where Mario stands, StoneSpitSeconds after its last (it shuts
+    /// its mouth and a bubble of goop swells at its lips for 0.8 s first; the bubble leaves it as the ball, which
+    /// is the goop ball of his volleys, StoneBallRadius in radius, StoneBallSeconds in
+    /// the air from any distance over its own dark patch, hurting StoneHurtRadius round where it lands and leaving a puddle
+    /// StonePuddleUnits wide; it raises no piranha and cannot be sprayed back). FLUDD'S WATER ON A HEAD WASHES THE GOOP OUT
+    /// OF IT AND SHUTS IT: StoneShutDrops drops anywhere on it (a second of water kept on it; the goop in its mouth shrinks as
+    /// they land -- a first build took 30, a third of a second: a touch of the stream in passing shut it, and nothing of the
+    /// washing was seen), and water on it breaks off a spit (its bubble bursts). From the sand the stream has to come up over
+    /// the ledge's curb (R held, a short pull back on the stick); from the ledge beside a head the plain stream is on it. ALL
+    /// THREE SHUT and he chokes on his roar and drops into the sand, stuck and dazed (StoneHeadsShutDropsHim; off = he only
+    /// flies on): the pound's opening -- and the heads stay shut while he lies there, and are the stone they were carved as
+    /// once he is out of the sand. Not all shut StoneHeadsSeconds after he has come to hang over the middle, they go back to
+    /// sleep and he flies on to the round's attacks.</summary>
+    [Export(PropertyHint.Range, "2,4,1")] public int StoneHeadsFromRound = 3;
+    [Export(PropertyHint.Range, "6,24,0.5")] public float StoneHeadsHeight = 13f;
+    [Export(PropertyHint.Range, "8,90,1")] public float StoneHeadsSeconds = 40f;
+    [Export(PropertyHint.Range, "2,20,0.5")] public float StoneSpitSeconds = 8f;
+    [Export(PropertyHint.Range, "0.8,3,0.1")] public float StoneBallSeconds = 1.8f;
+    [Export(PropertyHint.Range, "0.5,3,0.05")] public float StoneBallRadius = 1.5f;
+    [Export(PropertyHint.Range, "1,6,0.1")] public float StoneHurtRadius = 3f;
+    [Export(PropertyHint.Range, "0,1024,10")] public float StonePuddleUnits = 320f;
+    [Export(PropertyHint.Range, "1,400,1")] public int StoneShutDrops = 90;
+    [Export] public bool StoneHeadsShutDropsHim = true;
+    /// <summary>What FLUDD says as the heads first wake (once a fight; empty = nothing), and their sounds from the game's own
+    /// bank: a head's waking, its spit, its shutting on the water.</summary>
+    [Export(PropertyHint.MultilineText)] public string HintStoneHeads = "Stone heads!\nWash the goop\nout of them!";
+    [Export] public string StoneWakeSe = "MSD_SE_BS_BSPAKU_GETUP2", StoneSpitSe = "MSD_SE_BS_BSPAKU_SHOOT", StoneShutSe = "MSD_SE_BS_BSPAKU_GARGLE";
 
     [ExportGroup("His hanging head (362)")]
     /// <summary>THE HANGING HEAD (Jaysonn, with a picture from Partners in Time: "i mean somthing like this where the head is hanging
@@ -1257,7 +1312,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>FLUDD says it again when this many burials have gone by without a pound (0 = only the once).</summary>
     [Export(PropertyHint.Range, "0,10,1")] public int HintAgainAfterMisses = 2;
 
-    public const string CaveBuildMarker = "SMS385_PETEY_CAVE_HIS_SWINGS_SLOWER_AND_THE_SPINS_BONK";
+    public const string CaveBuildMarker = "SMS386_PETEY_CAVE_HE_WAKES_THE_STONE_HEADS";
     /// <summary>The fall out of the air: metres a second squared, and the kick up as the water knocks him (metres a second); the speeds he comes up to
     /// the surface and goes under at; how far under his dazed depth a pound sends him (the yell's open mouth is 4 m over the sand).</summary>
     private const float DropGravity = 34f, DropKick = 8f, TakeOffSpeed = 8f, SurfaceSpeed = 9f, SinkSpeed = 9f, SinkExtra = 5f, LastOutSeconds = 0.35f;
@@ -1323,10 +1378,10 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         NerveCaveLastOut = NerveSpecies + 36, NerveCaveSpit = NerveSpecies + 37, NerveCaveSlam = NerveSpecies + 38, NerveCaveDive = NerveSpecies + 39,
         NerveCaveSeeds = NerveSpecies + 40, NerveCavePit = NerveSpecies + 41, NerveCaveGulp = NerveSpecies + 42, NerveCaveSpin = NerveSpecies + 43,
         NerveCaveCrash = NerveSpecies + 44, NerveCaveCages = NerveSpecies + 45, NerveCaveHang = NerveSpecies + 46, NerveCaveRage = NerveSpecies + 47,
-        NerveCaveStomp = NerveSpecies + 48, NerveCaveStorm = NerveSpecies + 49;
+        NerveCaveStomp = NerveSpecies + 48, NerveCaveStorm = NerveSpecies + 49, NerveCaveStoneHeads = NerveSpecies + 50;
     private static readonly string[] CaveNames = { "CaveHidden", "CaveRise", "CaveTakeOff", "CaveFly", "CaveHover", "CaveDrop", "CaveDazed", "CaveWake", "CaveAwake", "CaveSnap",
         "CaveSnapUp", "CaveRoar", "CaveChoke", "CaveSquash", "CaveSink", "CaveDigOut", "CaveLastOut", "CaveSpit", "CaveSlam", "CaveDive", "CaveSeeds",
-        "CavePit", "CaveGulp", "CaveSpin", "CaveCrash", "CaveCages", "CaveHang", "CaveRage", "CaveStomp", "CaveStorm" };
+        "CavePit", "CaveGulp", "CaveSpin", "CaveCrash", "CaveCages", "CaveHang", "CaveRage", "CaveStomp", "CaveStorm", "CaveStoneHeads" };
     protected override string NerveName(int n) => n >= NerveCaveHidden && n < NerveCaveHidden + CaveNames.Length ? CaveNames[n - NerveCaveHidden] : base.NerveName(n);
     protected override int DefaultNerve => NerveCaveHidden;
     protected override int IdleNerve => NerveCaveTakeOff;
@@ -1443,6 +1498,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     public int StormHintsSaid { get; private set; }
     public int StormSpentHintsSaid { get; private set; }
     public bool StormDueNow => StormDue;
+    public bool StoneHeadsDueNow => StoneHeadsDue;
     /// <summary>351, the dive: his dives; where it is at (366: 0 his blocks coming up and he flying up onto them, 1 on the row, 2 the
     /// leap, turning over, 3 down and into the sand; -1 = none); whether the one under way (or the last) was the FRONT FLIP (the
     /// spread) and not the sailor dive (the one rock).
@@ -1878,8 +1934,12 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>383: how fast he sinks when his storm is over (metres a second), how long he hangs on after a stage's last ball
     /// before the next stage, and where a ball of the spiral leaves him (metres over his feet, and out from his middle).</summary>
     private const float StormSinkSpeed = 6f, StormBeatSeconds = 0.5f, StormFlingUp = 5f, StormFlingOut = 2.5f, StormBigMostOut = 34f;
-    /// <summary>383: a storm follows the roar he is in, or is coming up for (see StormFromRound).</summary>
-    private bool StormDue => AirAttacks && StormFromRound <= 3 && RoundNow >= StormFromRound && (OnlyAttack == AirAttack.Both || OnlyAttack == AirAttack.StormOnly);
+    /// <summary>383: a storm follows the roar he is in, or is coming up for (see StormFromRound). 386: not where that roar
+    /// wakes the stone heads (StoneHeadsDue): the round's opening is theirs.</summary>
+    private bool StormDue => AirAttacks && StormFromRound <= 3 && RoundNow >= StormFromRound && (OnlyAttack == AirAttack.Both || OnlyAttack == AirAttack.StormOnly) && !StoneHeadsDue;
+    /// <summary>386: the roar he is in, or is coming up for, wakes the stone heads (see StoneHeadsFromRound) -- in the fight
+    /// itself, and in a cave that has them.</summary>
+    private bool StoneHeadsDue => AirAttacks && OnlyAttack == AirAttack.Both && StoneHeadsFromRound <= 3 && RoundNow >= StoneHeadsFromRound && EnsureStoneHeads();
     // 351: the dive, its rocks, the seeds
     private const string DefaultPiranha = "res://assets/Sms/Enemy/StayPakkun/StayPakkun.tscn";
     /// <summary>Seconds a piranha of his lies under a clean spot before it is cleared away.</summary>
@@ -2181,6 +2241,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         // it; and the storm's balls that have ended are forgotten
         StormTick();
         BonkTick();                                              // (385: he sees stars while he reels from his spin's crash and lies on his back)
+        StoneHeadsTick();                                             // (386: the stone heads are awake only while he is up there over them)
         // flat on the sand after a slam his body is solid to Mario -- once Mario is clear of it (never switched on round him)
         if (_solidPending && _mario != null && Flat(_mario.GlobalPosition - FloorSpot).Length() > SlamRadius + 0.8f) { SolidBody(true); _solidPending = false; }
     }
@@ -3101,6 +3162,83 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 return false;
             }
 
+            case NerveCaveStoneHeads:                                 // 386, THE STONE HEADS ARE AWAKE: he hangs up over the cave's middle while the three heads on the ledge spit goop, and water on them shuts them
+            {
+                float tps = SmsUnits.TicksPerSecond;
+                if (_time == 0)
+                {
+                    ChangeBck(BckFly); OffBinder(); Weak = WeakPoint.None; StoneHeadPieces++;   // (he is out of the water's reach up there)
+                    CollisionMask = 0;
+                    // (the roar that opened the round has woken them, and they spit already -- or, with OnlyAttack =
+                    // StoneHeadsOnly, none is awake: he goes to the middle and roars for them there)
+                    _stoneByRoar = StoneHeadsAwakeNow > 0;
+                    _stonePhase = 0; _stoneT = 0;
+                    if (!_stoneByRoar) _stoneWoken = 0;
+                    HangOff(); DropShadow();                                         // (his hanging head does not swing through it)
+                    if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: {(_stoneByRoar ? "THE STONE HEADS ARE AWAKE, woken by the round's roar" : "HE GOES TO WAKE THE STONE HEADS")} (386; round {RoundNow}): from {GlobalPosition} to the cave's middle, {StoneHeadsHeight:F1} m up; {_stoneHeads.Count} head(s), {StoneHeadsAwakeNow} awake");
+                }
+                float hold = Mathf.Clamp(StoneHeadsHeight - HeightNow, -0.09f, 0.09f);    // (up to his height over the middle, and held there)
+                switch (_stonePhase)
+                {
+                    case 0:                                                           // to the cave's middle, and up
+                    {
+                        Vector3 to = Flat(OnFloor(ArenaCentre) - FloorSpot);
+                        float dist = to.Length(), step = StormFlySpeed * Haste / tps;
+                        // (on his way to roar for them the camera looks up at him, as for the round's roar. Woken by the
+                        // round's roar they spit already: the picture is the player's, for the heads and their patches)
+                        if (!_stoneByRoar) RoarShown();
+                        if (dist > 0.3f) Turn(YawOf(to), 3f); else TurnToMario(3f);
+                        if (dist > step) { _lin = new Vector3(to.X / dist * step, hold, to.Z / dist * step) * U; break; }
+                        _lin = new Vector3(to.X, hold, to.Z) * U;
+                        if (MathF.Abs(StoneHeadsHeight - HeightNow) > 0.3f) break;
+                        _stoneT = 0;
+                        if (_stoneByRoar) { ChangeBck(BckHovering); _stonePhase = 2; break; }
+                        _stonePhase = 1;
+                        SetBckBlend(BckCaveRage, 0.12f);
+                        PlaySe(RageSe, 3f, 0.8f); Shake(ShakeGetUp); RumblePad(2);
+                        break;
+                    }
+                    case 1:                                                           // HIS ROAR: one head after another wakes
+                    {
+                        TurnToMario(1.2f); RoarShown();
+                        _lin = new Vector3(0f, hold, 0f) * U;
+                        float t = ++_stoneT / tps;
+                        StoneHeadsWake(t);
+                        if (t < RoarSeconds) break;
+                        StoneHeadsWake(float.MaxValue);
+                        ChangeBck(BckHovering);
+                        _stonePhase = 2; _stoneT = 0;
+                        break;
+                    }
+                    default:                                                          // he hangs there while they spit: until all are shut, or their time is up
+                    {
+                        TurnToMario(1.2f);
+                        _lin = new Vector3(0f, hold, 0f) * U;
+                        _stoneT++;
+                        if (StoneHeadsAwakeNow == 0)
+                        {
+                            StoneHeadsAllShut++;                                      // (they stay shut while he lies in the sand for it: StoneHeadsTick)
+                            if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: ALL THE STONE HEADS ARE SHUT ({_stoneT / tps:F1} s after he came to hang over the middle): {(StoneHeadsShutDropsHim ? "he chokes and drops into the sand" : "he flies on")}");
+                            if (StoneHeadsShutDropsHim)
+                            {
+                                PlaySe(ChokeSe); Shake(ShakeGetUp); RumblePad(2);
+                                Falls++; _stack.Clear(); PushAfterCurrent(NerveCaveDrop);   // (as the water knocks him out of the air)
+                                return true;
+                            }
+                            PushAfterCurrent(NerveCaveFly);
+                            return true;
+                        }
+                        if (_stoneT < (int)(StoneHeadsSeconds * tps)) break;
+                        StoneHeadsTimedOut++;
+                        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: THE STONE HEADS' TIME IS UP ({StoneHeadsSeconds:F0} s; {StoneHeadsAwakeNow} still awake): they sleep, and he flies on");
+                        StoneHeadsSleep();
+                        PushAfterCurrent(NerveCaveFly);
+                        return true;
+                    }
+                }
+                return false;
+            }
+
             case NerveCaveStomp:                                 // 382, THE STOMPS: down onto the sand, and leap after leap at Mario -- his shadow where he will land, a wave of sand and a puddle of goop from where he does
             {
                 float tps = SmsUnits.TicksPerSecond;
@@ -3300,7 +3438,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             {
                 if (_time == 0)
                 {
-                    _rageDue = false; Rages++; RageShakes = 0; _rageShook = 0;
+                    _rageDue = false; Rages++; RageShakes = 0; _rageShook = 0; _stoneWoken = 0;
                     // (379: the clip rage, his roar made for the air -- the roar of the sand opens his lower jaw down through his chest)
                     SetBckBlend(BckCaveRage, 0.12f); OffBinder(); Weak = WeakPoint.None;   // (the water does nothing to him while he roars)
                     PlaySe(RageSe, 3f, 0.72f);
@@ -3314,8 +3452,13 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                 float t = _time / (float)SmsUnits.TicksPerSecond, from = CaveClipMarks.RoarOpenFrom, to = MathF.Max(from + 0.2f, RoarSeconds - 0.3f);
                 int due = t < from ? 0 : Math.Min(RoarShakes, 1 + (int)((t - from) / MathF.Max(0.05f, (to - from) / Math.Max(1, RoarShakes))));
                 while (_rageShook < due) { _rageShook++; RageShake(_rageShook); }
+                // (386: in a round the stone heads open, THIS ROAR WAKES THEM, one after another while his mouth is wide)
+                bool heads = StoneHeadsDue;
+                if (heads) StoneHeadsWake(t);
                 if (_time < (int)(RoarSeconds * SmsUnits.TicksPerSecond)) return false;
-                PushAfterCurrent(StormDue ? NerveCaveStorm : NerveCaveFly);          // (383: and straight from his roar into his storm)
+                if (heads) StoneHeadsWake(float.MaxValue);                           // (a roar cut short by its knob: those it has not come to wake now)
+                // (383: straight from his roar into his storm. 386: or up over the cave's middle, the heads awake under him)
+                PushAfterCurrent(heads ? NerveCaveStoneHeads : StormDue ? NerveCaveStorm : NerveCaveFly);
                 return true;
             }
 
@@ -3582,6 +3725,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
                     StopSmallFry();                                                   // (368: and the goop breeds no more Goobles -- his end by the navel comes here without the squash)
                     FreeCages();                                                      // (353: his cages burst, and whoever was in them is free)
                     CloseHintBoxes(); HangOff(); _block = BlockKind.None; SetBuried(false);
+                    StoneHeadsSleep();                                                     // (386: and the stone heads are stone again)
                     if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: HIS END BEGINS at {FloorSpot} (the game's own: PreDie, then Die on the end model)");
                 }
                 break;
@@ -3890,6 +4034,7 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
             case AirAttack.HangOnly: return NerveCaveHang;
             case AirAttack.StompsOnly: return NerveCaveStomp;
             case AirAttack.StormOnly: return NerveCaveStorm;
+            case AirAttack.StoneHeadsOnly: if (EnsureStoneHeads()) return NerveCaveStoneHeads; break;   // (a level with no stone heads: the round's others)
         }
         if (_rosterRound != RoundNow) { _rosterRound = RoundNow; _airAttacks = 0; }
         if (RoundNow >= CagesFromRound) EnsureCages();          // (made a hover before he first hauls them up)
@@ -4781,6 +4926,120 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
         _dizzyT = 0;
         if (BonkStarsAt(DizzySpot(), Math.Max(3, SpinBonkStars / 3))) SpinDizzyBursts++;
     }
+
+    // ------------------------------------------------------------------------------------------------------------------ 386: the stone heads
+    private readonly List<SmsPeteyStoneHead> _stoneHeads = new();
+    private bool _stoneLooked;
+    private int _stonePhase, _stoneT, _stoneWoken;
+    private bool _stoneByRoar;
+    /// <summary>For the drives: the cave's stone heads he has found; the times he has gone to wake them; the times all were
+    /// shut, and the times their time ran out; FLUDD's line said; the balls they have spat and the heads shut so far; the
+    /// phase of it he is in (0 to the middle, 1 his roar, 2 they spit; -1 not at it), how many are awake, how long they have
+    /// left, and a head by its number.</summary>
+    public int StoneHeadsCount => _stoneHeads.Count;
+    public int StoneHeadPieces { get; private set; }
+    public int StoneHeadsAllShut { get; private set; }
+    public int StoneHeadsTimedOut { get; private set; }
+    public int StoneHintsSaid { get; private set; }
+    public int StoneBalls { get; private set; }
+    public int StoneHeadsShutEver { get; private set; }
+    public int StoneHeadsPhaseNow => NerveAt == NerveCaveStoneHeads ? _stonePhase : -1;
+    public int StoneHeadsAwakeNow { get { int n = 0; foreach (SmsPeteyStoneHead h in _stoneHeads) if (h != null && IsInstanceValid(h) && h.Awake) n++; return n; } }
+    public float StoneHeadsLeftSeconds => NerveAt == NerveCaveStoneHeads && _stonePhase == 2 ? MathF.Max(0f, StoneHeadsSeconds - _stoneT / (float)SmsUnits.TicksPerSecond) : -1f;
+    public SmsPeteyStoneHead StoneHeadOf(int i) => i >= 0 && i < _stoneHeads.Count && _stoneHeads[i] != null && IsInstanceValid(_stoneHeads[i]) ? _stoneHeads[i] : null;
+    /// <summary>The cave's stone heads are found once -- each is the arena's node that carries a head's upper jaw (the group
+    /// sms_cave_head_jaw: tools/cave/gen_petey_cave.gd), taken in the order of their names -- and a SmsPeteyStoneHead is made
+    /// for each, in the goop's own colours. True when there is one at least: a level without them has no such attack.</summary>
+    private bool EnsureStoneHeads()
+    {
+        if (!_stoneLooked)
+        {
+            _stoneLooked = true;
+            var jaws = new List<Node3D>();
+            foreach (Node n in GetTree().GetNodesInGroup("sms_cave_head_jaw")) if (n is Node3D j) jaws.Add(j);
+            jaws.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
+            FindGoop();
+            foreach (Node3D j in jaws)
+            {
+                var head = new SmsPeteyStoneHead { Name = "PeteyStoneHead" + _stoneHeads.Count, Boss = this, Jaw = j, Index = _stoneHeads.Count,
+                    Axis = j.HasMeta("jaw_axis") ? j.GetMeta("jaw_axis").AsVector3().Normalized() : Vector3.Right,
+                    Front = j.HasMeta("jaw_front") ? j.GetMeta("jaw_front").AsVector3().Normalized() : Vector3.Back,
+                    Radius = j.HasMeta("jaw_radius") ? (float)j.GetMeta("jaw_radius").AsDouble() : 3f,
+                    Dark = _goopDark, Pale = _goopPale, Skin = _goopSkin };
+                FxParent.AddChild(head);
+                _stoneHeads.Add(head);
+            }
+            if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: the cave's stone heads: {_stoneHeads.Count} found (the group sms_cave_head_jaw){(_stoneHeads.Count == 0 ? ": he has none to wake, and that attack is left out" : "")}");
+        }
+        _stoneHeads.RemoveAll(h => h == null || !IsInstanceValid(h));
+        return _stoneHeads.Count > 0;
+    }
+    /// <summary>His roar wakes them: <paramref name="t"/> seconds into it, each head that is due by then -- the first as his
+    /// mouth is wide, the next 0.4 s after it, and so on. A head's first ball comes a second and a half after it wakes, and
+    /// the three are a third of their pace apart: one ball every three seconds among them. FLUDD's line as the first wakes
+    /// (once a fight). It is the round's own roar (NerveCaveRage, StoneHeadsDue), or the one he makes over the cave's middle
+    /// when the heads are his only attack.</summary>
+    private void StoneHeadsWake(float t)
+    {
+        while (_stoneWoken < _stoneHeads.Count && t >= CaveClipMarks.RoarOpenFrom + 0.4f * _stoneWoken)
+        {
+            if (_stoneWoken == 0 && ShowHints && !string.IsNullOrEmpty(HintStoneHeads) && StoneHintsSaid == 0) { StoneHintsSaid++; _boxes.Enqueue(HintStoneHeads); }
+            WakeStoneHead(_stoneHeads[_stoneWoken], 1.5f + StoneSpitSeconds / Math.Max(1, _stoneHeads.Count) * _stoneWoken);
+            _stoneWoken++;
+        }
+    }
+    /// <summary>One head woken by his roar: its pace and the water that shuts it are the knobs' as they stand now. (Its pace
+    /// is the knob's in any round: the round's haste is his own, and the heads are the last round's.)</summary>
+    private void WakeStoneHead(SmsPeteyStoneHead head, float firstSpitIn)
+    {
+        if (head == null || !IsInstanceValid(head)) return;
+        head.SpitSeconds = StoneSpitSeconds; head.ShutDrops = StoneShutDrops; head.BallRadius = StoneBallRadius;
+        head.Wake(firstSpitIn);
+        PlaySe(StoneWakeSe, -2f, 1.25f); Shake(ShakeGetUp); RumblePad(1);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: STONE HEAD {head.Index} WAKES at {head.Middle} (its mouth {head.MouthSpot}; its first ball in {firstSpitIn:F1} s, then every {head.SpitSeconds:F1} s; {head.ShutDrops} drops shut it)");
+    }
+    /// <summary>Told by a head as it snaps its mouth open: its ball, for the place Mario stands on -- the goop ball of his
+    /// volleys at the heads' own size, StoneBallSeconds in the air from wherever the head is.</summary>
+    public void StoneHeadSpits(SmsPeteyStoneHead head)
+    {
+        if (_dead || head == null || _mario == null || !IsInstanceValid(_mario)) return;
+        Vector3 target = OnFloor(_mario.GlobalPosition);
+        // (from where the bubble stood at its lips, and of the bubble's size: the bubble is the ball)
+        SmsPeteyGoopBall ball = StormBall(head.SpitSpot, target, StoneBallSeconds, StoneBallRadius, StoneHurtRadius, StonePuddleUnits, false, false, 1f);
+        if (ball != null) ball.Name = "HeadBall";
+        StoneBalls++;
+        PlaySe(StoneSpitSe, -1f, 0.85f);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: STONE HEAD {head.Index} SPITS ball {StoneBalls} from {head.SpitSpot} at {target} ({Flat(target - head.SpitSpot).Length():F1} m, {StoneBallSeconds:F1} s)");
+    }
+    /// <summary>Told by a head as the water shuts it.</summary>
+    public void StoneHeadShut(SmsPeteyStoneHead head)
+    {
+        StoneHeadsShutEver++;
+        PlaySe(StoneShutSe, 0f, 1.3f); Shake(ShakeGetUp); RumblePad(1);
+        if (DebugPrint) GD.Print($"[SMS petey cave] {Name}: STONE HEAD {head?.Index} IS SHUT by the water ({head?.Drops} drops); {StoneHeadsAwakeNow} still awake");
+    }
+    private void StoneHeadsSleep() { foreach (SmsPeteyStoneHead h in _stoneHeads) if (h != null && IsInstanceValid(h)) h.Sleep(); }
+    /// <summary>For the drives: his attacks as the fight had them at pass <paramref name="pass"/> -- each attack that joined it
+    /// later is switched off by its own knob (its FromRound set to 4: never). A drive written for an earlier fight calls
+    /// this once, with the pass it was written for, and is not touched again as attacks are added.</summary>
+    public void AttacksAsOf(int pass)
+    {
+        if (pass < 382) StompsFromRound = 4;
+        if (pass < 383) StormFromRound = 4;
+        if (pass < 386) StoneHeadsFromRound = 4;
+    }
+    /// <summary>Each tick: no head is awake outside the round's roar that wakes them and his hanging over them (whatever took
+    /// him out of it). The heads the water
+    /// SHUT STAY SHUT while he drops and lies in the sand for it -- the last of them claps its jaws together as the others did,
+    /// and the three of them are what he is down for -- and are the stone they were carved as once he is out of the sand.
+    /// (A first build let all three sleep the moment the last was shut: that one never shut its mouth at all.)</summary>
+    private void StoneHeadsTick()
+    {
+        if (_stoneHeads.Count == 0 || NerveAt == NerveCaveStoneHeads || NerveAt == NerveCaveRage) return;
+        bool down = NerveAt == NerveCaveDrop || _buried;
+        foreach (SmsPeteyStoneHead h in _stoneHeads)
+            if (h != null && IsInstanceValid(h) && (h.Awake || (h.IsShut && !down))) h.Sleep();
+    }
     private void SpinEnd()
     {
         SmsCaveSandFx.SpinDustOn(_spinDust, false);
@@ -5088,11 +5347,11 @@ public partial class SmsPeteyCaveBoss : SmsBossPakkun
     /// <summary>A ball of his storm: the goop ball of his volleys (SmsPeteyGoopBall: its own dark patch, its burst, its puddle),
     /// of the size asked for, thrown from <paramref name="from"/> to come down at <paramref name="target"/>. It cannot be
     /// sprayed back. <paramref name="listed"/>: one of the spiral's or a pack's (its patch is among StormMarksNow).</summary>
-    private SmsPeteyGoopBall StormBall(Vector3 from, Vector3 target, float seconds, float radius, float hurt, float puddle, bool plants, bool listed)
+    private SmsPeteyGoopBall StormBall(Vector3 from, Vector3 target, float seconds, float radius, float hurt, float puddle, bool plants, bool listed, float startScale = 0.6f)
     {
         FindGoop();
         var ball = new SmsPeteyGoopBall { Name = "StormBall", Boss = this, Mario = _mario, FloorY = _floorY, Radius = radius, HurtRadius = hurt,
-            PuddleUnits = puddle, Dark = _goopDark, Pale = _goopPale, Skin = _goopSkin, BackDrops = 0, Plants = plants };
+            PuddleUnits = puddle, Dark = _goopDark, Pale = _goopPale, Skin = _goopSkin, BackDrops = 0, Plants = plants, StartScale = startScale };
         FxParent.AddChild(ball);
         ball.Fire(from, target, seconds);
         BallsLaunched++; LastBallTarget = target;

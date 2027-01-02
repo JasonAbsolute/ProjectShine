@@ -59,6 +59,9 @@ public partial class SmsPeteyGoopBall : Node3D
     /// <summary>383: whether its puddle may raise a piranha (368's rule, Petey's to apply). Off for the balls of his storm's
     /// spiral: twenty-one of them come down in four seconds.</summary>
     public bool Plants = true;
+    /// <summary>386: the share of its radius it leaves with, growing to the whole of it in a tenth of a second. Out of his
+    /// mouth that is 0.6; a stone head's ball is the bubble that stood full at its lips: 1.</summary>
+    public float StartScale = 0.6f;
     /// <summary>374: whether a point is over its patch -- within HurtRadius of where it will come down, level with the sand.</summary>
     private bool OverPatch(Vector3 p) => new Vector2(p.X - Target.X, p.Z - Target.Z).Length() <= HurtRadius;
     /// <summary>The water's own colours, for the splash as it is turned round.</summary>
@@ -87,7 +90,7 @@ public partial class SmsPeteyGoopBall : Node3D
         _vel = (target - from) / _flight + Vector3.Up * (0.5f * Gravity * _flight);
         _ball = new MeshInstance3D { Name = "Ball", Mesh = BallMesh(), MaterialOverride = MakeMaterial(Skin, Dark, Pale), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_ball);
-        _ball.Scale = Vector3.One * Radius * 0.6f;
+        _ball.Scale = Vector3.One * Radius * StartScale;
         _blot = SmsCaveSandFx.Blot(GetParent(), 0f);
         // 372: what FLUDD's drops meet -- a ball of its own size on the hose's own layer (Mario passes through it), moved with it
         if (BackDrops > 0)
@@ -204,7 +207,7 @@ public partial class SmsPeteyGoopBall : Node3D
     /// <summary>The ball's wobble and growth out of his mouth, and the patch on the sand where it will come down.</summary>
     private void Place(float age)
     {
-        float grown = Mathf.Clamp(0.6f + age * 4f, 0.6f, 1f), w = 0.1f * MathF.Sin(age * 21f);
+        float grown = Mathf.Clamp(StartScale + age * 4f, MathF.Min(StartScale, 1f), 1f), w = 0.1f * MathF.Sin(age * 21f);
         _ball.Scale = new Vector3(1f - w, 1f + w, 1f - w) * (Radius * grown);
         _ball.RotateObjectLocal(Vector3.Right, 0.11f);
         if (_blot == null || !IsInstanceValid(_blot)) return;

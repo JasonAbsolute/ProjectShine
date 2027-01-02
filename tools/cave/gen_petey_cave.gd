@@ -987,9 +987,15 @@ func build_heads(root: Node3D, head_mat: Material, teeth_mat: Material) -> void:
 		var pu := up.rotated(right, -deg_to_rad(26.0))
 		var pl := (-up).rotated(right, deg_to_rad(14.0))
 		var g := high(c.y)
-		heads.hemi(c, hr, pu, f, Color(0.55, g, 0.0, 0.2), Color(1.0, g, 0.0, 0.5), 0.045, 5.0)
+		# 386: the UPPER JAW is built apart, about the head's own middle -- its shell, its flat, its lip, its teeth -- and hung there
+		# on a node of its own ("HeadJaw<n>", in the group sms_cave_head_jaw), so that the fight can work it: SmsPeteyStoneHead turns
+		# that node about the head's axis from cheek to cheek (its meta jaw_axis; a turn the negative way opens the mouth, 40 degrees
+		# the positive way shuts it on the lower jaw). The lower jaw and the stalk stay in the one mesh of all three heads.
+		var jaw_mb := MB.new()
+		var jaw_teeth := MB.new()
+		jaw_mb.hemi(Vector3.ZERO, hr, pu, f, Color(0.55, g, 0.0, 0.2), Color(1.0, g, 0.0, 0.5), 0.045, 5.0)
 		heads.hemi(c, hr * 0.97, pl, f, Color(0.5, g, 0.0, 0.2), Color(0.75, g, 0.0, 0.3), 0.045, 5.0)
-		heads.cap(c, hr * 0.99, pu, f, Color(0.0, g, 0.0, 0.0))
+		jaw_mb.cap(Vector3.ZERO, hr * 0.99, pu, f, Color(0.0, g, 0.0, 0.0))
 		heads.cap(c, hr * 0.96, pl, f, Color(0.0, g, 0.0, 0.0))
 		var w := Vector3(cos(a) * (RW + 0.5), STEP_H, sin(a) * (RW + 0.5))
 		var p1 := w + Vector3(0.0, hr * 1.0, 0.0)
@@ -1049,19 +1055,32 @@ func build_heads(root: Node3D, head_mat: Material, teeth_mat: Material) -> void:
 			var rr := hr if jaw == 0 else hr * 0.97
 			var nrm := (f - pole * f.dot(pole)).normalized()
 			var bin := pole.cross(nrm)
+			var jc := Vector3.ZERO if jaw == 0 else c              # (386: the upper jaw about the head's own middle)
+			var lip_mb: MB = jaw_mb if jaw == 0 else heads
+			var tooth_mb: MB = jaw_teeth if jaw == 0 else teeth
 			var lip := PackedVector3Array()
 			var lip_r := PackedFloat32Array()
 			for q in 27:
 				var la := deg_to_rad(-117.0 + 9.0 * float(q))
-				lip.append(c + (nrm * cos(la) + bin * sin(la)) * rr + pole * (rr * 0.03))
+				lip.append(jc + (nrm * cos(la) + bin * sin(la)) * rr + pole * (rr * 0.03))
 				lip_r.append(rr * 0.12 * (0.4 + 0.6 * cos(la * 0.7)))
-			heads.tube(lip, lip_r, 8, Color(0.9, g, 0.0, 1.0), Color(0.9, g, 0.0, 1.0), pole)
+			lip_mb.tube(lip, lip_r, 8, Color(0.9, g, 0.0, 1.0), Color(0.9, g, 0.0, 1.0), pole)
 			for q in 7:
 				var ta := deg_to_rad(-54.0 + 18.0 * float(q) + (9.0 if jaw == 1 else 0.0))
 				var on := nrm * cos(ta) + bin * sin(ta)
-				var b := c + on * (rr * 0.90)
+				var b := jc + on * (rr * 0.90)
 				var dir := (-pole + on * 0.2).normalized()
-				teeth.tube(PackedVector3Array([b - dir * 0.15, b + dir * (rr * 0.36)]), PackedFloat32Array([rr * 0.12, 0.02]), 8, Color(1.0, g, 0.0, 0.5), Color(1.0, g, 0.0, 1.0))
+				tooth_mb.tube(PackedVector3Array([b - dir * 0.15, b + dir * (rr * 0.36)]), PackedFloat32Array([rr * 0.12, 0.02]), 8, Color(1.0, g, 0.0, 0.5), Color(1.0, g, 0.0, 1.0))
+		var jn := Node3D.new()
+		jn.name = "HeadJaw%d" % head_no
+		jn.position = c * SCALE
+		jn.set_meta("jaw_axis", right)
+		jn.set_meta("jaw_front", f)
+		jn.set_meta("jaw_radius", hr * SCALE)
+		jn.add_to_group("sms_cave_head_jaw", true)
+		root.add_child(jn)
+		mi(jn, "Jaw", jaw_mb.mesh(DIR + "cave_head_jaw%d.res" % head_no), head_mat)
+		mi(jn, "JawTeeth", jaw_teeth.mesh(DIR + "cave_head_jaw_teeth%d.res" % head_no), teeth_mat)
 	mi(root, "PiranhaRocks", heads.mesh(DIR + "cave_heads.res"), head_mat)
 	mi(root, "Teeth", teeth.mesh(DIR + "cave_teeth.res"), teeth_mat)
 
