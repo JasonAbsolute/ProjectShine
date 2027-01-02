@@ -3604,3 +3604,24 @@ SMS 381 (same branch; 2027-01-01, pushed by Kiro): HE GOES AFTER YOU SWINGING HI
   Drives: swing381 (new) 15/0, fight353 fight 1 31/0 (the throws, his swings off), chain374 19/0 (the swings with his
   hanging head up), the whole fight (fight354 W) 12/0 in 127.5 s (120.2 s before: the cage attack is longer).
 
+SMS 382 (same branch; 2027-01-02, pushed by Kiro): SHORTER WAITS, AND HE STOMPS.
+  Jaysonn (playtest 7): "should have more grounded attacks and should be just a bit faster i would say to keep the
+  intensity up?"
+  A BIT FASTER: his WAITS are shorter, not his attacks (you have as long to see and answer each as you had). He hovers 4.0,
+  1.7 and 1.3 s before he attacks in rounds 1, 2 and 3 (4.5, 2.0, 1.6) and flies from spot to spot at 10 m a second (8).
+  If it is still slack, RoundSpeedUp (0.12) makes the attacks themselves faster.
+  MORE GROUNDED: HE STOMPS, from round 2, after the dive and before his goop balls. He comes down onto the sand and LEAPS
+  AT YOU three times. His SHADOW is on the sand where he will land from the moment he springs (0.8 s in the air); where he
+  lands a WAVE OF SAND runs out 16 m and a PUDDLE OF HIS GOOP is left.
+  WHAT YOU DO: run out from under his shadow, then jump the wave -- three times running. The ledge is over the wave.
+  FLUDD says "He's stomping! Run from his shadow, then jump the wave!" the first time.
+  KNOBS, in "His stomps (382)": StompsFromRound (2; 4 = never), Stomps (3), StompAirSeconds (0.8), StompHeight (7),
+  StompMetres (26), StompWaveMetres (16), StompPuddleUnits (400; 0 = no goop), HintStomp. OnlyAttack = StompsOnly shows it
+  in any round. The waits: AttackAfterSeconds, AttackAfterSeconds2, AttackAfterSeconds3, FlySpeedMetres.
+  C# CHANGED: press Build before you save any scene. If Godot says PeteyCaveBoss.tscn changed on disk, choose Reload.
+  Files, in assets/Sms/Enemy/BossPakkun: SmsPeteyCaveBoss.cs, PeteyCaveBoss.tscn (its note).
+  ALSO, of 381's swings: every swing now begins with a hop, where he stands if he has nowhere to go (the hop is the first
+  half of the swing's tell), and he is not solid while he is in the air of a hop or a leap.
+  Drives: stomp382 (new) 10/0, swing381 15/0, chain374 19/0, the whole fight (fight354 W) 12/0 in 133.8 s (127.5 s
+  before: the fourth hit has his stomps in it now).
+

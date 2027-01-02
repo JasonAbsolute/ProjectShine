@@ -21909,3 +21909,77 @@ new steps of the cage attack (8 the hop, 9 the wind-up, 10 the sweep, 11 gatheri
 - Not judged: how the hop and the swing read in motion, and whether four swings is the right number. Not driven: getting
   round past where the mark ends; a running jump over the cage itself; the swings with only one cage left.
 
+### 382 -- Shorter waits, and he stomps (2027-01-02 PST)
+
+**Jaysonn** (playtest 7): "should have more grounded attacks and should be just a bit faster i would say to keep the
+intensity up?"
+
+**A bit faster: his waits, not his attacks.** What slackens the fight is the time between his attacks, so that is what is
+shorter. How long each attack gives the player to see it and answer it is as it was.
+- He hovers 4.0, 1.7 and 1.3 s before he attacks in rounds 1, 2 and 3 (`AttackAfterSeconds`, `...2`, `...3`: they were
+  4.5, 2.0 and 1.6). Round 1's still leaves FLUDD the 3.4 s it needs to bring him down before he attacks, by half a second
+  where it was a second.
+- He flies from spot to spot at 10 m a second (`FlySpeedMetres`: 8).
+- Not done: making the attacks themselves faster. Each round after the first already is (`RoundSpeedUp`, 12 % a round). If
+  the fight is still slack, that is the knob.
+
+**More grounded: he stomps** (`SmsPeteyCaveBoss`, the nerve CaveStomp; the group "His stomps (382)"). From round 2, after
+the round's dive and before his goop balls (round 2: dive, head, stomps, balls, slam; round 3: spin, head, cages, dive,
+stomps, balls, slam):
+- He comes down onto the sand and **leaps at Mario, three times** (`Stomps`). He sinks into his stem for a third of a second
+  -- the tell -- springs, and is 0.8 s in the air (`StompAirSeconds`), 7 m up at the top, to where Mario stood as he sprang.
+- **His shadow lies where he will land** from the moment he springs. Its edge is where his body will hurt (4 m round).
+- **Where he lands a wave of sand runs out** 16 m (`StompWaveMetres`): the slam's wave, shorter. A jump clears it.
+- **And a puddle of his goop is left** where he landed (`StompPuddleUnits`: 5.4 m wide; 0 = none): three stomps, three
+  puddles. (Playtest 7 also says "we need more goop".)
+- So: out from under his shadow, and over the wave, three times running. The ledge is over the wave. FLUDD says "He's
+  stomping! Run from his shadow, then jump the wave!" the first time.
+- His hanging head is called back for it, as for his slam. `OnlyAttack = StompsOnly` shows it in any round.
+
+**Found by the drives, and mended:**
+- His body was solid while he leapt. He came down on a Mario who lay where the leap before had thrown him, and pushed him
+  out through the cave's floor: a life lost. His body is now not solid in the air, nor where he lands until Mario is
+  clear of it -- the slam's own rule -- and 381's hop with the cages has the same rule.
+- **Every swing of 381's now begins with a hop.** With nowhere to go (Mario already where the cage's ring goes through
+  him) he used to wind up at once. With his hanging head up, a wind-up that began so began while Mario was in the air over
+  the head: he came down with a quarter of a second left and was a tenth of a metre short of the band's end. Now he hops
+  where he stands first, and the hop is the first half of every swing's tell.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `stomp382` (new, in the workspace: the stomps alone, made his only attack): 10 / 0 headless, after a first windowed run of
+  7 / 1 (the life lost through the floor, above). At round 1's pace:
+  - The knobs, FLUDD's line (four lines of at most 14 letters), and the three waits and the flight's speed as above.
+  - A Mario who stands: sunk into his stem 0.25 s, he springs and is 0.81 s in the air, 7.0 m high, 13.8 m over the sand;
+    his shadow is on the sand where Mario stands as he springs; he comes down on him, HP 8 -> 7. Three leaps, 4.4 s from
+    his coming down to his taking off again; three puddles (the floor's goop 0 -> 204); standing through it cost 2 health.
+    FLUDD's box came up.
+  - THE DODGE: as he springs Mario runs out from under his shadow and jumps the wave as it comes (A, three times): not
+    hurt, all three waves went by under him, never nearer where Petey landed than 5.2 m (his body hurts 4.0 m round).
+  - Out from under him but not jumping: the wave catches him, HP 8 -> 7.
+  - On the ledge: three leaps, not hurt.
+- The whole fight (`fight354` part W, the scene as it is, his stomps in rounds 2 and 3 played with that dodge): 12 / 0, six
+  hits in 133.8 s (127.5 s at 381). The fourth hit, which now has his stomps before it, took 33.4 s (24.4 s); the third,
+  fifth and sixth 17.8, 17.9 and 42.7 s, half a second to a second less than they did (the waits). Mario's health
+  8 -> 7; it fell to 3 once and the drive filled it.
+- `swing381` (381's swings) 15 / 0 on this build: four hops in four swings now, 6.7 s from the first mark to the end of the
+  last sweep (6.2 s with three hops).
+- `chain374` (round 3 as the scene has it, his hanging head up while he swings and throws; his stomps off for it, by the
+  drive) 19 / 0 -- after three runs of 18 / 1, each a cage on Mario, each for another reason:
+  - The GAME's: a swing that began with no hop (above). Mended in the game.
+  - The drive's way of playing: he stood under the first cage as it was lifted and jumped the head there, so that he was in
+    the air as the cage left the leaf, and it came down on him. He now runs as the cage is lifted.
+  - The drive's way of playing: 23 m out as the cages were thrown, his run took him to the cave's rim, where the drive
+    worked out its way along the rim anew each frame: its two ways took turns, the stick was thrown over, and Mario skidded
+    on the spot under a tumbling cage. The way is now chosen once and kept.
+- One run of the whole fight on the way was 11 / 1, again the drive's way of playing: his spin met the ledge's face 7 m
+  along from where Mario stood on the ledge (until then always right under him), and Mario ran on the spot against the
+  ledge's curb instead of hopping down to the navel. He hops down first now. The fight itself went on to its end.
+- Pictures looked at (`sheet382a_b1.png`, in the workspace: the leap with his shadow under Mario, through the game's camera
+  and from the side; the landing, the wave running out): the shadow is a plain dark patch under Mario; he is 7 m up and
+  out of the top of the game's picture for most of the leap -- the shadow is what is seen; FLUDD's box fits its balloon.
+  In the second leap's pictures (`sheet382a_b2.png`) the puddle of the first lies on the sand where he had landed, a
+  round patch of his goop, and FLUDD's box of the sludge is up.
+- Not judged: how the leaps read in motion, and whether the shorter waits are the "bit faster" that was meant. Not run
+  again for this pass: the drives of single attacks the change does not reach (his dive, his spin, his goop balls, his
+  slam, his hanging head alone).
+
