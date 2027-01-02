@@ -3579,3 +3579,28 @@ SMS 380b (same branch; 2027-01-01, pushed by Kiro): A GOOP BALL SPRAYED BACK NO 
   though you were spraying it. It now asks whether water came out within the last eighth of a second.
   File: assets/Sms/Enemy/BossPakkun/SmsPeteyGoopBall.cs.
 
+SMS 381 (same branch; 2027-01-01, pushed by Kiro): HE GOES AFTER YOU SWINGING HIS CAGES, AND THEN THROWS THEM.
+  Jaysonn (playtest 7): "the cage attack is cool but we should make it longer to pay better turibute to the brawl ref. maybe
+  just about while swinging?"
+  HOW I READ IT: he should move about the sand swinging his cages, as Brawl's Petey does, before he throws them. If you
+  meant something else, say so: it is a change of a few lines.
+  NOW, between hauling them up and throwing them, FOUR TIMES, his right cage and his left turn about:
+  - he HOPS over the sand to where his cage will reach you (11 m from you; toward you if you are far, back from you if you
+    are close; 14 m a hop at the most), and lands in a burst of sand;
+  - as he lands he WINDS UP and the sand is MARKED with the slice the cage will run through: pale and ruled where its vine
+    runs low, dark where the cage itself runs (8.6 to 13.4 m from him);
+  - a second later the cage SWEEPS round him through his front, ploughing a furrow.
+  WHAT YOU DO: get OUT past the dark band (he comes after you again), or go IN close and JUMP THE VINE. The ledge and the
+  stones are out of its reach. FLUDD says "He swings his cages! Jump the vine or get clear!" the first time.
+  He keeps clear of the ledge for it (no farther than 22.5 m from the cave's middle), so that the ledge never stops his
+  swing short: your back to the ledge is no shelter.
+  Then he throws them, as before. The whole attack is about seven seconds longer in round 3.
+  KNOBS, in "His cages (353)": CageSwings (4; 0 = the throws alone, as it was), CageReach (11), CageHopMetres (14; 0 = he
+  swings where he stands), CageVineClear (1.7), HintSwing.
+  C# CHANGED and PeteyCaveClips.res is written again (26 clips): press Build before you save any scene. If Godot says
+  PeteyCaveBoss.tscn changed on disk, choose Reload.
+  Files: tools/cave/gen_petey_buried_clips.gd; in assets/Sms/Enemy/BossPakkun: PeteyCaveClips.res, SmsPeteyCaveBoss.cs,
+  SmsCaveSandFx.cs, PeteyCaveBoss.tscn (its note), Cave/CaveSweepMark.gdshader (+ .uid).
+  Drives: swing381 (new) 15/0, fight353 fight 1 31/0 (the throws, his swings off), chain374 19/0 (the swings with his
+  hanging head up), the whole fight (fight354 W) 12/0 in 127.5 s (120.2 s before: the cage attack is longer).
+

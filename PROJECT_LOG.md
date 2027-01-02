@@ -21822,3 +21822,90 @@ he chokes 0.30 s later). The runs of `chain374` and of the whole fight for 380 w
 - One run each way is not a rate. The cause is read from the code (`SmsFluddTriggerEmit`: a drop when the running sum
   passes one), not measured over many runs.
 
+### 381 -- He goes after Mario swinging his cages, and then throws them (2027-01-01 PST)
+
+**Jaysonn** (playtest 7): "the cage attack is cool but we should make it longer to pay better turibute to the brawl ref. maybe
+just about while swinging?"
+
+**How it was read.** The second sentence is cut short. It is read as: he should move about the sand swinging his cages, as
+Brawl's Petey does, before he throws them. If it meant something else -- more swings where he stands, say, or swinging
+while he flies -- it is a change of a few lines: say so.
+
+**What it was.** 365's attack: he hauls two cages up, throws his right one at Mario and his left one ahead of Mario's run,
+they stick, and he hauls at them (the opening). 353 had swung them low round him before that, and 365 took the sweep out:
+he stood still for it, it was marked long before it came, and it was walked away from.
+
+**Now, between the haul and the throws, he goes after Mario swinging them** -- `CageSwings` times (4), his right cage and
+his left turn about:
+- **He hops.** He sinks into his stem, springs, is carried over the sand in an arc with his cages swinging out behind him,
+  and comes down in a burst of sand -- at the place from which his cage's ring goes through where Mario stands:
+  `CageReach` (11 m) from Mario on the line between them, toward him if Mario is far, back from him if Mario is close, no
+  farther than `CageHopMetres` (14 m) a hop. With less than a metre and a half to go he does not hop.
+- **As he lands he winds up, and the sand is marked.** He twists away and casts the cage out behind him, and a slice of a
+  ring round him darkens the sand: where the cage will run. It is paler and ruled where its VINE will run low over the sand
+  (from 2.2 m out), and dark in the band where the CAGE itself will run (8.6 to 13.4 m out). The mark is there from the
+  first frame of the wind-up and does not move: where he stands and the way he faces are fixed as he lands.
+- **The sweep.** The cage runs round him along the sand, 165 degrees, through his front, ploughing a furrow. The vine trips
+  a Mario whose feet are under `CageVineClear` (1.7 m); the cage takes one under `CageClear` (3.3 m). Anything upright in
+  the cage's way stops it there, and the mark ends there.
+- **He keeps clear of the ledge**: never farther out from the cave's middle than leaves the whole of his cage's band on
+  the open sand (22.5 m: the ledge's face is 36.1 m out all the way round -- measured, `probe381.gd` in the workspace).
+  Found by the drive's first run, which let him out to 24 m: the ledge's face stopped his sweeps short, one of them before
+  it began, and a Mario with his back to the ledge would have had it stop every sweep short of him. Where the straight
+  place is too far out he takes one of the two places that are 11 m from Mario and 22.5 m out, the nearer; for a Mario
+  right by the ledge, the place nearest him -- and Mario is in the cage's band still, up to the ledge's face.
+- Then he stands up and throws them, as he did.
+
+**What Mario does about it** (FLUDD, at the first swing: "He swings his cages! Jump the vine or get clear!"):
+- OUT: away from him, out past the cage's ring. He comes after you again.
+- IN: toward him, inside the band, and over the vine as it comes by -- a jump clears it.
+- Up on the ledge, or on a stone, nothing of a swing reaches.
+- Standing still costs two of Mario's eight health in four swings (the second and the fourth go by him while he cannot yet
+  be hurt again).
+
+**Knobs**, in "His cages (353)": `CageSwings` (0 = 365's attack, the throws alone), `CageReach`, `CageHopMetres` (0 = he
+swings where he stands), `CageVineClear`; FLUDD's line `HintSwing`.
+
+**What is new in the files.** Three clips written by the generator (`cageswing_r`, `cageswing_l`, `cagehop`: the library is
+twenty-six); the sweep's mark `Cave/CaveSweepMark.gdshader` and `SmsCaveSandFx.SweepMark`, back from 353; in the boss four
+new steps of the cage attack (8 the hop, 9 the wind-up, 10 the sweep, 11 gathering himself) and their readouts.
+
+**Verified** on the Mac (Godot 4.7.2; C# built, 0 errors), each drive run by itself, played with the player's own input.
+- `swing381` (new, in the workspace: the swings alone, the cages made his only attack): 15 / 0 headless, and a windowed run
+  for its pictures. At round 1's pace:
+  - A Mario who stands: his cages hauled up (1.30 s), he hops 5.0 m in 0.52 s, 3.0 m high at its top, and comes down 11.0 m
+    from Mario. The sand is marked from the first frame of his wind-up. The cage takes Mario 0.93 s after the mark (the
+    game's own reckoning as the mark came: 0.94 s); wind 0.61 s, sweep 0.55 s. Four swings, right, left, right, left, 6.2 s
+    from the first mark to the end of the last sweep; standing through them cost 2 health. 0.55 s after the last sweep he
+    lifts his right cage to throw it. FLUDD's box came up at the first swing.
+  - OUT: as the sand is marked Mario runs straight away from him, out past the band, and stops: four swings, not hurt,
+    never nearer the sweep's middle than 15.2 m as a cage went by (the band ends at 13.4). Petey hopped after him four
+    times, each time to 11.0 m from him.
+  - IN: as the sand is marked Mario runs in toward him, inside the band, and jumps as the vine comes (A, four times): not
+    hurt, his feet never under 2.97 m as it went by (it trips under 1.7). Petey hopped round him to aim again (9.1, 7.7 and
+    7.1 m).
+  - In close and not jumping: the vine trips him, 5.2 m out, HP 8 -> 7.
+  - He was never more than 22.5 m out from the cave's middle as he wound up, and in the sixteen swings of those four
+    parts nothing stopped a sweep short. Mario set down on the sand a metre from the ledge's face: at the first swing he
+    is 12.5 m from Petey, in the band, and the cage takes him. Up on the ledge: four swings, not hurt.
+  - Its first run, before he kept clear of the ledge, was 13 / 0: the drive did not yet ask where he stood. What it
+    printed showed sweeps stopped short by the ledge, and the checks of the last paragraph were added with the fix. Its
+    second run was 14 / 1: with Mario, Petey and the cave's middle in one line his aim, then found by trying, did not
+    find the place round Mario and left him 8.5 m off; the place is now worked out exactly (where two rings cross).
+- `fight353`, fight 1 (365's throws: the haul, stood under, run from, dodged, stepped off, on the ledge, a stuck cage
+  pounded open, round 3 to its end): 31 / 0, his swings off for it (the drive sets `CageSwings` to 0, and says so). The
+  throws are as they were.
+- `chain374` (round 3 as the scene has it: his hanging head up while he hauls, swings and throws): 19 / 0. The head went
+  by five times while he was at his cages; Mario jumped it three times and stepped off its band twice, got out past the
+  band of each of the four swings, ran on from the first throw and turned from the second: not hurt. The drive's way of
+  playing the cages has the swings' dodge now (out past the band; in, and over the vine, where the ledge is in the way).
+- The whole fight (`fight354` part W, the scene as it is): 12 / 0, six hits in 127.5 s (120.2 s at 380). The sixth hit,
+  which has his cages in it, took 43.2 s (36.5 s): the attack is that much longer. Mario's health 8 -> 7 at the end; it
+  fell to 3 once in round 3 and the drive filled it, as at 376.
+- Pictures looked at (`sheet381b_c1.png`, in the workspace: the hop through the game's camera and from the side, the
+  wind-up with the sand marked, the mark from above, the sweep and its furrow): the slice reads as two things, rings of
+  pale lines near him and a dark band beyond; the cage lies on its side at the end of its vine as it runs. In the game's
+  own camera his head is out of the top of the picture while he winds up 11 m off.
+- Not judged: how the hop and the swing read in motion, and whether four swings is the right number. Not driven: getting
+  round past where the mark ends; a running jump over the cage itself; the swings with only one cage left.
+
